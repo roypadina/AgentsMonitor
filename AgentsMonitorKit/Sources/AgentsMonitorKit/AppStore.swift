@@ -94,6 +94,10 @@ public final class AppStore {
     var lastOpenRouterSnapshot: OpenRouterSnapshot?
     let openRouterClient = OpenRouterClient()
     let openRouterHistory = OpenRouterHistory()
+    // Anthropic API spend (logic in AnthropicSpendStore.swift).
+    public var anthropicSpend: AnthropicSpendState = .off
+    var anthropicSpendFetchedAt: Date?
+    let anthropicSpendClient = AnthropicSpendClient()
 
     private let credentialStore = CredentialStore()
     private let usageClient = UsageClient()
@@ -392,6 +396,7 @@ public final class AppStore {
             UserDefaults.standard.set(usageChecks + 1, forKey: Self.usageChecksKey)
         }
         applyOpenRouter(await openRouter, now: now)
+        await refreshAnthropicSpend(now: now)
         usageHistory.append(newSamples)
 
         // Persist the de-dupe memory (cheap: a few hundred bytes once per poll).
@@ -460,6 +465,7 @@ public final class AppStore {
         case .ok(let s) where s.managementError != nil || s.keys.contains(where: { $0.error != nil }): return false
         default: break
         }
+        if case .failed = anthropicSpend { return false }  // nor an Anthropic API error line
         return !accounts.isEmpty && accounts.allSatisfy { account in
             guard case .ok(let snapshot) = states[account.id] else { return false }
             return snapshot.worstPercent < settings.thresholds.warning && snapshot.worstSeverity == .normal

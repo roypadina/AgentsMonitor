@@ -9,6 +9,7 @@
   - [Codex accounts](#codex-accounts)
   - [Remote accounts](#remote-accounts)
   - [Placement](#placement)
+- [Anthropic API](#anthropic-api)
 - [OpenRouter](#openrouter)
   - [Management key and pasted keys](#management-key-and-pasted-keys)
   - [The More page](#the-more-page)
@@ -187,6 +188,14 @@ the ones below it:
 Hidden items are still polled and still alert. Set an account's placement with **Show in** in
 Settings → Accounts, and a key's in Settings → OpenRouter or from its ⋯ menu on the More page.
 Accounts start in the menu bar; OpenRouter keys found through a management key start on the More page.
+
+## Anthropic API
+
+Connect an Anthropic Admin API key in Settings → Anthropic API and the popover lists every active API key
+in your Claude Console organization with its last 30 days of spend and a total. Actual cost comes from the
+Admin API cost report for days that ended more than a day ago (it fills in late); yesterday and today are
+estimated from token counts at list prices (about 30 minutes behind). **Refresh** fetches it at once (at most once a minute);
+otherwise it updates every 15 minutes. Details: the [Anthropic API wiki page](https://github.com/roypadina/AgentsMonitor/wiki/Anthropic-API).
 
 ## OpenRouter
 

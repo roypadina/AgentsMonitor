@@ -47,6 +47,7 @@ struct PopoverView: View {
                     .padding(.top, store.popoverAccounts.isEmpty ? 0 : 6)
                 ForEach(store.popoverKeys) { OpenRouterKeyRow(config: $0) }
             }
+            AnthropicSpendSection()
         }
         .padding(12)
     }
@@ -84,7 +85,7 @@ struct PopoverView: View {
             // than a confirmed fix — they cost nothing and are correct either way.
             // Natural width: squeezed, the bordered buttons truncated to "Refr…", "Setti…".
             HStack(spacing: 8) {
-                Button("Refresh") { Task { await store.refresh() } }
+                Button("Refresh") { Task { await store.refresh(); await store.refreshAnthropicSpendNow() } }
                     .keyboardShortcut("r")
                     .disabled(store.isRefreshing)
                     .accessibilityLabel("Refresh")

@@ -97,6 +97,17 @@ final class SupportPromptTests: XCTestCase {
     }
 
     @MainActor
+    func testAnthropicSpendErrorIsNotCalm() {
+        let store = AppStore()
+        let account = Account(name: "a", kind: .remote)
+        store.accounts = [account]
+        store.states[account.id] = .ok(UsageSnapshot(limits: [], spend: nil))
+        XCTAssertTrue(store.isCalm)
+        store.anthropicSpend = .failed("x", last: nil)
+        XCTAssertFalse(store.isCalm, "an Anthropic API error line is not a calm look")
+    }
+
+    @MainActor
     func testOpenRouterErrorsAreNotCalm() {
         let store = AppStore()
         let account = Account(name: "a", kind: .remote)
