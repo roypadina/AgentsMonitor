@@ -8,7 +8,7 @@
 
 A tiny native macOS menu-bar app that polls the usage endpoints **Claude Code** and **Codex**
 use themselves, for **any number of accounts of either** on this Mac (or pasted in from another
-machine), plus the spend of your **OpenRouter** API keys, and alerts you — desktop notification,
+machine), plus the spend of your **OpenRouter** and **Anthropic API** keys, and alerts you — desktop notification,
 in-app toast with sound, and [ntfy](https://ntfy.sh) push to your phone — before a session, weekly,
 or spend limit runs out from under you.
 
@@ -69,6 +69,11 @@ Claude Code and the status line in Codex:
   caps, a **More page** for long key lists, and **spend alerts** ("all keys over $20 this week",
   "each key over $5 in the last hour", "cap below 10% left", "balance below $10")
   <br><img src="docs/screenshots/popover-more.png" alt="The More page inside the popover: OpenRouter balance and spend today, a key filter, eleven keys with today, week and month spend, cap bars on four of them, one rejected key, and an account placed on the More page." width="420">
+- **Anthropic API spend**: connect an Admin API key (Settings → Anthropic API) and the popover lists
+  every active API key in your Claude Console organization with its last 30 days of spend: actual
+  cost from the Admin API cost report for days that ended more than a day ago (it fills in late),
+  plus an estimate for yesterday and today from token counts at list prices (about 30 minutes
+  behind), and a total
 - **Placement** for every account and key: menu bar and popover, popover only, More page, or hidden
 - Menu-bar label, fully configurable (Settings → General + the per-account **Show in**
   pop-up): pick **which accounts** appear, **which value** each one shows (worst limit,
@@ -235,7 +240,7 @@ dialog. Agents Monitor suppresses that keychain UI and falls back to Apple-signe
 silently — so it works headless, survives rebuilds, and never interrupts you with a password
 prompt. Codex keeps its credentials in a file instead, so that path needs none of this.
 
-The items Agents Monitor saves itself (remote accounts, OpenRouter keys, ntfy access token and fallback URL) are
+The items Agents Monitor saves itself (remote accounts, OpenRouter keys, the Anthropic Admin API key, ntfy access token and fallback URL) are
 created through the same tool, so every new version reads them without a prompt too. Like Claude
 Code's own credentials, they are then readable through `/usr/bin/security` by any process running
 as you.
@@ -250,7 +255,7 @@ as you.
 ## Build & test
 
 ```bash
-swift test --package-path AgentsMonitorKit          # 146 unit tests (parsing for both providers and OpenRouter, derivation, alert engine, spend rules, placement, credentials, settings, menu bar, defaults migration, usage history)
+swift test --package-path AgentsMonitorKit          # 154 unit tests (parsing for both providers, OpenRouter and the Anthropic Admin API, derivation, alert engine, spend rules, placement, credentials, settings, menu bar, defaults migration, usage history)
 xcodebuild -workspace AgentsMonitor.xcworkspace -scheme AgentsMonitor \
   -configuration Release -derivedDataPath build build
 cp -R build/Build/Products/Release/AgentsMonitor.app /Applications/
@@ -296,7 +301,7 @@ every request (±1–2s observed) — exact comparison caused an alert on every 
   profile's `.claude.json` (`~/.claude.json` for `~/.claude`) to show it next to the account name;
   it is shown in the app only and never sent anywhere.
 - **What leaves your Mac.** Only those usage requests: `api.anthropic.com` (Claude) and
-  `chatgpt.com` (Codex), each carrying that account's own access token, and `openrouter.ai` for the OpenRouter keys you add. If you turn on **ntfy**,
+  `chatgpt.com` (Codex), each carrying that account's own access token, and `openrouter.ai` for the OpenRouter keys you add. With an Anthropic Admin API key connected, also `api.anthropic.com`'s Admin API (cost report, token counts and API key names). If you turn on **ntfy**,
   alert text (account name, limit, percentage) goes to the ntfy server and topic you configure.
   Plus an update check: once a day the app downloads `appcast.xml` from github.com (the latest release), which sends nothing about you or your accounts.
   Nothing else: no analytics, no telemetry, no third parties.
@@ -305,6 +310,12 @@ every request (±1–2s observed) — exact comparison caused an alert on every 
   app stores them in its own device-only Keychain item (not iCloud, not UserDefaults, never
   logged). Because it owns that login, it refreshes those tokens itself by calling Anthropic's
   token endpoint (`platform.claude.com`) when they expire. Local accounts are never refreshed.
+- **Anthropic API spend.** An Admin API key you connect (Settings › Anthropic API) is stored in the
+  app's own Keychain item and sent only to `api.anthropic.com`, every 15 minutes, to read the last
+  30 days of cost per API key (`/v1/organizations/analytics/cost`), recent token counts per key
+  (`/v1/organizations/usage_report/messages`, priced at list prices as an estimate) and the key
+  names (`/v1/organizations/api_keys`). An Admin key has full admin rights over the organization;
+  the app makes only those read requests with it. The figures are shown in the app only.
 - **OpenRouter.** Keys you add (a management key, pasted API keys) are stored in the app's own
   Keychain items and sent only to `openrouter.ai`, in the `Authorization` header, to read usage,
   caps and your credit balance. The app keeps the key list without secrets (names, masked labels,

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-02
+
+### Added
+- Anthropic API spend: connect an Admin API key in Settings › Anthropic API and the popover shows the last 30 days of spend for every active API key in your Claude Console organization, plus any other key that spent (largest first, with a total). Actual cost comes from the Admin API cost report for days that ended more than a day ago (it fills in late); yesterday and today are an estimate from token counts at list prices, about 30 minutes behind. **Refresh** fetches it at once. Refreshed every 15 minutes.
+
 ## [1.14.1] - 2026-11-22
 
 ### Fixed
