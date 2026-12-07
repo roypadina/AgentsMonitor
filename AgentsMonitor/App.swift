@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         // Ran before: Welcome was shown, or accounts were saved (read before bootstrap and Welcome write them).
         let existingInstall = UserDefaults.standard.bool(forKey: "didShowWelcome")
             || UserDefaults.standard.object(forKey: "AgentsMonitor.accounts") != nil
+            || UserDefaults(suiteName: "com.roy.claudemonitor")?.object(forKey: "ClaudeMonitor.accounts") != nil  // pre-rename builds
         let store = AppStore.shared
         store.onAlerts = { alerts, account in
             let allowed = alerts.filter(store.settings.allows)

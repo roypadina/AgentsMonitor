@@ -28,7 +28,7 @@ enum GuideApp {
                   picture: "The menu bar with three usage dots and percents, and the popover open below it.", art: .menuBar),
         GuidePage(tour: "popover", introduced: "1.16.0",
                   title: "Every limit at a glance",
-                  text: "Each account is one row with small bars for its Session, Week and per-model limits. A second line shows only when an account needs you. Click a row for reset times and pacing.",
+                  text: "Each account is one row with small bars for its 5h, 7d and per-model limits. A second line shows only when an account needs you. Click a row for reset times and pacing.",
                   picture: "Three account rows with meter chips, one with a warning line.", art: .rows),
         GuidePage(tour: "graphs", introduced: "1.16.0",
                   title: "See how fast you use it",
@@ -44,7 +44,7 @@ enum GuideApp {
                   picture: "The accounts list in Settings with one account selected and its Show in setting.", art: .accounts),
         GuidePage(tour: "api-spend", introduced: "1.16.0",
                   title: "Watch API spend too",
-                  text: "Settings › OpenRouter tracks your OpenRouter keys and credit balance, with spend alerts. Settings › Anthropic API lists each Claude Console API key with its last 30 days of spend.",
+                  text: "Settings › OpenRouter tracks your OpenRouter keys and credit balance, with spend alerts. Connect an Admin API key in Settings › Anthropic API, and the popover lists each Claude Console API key with its last 30 days of spend.",
                   picture: "OpenRouter balance and key spend, and Anthropic API spend per key.", art: .apiSpend),
         GuidePage(tour: "menu", introduced: "1.16.0",
                   title: "Right-click for the rest",
@@ -169,10 +169,10 @@ struct GuidePicture: View {
 
     private var alerts: some View {
         VStack(spacing: 8) {
-            ToastContent(alert: AgentsMonitorKit.Alert(accountId: Sample.claude2.id, accountName: "Claude 2", key: "weekly_all", title: "Claude 2: Week at 95%",
-                                      body: "Resets in 31h. Consider switching account.", level: .critical))
-            ToastContent(alert: AgentsMonitorKit.Alert(accountId: Sample.codex.id, accountName: "Codex", key: "session", title: "Codex: Session at 80%",
-                                      body: "Resets in 1h 05m", level: .warning))
+            ToastContent(alert: AgentsMonitorKit.Alert(accountId: Sample.claude2.id, accountName: "Claude 2", key: "weekly_all", title: "Claude 2 — Week",
+                                      body: "95% used", level: .critical))
+            ToastContent(alert: AgentsMonitorKit.Alert(accountId: Sample.codex.id, accountName: "Codex", key: "session", title: "Codex — Session",
+                                      body: "80% used", level: .warning))
         }
     }
 
