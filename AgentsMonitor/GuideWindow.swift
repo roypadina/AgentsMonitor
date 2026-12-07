@@ -1,4 +1,4 @@
-// GuideKit 1.1.1 — vendored from finalize-app-release/references/guide-kit. Do not edit here.
+// GuideKit 1.1.2 — vendored from finalize-app-release/references/guide-kit. Do not edit here.
 // The guide + What's New window and launcher (AppKit + SwiftUI). Identical in every app: names only the kit's own
 // types and the app's `GuideApp`, `GuideArt` and `GuidePicture` (GuideContent.swift). No app code here.
 import OSLog
@@ -105,7 +105,7 @@ final class GuideWindow: NSWindow {
     /// Replaces a guide already open. `onUserClose`: Done, Skip, ✕, ⌘W, Esc or Show in Guide; never a close at quit.
     static func show(_ pages: [GuidePage], labels: [GuidePageLabel]? = nil, isNews: Bool = false, page: Int = 0,
                      title: String, onUserClose: @escaping () -> Void = {}) {
-        shown?.close()
+        let old = shown
         let w = make(pages: pages, labels: labels, isNews: isNews, page: page, title: title)
         shown = w
         Task { @MainActor in
@@ -114,6 +114,7 @@ final class GuideWindow: NSWindow {
             if w.closedByUser { onUserClose() }
         }
         GuideApp.present(w)
+        old?.close()  // after the new one is up: closing an app's only window first can drop its Dock icon for a moment
         // Opened right after a launch the user made, the app may not be active yet: order it in front of every app once
         // the activation has had its turn. Launches the system made open nothing (GuideLauncher).
         DispatchQueue.main.async {
@@ -129,7 +130,7 @@ final class GuideWindow: NSWindow {
         w.model.page = page
         w.contentViewController = NSHostingController(rootView: GuideView(model: w.model, close: { [weak w] in w?.closeByUser() },
                                                                           showInGuide: { [weak w] id in
-                                                                              w?.closeByUser()
+                                                                              w?.closedByUser = true  // seen; showTour closes it
                                                                               showTour(at: id)
                                                                           }))
         w.title = title ?? "\(GuideApp.name) Guide"  // not a default argument: those run outside the main actor
