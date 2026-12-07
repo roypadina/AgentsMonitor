@@ -290,6 +290,7 @@ struct GuidePicture: View {
                     menuRow("About Agents Monitor")
                     menuRow("Support on Ko-fi ☕")
                     menuRow("Agents Monitor Guide", selected: true)
+                    menuRow("What's New in Agents Monitor")
                     Divider().padding(.vertical, 2)
                     menuRow("Quit Agents Monitor", key: "⌘Q")
                 }
