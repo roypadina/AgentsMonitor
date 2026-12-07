@@ -3,7 +3,11 @@ import SwiftUI
 import AgentsMonitorKit
 
 // Sources/render/*.swift (except this file) are symlinks to the app's views.
-let outDir = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
+// `render guide`: only the Guide and What's New pages, light and dark, into $RENDER_GUIDE (default $TMPDIR/guide-renders/AgentsMonitor).
+let guideOnly = CommandLine.arguments.dropFirst().first == "guide"
+let outDir = URL(fileURLWithPath: guideOnly
+    ? ProcessInfo.processInfo.environment["RENDER_GUIDE"] ?? NSTemporaryDirectory() + "guide-renders/AgentsMonitor"
+    : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
 try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
 _ = NSApplication.shared
 
@@ -39,6 +43,23 @@ final class ActiveWindow: NSWindow {
     host.cacheDisplay(in: host.bounds, to: rep)
     try! rep.representation(using: .png, properties: [:])!.write(to: outDir.appendingPathComponent("\(name).png"))
     print("wrote \(name).png")
+}
+
+if guideOnly {
+    MainActor.assumeIsolated {
+        let size = CGSize(width: 560, height: 520)
+        @MainActor func pages(_ list: [GuidePage], _ prefix: String, labels: [GuidePageLabel]? = nil) {
+            for (i, page) in list.enumerated() {
+                let model = GuideModel(pages: list, labels: labels, isNews: prefix == "news")
+                model.page = i
+                render(GuideView(model: model, close: {}), size: size, name: "\(prefix)-\(page.id)", dark: false)
+                render(GuideView(model: model, close: {}), size: size, name: "\(prefix)-\(page.id)-dark")
+            }
+        }
+        pages(GuideApp.tour, "tour")
+        pages(GuideApp.news, "news", labels: GuideApp.news.map { GuidePageLabel(badge: GuideSchedule.badge($0, seen: "0").text) })
+    }
+    exit(0)
 }
 
 // MARK: fake data

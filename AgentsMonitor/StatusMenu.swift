@@ -43,6 +43,14 @@ import AgentsMonitorKit
         let preview = item("Show Support Prompt Now", #selector(previewSupport))  // hold ⌥; never recorded
         preview.keyEquivalentModifierMask = .option
         preview.isAlternate = true
+        item("Agents Monitor Guide", #selector(guide)).keyEquivalentModifierMask = []
+        let allNews = item("Show All What's New Pages", #selector(allNews))  // hold ⌥: unreleased pages too, for review
+        allNews.keyEquivalentModifierMask = .option
+        allNews.isAlternate = true
+        if GuideLauncher.hasNews {
+            let news = item("What's New in Agents Monitor", #selector(news))
+            if GuideLauncher.hasPendingNews { news.badge = NSMenuItemBadge(string: "New") }  // after a login launch
+        }
         m.addItem(.separator())
         item("Quit Agents Monitor", #selector(quit), key: "q")
         return m
@@ -53,6 +61,9 @@ import AgentsMonitorKit
     @objc private func about() { AboutInfo.showWindow() }
     @objc private func kofi() { SupportPrompt.shared.openKofi() }
     @objc private func previewSupport() { SupportPrompt.shared.present(record: false) }
+    @objc private func guide() { GuideWindow.showTour() }
+    @objc private func news() { GuideWindow.showNews() }
+    @objc private func allNews() { GuideWindow.showAllNews() }
     private static let supportAnswers: [SupportPromptState.Answer] = [.support, .snooze, .never]
     @objc private func answerSupport(_ sender: NSMenuItem) { SupportPrompt.shared.answerFromMenu(Self.supportAnswers[sender.tag]) }
     @objc private func quit() { NSApp.terminate(nil) }

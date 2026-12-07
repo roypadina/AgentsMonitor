@@ -72,6 +72,10 @@ private struct AboutView: View {
 
             Link("Report an issue", destination: AboutInfo.github.appendingPathComponent("issues"))
                 .font(.callout)
+            Button("Agents Monitor Guide") { GuideWindow.showTour() }
+                .buttonStyle(.link)
+                .font(.callout)
+                .help("A short tour of the menu bar, the popover, alerts and accounts")
 
             Divider()
 
@@ -584,6 +588,9 @@ struct GeneralTab: View {
             }
 
             LaunchAtLoginToggle()
+            GuideSettingsToggle()
+            Button("Agents Monitor Guide") { GuideWindow.showTour() }
+                .help("A short tour of the menu bar, the popover, alerts and accounts")
 
             Section("Accounts") {
                 Picker("Provider badge", selection: badgeBinding) {

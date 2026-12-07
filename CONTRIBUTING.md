@@ -28,13 +28,18 @@ Requirements: **macOS 14+**, Xcode.
 - `AgentsMonitorKit` — Swift package: models, usage clients, alert engine, history, stores. All tested.
 - `AgentsMonitor` — the SwiftUI menu-bar app (popover, settings, toasts, notifications).
 - `Config` — xcconfig files and entitlements; the version lives in `Config/Shared.xcconfig`.
-- `Scripts/render-screenshots` — dev-only renderer for the README screenshots (fake data).
+- `Scripts/render-screenshots` — dev-only renderer for the README screenshots and the guide pages (fake data), plus the guide's tests.
 
 ## Workflow
 
 1. **Fork** and branch: `git checkout -b feat/my-thing`.
 2. Make your change; run the tests and try it in the built app.
 3. Match the surrounding style; no drive-by refactors.
+   A change users can see (new feature, changed behaviour, moved or renamed control) also updates
+   `AgentsMonitor/GuideContent.swift`: a What's New page stamped `"NEXT"` (or `updated: "NEXT"` + `changed:` on the
+   feature's existing page), every guide page that describes it, and the CHANGELOG. Fixes get no page.
+   Render the pages with `swift run --package-path Scripts/render-screenshots render guide` and run
+   `swift test --package-path Scripts/render-screenshots` (the guide's tests).
 4. Open a **Pull Request** against `main`. CI must be green and the maintainer must approve.
 
 ## Commit messages
