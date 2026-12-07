@@ -231,6 +231,8 @@ A welcome window explains where Agents Monitor lives and has an **Open at Login*
 until you turn it on, turning it off sticks, and it needs the app in `/Applications`. Accounts are
 found for you. No icon in the menu bar? Open Agents Monitor again from Applications or Raycast: that
 opens Settings. In the popover, **⌘R** refreshes, **⌘,** opens Settings and **⌘Q** quits.
+New to Agents Monitor? **Agents Monitor Guide** in the menu-bar icon's right-click menu (also in About and Settings → General)
+opens a short tour. After an update with new features, a short What's New window shows them once.
 
 ## No keychain prompts
 

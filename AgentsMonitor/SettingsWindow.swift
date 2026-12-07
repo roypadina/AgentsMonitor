@@ -62,12 +62,12 @@ final class SettingsWindow {
             let tabs = SettingsTabs()
             tabs.tabStyle = .toolbar
             // Each pane gets its own height (SET-8): grouped forms have no intrinsic height. Measured offscreen:
-            // Alerts needs ~850 (1.14.0 switches section +178), General ~760, OpenRouter ~800 with six keys showing and four rules (all fit below).
+            // Alerts needs ~850 (1.14.0 switches section +178), General ~830 (guide rows +70), OpenRouter ~800 with six keys showing and four rules (all fit below).
             add(tabs, "Accounts", "person.2", AccountsTab(), height: 500)
             add(tabs, "OpenRouter", "arrow.triangle.branch", OpenRouterTab(), height: 820)
             add(tabs, "Anthropic API", "dollarsign.circle", AnthropicTab(), height: 420)
             add(tabs, "Alerts", "bell", AlertsTab(), height: 860)
-            add(tabs, "General", "gearshape", GeneralTab(), height: 760)
+            add(tabs, "General", "gearshape", GeneralTab(), height: 830)
             add(tabs, "About", "info.circle", AboutTab(), height: 300)
             if let last = UserDefaults.standard.string(forKey: SettingsTabs.lastTabKey),  // reopen on the last pane (SET-3)
                let index = tabs.tabViewItems.firstIndex(where: { $0.label == last }) {

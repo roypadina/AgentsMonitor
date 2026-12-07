@@ -96,7 +96,7 @@ final class SupportPrompt {
         // hour or numbers no longer calm, Ko-fi just opened by hand, nobody settled at the desk (input in the last
         // 10 s, but not mid-typing), a menu open or a mouse button down, the screen locked, or a call (mic in use).
         // Skipped, not queued: the next calm look tries again.
-        guard !showing, popover?.isVisible != true,
+        guard !showing, popover?.isVisible != true, !GuideWindow.isShowing, !GuideLauncher.quietForSupport(now: now),
               !NSApp.windows.contains(where: { $0.isVisible && $0.canBecomeMain }),
               !store.isRefreshing, store.isCalm,
               now.timeIntervalSince(lastAlertAt) > 3600, now.timeIntervalSince(kofiOpenedAt) > 600,

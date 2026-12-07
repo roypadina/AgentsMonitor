@@ -29,6 +29,10 @@ struct AgentsMonitorApp: App {
 /// color lives in the popover and toast instead.
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let quietLaunch = GuideLauncher.launchedAtLogin  // guide: read while launching
+        // Ran before: Welcome was shown, or accounts were saved (read before bootstrap and Welcome write them).
+        let existingInstall = UserDefaults.standard.bool(forKey: "didShowWelcome")
+            || UserDefaults.standard.object(forKey: "AgentsMonitor.accounts") != nil
         let store = AppStore.shared
         store.onAlerts = { alerts, account in
             let allowed = alerts.filter(store.settings.allows)
@@ -46,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             UserDefaults.standard.set(true, forKey: "didShowWelcome")
             WelcomeWindow.show()
         }
+        GuideLauncher.start(existingInstall: existingInstall, quietLaunch: quietLaunch)  // waits for Welcome
 
         // Notification authorization must be requested no earlier than this callback.
         let center = UNUserNotificationCenter.current()
@@ -64,6 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     /// Opening Agents Monitor again (Finder, Raycast) shows Settings: the way in when the icon is hidden (MBX-8).
     @MainActor func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if !flag { SettingsWindow.shared.show() }
+        GuideLauncher.userOpenedApp()  // opens what a login launch held back
         return true
     }
 
