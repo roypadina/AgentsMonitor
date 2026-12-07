@@ -19,34 +19,34 @@ enum GuideApp {
     static func present(_ window: NSWindow) { AccessoryWindows.shared.show(window) }
 
     /// A release with Added/Changed entries that deliberately gets no What's New page: set to that version.
-    static let reviewedFor = "1.15.0"
+    static let reviewedFor = "1.16.0"
 
     static let tour: [GuidePage] = [
-        GuidePage(tour: "menu-bar", introduced: "NEXT",
+        GuidePage(tour: "menu-bar", introduced: "1.16.0",
                   title: "Agents Monitor lives in the menu bar",
                   text: "Its dots and numbers show how much of each account's limits you've used, green through red. Click them to open the popover with all your accounts.",
                   picture: "The menu bar with three usage dots and percents, and the popover open below it.", art: .menuBar),
-        GuidePage(tour: "popover", introduced: "NEXT",
+        GuidePage(tour: "popover", introduced: "1.16.0",
                   title: "Every limit at a glance",
                   text: "Each account is one row with small bars for its Session, Week and per-model limits. A second line shows only when an account needs you. Click a row for reset times and pacing.",
                   picture: "Three account rows with meter chips, one with a warning line.", art: .rows),
-        GuidePage(tour: "graphs", introduced: "NEXT",
+        GuidePage(tour: "graphs", introduced: "1.16.0",
                   title: "See how fast you use it",
                   text: "Click the chart button in an open card to turn it over to graphs of each limit. Click the 24h chip to switch to 7 days or 30 days.",
                   picture: "An account card turned over to its usage graphs.", art: .graphs),
-        GuidePage(tour: "alerts", introduced: "NEXT",
+        GuidePage(tour: "alerts", introduced: "1.16.0",
                   title: "Warned before a limit runs out",
                   text: "At 80% and again at 95%, you get a notification and a toast with sound, or an ntfy push to your phone. Change both in Settings › Alerts, and pick Mac alerts or ntfy alerts per account.",
                   picture: "Two alert toasts, one critical and one warning.", art: .alerts),
-        GuidePage(tour: "accounts", introduced: "NEXT",
+        GuidePage(tour: "accounts", introduced: "1.16.0",
                   title: "Your accounts are found for you",
                   text: "Claude Code and Codex logins on this Mac are added by themselves. In Settings › Accounts, click + to add another, rename one, or choose where it shows with Show in.",
                   picture: "The accounts list in Settings with one account selected and its Show in setting.", art: .accounts),
-        GuidePage(tour: "api-spend", introduced: "NEXT",
+        GuidePage(tour: "api-spend", introduced: "1.16.0",
                   title: "Watch API spend too",
                   text: "Settings › OpenRouter tracks your OpenRouter keys and credit balance, with spend alerts. Settings › Anthropic API lists each Claude Console API key with its last 30 days of spend.",
                   picture: "OpenRouter balance and key spend, and Anthropic API spend per key.", art: .apiSpend),
-        GuidePage(tour: "menu", introduced: "NEXT",
+        GuidePage(tour: "menu", introduced: "1.16.0",
                   title: "Right-click for the rest",
                   text: "Right-click the menu-bar icon for Check for Updates, Settings, About and this guide. The Agents Monitor Guide is also in Settings › General and in About.",
                   picture: "The menu-bar icon's right-click menu.", art: .menu)
@@ -54,7 +54,7 @@ enum GuideApp {
 
     /// What's New pages, one per feature worth showing after an update.
     static let news: [GuidePage] = [
-        GuidePage(news: "guide", introduced: "NEXT",
+        GuidePage(news: "guide", introduced: "1.16.0",
                   title: "New: the Agents Monitor Guide",
                   text: "A short guide walks through the menu bar, the popover, alerts and accounts. Open it any time from the menu-bar icon's right-click menu, Settings › General or About.",
                   picture: "The first page of the Agents Monitor Guide.", art: .menuBar, guide: "menu-bar")

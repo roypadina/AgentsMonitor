@@ -9,8 +9,8 @@
 PRODUCT_NAME = AgentsMonitor
 PRODUCT_DISPLAY_NAME = Agents Monitor
 PRODUCT_BUNDLE_IDENTIFIER = com.roy.agentsmonitor
-MARKETING_VERSION = 1.15.0
-CURRENT_PROJECT_VERSION = 36
+MARKETING_VERSION = 1.16.0
+CURRENT_PROJECT_VERSION = 37
 
 // ==========================================
 // Platform Configuration
