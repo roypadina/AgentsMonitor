@@ -7,6 +7,7 @@ import AgentsMonitorKit
 final class ToastStyleTests: XCTestCase {
     func test_offsetsAndPanelSizes() {
         XCTAssertEqual(ToastPanel.offsets([40, 96, 36], gap: 8), [0, 48, 152])
+        XCTAssertEqual(PopupStyle.meter.panelSize, CGSize(width: 360, height: 132))
         XCTAssertEqual(PopupStyle.hairline.panelSize, CGSize(width: 360, height: 96))
         XCTAssertEqual(PopupStyle.capsule.panelSize, CGSize(width: 416, height: 116))
         XCTAssertEqual(PopupStyle.island.panelSize, CGSize(width: 416, height: 112))
@@ -17,12 +18,11 @@ final class ToastStyleTests: XCTestCase {
 
     // Pure Settings values: never AppStore.shared, never save().
     func test_defaultLadderAndResolver() throws {
-        XCTAssertEqual(AlertCase.warning.defaultStyle, .capsule)
-        XCTAssertEqual(AlertCase.critical.defaultStyle, .hairline)
-        XCTAssertEqual(AlertCase.allCases.map(AgentsMonitorKit.Settings().alertStyle(for:)), [.capsule, .hairline])
+        XCTAssertEqual(AlertCase.allCases.map(\.defaultStyle), [.meter, .meter])
+        XCTAssertEqual(AlertCase.allCases.map(AgentsMonitorKit.Settings().alertStyle(for:)), [.meter, .meter])
         let s = try JSONDecoder().decode(AgentsMonitorKit.Settings.self, from: Data(#"{"alertStyles":{"warning":"island","critical":"classic"}}"#.utf8))
         XCTAssertEqual(s.alertStyle(for: .warning), .island)
-        XCTAssertEqual(s.alertStyle(for: .critical), .hairline)  // unknown style → the default
+        XCTAssertEqual(s.alertStyle(for: .critical), .meter)  // unknown style → the default
         var t = AgentsMonitorKit.Settings()
         t.setAlertStyle(.island, for: .critical)
         XCTAssertEqual(t.alertStyles, ["critical": "island"])

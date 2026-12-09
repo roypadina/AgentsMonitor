@@ -12,8 +12,10 @@ private func sample(_ level: AlertLevel, worst: Bool = false) -> AgentsMonitorKi
                                       body: "$1,204.10 spent this week · over $1,000.00 · extra usage $212.40 of $800.00", level: level)
     }
     return level == .critical
-        ? AgentsMonitorKit.Alert(accountId: sampleId, accountName: "Personal", key: "weekly_all", title: "Personal — Week", body: "95% used", level: .critical)
-        : AgentsMonitorKit.Alert(accountId: sampleId, accountName: "Work", key: "session", title: "Work — Session", body: "80% used", level: .warning)
+        ? AgentsMonitorKit.Alert(accountId: sampleId, accountName: "Personal", key: "weekly_all", title: "Personal — Week", body: "97% used", level: .critical,
+                                 gauge: AlertGauge(percent: 97, threshold: 95, resetsAt: Date(timeIntervalSinceNow: 213_000)))
+        : AgentsMonitorKit.Alert(accountId: sampleId, accountName: "Work", key: "session", title: "Work — Session", body: "85% used", level: .warning,
+                                 gauge: AlertGauge(percent: 85, threshold: 80, resetsAt: Date(timeIntervalSinceNow: 4_350)))
 }
 
 private func level(_ c: AlertCase) -> AlertLevel { c == .critical ? .critical : .warning }
@@ -54,7 +56,7 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
 
     // A stack of several, as they line up top-right.
     let stackAlerts: [(AgentsMonitorKit.Alert, PopupStyle)] = [
-        (sample(.warning), .capsule), (sample(.critical), .hairline),
+        (sample(.warning), .meter), (sample(.critical), .hairline),
         (AgentsMonitorKit.Alert(accountId: sampleId, accountName: "Work", key: "spendBurst", title: "Work — extra usage started",
                                 body: "$4.10 just used · $212.40 of $800.00 this month", level: .warning), .island),
         (AgentsMonitorKit.Alert(accountId: sampleId, accountName: "Codex", key: "session", title: "Codex — Session", body: "96% used", level: .critical), .capsule),
@@ -64,7 +66,7 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
         let view = VStack(spacing: 8) { ForEach(stackAlerts.indices, id: \.self) { ToastContent(alert: stackAlerts[$0].0, style: stackAlerts[$0].1).inStack() } }
             .padding(28)
         render(view, size: CGSize(width: 416, height: 0), name: "stack-\(mode)", dark: dark, backdrop: false)
-        stack.append(figure("stack-\(mode)", dark: dark, width: 416, caption: "stack-\(mode): Capsule, Hairline, Island, Capsule"))
+        stack.append(figure("stack-\(mode)", dark: dark, width: 416, caption: "stack-\(mode): Meter, Hairline, Island, Capsule"))
     }
     section("Stack", stack)
 
@@ -97,7 +99,7 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
         .row{display:flex;flex-wrap:wrap;gap:16px}figure{margin:0;padding:16px;border-radius:10px}
         .light{background:#dfe4ec}.dark{background:#1c1f26;color:#ccc}figcaption{margin-top:6px;font:11px ui-monospace,monospace}</style>
         <h1>Agents Monitor — alert styles</h1>
-        <p>Default: warning → Capsule, critical → Hairline. c = collapsed, x = open (hover). Toasts are drawn on a transparent
+        <p>Default: Meter for warning and critical; an alert without numbers (worst = OpenRouter) shows its text. c = collapsed, x = open (hover). Toasts are drawn on a transparent
         panel; the transparent inset around Capsule and Island lets clicks through.</p>
         \(html)
         """

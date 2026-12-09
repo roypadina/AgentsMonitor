@@ -5,13 +5,14 @@ import SwiftUI
 
 /// A pop-up's shape. A new shape = one case here, its geometry below, one view and one line in `PopupView.body`.
 enum PopupStyle: String, CaseIterable, Sendable {
-    case hairline, capsule, island
+    case meter, hairline, capsule, island
 
     /// Open size. Compact shapes (Capsule, Island) keep a fixed, always-open panel frame plus a transparent
     /// inset for their own shadow and open inside it: the window server passes clicks through fully
     /// transparent pixels only, so nothing may paint in the open-only area while collapsed.
     var expanded: CGSize {
         switch self {
+        case .meter: CGSize(width: 360, height: 132)
         case .hairline: CGSize(width: 360, height: 96)
         case .capsule: CGSize(width: 360, height: 88)
         case .island: CGSize(width: 360, height: 84)
@@ -21,7 +22,7 @@ enum PopupStyle: String, CaseIterable, Sendable {
     /// Resting size; nil = always open.
     var collapsed: CGSize? {
         switch self {
-        case .hairline: nil
+        case .meter, .hairline: nil
         case .capsule: CGSize(width: 360, height: 40)
         case .island: CGSize(width: 360, height: 36)
         }
@@ -49,9 +50,23 @@ struct PopupContent {
     var symbol: String               // SF Symbol beside the word
     var level: PopupLevel
     var badge: String? = nil         // short trailing text, e.g. a countdown
+    var gauge: PopupGauge? = nil     // drawn by shapes with a bar (Meter); the others show `meta`
     var actions: [PopupAction] = []
 
-    var accessibilityLabel: String { [word + ": " + title, meta, badge].compactMap { $0 }.joined(separator: ", ") }
+    var accessibilityLabel: String {
+        [word + ": " + title, meta, badge, gauge?.note].compactMap { $0 }.joined(separator: ", ")
+    }
+}
+
+/// A value against a limit, for a bar.
+struct PopupGauge {
+    var fraction: Double             // filled part, 0...1
+    var value: String                // "85"
+    var unit: String                 // "%"
+    var tick: Double? = nil          // a mark on the bar, 0...1, e.g. the warning threshold
+    var tickLabel: String? = nil
+    var end: String                  // the label at the full end, e.g. "limit"
+    var note: String? = nil          // a line under the bar, e.g. the reset time
 }
 
 /// One pop-up in one shape. Click calls `onClick`; pointing at it reports hover and opens a compact shape.
@@ -82,6 +97,7 @@ struct PopupView: View {
 
     var body: some View {
         switch style {
+        case .meter: meter
         case .hairline: hairline
         case .capsule: capsule
         case .island: island
@@ -105,6 +121,72 @@ struct PopupView: View {
                 .padding(.top, -8)
             }
             .frame(width: size.width, height: size.height, alignment: .top)
+    }
+
+    // MARK: Meter
+
+    private var meter: some View {
+        let shape = RoundedRectangle(cornerRadius: theme.cardRadius, style: .continuous)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 5) {
+                Image(systemName: content.symbol).font(theme.smallSymbolFont)
+                Text(content.word).font(theme.smallWordFont)
+                Spacer(minLength: 0)
+                badge(theme.secondaryInk)
+            }
+            .foregroundStyle(theme.signal(content.level))
+            if let gauge = content.gauge {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(content.title).font(theme.titleFont).lineLimit(1)
+                    Spacer(minLength: 0)
+                    Text(gauge.value).font(theme.numeralFont)
+                        + Text(gauge.unit).font(theme.smallWordFont).foregroundStyle(theme.secondaryInk)
+                }
+                .foregroundStyle(theme.ink)
+                .padding(.top, 4)
+                bar(gauge, width: size.width - 30).padding(.top, 6)
+                if let note = gauge.note {
+                    Label(note, systemImage: "clock").labelStyle(.titleAndIcon)
+                        .font(theme.bodyFont).foregroundStyle(theme.secondaryInk).lineLimit(1).padding(.top, 8)
+                }
+            } else {  // no numbers: a card like Hairline's
+                Text(content.title).font(theme.cardTitleFont).foregroundStyle(theme.ink).lineLimit(1).padding(.top, 5)
+                Text(content.meta).font(theme.bodyFont).foregroundStyle(theme.secondaryInk).lineLimit(2).padding(.top, 2)
+            }
+            actionRow(theme.ink)
+        }
+        .padding(.horizontal, 15).padding(.vertical, 12)
+        .frame(width: size.width, height: size.height, alignment: .leading)
+        .background(surface(shape))
+        .clipShape(shape)
+        .modifier(card(shape))
+    }
+
+    /// Track, signal fill, the tick, and a scale of 0 · tick label · end under it.
+    private func bar(_ gauge: PopupGauge, width: CGFloat) -> some View {
+        let track = Capsule()
+        return VStack(alignment: .leading, spacing: 5) {
+            ZStack(alignment: .leading) {
+                track.fill(theme.trackFill)
+                track.fill(theme.signal(content.level)).frame(width: width * min(max(gauge.fraction, 0), 1))
+                if let tick = gauge.tick {
+                    RoundedRectangle(cornerRadius: 1).fill(theme.secondaryInk).frame(width: 2, height: 14).offset(x: width * tick - 1)
+                }
+            }
+            .frame(width: width, height: 8)
+            .overlay { if opaque { track.strokeBorder(theme.contrastStroke, lineWidth: 1) } }
+            ZStack(alignment: .leading) {
+                Text(verbatim: "0")
+                if let tick = gauge.tick, let label = gauge.tickLabel {
+                    Text(label).fixedSize().frame(width: 0).offset(x: width * tick)  // centred under the tick
+                }
+                if (gauge.tick ?? 0) < 0.85 {  // a tick near the end would collide with its label
+                    Text(gauge.end).frame(width: width, alignment: .trailing)
+                }
+            }
+            .font(theme.captionFont).foregroundStyle(theme.secondaryInk)
+            .frame(width: width, alignment: .leading)
+        }
     }
 
     // MARK: Hairline

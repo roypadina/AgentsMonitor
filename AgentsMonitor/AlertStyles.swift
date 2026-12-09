@@ -9,8 +9,8 @@ extension AlertLevel {
 }
 
 extension AlertCase {
-    /// The escalating default for everyone who hasn't chosen: a small Capsule, then a full Hairline card.
-    var defaultStyle: PopupStyle { self == .critical ? .hairline : .capsule }
+    /// The default for everyone who hasn't chosen: a Meter, which shows the numbers behind the alert.
+    var defaultStyle: PopupStyle { .meter }
 }
 
 /// Settings › Alert Style. The Kit stores raw strings; an unknown style (e.g. "classic") falls back to the default.
@@ -26,7 +26,21 @@ extension AgentsMonitorKit.Settings {
 
 extension AgentsMonitorKit.Alert {
     var popup: PopupContent {
-        PopupContent(title: title, meta: body, word: level.word, symbol: level.symbol, level: level.popupLevel)
+        var content = PopupContent(title: title, meta: body, word: level.word, symbol: level.symbol, level: level.popupLevel)
+        if let gauge {
+            content.gauge = PopupGauge(fraction: Double(gauge.percent) / 100, value: "\(gauge.percent)", unit: "%",
+                                       tick: Double(gauge.threshold) / 100, tickLabel: "\(gauge.threshold)%", end: "limit",
+                                       note: gauge.resetsAt.map(Self.resetNote))
+        }
+        return content
+    }
+
+    /// "Resets 14:30 · in 1h 12m", or "Resets Mon 09:00 · in 2d 11h" past a day.
+    static func resetNote(_ date: Date) -> String {
+        let seconds = Int(date.timeIntervalSinceNow)
+        return seconds < 86_400
+            ? "Resets \(date.formatted(date: .omitted, time: .shortened)) · in \(shortCountdown(to: date))"
+            : "Resets \(date.formatted(.dateTime.weekday(.abbreviated).hour().minute())) · in \(seconds / 86_400)d \(seconds % 86_400 / 3600)h"
     }
 }
 

@@ -24,16 +24,32 @@ public struct Alert: Equatable, Sendable {
     public let title: String
     public let body: String
     public let level: AlertLevel
+    public let gauge: AlertGauge? // limit alerts only: the numbers behind `body`, for the Meter toast
 
     // Explicit public init: a `public struct` only gets an `internal` synthesized memberwise
     // init by default, which blocks the app target from constructing a synthetic test alert.
-    public init(accountId: UUID, accountName: String, key: String, title: String, body: String, level: AlertLevel) {
+    public init(accountId: UUID, accountName: String, key: String, title: String, body: String, level: AlertLevel,
+                gauge: AlertGauge? = nil) {
         self.accountId = accountId
         self.accountName = accountName
         self.key = key
         self.title = title
         self.body = body
         self.level = level
+        self.gauge = gauge
+    }
+}
+
+/// A limit alert's numbers: how much is used, the threshold it fired at and when the window resets.
+public struct AlertGauge: Equatable, Sendable {
+    public let percent: Int
+    public let threshold: Int
+    public let resetsAt: Date?
+
+    public init(percent: Int, threshold: Int, resetsAt: Date?) {
+        self.percent = percent
+        self.threshold = threshold
+        self.resetsAt = resetsAt
     }
 }
 
@@ -134,7 +150,10 @@ public struct AlertEngine {
         return Alert(accountId: account.id, accountName: account.name, key: limit.id,
                       title: "\(account.name) — \(limit.label)",
                       body: "\(limit.percent)% used",
-                      level: newLevel)
+                      level: newLevel,
+                      gauge: AlertGauge(percent: limit.percent,
+                                        threshold: newLevel == .critical ? thresholds.critical : thresholds.warning,
+                                        resetsAt: limit.resetsAt))
     }
 
     /// Fires the moment paid extra usage starts moving — the point where a session stops being

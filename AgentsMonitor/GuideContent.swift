@@ -35,14 +35,14 @@ enum GuideApp {
                   text: "Click the chart button in an open card to turn it over to graphs of each limit. Click the 24h chip to switch to 7 days or 30 days.",
                   picture: "An account card turned over to its usage graphs.", art: .graphs),
         GuidePage(tour: "alerts", introduced: "1.16.0", updated: "NEXT",
-                  changed: "Toasts have new looks: a Capsule for warnings, a Hairline card for critical alerts.",
+                  changed: "Toasts are now a Meter: the % used on a bar, the limit and when it resets.",
                   title: "Warned before a limit runs out",
                   text: "At 80% and again at 95%, you get a notification and a toast with sound, or an ntfy push to your phone. Change both in Settings › Alerts, and pick Mac alerts or ntfy alerts per account.",
                   picture: "Two alert toasts, one critical and one warning.", art: .alerts),
         GuidePage(tour: "alert-style", introduced: "NEXT",
                   title: "Choose how alerts look",
-                  text: "A warning shows as a small Capsule and a critical alert as a full Hairline card. Settings › Alert Style changes each, with Preview and Restore Defaults. Point at a toast to keep it on screen, and click it to close it.",
-                  picture: "The default ladder, a warning Capsule and a critical Hairline, next to Settings › Alert Style.", art: .ladderSettings),
+                  text: "Each alert is a Meter: the % used on a bar, the limit and when it resets. Settings › Alert Style picks the style of warnings and of critical alerts, with Preview and Restore Defaults. Point at a toast to keep it; click it to close it.",
+                  picture: "A warning Meter and a critical Meter, next to Settings › Alert Style.", art: .ladderSettings),
         GuidePage(tour: "accounts", introduced: "1.16.0",
                   title: "Your accounts are found for you",
                   text: "Claude Code and Codex logins on this Mac are added by themselves. In Settings › Accounts, click + to add another, rename one, or choose where it shows with Show in.",
@@ -65,12 +65,12 @@ enum GuideApp {
                   picture: "The first page of the Agents Monitor Guide.", art: .menuBar, guide: "menu-bar"),
         GuidePage(news: "alert-styles", introduced: "NEXT",
                   title: "New alert styles",
-                  text: "Toasts now come in three styles. Capsule is a one-line pill, Island a dark tab under the menu bar and Hairline a flat card. Capsule and Island open when you point at them.",
-                  picture: "The same alert as a Capsule, an Island and a Hairline, side by side.", art: .styles, guide: "alert-style"),
+                  text: "A toast is now a Meter: the % used on a bar with the alert mark, the limit and when it resets. Three more styles are in Settings: Hairline is a flat card, Capsule a one-line pill and Island a dark tab under the menu bar.",
+                  picture: "A warning Meter, with a Hairline, a Capsule and an Island beside it.", art: .styles, guide: "alert-style"),
         GuidePage(news: "alert-style-per-case", introduced: "NEXT",
                   title: "A style for each case",
-                  text: "By default a warning is a Capsule and a critical alert is a Hairline card. Settings › Alert Style changes each one, Preview shows it, and Restore Defaults brings these back.",
-                  picture: "The default ladder of two alerts next to Settings › Alert Style, with a style and a Preview button for each case.",
+                  text: "By default every alert is a Meter. Settings › Alert Style picks a style for warnings and one for critical alerts, Preview shows it, and Restore Defaults brings the Meter back.",
+                  picture: "A warning Meter and a critical Meter next to Settings › Alert Style, with a style and a Preview button for each case.",
                   art: .ladderSettings, guide: "alert-style")
     ]
 }
@@ -185,20 +185,22 @@ struct GuidePicture: View {
 
     private var alerts: some View {
         VStack(spacing: 8) {
-            ToastContent(alert: AgentsMonitorKit.Alert(accountId: Sample.claude2.id, accountName: "Claude 2", key: "weekly_all", title: "Claude 2 — Week",
-                                      body: "95% used", level: .critical)).inStack()
-            ToastContent(alert: AgentsMonitorKit.Alert(accountId: Sample.codex.id, accountName: "Codex", key: "session", title: "Codex — Session",
-                                      body: "80% used", level: .warning)).inStack()
+            Self.toast(.critical, open: true, scale: 0.78)
+            Self.toast(.warning, open: true, scale: 0.78)
         }
+    }
+
+    private static func gauge(_ percent: Int, _ threshold: Int, in seconds: TimeInterval) -> AlertGauge {
+        AlertGauge(percent: percent, threshold: threshold, resetsAt: Date(timeIntervalSinceNow: seconds))
     }
 
     /// A real toast, open or as it first appears, scaled down and inert. nil style = the case's default.
     private static func toast(_ level: AlertLevel, style: PopupStyle? = nil, open: Bool, scale: CGFloat) -> some View {
         let alert = level == .critical
             ? AgentsMonitorKit.Alert(accountId: Sample.claude2.id, accountName: "Claude 2", key: "weekly_all", title: "Claude 2 — Week",
-                                     body: "95% used", level: .critical)
+                                     body: "96% used", level: .critical, gauge: gauge(96, 95, in: 213_000))
             : AgentsMonitorKit.Alert(accountId: Sample.claude.id, accountName: "Claude", key: "session", title: "Claude — Session",
-                                     body: "82% used", level: .warning)
+                                     body: "82% used", level: .warning, gauge: gauge(82, 80, in: 4_350))
         let view = ToastContent(alert: alert, style: style, forceExpanded: open)
         let size = open ? view.resolved.expanded : (view.resolved.collapsed ?? view.resolved.expanded)
         return view.inStack()
@@ -207,19 +209,20 @@ struct GuidePicture: View {
             .frame(width: size.width * scale, height: size.height * scale, alignment: .topLeading)
     }
 
-    /// What's New hero: one alert in each style, open, with its name and one short line.
+    /// What's New hero: the default Meter, with the other styles beside it (open, the same alert).
     private var styles: some View {
-        HStack(alignment: .top, spacing: 12) {
-            ForEach([(PopupStyle.capsule, "A one-line pill that opens up"),
-                     (.island, "A dark tab under the menu bar"),
-                     (.hairline, "A flat card, always open")], id: \.0) { style, line in
-                VStack(spacing: 6) {
-                    Self.toast(.warning, style: style, open: true, scale: 0.44)
-                        .frame(height: 44, alignment: .top)  // same row height for every style, so the names line up
-                    Text(style.name).font(.callout.weight(.semibold))
-                    Text(line).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        HStack(alignment: .center, spacing: 20) {
+            VStack(spacing: 6) {
+                Self.toast(.warning, style: .meter, open: true, scale: 0.7)
+                Text("Meter · the default").font(.callout.weight(.semibold))
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach([PopupStyle.hairline, .capsule, .island], id: \.self) { style in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Self.toast(.warning, style: style, open: true, scale: 0.42)
+                        Text(style.name).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    }
                 }
-                .frame(width: 160)
             }
         }
     }

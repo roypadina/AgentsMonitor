@@ -293,6 +293,9 @@ final class AlertEngineTests: XCTestCase {
 
         XCTAssertEqual(alerts.count, 1)
         XCTAssertEqual(alerts.first?.level, .critical)
+        // The Meter's numbers: what is used and the tick at the level's threshold.
+        XCTAssertEqual(alerts.first?.gauge?.percent, 10)
+        XCTAssertEqual(alerts.first?.gauge?.threshold, 95)
     }
 
     func testSpendWithNilLimitNeverAlerts() {

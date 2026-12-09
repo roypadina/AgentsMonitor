@@ -29,6 +29,7 @@ struct PopupTheme: Identifiable {
     let darkInk: Color           // on darkSurface
     let darkSecondaryInk: Color
     let stroke: Color            // neutral edge, never a signal hue
+    let trackFill: Color         // empty part of a bar
     let strokeWidth: CGFloat
     let contrastStroke: Color    // edge under Increase Contrast
     let darkContrastStroke: Color
@@ -43,6 +44,8 @@ struct PopupTheme: Identifiable {
     let titleFont: Font          // compact rows
     let cardTitleFont: Font      // full cards
     let bodyFont: Font
+    let captionFont: Font        // scale labels
+    let numeralFont: Font        // the big value on a Meter
     let wordFont: Font
     let capsWordFont: Font
     let smallWordFont: Font
@@ -93,6 +96,7 @@ struct PopupTheme: Identifiable {
         darkInk: .white,
         darkSecondaryInk: .white.opacity(0.72),
         stroke: .primary.opacity(0.12),
+        trackFill: .primary.opacity(0.12),
         strokeWidth: 1,
         contrastStroke: .primary,
         darkContrastStroke: .white,
@@ -109,6 +113,8 @@ struct PopupTheme: Identifiable {
         titleFont: .system(size: 13, weight: .semibold),
         cardTitleFont: .system(size: 14, weight: .medium),
         bodyFont: .system(size: 12),
+        captionFont: .system(size: 11),
+        numeralFont: .system(size: 26, weight: .semibold),
         wordFont: .system(size: 13, weight: .semibold),
         capsWordFont: .system(size: 11, weight: .semibold, design: .rounded),
         smallWordFont: .system(size: 12, weight: .medium),

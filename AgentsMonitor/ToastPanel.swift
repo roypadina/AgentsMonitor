@@ -65,7 +65,7 @@ enum ToastPanel {
         if sound ?? settings.soundEnabled {
             NSSound(named: alert.level == .critical ? "Basso" : "Glass")?.play()
         }
-        AccessibilityNotification.Announcement("\(alert.level.word) alert: \(alert.title), \(alert.body)").post()
+        AccessibilityNotification.Announcement("Alert. \(alert.popup.accessibilityLabel)").post()
         schedule(entry, after: alert.level == .critical ? 8 : 4)
     }
 
@@ -77,7 +77,9 @@ enum ToastPanel {
         let sample = AgentsMonitorKit.Alert(accountId: UUID(), accountName: "Claude", key: "preview",
                                             title: critical ? "Claude — Week" : "Claude — Session",
                                             body: critical ? "95% used" : "80% used",
-                                            level: critical ? .critical : .warning)
+                                            level: critical ? .critical : .warning,
+                                            gauge: AlertGauge(percent: critical ? 95 : 80, threshold: critical ? 95 : 80,
+                                                              resetsAt: Date(timeIntervalSinceNow: critical ? 213_000 : 4_350)))
         show(sample, style: style, sound: sound, key: "preview")
     }
 
