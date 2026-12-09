@@ -4,107 +4,149 @@ import AgentsMonitorKit
 
 /// Floating, non-activating toast that slides in from the top-right and auto-dismisses.
 /// Multiple toasts stack vertically; dismissing one closes the gap for the ones below it.
+/// Its style (Hairline, Capsule, Island) is resolved once, at show time, from Settings › Alert Style.
 @MainActor
 enum ToastPanel {
-    private static var active: [NSPanel] = []
-    private static let width: CGFloat = 320
-    private static let height: CGFloat = 64
+    private final class Entry {
+        let panel: NSPanel
+        let style: AlertStyle
+        let key: String?
+        var generation = 0  // bumped by every hover and dismiss timer; a timer only fires if still current
+
+        init(panel: NSPanel, style: AlertStyle, key: String?) {
+            self.panel = panel
+            self.style = style
+            self.key = key
+        }
+    }
+
+    private static var active: [Entry] = []
     private static let gap: CGFloat = 8
     private static let margin: CGFloat = 12
 
-    static func show(_ alert: AgentsMonitorKit.Alert) {
+    static func show(_ alert: AgentsMonitorKit.Alert, style: AlertStyle? = nil, sound: Bool? = nil, key: String? = nil) {
         guard let screen = NSScreen.main else { return }
+        let settings = AppStore.shared.settings
+        let style = style ?? settings.alertStyle(for: AlertCase(alert.level))
         let panel = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: width, height: height),
+            contentRect: NSRect(origin: .zero, size: style.panelSize),
             styleMask: [.nonactivatingPanel, .borderless],
             backing: .buffered,
             defer: false
         )
         panel.isFloatingPanel = true
         panel.level = .floating
-        panel.hasShadow = true
+        panel.hasShadow = style.inset == 0  // compact styles draw their own shadow inside the transparent inset
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.hidesOnDeactivate = false
+        panel.isReleasedWhenClosed = false
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary]
-        panel.contentView = NSHostingView(rootView: ToastContent(alert: alert))
+        let entry = Entry(panel: panel, style: style, key: key)
+        panel.contentView = NSHostingView(rootView: ToastContent(
+            alert: alert, style: style,
+            onHover: { hover(entry, inside: $0) },
+            onClick: { dismiss(entry) }
+        ).inPanel())
 
-        let endFrame = frame(forIndex: active.count, screen: screen)
-        let startFrame = endFrame.offsetBy(dx: width + margin, dy: 0)
-        panel.setFrame(startFrame, display: false)
+        active.append(entry)
+        let endFrame = frames(screen: screen)[active.count - 1]
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        panel.setFrame(reduceMotion ? endFrame : endFrame.offsetBy(dx: style.expanded.width + margin, dy: 0), display: false)
         panel.alphaValue = 0
         panel.orderFrontRegardless()
-        active.append(panel)
 
         NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = 0.25
+            ctx.duration = reduceMotion ? 0.12 : 0.25
             panel.animator().setFrame(endFrame, display: true)
             panel.animator().alphaValue = 1
         }
 
-        if AppStore.shared.settings.soundEnabled {
+        if sound ?? settings.soundEnabled {
             NSSound(named: alert.level == .critical ? "Basso" : "Glass")?.play()
         }
+        AccessibilityNotification.Announcement("\(alert.level.word) alert: \(alert.title), \(alert.body)").post()
+        schedule(entry, after: alert.level == .critical ? 8 : 4)
+    }
 
+    /// Settings › Alert Style: a made-up alert in the chosen style. Never goes through Notifier, so no
+    /// desktop notification and no ntfy push; replaces the previous preview.
+    static func showPreview(_ alertCase: AlertCase, style: AlertStyle, sound: Bool) {
+        for entry in active where entry.key == "preview" { dismiss(entry) }
+        let critical = alertCase == .critical
+        let sample = AgentsMonitorKit.Alert(accountId: UUID(), accountName: "Claude", key: "preview",
+                                            title: critical ? "Claude — Week" : "Claude — Session",
+                                            body: critical ? "95% used" : "80% used",
+                                            level: critical ? .critical : .warning)
+        show(sample, style: style, sound: sound, key: "preview")
+    }
+
+    private static func schedule(_ entry: Entry, after seconds: Double) {
+        entry.generation += 1
+        let mine = entry.generation
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 4_000_000_000)
-            dismiss(panel)
+            try? await Task.sleep(for: .seconds(seconds))
+            if entry.generation == mine { dismiss(entry) }
         }
     }
 
-    private static func dismiss(_ panel: NSPanel) {
-        guard let idx = active.firstIndex(of: panel) else { return }
+    /// Pointing at a toast keeps it up (and in front: an opened Capsule overlaps the toast below);
+    /// it goes 2 s after the pointer leaves.
+    private static func hover(_ entry: Entry, inside: Bool) {
+        if inside {
+            entry.generation += 1
+            entry.panel.orderFrontRegardless()
+        } else {
+            schedule(entry, after: 2)
+        }
+    }
+
+    private static func dismiss(_ entry: Entry) {
+        guard let idx = active.firstIndex(where: { $0 === entry }) else { return }
         active.remove(at: idx)
+        entry.generation += 1
+        let panel = entry.panel
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = 0.25
             panel.animator().alphaValue = 0
         }, completionHandler: {
-            panel.orderOut(nil)
+            panel.contentView = nil  // breaks the entry ↔ view callback cycle
+            panel.close()
         })
         reflow()
     }
 
     private static func reflow() {
         guard let screen = NSScreen.main else { return }
-        for (i, panel) in active.enumerated() {
-            let target = frame(forIndex: i, screen: screen)
+        for (entry, target) in zip(active, frames(screen: screen)) {
             NSAnimationContext.runAnimationGroup { ctx in
                 ctx.duration = 0.2
-                panel.animator().setFrame(target, display: true)
+                entry.panel.animator().setFrame(target, display: true)
             }
         }
     }
 
-    private static func frame(forIndex index: Int, screen: NSScreen) -> NSRect {
-        let x = screen.visibleFrame.maxX - width - margin
-        let y = screen.visibleFrame.maxY - margin - CGFloat(index + 1) * (height + gap) + gap
-        return NSRect(x: x, y: y, width: width, height: height)
-    }
-}
-
-struct ToastContent: View {
-    let alert: AgentsMonitorKit.Alert
-
-    private var accent: Color {
-        switch alert.level {
-        case .critical: return .red
-        case .warning: return .orange
-        case .none: return .secondary
+    /// Top-right, top-down; each toast reserves its collapsed height. An Island hugs the menu bar (and notch)
+    /// only when it is first.
+    private static func frames(screen: NSScreen) -> [NSRect] {
+        guard let first = active.first else { return [] }
+        let top = first.style == .island
+            ? min(screen.visibleFrame.maxY, screen.frame.maxY - screen.safeAreaInsets.top)
+            : screen.visibleFrame.maxY - margin
+        let heights = active.map { ($0.style.collapsed ?? $0.style.expanded).height }
+        return zip(active, offsets(heights, gap: gap)).map { entry, offset in
+            let size = entry.style.panelSize
+            return NSRect(x: screen.visibleFrame.maxX - margin - entry.style.expanded.width - entry.style.inset,
+                          y: top - offset - size.height, width: size.width, height: size.height)
         }
     }
 
-    var body: some View {
-        HStack(spacing: 10) {
-            Rectangle().fill(accent).frame(width: 4)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(alert.title).font(.subheadline.bold())
-                Text(alert.body).font(.caption).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 0)
+    /// Distance from the stack top for each toast: a running sum of the heights above it plus gaps.
+    static func offsets(_ heights: [CGFloat], gap: CGFloat) -> [CGFloat] {
+        var next: CGFloat = 0
+        return heights.map { height in
+            defer { next += height + gap }
+            return next
         }
-        .padding(10)
-        .frame(width: 320, height: 64, alignment: .leading)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.separator))
     }
 }

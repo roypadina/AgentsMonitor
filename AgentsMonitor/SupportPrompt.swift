@@ -182,32 +182,6 @@ struct PopoverWindowReader: NSViewRepresentable {
     }
 }
 
-/// One dynamic colour from a light/dark pair (plus optional Increase Contrast variants), so every Color
-/// below flips with the appearance automatically.
-private func dyn(light: NSColor, dark: NSColor, hcLight: NSColor? = nil, hcDark: NSColor? = nil) -> Color {
-    Color(nsColor: NSColor(name: nil) {
-        switch $0.bestMatch(from: [.aqua, .darkAqua, .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua]) {
-        case .darkAqua: dark
-        case .accessibilityHighContrastAqua: hcLight ?? light
-        case .accessibilityHighContrastDarkAqua: hcDark ?? dark
-        default: light
-        }
-    })
-}
-
-/// The card's colours (MeetAlert's Theme values; Agents Monitor has no theme file).
-private enum Theme {
-    /// Card base tint over .regularMaterial. Navy-ink, not neutral black.
-    static let ink = dyn(light: NSColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 0.45),
-                         dark: NSColor(red: 0.05, green: 0.07, blue: 0.13, alpha: 0.55))
-    static let kofi = dyn(light: NSColor(red: 0.78, green: 0.19, blue: 0.18, alpha: 1),   // #C8302D
-                          dark: NSColor(red: 1.00, green: 0.37, blue: 0.36, alpha: 1),    // #FF5E5B
-                          hcLight: NSColor(red: 0.64, green: 0.14, blue: 0.13, alpha: 1), // #A32320
-                          hcDark: NSColor(red: 1.00, green: 0.53, blue: 0.51, alpha: 1))  // #FF8783
-    /// Ink text on the bright dark-mode fill, white on the deep light-mode fill.
-    static let onSignal = dyn(light: .white, dark: NSColor(red: 0.05, green: 0.07, blue: 0.13, alpha: 1))
-}
-
 /// The floating receipt card, top-right under the menu bar. Borderless, so it can never become key:
 /// no keystroke can reach its buttons (a stray Return must not tip or opt out). Keyboard and
 /// VoiceOver users get the same three actions in the status menu instead.

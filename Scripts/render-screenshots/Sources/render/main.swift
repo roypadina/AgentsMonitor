@@ -4,10 +4,13 @@ import AgentsMonitorKit
 
 // Sources/render/*.swift (except this file) are symlinks to the app's views.
 // `render guide`: only the Guide and What's New pages, light and dark, into $RENDER_GUIDE (default $TMPDIR/guide-renders/AgentsMonitor).
+// `render styles`: every toast style × case, the stack, Settings › Alert Style and the alert-style Guide pages,
+// into build/popup-styles (gitignored) with an index.html. Run from the repo root.
 let guideOnly = CommandLine.arguments.dropFirst().first == "guide"
+let stylesOnly = CommandLine.arguments.dropFirst().first == "styles"
 let outDir = URL(fileURLWithPath: guideOnly
     ? ProcessInfo.processInfo.environment["RENDER_GUIDE"] ?? NSTemporaryDirectory() + "guide-renders/AgentsMonitor"
-    : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
+    : stylesOnly ? "build/popup-styles" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
 try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
 _ = NSApplication.shared
 
@@ -17,10 +20,12 @@ final class ActiveWindow: NSWindow {
     override var isMainWindow: Bool { true }
 }
 
-@MainActor func render<V: View>(_ view: V, size: CGSize, name: String, dark: Bool = true) {
+/// `backdrop: false` keeps the transparent pixels around a toast (click-through check, real panel look).
+@discardableResult
+@MainActor func render<V: View>(_ view: V, size: CGSize, name: String, dark: Bool = true, backdrop: Bool = true) -> NSBitmapImageRep {
     let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
     let host = NSHostingView(rootView:
-        ZStack { Color(nsColor: .windowBackgroundColor); view }
+        ZStack { if backdrop { Color(nsColor: .windowBackgroundColor) }; view }
             .environment(\.colorScheme, dark ? .dark : .light)
             .environment(\.controlActiveState, .key))
     let window = ActiveWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered, defer: false)
@@ -43,22 +48,28 @@ final class ActiveWindow: NSWindow {
     host.cacheDisplay(in: host.bounds, to: rep)
     try! rep.representation(using: .png, properties: [:])!.write(to: outDir.appendingPathComponent("\(name).png"))
     print("wrote \(name).png")
+    return rep
+}
+
+@MainActor func guidePages(_ list: [GuidePage], _ prefix: String, labels: [GuidePageLabel]? = nil) {
+    for (i, page) in list.enumerated() {
+        let model = GuideModel(pages: list, labels: labels, isNews: prefix == "news")
+        model.page = i
+        render(GuideView(model: model, close: {}), size: CGSize(width: 560, height: 520), name: "\(prefix)-\(page.id)", dark: false)
+        render(GuideView(model: model, close: {}), size: CGSize(width: 560, height: 520), name: "\(prefix)-\(page.id)-dark")
+    }
 }
 
 if guideOnly {
     MainActor.assumeIsolated {
-        let size = CGSize(width: 560, height: 520)
-        @MainActor func pages(_ list: [GuidePage], _ prefix: String, labels: [GuidePageLabel]? = nil) {
-            for (i, page) in list.enumerated() {
-                let model = GuideModel(pages: list, labels: labels, isNews: prefix == "news")
-                model.page = i
-                render(GuideView(model: model, close: {}), size: size, name: "\(prefix)-\(page.id)", dark: false)
-                render(GuideView(model: model, close: {}), size: size, name: "\(prefix)-\(page.id)-dark")
-            }
-        }
-        pages(GuideApp.tour, "tour")
-        pages(GuideApp.news, "news", labels: GuideApp.news.map { GuidePageLabel(badge: GuideSchedule.badge($0, seen: "0").text) })
+        guidePages(GuideApp.tour, "tour")
+        guidePages(GuideApp.news, "news", labels: GuideApp.news.map { GuidePageLabel(badge: GuideSchedule.badge($0, seen: "0").text) })
     }
+    exit(0)
+}
+
+if stylesOnly {
+    MainActor.assumeIsolated { renderStyles() }
     exit(0)
 }
 
@@ -223,5 +234,5 @@ MainActor.assumeIsolated {
               body: "Resets in 1h 05m", level: .warning),
     ]
     let stack = VStack(spacing: 8) { ForEach(alerts.indices, id: \.self) { ToastContent(alert: alerts[$0]) } }.padding(16)
-    render(stack, size: CGSize(width: 352, height: 3 * 72 + 16), name: "toasts")
+    render(stack, size: CGSize(width: 392, height: 0), name: "toasts")
 }

@@ -1,0 +1,110 @@
+import AppKit
+import SwiftUI
+import AgentsMonitorKit
+
+// `render styles`: the toast styles for review, with made-up alerts. Offscreen only; nothing is shown,
+// no settings are read or written (this executable has its own defaults domain), no network.
+
+private let sampleId = UUID()
+private func sample(_ level: AlertLevel, worst: Bool = false) -> AgentsMonitorKit.Alert {
+    if worst {
+        return AgentsMonitorKit.Alert(accountId: sampleId, accountName: "OpenRouter", key: "or", title: "OpenRouter — production-backend-eu cap",
+                                      body: "$1,204.10 spent this week · over $1,000.00 · extra usage $212.40 of $800.00", level: level)
+    }
+    return level == .critical
+        ? AgentsMonitorKit.Alert(accountId: sampleId, accountName: "Personal", key: "weekly_all", title: "Personal — Week", body: "95% used", level: .critical)
+        : AgentsMonitorKit.Alert(accountId: sampleId, accountName: "Work", key: "session", title: "Work — Session", body: "80% used", level: .warning)
+}
+
+private func level(_ c: AlertCase) -> AlertLevel { c == .critical ? .critical : .warning }
+private let modes = [(false, "light"), (true, "dark")]
+
+private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String? = nil) -> String {
+    "<figure class=\"\(dark ? "dark" : "light")\"><img src=\"\(name).png\" width=\"\(Int(width))\"><figcaption>\(caption ?? name)</figcaption></figure>"
+}
+
+@MainActor func renderStyles() {
+    var failures: [String] = []
+    var html = ""
+    func section(_ title: String, _ figures: [String]) { html += "<h3>\(title)</h3><div class=\"row\">\(figures.joined())</div>" }
+
+    /// Click-through guard: below a collapsed Capsule/Island nothing may paint (any alpha catches clicks).
+    func checkClear(_ rep: NSBitmapImageRep, _ style: AlertStyle, _ name: String) {
+        guard let collapsed = style.collapsed else { return }
+        let size = style.panelSize
+        let probes = [CGPoint(x: size.width / 2, y: collapsed.height + 40),   // the expanded-only area
+                      style == .island ? CGPoint(x: style.inset + 10, y: collapsed.height + 50)
+                                       : CGPoint(x: size.width / 2, y: collapsed.height + 60)]  // MeetAlert's probe
+        for p in probes where (rep.colorAt(x: Int(p.x * 2), y: Int(p.y * 2))?.alphaComponent ?? 1) != 0 {
+            failures.append("\(name) paints at \(Int(p.x)),\(Int(p.y))")
+        }
+    }
+
+    // Default ladder: what everyone gets until they choose (no style passed → the case's default).
+    var ladder: [String] = []
+    for c in AlertCase.allCases {
+        for (dark, mode) in modes {
+            let view = ToastContent(alert: sample(level(c)))
+            let name = "ladder-\(c.rawValue)-\(mode)"
+            render(view.inPanel(), size: c.defaultStyle.panelSize, name: name, dark: dark, backdrop: false)
+            ladder.append(figure(name, dark: dark, width: c.defaultStyle.panelSize.width, caption: "\(name) (\(c.defaultStyle.rawValue))"))
+        }
+    }
+    section("Default ladder", ladder)
+
+    // A stack of several, as they line up top-right.
+    let stackAlerts: [(AgentsMonitorKit.Alert, AlertStyle)] = [
+        (sample(.warning), .capsule), (sample(.critical), .hairline),
+        (AgentsMonitorKit.Alert(accountId: sampleId, accountName: "Work", key: "spendBurst", title: "Work — extra usage started",
+                                body: "$4.10 just used · $212.40 of $800.00 this month", level: .warning), .island),
+        (AgentsMonitorKit.Alert(accountId: sampleId, accountName: "Codex", key: "session", title: "Codex — Session", body: "96% used", level: .critical), .capsule),
+    ]
+    var stack: [String] = []
+    for (dark, mode) in modes {
+        let view = VStack(spacing: 8) { ForEach(stackAlerts.indices, id: \.self) { ToastContent(alert: stackAlerts[$0].0, style: stackAlerts[$0].1) } }
+            .padding(28)
+        render(view, size: CGSize(width: 416, height: 0), name: "stack-\(mode)", dark: dark, backdrop: false)
+        stack.append(figure("stack-\(mode)", dark: dark, width: 416, caption: "stack-\(mode): Capsule, Hairline, Island, Capsule"))
+    }
+    section("Stack", stack)
+
+    // Every style × case (+ the longest strings), collapsed (c) and open (x) for the compact styles.
+    for style in AlertStyle.allCases {
+        var row: [String] = []
+        let forms = style.collapsed == nil ? ["x"] : ["c", "x"]
+        for (label, alert) in AlertCase.allCases.map({ ($0.rawValue, sample(level($0))) }) + [("worst", sample(.critical, worst: true))] {
+            for form in forms {
+                for (dark, mode) in modes {
+                    let name = "\(style.rawValue)-\(label)-\(form)-\(mode)"
+                    let rep = render(ToastContent(alert: alert, style: style, forceExpanded: form == "x").inPanel(),
+                                     size: style.panelSize, name: name, dark: dark, backdrop: false)
+                    if form == "c" { checkClear(rep, style, name) }
+                    row.append(figure(name, dark: dark, width: style.panelSize.width))
+                }
+            }
+        }
+        section(style.name, row)
+    }
+
+    renderStylesExtras(section)
+
+    let page = """
+        <!doctype html><meta charset="utf-8"><title>Agents Monitor alert styles</title>
+        <style>body{font:13px -apple-system,sans-serif;margin:24px;background:#f4f4f6}h3{margin:28px 0 8px}
+        .row{display:flex;flex-wrap:wrap;gap:16px}figure{margin:0;padding:16px;border-radius:10px}
+        .light{background:#dfe4ec}.dark{background:#1c1f26;color:#ccc}figcaption{margin-top:6px;font:11px ui-monospace,monospace}</style>
+        <h1>Agents Monitor — alert styles</h1>
+        <p>Default: warning → Capsule, critical → Hairline. c = collapsed, x = open (hover). Toasts are drawn on a transparent
+        panel; the transparent inset around Capsule and Island lets clicks through.</p>
+        \(html)
+        """
+    try! page.write(to: outDir.appendingPathComponent("index.html"), atomically: true, encoding: .utf8)
+    print("wrote index.html")
+    if !failures.isEmpty {
+        print("CLICK-THROUGH FAILED:\n" + failures.joined(separator: "\n"))
+        exit(1)
+    }
+}
+
+/// Settings and Guide sections (added with those features).
+@MainActor func renderStylesExtras(_ section: (String, [String]) -> Void) {}
