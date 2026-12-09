@@ -34,10 +34,15 @@ enum GuideApp {
                   title: "See how fast you use it",
                   text: "Click the chart button in an open card to turn it over to graphs of each limit. Click the 24h chip to switch to 7 days or 30 days.",
                   picture: "An account card turned over to its usage graphs.", art: .graphs),
-        GuidePage(tour: "alerts", introduced: "1.16.0",
+        GuidePage(tour: "alerts", introduced: "1.16.0", updated: "NEXT",
+                  changed: "Toasts have new looks: a Capsule for warnings, a Hairline card for critical alerts.",
                   title: "Warned before a limit runs out",
                   text: "At 80% and again at 95%, you get a notification and a toast with sound, or an ntfy push to your phone. Change both in Settings › Alerts, and pick Mac alerts or ntfy alerts per account.",
                   picture: "Two alert toasts, one critical and one warning.", art: .alerts),
+        GuidePage(tour: "alert-style", introduced: "NEXT",
+                  title: "Choose how alerts look",
+                  text: "A warning shows as a small Capsule and a critical alert as a full Hairline card. Settings › Alert Style changes each, with Preview and Restore Defaults. Point at a toast to keep it on screen, and click it to close it.",
+                  picture: "The default ladder, a warning Capsule and a critical Hairline, next to Settings › Alert Style.", art: .ladderSettings),
         GuidePage(tour: "accounts", introduced: "1.16.0",
                   title: "Your accounts are found for you",
                   text: "Claude Code and Codex logins on this Mac are added by themselves. In Settings › Accounts, click + to add another, rename one, or choose where it shows with Show in.",
@@ -57,12 +62,21 @@ enum GuideApp {
         GuidePage(news: "guide", introduced: "1.16.0",
                   title: "New: the Agents Monitor Guide",
                   text: "A short guide walks through the menu bar, the popover, alerts and accounts. Open it any time from the menu-bar icon's right-click menu, Settings › General or About.",
-                  picture: "The first page of the Agents Monitor Guide.", art: .menuBar, guide: "menu-bar")
+                  picture: "The first page of the Agents Monitor Guide.", art: .menuBar, guide: "menu-bar"),
+        GuidePage(news: "alert-styles", introduced: "NEXT",
+                  title: "New alert styles",
+                  text: "Toasts now come in three styles. Capsule is a one-line pill, Island a dark tab under the menu bar and Hairline a flat card. Capsule and Island open when you point at them.",
+                  picture: "The same alert as a Capsule, an Island and a Hairline, side by side.", art: .styles, guide: "alert-style"),
+        GuidePage(news: "alert-style-per-case", introduced: "NEXT",
+                  title: "A style for each case",
+                  text: "By default a warning is a Capsule and a critical alert is a Hairline card. Settings › Alert Style changes each one, Preview shows it, and Restore Defaults brings these back.",
+                  picture: "The default ladder of two alerts next to Settings › Alert Style, with a style and a Preview button for each case.",
+                  art: .ladderSettings, guide: "alert-style")
     ]
 }
 
 /// One picture per page; a What's New page adds its case here and its view in `GuidePicture`.
-enum GuideArt: CaseIterable { case menuBar, rows, graphs, alerts, accounts, apiSpend, menu }
+enum GuideArt: CaseIterable { case menuBar, rows, graphs, alerts, accounts, apiSpend, menu, styles, ladderSettings }
 
 /// One page's picture: the app's own rows, chips, graphs and toasts fed made-up accounts and numbers (the live store's
 /// accounts never show), plus drawn mocks where the real view reads the store. Dates are offsets from now, built on
@@ -80,6 +94,8 @@ struct GuidePicture: View {
         case .accounts: accounts
         case .apiSpend: apiSpend
         case .menu: menu
+        case .styles: styles
+        case .ladderSettings: ladderSettings
         }
     }
 
@@ -173,6 +189,60 @@ struct GuidePicture: View {
                                       body: "95% used", level: .critical))
             ToastContent(alert: AgentsMonitorKit.Alert(accountId: Sample.codex.id, accountName: "Codex", key: "session", title: "Codex — Session",
                                       body: "80% used", level: .warning))
+        }
+    }
+
+    /// A real toast, open or as it first appears, scaled down and inert. nil style = the case's default.
+    private static func toast(_ level: AlertLevel, style: AlertStyle? = nil, open: Bool, scale: CGFloat) -> some View {
+        let alert = level == .critical
+            ? AgentsMonitorKit.Alert(accountId: Sample.claude2.id, accountName: "Claude 2", key: "weekly_all", title: "Claude 2 — Week",
+                                     body: "95% used", level: .critical)
+            : AgentsMonitorKit.Alert(accountId: Sample.claude.id, accountName: "Claude", key: "session", title: "Claude — Session",
+                                     body: "82% used", level: .warning)
+        let view = ToastContent(alert: alert, style: style, forceExpanded: open)
+        let size = open ? view.resolved.expanded : (view.resolved.collapsed ?? view.resolved.expanded)
+        return view
+            .allowsHitTesting(false)
+            .frame(width: size.width, height: size.height)
+            .scaleEffect(scale, anchor: .topLeading)
+            .frame(width: size.width * scale, height: size.height * scale, alignment: .topLeading)
+    }
+
+    /// What's New hero: one alert in each style, open, with its name and one short line.
+    private var styles: some View {
+        HStack(alignment: .top, spacing: 12) {
+            ForEach([(AlertStyle.capsule, "A one-line pill that opens up"),
+                     (.island, "A dark tab under the menu bar"),
+                     (.hairline, "A flat card, always open")], id: \.0) { style, line in
+                VStack(spacing: 6) {
+                    Self.toast(.warning, style: style, open: true, scale: 0.44)
+                        .frame(height: 44, alignment: .top)  // same row height for every style, so the names line up
+                    Text(style.name).font(.callout.weight(.semibold))
+                    Text(line).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                }
+                .frame(width: 160)
+            }
+        }
+    }
+
+    /// The default ladder, as each toast first appears, beside the real Alert Style form with default settings.
+    private var ladderSettings: some View {
+        HStack(alignment: .center, spacing: 16) {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(AlertCase.allCases, id: \.self) { alertCase in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(AlertStyleForm.label(alertCase)) · \(alertCase.defaultStyle.name)")
+                            .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        Self.toast(alertCase == .critical ? .critical : .warning, open: false, scale: 0.55)
+                    }
+                }
+            }
+            AlertStyleForm(settings: .constant(AgentsMonitorKit.Settings()), preview: { _, _, _ in })
+                .scrollContentBackground(.hidden)  // the form's rows on the picture's stage, no window slab
+                .allowsHitTesting(false)
+                .frame(width: 440, height: 260)
+                .scaleEffect(0.62, anchor: .topLeading)
+                .frame(width: 440 * 0.62, height: 260 * 0.62, alignment: .topLeading)
         }
     }
 

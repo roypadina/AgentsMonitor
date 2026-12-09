@@ -123,4 +123,10 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
         figures.append(figure(name, dark: dark, width: 520))
     }
     section("Settings › Alert Style", figures)
+
+    // Guide + What's New (every page is written; the index shows the alert-style ones).
+    guidePages(GuideApp.tour, "tour")
+    guidePages(GuideApp.news, "news", labels: GuideApp.news.map { GuidePageLabel(badge: GuideSchedule.badge($0, seen: "0").text) })
+    let pages = ["news-alert-styles", "news-alert-style-per-case", "tour-alerts", "tour-alert-style"]
+    section("Guide + What's New", pages.flatMap { [figure($0, dark: false, width: 560), figure("\($0)-dark", dark: true, width: 560)] })
 }
