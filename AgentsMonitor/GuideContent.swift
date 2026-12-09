@@ -41,7 +41,7 @@ enum GuideApp {
                   picture: "Two alert toasts, one critical and one warning.", art: .alerts),
         GuidePage(tour: "alert-style", introduced: "NEXT",
                   title: "Choose how alerts look",
-                  text: "Each alert is a Meter: the % used on a bar, the limit and when it resets. Settings › Alert Style picks the style of warnings and of critical alerts, with Preview and Restore Defaults. Point at a toast to keep it; click it to close it.",
+                  text: "A limit alert is a Meter: the % used on a bar, the limit and when it resets. Settings › Alert Style picks the style of warnings and of critical alerts, with Preview and Restore Defaults. Point at a toast to keep it; click it to close it.",
                   picture: "A warning Meter and a critical Meter, next to Settings › Alert Style.", art: .ladderSettings),
         GuidePage(tour: "accounts", introduced: "1.16.0",
                   title: "Your accounts are found for you",
@@ -69,7 +69,7 @@ enum GuideApp {
                   picture: "A warning Meter, with a Hairline, a Capsule and an Island beside it.", art: .styles, guide: "alert-style"),
         GuidePage(news: "alert-style-per-case", introduced: "NEXT",
                   title: "A style for each case",
-                  text: "By default every alert is a Meter. Settings › Alert Style picks a style for warnings and one for critical alerts, Preview shows it, and Restore Defaults brings the Meter back.",
+                  text: "By default a limit alert is a Meter. Settings › Alert Style picks a style for warnings and one for critical alerts, Preview shows it, and Restore Defaults brings the Meter back.",
                   picture: "A warning Meter and a critical Meter next to Settings › Alert Style, with a style and a Preview button for each case.",
                   art: .ladderSettings, guide: "alert-style")
     ]
