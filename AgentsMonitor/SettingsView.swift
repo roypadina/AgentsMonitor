@@ -574,7 +574,7 @@ struct AlertsTab: View {
 /// The whole Alert Style form, without the store: the Guide picture shows it with default settings.
 struct AlertStyleForm: View {
     @Binding var settings: AgentsMonitorKit.Settings
-    var preview: (AlertCase, AlertStyle, Bool) -> Void  // case, style, with sound
+    var preview: (AlertCase, PopupStyle, Bool) -> Void  // case, style, with sound
 
     var body: some View {
         Form {
@@ -583,7 +583,7 @@ struct AlertStyleForm: View {
                     LabeledContent(Self.label(alertCase)) {
                         HStack(spacing: 8) {
                             Picker(Self.label(alertCase), selection: binding(alertCase)) {
-                                ForEach(AlertStyle.allCases, id: \.self) { Text($0.name).tag($0) }
+                                ForEach(PopupStyle.allCases, id: \.self) { Text($0.name).tag($0) }
                             }
                             .labelsHidden()
                             .fixedSize()
@@ -610,7 +610,7 @@ struct AlertStyleForm: View {
     }
 
     /// Choosing a style shows it right away, silently.
-    private func binding(_ alertCase: AlertCase) -> Binding<AlertStyle> {
+    private func binding(_ alertCase: AlertCase) -> Binding<PopupStyle> {
         Binding(get: { settings.alertStyle(for: alertCase) },
                 set: { settings.setAlertStyle($0, for: alertCase); preview(alertCase, $0, false) })
     }

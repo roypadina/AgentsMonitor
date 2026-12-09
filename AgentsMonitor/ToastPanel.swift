@@ -9,11 +9,11 @@ import AgentsMonitorKit
 enum ToastPanel {
     private final class Entry {
         let panel: NSPanel
-        let style: AlertStyle
+        let style: PopupStyle
         let key: String?
         var generation = 0  // bumped by every hover and dismiss timer; a timer only fires if still current
 
-        init(panel: NSPanel, style: AlertStyle, key: String?) {
+        init(panel: NSPanel, style: PopupStyle, key: String?) {
             self.panel = panel
             self.style = style
             self.key = key
@@ -24,7 +24,7 @@ enum ToastPanel {
     private static let gap: CGFloat = 8
     private static let margin: CGFloat = 12
 
-    static func show(_ alert: AgentsMonitorKit.Alert, style: AlertStyle? = nil, sound: Bool? = nil, key: String? = nil) {
+    static func show(_ alert: AgentsMonitorKit.Alert, style: PopupStyle? = nil, sound: Bool? = nil, key: String? = nil) {
         guard let screen = NSScreen.main else { return }
         let settings = AppStore.shared.settings
         let style = style ?? settings.alertStyle(for: AlertCase(alert.level))
@@ -71,7 +71,7 @@ enum ToastPanel {
 
     /// Settings › Alert Style: a made-up alert in the chosen style. Never goes through Notifier, so no
     /// desktop notification and no ntfy push; replaces the previous preview.
-    static func showPreview(_ alertCase: AlertCase, style: AlertStyle, sound: Bool) {
+    static func showPreview(_ alertCase: AlertCase, style: PopupStyle, sound: Bool) {
         for entry in active where entry.key == "preview" { dismiss(entry) }
         let critical = alertCase == .critical
         let sample = AgentsMonitorKit.Alert(accountId: UUID(), accountName: "Claude", key: "preview",

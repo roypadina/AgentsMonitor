@@ -193,7 +193,7 @@ struct GuidePicture: View {
     }
 
     /// A real toast, open or as it first appears, scaled down and inert. nil style = the case's default.
-    private static func toast(_ level: AlertLevel, style: AlertStyle? = nil, open: Bool, scale: CGFloat) -> some View {
+    private static func toast(_ level: AlertLevel, style: PopupStyle? = nil, open: Bool, scale: CGFloat) -> some View {
         let alert = level == .critical
             ? AgentsMonitorKit.Alert(accountId: Sample.claude2.id, accountName: "Claude 2", key: "weekly_all", title: "Claude 2 — Week",
                                      body: "95% used", level: .critical)
@@ -210,7 +210,7 @@ struct GuidePicture: View {
     /// What's New hero: one alert in each style, open, with its name and one short line.
     private var styles: some View {
         HStack(alignment: .top, spacing: 12) {
-            ForEach([(AlertStyle.capsule, "A one-line pill that opens up"),
+            ForEach([(PopupStyle.capsule, "A one-line pill that opens up"),
                      (.island, "A dark tab under the menu bar"),
                      (.hairline, "A flat card, always open")], id: \.0) { style, line in
                 VStack(spacing: 6) {

@@ -29,7 +29,7 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
     func section(_ title: String, _ figures: [String]) { html += "<h3>\(title)</h3><div class=\"row\">\(figures.joined())</div>" }
 
     /// Click-through guard: below a collapsed Capsule/Island nothing may paint (any alpha catches clicks).
-    func checkClear(_ rep: NSBitmapImageRep, _ style: AlertStyle, _ name: String) {
+    func checkClear(_ rep: NSBitmapImageRep, _ style: PopupStyle, _ name: String) {
         guard let collapsed = style.collapsed else { return }
         let size = style.panelSize
         let probes = [CGPoint(x: size.width / 2, y: collapsed.height + 40),   // the expanded-only area
@@ -53,7 +53,7 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
     section("Default ladder", ladder)
 
     // A stack of several, as they line up top-right.
-    let stackAlerts: [(AgentsMonitorKit.Alert, AlertStyle)] = [
+    let stackAlerts: [(AgentsMonitorKit.Alert, PopupStyle)] = [
         (sample(.warning), .capsule), (sample(.critical), .hairline),
         (AgentsMonitorKit.Alert(accountId: sampleId, accountName: "Work", key: "spendBurst", title: "Work — extra usage started",
                                 body: "$4.10 just used · $212.40 of $800.00 this month", level: .warning), .island),
@@ -68,22 +68,25 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
     }
     section("Stack", stack)
 
-    // Every style × case (+ the longest strings), collapsed (c) and open (x) for the compact styles.
-    for style in AlertStyle.allCases {
-        var row: [String] = []
-        let forms = style.collapsed == nil ? ["x"] : ["c", "x"]
-        for (label, alert) in AlertCase.allCases.map({ ($0.rawValue, sample(level($0))) }) + [("worst", sample(.critical, worst: true))] {
-            for form in forms {
-                for (dark, mode) in modes {
-                    let name = "\(style.rawValue)-\(label)-\(form)-\(mode)"
-                    let rep = render(ToastContent(alert: alert, style: style, forceExpanded: form == "x").inPanel(),
-                                     size: style.panelSize, name: name, dark: dark, backdrop: false)
-                    if form == "c" { checkClear(rep, style, name) }
-                    row.append(figure(name, dark: dark, width: style.panelSize.width))
+    // Every theme × style × case (+ the longest strings), collapsed (c) and open (x) for the compact styles.
+    for theme in PopupTheme.all {
+        for style in PopupStyle.allCases {
+            var row: [String] = []
+            let forms = style.collapsed == nil ? ["x"] : ["c", "x"]
+            for (label, alert) in AlertCase.allCases.map({ ($0.rawValue, sample(level($0))) }) + [("worst", sample(.critical, worst: true))] {
+                for form in forms {
+                    for (dark, mode) in modes {
+                        let name = "\(theme.id)-\(style.rawValue)-\(label)-\(form)-\(mode)"
+                        let view = ToastContent(alert: alert, style: style, forceExpanded: form == "x").inPanel()
+                            .environment(\.popupTheme, theme)
+                        let rep = render(view, size: style.panelSize, name: name, dark: dark, backdrop: false)
+                        if form == "c" { checkClear(rep, style, name) }
+                        row.append(figure(name, dark: dark, width: style.panelSize.width))
+                    }
                 }
             }
+            section("\(theme.name) · \(style.name)", row)
         }
-        section(style.name, row)
     }
 
     renderStylesExtras(section)
