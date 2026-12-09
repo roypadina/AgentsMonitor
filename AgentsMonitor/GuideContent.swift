@@ -242,9 +242,9 @@ struct GuidePicture: View {
             AlertStyleForm(settings: .constant(AgentsMonitorKit.Settings()), preview: { _, _, _ in })
                 .scrollContentBackground(.hidden)  // the form's rows on the picture's stage, no window slab
                 .allowsHitTesting(false)
-                .frame(width: 440, height: 260)
+                .frame(width: 440, height: 290)  // the longer footer wraps more at this width: no scroller
                 .scaleEffect(0.62, anchor: .topLeading)
-                .frame(width: 440 * 0.62, height: 260 * 0.62, alignment: .topLeading)
+                .frame(width: 440 * 0.62, height: 290 * 0.62, alignment: .topLeading)
         }
     }
 
