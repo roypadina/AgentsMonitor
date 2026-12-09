@@ -153,12 +153,18 @@ so each account can have both, one, or none. Settings → Alerts adds an **Alert
 - **ntfy** — a JSON POST to your server/topic, priority 3 (warning) / 4 (critical); each account
   can override the default topic. Optional access token (for a self-hosted server that needs a
   login) and fallback topic URL, both kept in the macOS Keychain
-- **Toast** — a floating panel top-right with a slide-and-fade animation and a sound
+- **Toast** — a floating panel top-right with a slide-and-fade animation and a sound. By default
+  a limit alert is a **Meter**: the % used on a bar with the alert threshold marked, the limit and
+  when it resets; extra usage with a monthly cap shows the amount against the cap. Settings → Alert
+  Style picks Meter, Hairline (a flat card), Capsule (a one-line pill) or Island (a dark tab under
+  the menu bar) for warnings and for critical alerts, with Preview and Restore Defaults. Alerts with
+  no numbers to draw (OpenRouter, extra usage with no cap) show as a Capsule or a Hairline. Point at
+  a toast to keep it on screen; click it to close it
 
 <div align="center">
 <img src="docs/screenshots/settings-accounts.png" alt="Settings, Accounts tab: a list of accounts (Work, Personal, Side project, Codex) with + and − below, and the selected account's options: Name with Rename…, Show in set to Menu Bar and Popover, Mac alerts and ntfy alerts switches and the ntfy topic." width="420">
 <br><br>
-<img src="docs/screenshots/toasts.png" alt="Agents Monitor toast notifications stacking top-right: a weekly-limit alert, an extra-usage alert and a Codex session alert." width="420">
+<img src="docs/screenshots/toasts.png" alt="Three Meter toasts stacked: a critical weekly limit at 96% with its reset time, extra usage at $212.40 of an $800.00 cap, and a Codex session warning at 80%." width="420">
 <br><br>
 <img src="docs/screenshots/settings-openrouter.png" alt="Settings, OpenRouter tab: a connected management key with the balance, four keys with their placement pop-ups, and four spend alerts with Desktop and ntfy delivery." width="420">
 <br><br>

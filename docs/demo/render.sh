@@ -17,8 +17,8 @@ V="$APP/AgentsMonitor"
 swiftc -swift-version 5 -parse-as-library -O -suppress-warnings -I "$BUILD" -L "$BUILD" -lAgentsMonitorKit -o "$BUILD/demo" \
   "$KIT/DemoKit.swift" "$HERE/scene.swift" \
   "$V/AccountRows.swift" "$V/HistoryViews.swift" "$V/MenuBarLabel.swift" "$V/Notifier.swift" "$V/OpenRouterSettings.swift" "$V/OpenRouterViews.swift" "$V/PopoverView.swift" "$V/ProviderBadge.swift" \
-  "$V/SettingsView.swift" "$V/SettingsWindow.swift" "$V/ToastPanel.swift" "$V/WelcomeWindow.swift" \
-  "$APP/Scripts/render-screenshots/Sources/render/ProgressStandIn.swift"
+  "$V/SettingsView.swift" "$V/SettingsWindow.swift" "$V/ToastPanel.swift" "$V/WelcomeWindow.swift" "$V/Theme.swift" "$V/PopupTheme.swift" "$V/PopupStyles.swift" "$V/AlertStyles.swift" "$V/AnthropicSpendViews.swift" "$V/SupportPrompt.swift" "$V/GuideContent.swift" "$V/GuideState.swift" "$V/GuideWindow.swift" \
+  "$APP/Scripts/render-screenshots/Sources/render/ProgressStandIn.swift" "$APP/Scripts/render-screenshots/Sources/render/UpdatesStandIn.swift"
 rm -rf "$BUILD/frames"
 "$BUILD/demo" "$BUILD/frames" 30 -AppleLocale en_US -AppleLanguages "(en)"      # en_US: "9:41 AM"-style times
 POSTER=${POSTER:-198}  # popover open, Codex row expanded into its card (shows the app, never the empty desktop)

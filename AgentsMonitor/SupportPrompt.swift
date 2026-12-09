@@ -182,32 +182,6 @@ struct PopoverWindowReader: NSViewRepresentable {
     }
 }
 
-/// One dynamic colour from a light/dark pair (plus optional Increase Contrast variants), so every Color
-/// below flips with the appearance automatically.
-private func dyn(light: NSColor, dark: NSColor, hcLight: NSColor? = nil, hcDark: NSColor? = nil) -> Color {
-    Color(nsColor: NSColor(name: nil) {
-        switch $0.bestMatch(from: [.aqua, .darkAqua, .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua]) {
-        case .darkAqua: dark
-        case .accessibilityHighContrastAqua: hcLight ?? light
-        case .accessibilityHighContrastDarkAqua: hcDark ?? dark
-        default: light
-        }
-    })
-}
-
-/// The card's colours (MeetAlert's Theme values; Agents Monitor has no theme file).
-private enum Theme {
-    /// Card base tint over .regularMaterial. Navy-ink, not neutral black.
-    static let ink = dyn(light: NSColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 0.45),
-                         dark: NSColor(red: 0.05, green: 0.07, blue: 0.13, alpha: 0.55))
-    static let kofi = dyn(light: NSColor(red: 0.78, green: 0.19, blue: 0.18, alpha: 1),   // #C8302D
-                          dark: NSColor(red: 1.00, green: 0.37, blue: 0.36, alpha: 1),    // #FF5E5B
-                          hcLight: NSColor(red: 0.64, green: 0.14, blue: 0.13, alpha: 1), // #A32320
-                          hcDark: NSColor(red: 1.00, green: 0.53, blue: 0.51, alpha: 1))  // #FF8783
-    /// Ink text on the bright dark-mode fill, white on the deep light-mode fill.
-    static let onSignal = dyn(light: .white, dark: NSColor(red: 0.05, green: 0.07, blue: 0.13, alpha: 1))
-}
-
 /// The floating receipt card, top-right under the menu bar. Borderless, so it can never become key:
 /// no keystroke can reach its buttons (a stray Return must not tip or opt out). Keyboard and
 /// VoiceOver users get the same three actions in the status menu instead.
@@ -247,7 +221,7 @@ enum SupportPanel {
         self.onAnswer = onAnswer
         self.onClosed = onClosed
         AccessibilityNotification.Announcement(
-            "Agents Monitor: \(SupportPromptView.checks(usageChecks, since: since)), every limit watched for you. Tip a coffee on Ko-fi? Options are in the Agents Monitor menu: right-click its icon."
+            "Agents Monitor: \(SupportPromptView.headline(usageChecks: usageChecks, alertsSent: alertsSent, since: since)), every limit watched for you. Tip a coffee on Ko-fi? Options are in the Agents Monitor menu: right-click its icon."
         ).post()
         Task {  // unanswered 5 min, or 2 min without input (walked off): fade away as "Ask me in 2 weeks"
             for _ in 0..<20 {
@@ -342,7 +316,12 @@ struct SupportPromptView: View {
 
     private static let width: CGFloat = 340
     private static let radius: CGFloat = 18
-    private var title: String { "\(Self.checks(usageChecks, since: since)).\nEvery limit watched for you. 🎯" }
+    private var title: String { "\(Self.headline(usageChecks: usageChecks, alertsSent: alertsSent, since: since)).\nEvery limit watched for you. 🎯" }
+    /// Alerts sent lead when there are any (a moment the user remembers); else the usage checks.
+    static func headline(usageChecks: Int, alertsSent: Int, since: Date?) -> String {
+        guard alertsSent > 0 else { return checks(usageChecks, since: since) }
+        return "\(alertsSent.formatted()) alert\(alertsSent == 1 ? "" : "s") sent" + (since.map { " since \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "")
+    }
     /// "N usage checks since <date>": counting started at the update that added the card, not at install.
     static func checks(_ n: Int, since: Date?) -> String {
         "\(n.formatted()) usage checks" + (since.map { " since \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "")
@@ -418,7 +397,7 @@ struct SupportPromptView: View {
                 .font(.system(size: 11.5, weight: .bold, design: .monospaced))
             VStack(spacing: 3) {
                 Text(title).font(.system(size: 13.5, weight: .semibold))
-                Text("Agents Monitor is free, open source and made by one person. Tip the human behind the meter?")
+                Text("Agents Monitor is free, open source and made by one person. Tip the human behind the meter? Supporters' feature requests go to the front of the queue.")
                     .font(.system(size: 11.5)).foregroundStyle(faded)
             }
             .multilineTextAlignment(.center)

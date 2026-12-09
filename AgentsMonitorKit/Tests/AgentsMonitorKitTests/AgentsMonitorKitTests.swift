@@ -253,6 +253,8 @@ final class AlertEngineTests: XCTestCase {
         XCTAssertEqual(fired.count, 1)
         XCTAssertTrue(fired[0].body.contains("$2.50"), "delta formatted as money, got: \(fired[0].body)")
         XCTAssertTrue(fired[0].body.contains("$52.50"), "running monthly total, got: \(fired[0].body)")
+        // The Meter's numbers: the monthly total against the cap, no tick. No cap → no gauge.
+        XCTAssertEqual(fired[0].gauge, AlertGauge(percent: 6, threshold: nil, resetsAt: nil, value: "$52.50", limit: "$800.00", note: "$2.50 just used"))
 
         // Still burning through the same burst -> silent.
         XCTAssertEqual(burstAlerts(engine.evaluate(account: acct, state: spendState(usedMinor: 6_000), now: t0.addingTimeInterval(360))).count, 0)
@@ -293,6 +295,9 @@ final class AlertEngineTests: XCTestCase {
 
         XCTAssertEqual(alerts.count, 1)
         XCTAssertEqual(alerts.first?.level, .critical)
+        // The Meter's numbers: what is used and the tick at the level's threshold.
+        XCTAssertEqual(alerts.first?.gauge?.percent, 10)
+        XCTAssertEqual(alerts.first?.gauge?.threshold, 95)
     }
 
     func testSpendWithNilLimitNeverAlerts() {

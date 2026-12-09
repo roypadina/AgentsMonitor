@@ -95,8 +95,8 @@ private final class ActiveWindow: NSWindow {  // controls draw their grey "inact
     override var isMainWindow: Bool { true }
 }
 
-@MainActor private func capture<V: View>(_ view: V, width: CGFloat) -> CGImage {
-    pinned = base.timeIntervalSinceReferenceDate; defer { pinned = nil }
+@MainActor private func capture<V: View>(_ view: V, width: CGFloat, at: Date? = nil) -> CGImage {
+    pinned = (at ?? base).timeIntervalSinceReferenceDate; defer { pinned = nil }
     func settle(_ seconds: Double) { RunLoop.current.run(until: Date(timeIntervalSinceReferenceDate: CFAbsoluteTimeGetCurrent() + seconds)) }  // real time, not the pinned one
     let host = NSHostingView(rootView: view.environment(\.colorScheme, .dark).environment(\.controlActiveState, .key))
     let w = ActiveWindow(contentRect: CGRect(x: 0, y: 0, width: width, height: 100), styleMask: [.borderless], backing: .buffered, defer: false)
@@ -198,7 +198,12 @@ private func withFooter(_ page: CGImage, from main: CGImage) -> CGImage {
     setCodex(80)
     let alert = engine.evaluate(account: codex, state: store.states[codex.id]!).first!
     setCodex(74)
-    let toast = capture(ToastContent(alert: alert), width: 320)
+    // The Meter prints the reset as a clock time: draw it at the scene's fake 9:46, the window keeping its length.
+    let at946 = Calendar.current.date(bySettingHour: 9, minute: 46, second: 0, of: base)!
+    let shown = Alert(accountId: alert.accountId, accountName: alert.accountName, key: alert.key, title: alert.title, body: alert.body,
+                      level: alert.level, gauge: alert.gauge.map { AlertGauge(percent: $0.percent, threshold: $0.threshold,
+                                                                             resetsAt: $0.resetsAt.map { at946 + $0.timeIntervalSince(base) }) })
+    let toast = capture(ToastContent(alert: shown), width: 360, at: at946)
 
     // the three popover pages: compact rows, the Codex row expanded into its card (AccountList), the More page (OpenRouterHeaderRow's action)
     freshFixtures()
@@ -225,7 +230,7 @@ private func withFooter(_ page: CGImage, from main: CGImage) -> CGImage {
     }
     let codexRow = chevron(compactRows[2]), openRouterRow = chevron(expandedRows[3])
     let panelRadius: CGFloat = 16
-    let toastOrigin = CGPoint(x: W - 12 - 320, y: Demo.barHeight + 12)                      // ToastPanel.frame(forIndex:): 12 pt margin, top right
+    let toastOrigin = CGPoint(x: W - 12 - 360, y: Demo.barHeight + 12)                      // ToastPanel.frame(forIndex:): 12 pt margin, top right
 
     // 1. the status item: one dot per account, then the numbers (MenuBarLabel)
     let s1 = Scene(name: "menu bar", duration: 2.0, caption: "Every account's usage sits in the menu bar") { _ in
@@ -273,7 +278,7 @@ private func withFooter(_ page: CGImage, from main: CGImage) -> CGImage {
         if closing > 0 { c.panel(more, at: popOrigin, radius: panelRadius, alpha: CGFloat(closing)) }
         if t >= toastAt {  // ToastPanel.show: 0.25 s slide in from the right (width + margin) while fading in
             let k = ease((t - toastAt) / 0.25)
-            c.panel(toast, at: CGPoint(x: toastOrigin.x + (320 + 12) * (1 - k), y: toastOrigin.y), radius: 10, alpha: CGFloat(k))
+            c.panel(toast, at: CGPoint(x: toastOrigin.x + (360 + 12) * (1 - k), y: toastOrigin.y), radius: 10, alpha: CGFloat(k))
         }
         let click = path5.click(t)
         c.cursor(at: path5.position(t), alpha: CGFloat(ramp(t, 0.0, 0.25) * (1 - ramp(t, 0.70, 0.95))), press: click.press, pulse: click.pulse)
