@@ -186,9 +186,9 @@ struct GuidePicture: View {
     private var alerts: some View {
         VStack(spacing: 8) {
             ToastContent(alert: AgentsMonitorKit.Alert(accountId: Sample.claude2.id, accountName: "Claude 2", key: "weekly_all", title: "Claude 2 — Week",
-                                      body: "95% used", level: .critical))
+                                      body: "95% used", level: .critical)).inStack()
             ToastContent(alert: AgentsMonitorKit.Alert(accountId: Sample.codex.id, accountName: "Codex", key: "session", title: "Codex — Session",
-                                      body: "80% used", level: .warning))
+                                      body: "80% used", level: .warning)).inStack()
         }
     }
 
@@ -201,9 +201,8 @@ struct GuidePicture: View {
                                      body: "82% used", level: .warning)
         let view = ToastContent(alert: alert, style: style, forceExpanded: open)
         let size = open ? view.resolved.expanded : (view.resolved.collapsed ?? view.resolved.expanded)
-        return view
+        return view.inStack()
             .allowsHitTesting(false)
-            .frame(width: size.width, height: size.height)
             .scaleEffect(scale, anchor: .topLeading)
             .frame(width: size.width * scale, height: size.height * scale, alignment: .topLeading)
     }

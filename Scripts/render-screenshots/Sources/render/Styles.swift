@@ -61,7 +61,7 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
     ]
     var stack: [String] = []
     for (dark, mode) in modes {
-        let view = VStack(spacing: 8) { ForEach(stackAlerts.indices, id: \.self) { ToastContent(alert: stackAlerts[$0].0, style: stackAlerts[$0].1) } }
+        let view = VStack(spacing: 8) { ForEach(stackAlerts.indices, id: \.self) { ToastContent(alert: stackAlerts[$0].0, style: stackAlerts[$0].1).inStack() } }
             .padding(28)
         render(view, size: CGSize(width: 416, height: 0), name: "stack-\(mode)", dark: dark, backdrop: false)
         stack.append(figure("stack-\(mode)", dark: dark, width: 416, caption: "stack-\(mode): Capsule, Hairline, Island, Capsule"))

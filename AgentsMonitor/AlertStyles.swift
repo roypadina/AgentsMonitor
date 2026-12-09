@@ -69,6 +69,21 @@ struct ToastContent: View {
         frame(width: resolved.panelSize.width, height: resolved.panelSize.height, alignment: .top)
     }
 
+    /// In a VStack (Guide pictures, review renders), laid out at the card's own size. Live, the panel cuts the
+    /// shadow at the card's top edge; here it fades out over the 8 pt gap, so it never darkens the toast above.
+    func inStack() -> some View {
+        let size = forceExpanded ? resolved.expanded : (resolved.collapsed ?? resolved.expanded)
+        return inPanel()
+            .mask(alignment: .top) {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 8)
+                    Rectangle()
+                }
+                .padding(.top, -8)
+            }
+            .frame(width: size.width, height: size.height, alignment: .top)
+    }
+
     // MARK: Hairline
 
     private var hairline: some View {
@@ -226,5 +241,6 @@ private struct ToastCard<S: Shape>: ViewModifier {
             .accessibilityLabel(label)
             .accessibilityAddTraits(.isButton)
             .accessibilityHint("Closes the alert")
+            .accessibilityAction { onClick() }
     }
 }
