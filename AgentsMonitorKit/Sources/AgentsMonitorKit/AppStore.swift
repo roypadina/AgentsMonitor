@@ -21,6 +21,9 @@ public struct Settings: Codable, Equatable, Sendable {
     public var providerBadge: ProviderBadgeStyle = .iconAndName
     public var providerColors: Bool = true     // tint the provider badge and account name
     public var openRouter = OpenRouterSettings()
+    /// AlertCase → AlertStyle raw values, only the user's choices (a JSON object). Raw strings because the
+    /// synthesized encode would write an enum-keyed dictionary as an array.
+    public var alertStyles: [String: String] = [:]
 
     public init() {}
 
@@ -48,6 +51,9 @@ public struct Settings: Codable, Equatable, Sendable {
         providerBadge = try c.decodeIfPresent(ProviderBadgeStyle.self, forKey: .providerBadge) ?? d.providerBadge
         providerColors = try c.decodeIfPresent(Bool.self, forKey: .providerColors) ?? d.providerColors
         openRouter = try c.decodeIfPresent(OpenRouterSettings.self, forKey: .openRouter) ?? d.openRouter
+        // Never throws: a wrong type, an unknown case or style (e.g. "classic") is dropped → that case's default.
+        alertStyles = (((try? c.decodeIfPresent([String: String].self, forKey: .alertStyles)) ?? nil) ?? [:])
+            .filter { AlertCase(rawValue: $0.key) != nil && AlertStyle(rawValue: $0.value) != nil }
     }
 
     /// Whether a fired alert may go out. Filtered at delivery, not in AlertEngine, so de-dupe
