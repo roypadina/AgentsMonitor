@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The support card leads with the number of alerts sent, when there are any, and says that supporters' feature requests go to the front of the queue.
 
+### Fixed
+- After the Guide or What's New opens by itself, the support card stays away for a day, also across a relaunch.
+
 ## [1.16.0] - 2026-12-07
 
 ### Added
