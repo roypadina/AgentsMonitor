@@ -53,9 +53,10 @@ extension AgentsMonitorKit.Alert {
 
     /// "Resets 14:30 · in 1h 12m", or "Resets Mon 09:00 · in 2d 11h" past a day.
     static func resetNote(_ date: Date) -> String {
-        let seconds = Int(date.timeIntervalSinceNow)
+        let now = Date()
+        let seconds = Int(date.timeIntervalSince(now))
         return seconds < 86_400
-            ? "Resets \(date.formatted(date: .omitted, time: .shortened)) · in \(shortCountdown(to: date))"
+            ? "Resets \(date.formatted(date: .omitted, time: .shortened)) · in \(shortCountdown(to: date, now: now))"
             : "Resets \(date.formatted(.dateTime.weekday(.abbreviated).hour().minute())) · in \(seconds / 86_400)d \(seconds % 86_400 / 3600)h"
     }
 }

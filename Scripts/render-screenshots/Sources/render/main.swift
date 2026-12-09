@@ -228,12 +228,13 @@ MainActor.assumeIsolated {
     render(OpenRouterTab().frame(width: 520, height: 820), size: CGSize(width: 520, height: 820), name: "settings-openrouter-empty")
 
     let alerts = [
-        Alert(accountId: personal.id, accountName: "Personal", key: "weekly_all", title: "Personal: Week at 93%",
-              body: "Resets in 31h. Consider switching account.", level: .critical),
-        Alert(accountId: work.id, accountName: "Work", key: "spend", title: "Work: extra usage",
-              body: "$212.40 of $800.00 spent this month", level: .warning),
-        Alert(accountId: codex.id, accountName: "Codex", key: "session", title: "Codex: Session at 80%",
-              body: "Resets in 1h 05m", level: .warning),
+        Alert(accountId: personal.id, accountName: "Personal", key: "weekly_all", title: "Personal — Week", body: "96% used", level: .critical,
+              gauge: AlertGauge(percent: 96, threshold: 95, resetsAt: Date(timeIntervalSinceNow: 31 * 3600 + 30))),
+        Alert(accountId: work.id, accountName: "Work", key: "spendBurst", title: "Work — extra usage",
+              body: "$4.10 just used · $212.40 of $800.00 this month", level: .warning,
+              gauge: AlertGauge(percent: 26, threshold: nil, resetsAt: nil, value: "$212.40", limit: "$800.00", note: "$4.10 just used")),
+        Alert(accountId: codex.id, accountName: "Codex", key: "session", title: "Codex — Session", body: "80% used", level: .warning,
+              gauge: AlertGauge(percent: 80, threshold: 80, resetsAt: Date(timeIntervalSinceNow: 65 * 60 + 30))),
     ]
     let stack = VStack(spacing: 8) { ForEach(alerts.indices, id: \.self) { ToastContent(alert: alerts[$0]) } }.padding(16)
     render(stack, size: CGSize(width: 392, height: 0), name: "toasts")

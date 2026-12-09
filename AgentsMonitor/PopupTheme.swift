@@ -15,7 +15,7 @@ struct PopupTheme: Identifiable {
     let name: String
 
     // Surface
-    let material: Material
+    let material: SwiftUI.Material  // qualified: a host may define its own Material
     let tint: Color              // over the material
     let opaqueSurface: Color     // Increase Contrast or Reduce Transparency
     let darkSurface: Color       // shapes that are always dark (Island)
