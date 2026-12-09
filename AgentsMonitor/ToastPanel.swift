@@ -12,6 +12,9 @@ enum ToastPanel {
         let style: PopupStyle
         let key: String?
         var generation = 0  // bumped by every hover and dismiss timer; a timer only fires if still current
+        var hovered = false
+        var open = false    // a Capsule/Island opened by the pointer: the toasts below make room for it
+        var height: CGFloat { (open ? style.expanded : style.collapsed ?? style.expanded).height }
 
         init(panel: NSPanel, style: PopupStyle, key: String?) {
             self.panel = panel
@@ -50,16 +53,16 @@ enum ToastPanel {
         ).inPanel())
 
         active.append(entry)
-        let endFrame = frames(screen: screen)[active.count - 1]
         let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        panel.setFrame(reduceMotion ? endFrame : endFrame.offsetBy(dx: style.expanded.width + margin, dy: 0), display: false)
         panel.alphaValue = 0
-        panel.orderFrontRegardless()
-
-        NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = reduceMotion ? 0.12 : 0.25
-            panel.animator().setFrame(endFrame, display: true)
-            panel.animator().alphaValue = 1
+        if let endFrame = frames(screen: screen)[active.count - 1] {  // no room left on screen: shown by a later reflow
+            panel.setFrame(reduceMotion ? endFrame : endFrame.offsetBy(dx: style.expanded.width + margin, dy: 0), display: false)
+            panel.orderFrontRegardless()
+            NSAnimationContext.runAnimationGroup { ctx in
+                ctx.duration = reduceMotion ? 0.12 : 0.25
+                panel.animator().setFrame(endFrame, display: true)
+                panel.animator().alphaValue = 1
+            }
         }
 
         if sound ?? settings.soundEnabled {
@@ -92,14 +95,20 @@ enum ToastPanel {
         }
     }
 
-    /// Pointing at a toast keeps it up (and in front: an opened Capsule overlaps the toast below);
-    /// it goes 2 s after the pointer leaves.
+    /// Pointing at a toast keeps it up; it goes 2 s after the pointer leaves. An opened Capsule or Island pushes
+    /// the toasts below it down, and they move back 0.3 s after the pointer leaves (when the view closes).
     private static func hover(_ entry: Entry, inside: Bool) {
+        entry.hovered = inside
         if inside {
             entry.generation += 1
             entry.panel.orderFrontRegardless()
+            if entry.style.collapsed != nil, !entry.open { entry.open = true; reflow() }
         } else {
             schedule(entry, after: 2)
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(300))
+                if !entry.hovered, entry.open { entry.open = false; reflow() }
+            }
         }
     }
 
@@ -120,35 +129,46 @@ enum ToastPanel {
 
     private static func reflow() {
         guard let screen = NSScreen.main else { return }
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         for (entry, target) in zip(active, frames(screen: screen)) {
+            guard let target else { entry.panel.orderOut(nil); continue }  // pushed past the screen bottom
+            if !entry.panel.isVisible { entry.panel.alphaValue = 1; entry.panel.orderFrontRegardless() }
             NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = 0.2
+                ctx.duration = reduceMotion ? 0 : 0.2
                 entry.panel.animator().setFrame(target, display: true)
             }
         }
     }
 
-    /// Top-right, top-down; each toast reserves its collapsed height. An Island hugs the menu bar (and notch)
-    /// only when it is first.
-    private static func frames(screen: NSScreen) -> [NSRect] {
+    /// Top-right, top-down, from each toast's shown height (open or closed). An Island hugs the menu bar (and notch)
+    /// only when it is first. nil = no room on screen.
+    private static func frames(screen: NSScreen) -> [NSRect?] {
         guard let first = active.first else { return [] }
         let top = first.style == .island
             ? min(screen.visibleFrame.maxY, screen.frame.maxY - screen.safeAreaInsets.top)
             : screen.visibleFrame.maxY - margin
-        let heights = active.map { ($0.style.collapsed ?? $0.style.expanded).height }
-        return zip(active, offsets(heights, gap: gap)).map { entry, offset in
-            let size = entry.style.panelSize()
-            return NSRect(x: screen.visibleFrame.maxX - margin - entry.style.expanded.width - entry.style.inset,
-                          y: top - offset - size.height, width: size.width, height: size.height)
+        // The pointed-at toast never moves (a toast above it may close meanwhile).
+        let pin = active.firstIndex(where: \.hovered).map { (index: $0, offset: top - active[$0].panel.frame.maxY) }
+        let offsets = layout(active.map(\.height), gap: gap, room: top - screen.visibleFrame.minY, pin: pin)
+        return zip(active, offsets).map { entry, offset in
+            offset.map {
+                let size = entry.style.panelSize()
+                return NSRect(x: screen.visibleFrame.maxX - margin - entry.style.expanded.width - entry.style.inset,
+                              y: top - $0 - size.height, width: size.width, height: size.height)
+            }
         }
     }
 
-    /// Distance from the stack top for each toast: a running sum of the heights above it plus gaps.
-    static func offsets(_ heights: [CGFloat], gap: CGFloat) -> [CGFloat] {
+    /// Distance from the stack top for each toast's shape: a running sum of the heights above it plus gaps, so an
+    /// open toast pushes the ones below it down. `pin` holds one toast where it is (never higher than the sum).
+    /// nil = it does not fit in `room`, nor does anything after it.
+    static func layout(_ heights: [CGFloat], gap: CGFloat, room: CGFloat, pin: (index: Int, offset: CGFloat)? = nil) -> [CGFloat?] {
         var next: CGFloat = 0
-        return heights.map { height in
-            defer { next += height + gap }
-            return next
+        return heights.indices.map { i in
+            if let pin, pin.index == i { next = max(next, pin.offset) }
+            let offset = next
+            next += heights[i] + gap
+            return offset + heights[i] <= room ? offset : nil
         }
     }
 }
