@@ -569,6 +569,71 @@ struct AlertsTab: View {
     }
 }
 
+// MARK: - Alert Style tab
+
+/// The whole Alert Style form, without the store: the Guide picture shows it with default settings.
+struct AlertStyleForm: View {
+    @Binding var settings: AgentsMonitorKit.Settings
+    var preview: (AlertCase, AlertStyle, Bool) -> Void  // case, style, with sound
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(AlertCase.allCases, id: \.self) { alertCase in
+                    LabeledContent(Self.label(alertCase)) {
+                        HStack(spacing: 8) {
+                            Picker(Self.label(alertCase), selection: binding(alertCase)) {
+                                ForEach(AlertStyle.allCases, id: \.self) { Text($0.name).tag($0) }
+                            }
+                            .labelsHidden()
+                            .fixedSize()
+                            Button("Preview") { preview(alertCase, settings.alertStyle(for: alertCase), true) }
+                        }
+                    }
+                }
+            } footer: {
+                Text(settings.toastEnabled
+                     ? "Capsule is a one-line pill and Island is a dark tab under the menu bar. Both open when you point at them. Hairline is a flat card. Point at a toast to keep it on screen, and click it to close it. Extra usage alerts look like warnings; OpenRouter spend alerts follow each rule's level."
+                     : "Toasts are off. Turn on Toast notifications in Settings › General to use these styles.")
+                    .formFooter()
+            }
+            .disabled(!settings.toastEnabled)
+            Section {
+                HStack {
+                    Spacer()
+                    Button("Restore Defaults") { settings.alertStyles = [:] }
+                        .disabled(AlertCase.allCases.allSatisfy { settings.alertStyle(for: $0) == $0.defaultStyle })
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    /// Choosing a style shows it right away, silently.
+    private func binding(_ alertCase: AlertCase) -> Binding<AlertStyle> {
+        Binding(get: { settings.alertStyle(for: alertCase) },
+                set: { settings.setAlertStyle($0, for: alertCase); preview(alertCase, $0, false) })
+    }
+
+    static func label(_ alertCase: AlertCase) -> String {
+        switch alertCase {
+        case .warning: "Warning alerts"
+        case .critical: "Critical alerts"
+        }
+    }
+}
+
+struct AlertStyleTab: View {
+    private let store = AppStore.shared
+
+    var body: some View {
+        AlertStyleForm(
+            settings: Binding(get: { store.settings }, set: { store.settings = $0; store.save() }),
+            preview: { ToastPanel.showPreview($0, style: $1, sound: $2 && store.settings.soundEnabled) }
+        )
+    }
+}
+
 // MARK: - General tab
 
 @MainActor

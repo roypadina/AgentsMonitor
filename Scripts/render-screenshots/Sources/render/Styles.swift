@@ -106,5 +106,21 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
     }
 }
 
-/// Settings and Guide sections (added with those features).
-@MainActor func renderStylesExtras(_ section: (String, [String]) -> Void) {}
+/// Settings › Alert Style (pane size as in SettingsWindow) and the alert-style Guide pages. The form gets
+/// plain values: nothing here calls a picker setter, a preview or the store.
+@MainActor func renderStylesExtras(_ section: (String, [String]) -> Void) {
+    var custom = AgentsMonitorKit.Settings()
+    custom.setAlertStyle(.island, for: .warning)
+    var off = AgentsMonitorKit.Settings()
+    off.toastEnabled = false
+    var figures: [String] = []
+    for (name, settings, dark) in [("settings-alert-style", AgentsMonitorKit.Settings(), false),
+                                   ("settings-alert-style-dark", AgentsMonitorKit.Settings(), true),
+                                   ("settings-alert-style-custom", custom, false),
+                                   ("settings-alert-style-off", off, false)] {
+        render(AlertStyleForm(settings: .constant(settings), preview: { _, _, _ in }).frame(width: 520, height: 260),
+               size: CGSize(width: 520, height: 260), name: name, dark: dark)
+        figures.append(figure(name, dark: dark, width: 520))
+    }
+    section("Settings › Alert Style", figures)
+}
