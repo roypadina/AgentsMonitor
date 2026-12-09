@@ -29,8 +29,10 @@ enum PopupStyle: String, CaseIterable, Sendable {
     }
 
     var inset: CGFloat { collapsed == nil ? 0 : 28 }  // sides and bottom; the top edge stays put
-    /// shortcut: assumes no actions; add `PopupView.actionRowHeight` once an app shows actions in a panel.
-    var panelSize: CGSize { CGSize(width: expanded.width + 2 * inset, height: expanded.height + inset) }
+    /// The panel frame: the open size (plus the action row) and the inset.
+    func panelSize(actions: Bool = false) -> CGSize {
+        CGSize(width: expanded.width + 2 * inset, height: expanded.height + inset + (actions ? PopupView.actionRowHeight : 0))
+    }
     var name: String { rawValue.capitalized }
 }
 
@@ -67,6 +69,7 @@ struct PopupGauge {
     var tickLabel: String? = nil
     var end: String                  // the label at the full end, e.g. "limit"
     var note: String? = nil          // a line under the bar, e.g. the reset time
+    var noteSymbol = "clock"
 }
 
 /// One pop-up in one shape. Click calls `onClick`; pointing at it reports hover and opens a compact shape.
@@ -106,7 +109,8 @@ struct PopupView: View {
 
     /// In its panel frame: top-aligned and centred in the transparent inset.
     func inPanel() -> some View {
-        frame(width: style.panelSize.width, height: style.panelSize.height + extra, alignment: .top)
+        let panel = style.panelSize(actions: !content.actions.isEmpty)
+        return frame(width: panel.width, height: panel.height, alignment: .top)
     }
 
     /// In a VStack (pictures, review renders), laid out at the shape's own size. Live, the panel cuts the
@@ -146,10 +150,10 @@ struct PopupView: View {
                 .padding(.top, 4)
                 bar(gauge, width: size.width - 30).padding(.top, 6)
                 if let note = gauge.note {
-                    Label(note, systemImage: "clock").labelStyle(.titleAndIcon)
+                    Label(note, systemImage: gauge.noteSymbol).labelStyle(.titleAndIcon)
                         .font(theme.bodyFont).foregroundStyle(theme.secondaryInk).lineLimit(1).padding(.top, 8)
                 }
-            } else {  // no numbers: a card like Hairline's
+            } else {  // no numbers: a card like Hairline's (an app may rather resolve such content to another shape)
                 Text(content.title).font(theme.cardTitleFont).foregroundStyle(theme.ink).lineLimit(1).padding(.top, 5)
                 Text(content.meta).font(theme.bodyFont).foregroundStyle(theme.secondaryInk).lineLimit(2).padding(.top, 2)
             }
@@ -334,7 +338,7 @@ struct PopupView: View {
     }
 
     private func card<S: Shape>(_ shape: S) -> PopupCard<S> {
-        PopupCard(shape: shape, label: content.accessibilityLabel, hovering: $hovering,
+        PopupCard(shape: shape, label: content.accessibilityLabel, actions: content.actions, hovering: $hovering,
                   generation: $hoverGeneration, onHover: onHover, onClick: onClick)
     }
 }
@@ -365,10 +369,12 @@ private struct PopupButton: View {
 }
 
 /// Click closes; hover keeps the pop-up up and opens a compact shape. Hover ends 0.3 s after the pointer
-/// leaves, so a pass across the edge doesn't flicker it. One VoiceOver element with a close action.
+/// leaves, so a pass across the edge doesn't flicker it. One VoiceOver element: its default action closes it,
+/// and each button is a named action (VoiceOver's Actions menu), so a collapsed shape's buttons stay reachable.
 private struct PopupCard<S: Shape>: ViewModifier {
     let shape: S
     let label: String
+    let actions: [PopupAction]
     @Binding var hovering: Bool
     @Binding var generation: Int
     let onHover: (Bool) -> Void
@@ -396,5 +402,8 @@ private struct PopupCard<S: Shape>: ViewModifier {
             .accessibilityAddTraits(.isButton)
             .accessibilityHint("Closes the alert")
             .accessibilityAction { onClick() }
+            .accessibilityActions {
+                ForEach(actions) { action in Button(action.title, action: action.perform) }
+            }
     }
 }

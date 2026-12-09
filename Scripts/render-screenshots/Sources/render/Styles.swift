@@ -18,6 +18,12 @@ private func sample(_ level: AlertLevel, worst: Bool = false) -> AgentsMonitorKi
                                  gauge: AlertGauge(percent: 85, threshold: 80, resetsAt: Date(timeIntervalSinceNow: 4_350)))
 }
 
+/// Extra usage with a monthly cap: the money Meter.
+private let spendSample = AgentsMonitorKit.Alert(accountId: sampleId, accountName: "Work", key: "spendBurst", title: "Work — extra usage",
+                                                 body: "$4.10 just used · $12.40 of $50.00 this month", level: .warning,
+                                                 gauge: AlertGauge(percent: 24, threshold: nil, resetsAt: nil, value: "$12.40",
+                                                                   limit: "$50.00", note: "$4.10 just used"))
+
 private func level(_ c: AlertCase) -> AlertLevel { c == .critical ? .critical : .warning }
 private let modes = [(false, "light"), (true, "dark")]
 
@@ -33,7 +39,7 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
     /// Click-through guard: below a collapsed Capsule/Island nothing may paint (any alpha catches clicks).
     func checkClear(_ rep: NSBitmapImageRep, _ style: PopupStyle, _ name: String) {
         guard let collapsed = style.collapsed else { return }
-        let size = style.panelSize
+        let size = style.panelSize()
         let probes = [CGPoint(x: size.width / 2, y: collapsed.height + 40),   // the expanded-only area
                       style == .island ? CGPoint(x: style.inset + 10, y: collapsed.height + 50)
                                        : CGPoint(x: size.width / 2, y: collapsed.height + 60)]  // MeetAlert's probe
@@ -48,8 +54,8 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
         for (dark, mode) in modes {
             let view = ToastContent(alert: sample(level(c)))
             let name = "ladder-\(c.rawValue)-\(mode)"
-            render(view.inPanel(), size: c.defaultStyle.panelSize, name: name, dark: dark, backdrop: false)
-            ladder.append(figure(name, dark: dark, width: c.defaultStyle.panelSize.width, caption: "\(name) (\(c.defaultStyle.rawValue))"))
+            render(view.inPanel(), size: c.defaultStyle.panelSize(), name: name, dark: dark, backdrop: false)
+            ladder.append(figure(name, dark: dark, width: c.defaultStyle.panelSize().width, caption: "\(name) (\(c.defaultStyle.rawValue))"))
         }
     }
     section("Default ladder", ladder)
@@ -74,22 +80,39 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
     for theme in PopupTheme.all {
         for style in PopupStyle.allCases {
             var row: [String] = []
-            let forms = style.collapsed == nil ? ["x"] : ["c", "x"]
-            for (label, alert) in AlertCase.allCases.map({ ($0.rawValue, sample(level($0))) }) + [("worst", sample(.critical, worst: true))] {
-                for form in forms {
+            for (label, alert) in AlertCase.allCases.map({ ($0.rawValue, sample(level($0))) })
+                    + [("spend", spendSample), ("worst", sample(.critical, worst: true))] {
+                let toast = ToastContent(alert: alert, style: style)
+                let shown = toast.resolved  // a Meter with no numbers falls back (worst → Hairline)
+                for form in (shown.collapsed == nil ? ["x"] : ["c", "x"]) {
                     for (dark, mode) in modes {
                         let name = "\(theme.id)-\(style.rawValue)-\(label)-\(form)-\(mode)"
                         let view = ToastContent(alert: alert, style: style, forceExpanded: form == "x").inPanel()
                             .environment(\.popupTheme, theme)
-                        let rep = render(view, size: style.panelSize, name: name, dark: dark, backdrop: false)
-                        if form == "c" { checkClear(rep, style, name) }
-                        row.append(figure(name, dark: dark, width: style.panelSize.width))
+                        let rep = render(view, size: shown.panelSize(), name: name, dark: dark, backdrop: false)
+                        if form == "c" { checkClear(rep, shown, name) }
+                        row.append(figure(name, dark: dark, width: shown.panelSize().width,
+                                          caption: shown == style ? name : "\(name) → \(shown.name)"))
                     }
                 }
             }
             section("\(theme.name) · \(style.name)", row)
         }
     }
+
+    // Actions (the shared kit supports them; Agents Monitor passes none): every shape open, with two buttons.
+    var withActions: [String] = []
+    for style in PopupStyle.allCases {
+        var content = sample(.warning).popup
+        content.actions = [PopupAction(title: "Snooze", perform: {}), PopupAction(title: "Open", prominent: true, perform: {})]
+        for (dark, mode) in modes {
+            let name = "actions-\(style.rawValue)-\(mode)"
+            let size = style.panelSize(actions: true)
+            render(PopupView(content: content, style: style, forceExpanded: true).inPanel(), size: size, name: name, dark: dark, backdrop: false)
+            withActions.append(figure(name, dark: dark, width: size.width))
+        }
+    }
+    section("Actions", withActions)
 
     renderStylesExtras(section)
 
@@ -99,7 +122,7 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
         .row{display:flex;flex-wrap:wrap;gap:16px}figure{margin:0;padding:16px;border-radius:10px}
         .light{background:#dfe4ec}.dark{background:#1c1f26;color:#ccc}figcaption{margin-top:6px;font:11px ui-monospace,monospace}</style>
         <h1>Agents Monitor — alert styles</h1>
-        <p>Default: Meter for warning and critical; an alert without numbers (worst = OpenRouter) shows its text. c = collapsed, x = open (hover). Toasts are drawn on a transparent
+        <p>Default: Meter for warning and critical; an alert without numbers (worst = OpenRouter) falls back to Capsule (warning) or Hairline (critical). c = collapsed, x = open (hover). Toasts are drawn on a transparent
         panel; the transparent inset around Capsule and Island lets clicks through.</p>
         \(html)
         """

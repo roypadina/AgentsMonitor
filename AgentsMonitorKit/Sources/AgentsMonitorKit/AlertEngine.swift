@@ -40,16 +40,23 @@ public struct Alert: Equatable, Sendable {
     }
 }
 
-/// A limit alert's numbers: how much is used, the threshold it fired at and when the window resets.
+/// An alert's numbers: how much is used, the threshold it fired at and when the window resets. Money alerts
+/// also carry their amounts as text ("$12.40" of "$50.00") and a short note.
 public struct AlertGauge: Equatable, Sendable {
     public let percent: Int
-    public let threshold: Int
+    public let threshold: Int?    // nil = no tick
     public let resetsAt: Date?
+    public let value: String?     // nil = the percent
+    public let limit: String?
+    public let note: String?
 
-    public init(percent: Int, threshold: Int, resetsAt: Date?) {
+    public init(percent: Int, threshold: Int?, resetsAt: Date?, value: String? = nil, limit: String? = nil, note: String? = nil) {
         self.percent = percent
         self.threshold = threshold
         self.resetsAt = resetsAt
+        self.value = value
+        self.limit = limit
+        self.note = note
     }
 }
 
@@ -186,7 +193,11 @@ public struct AlertEngine {
         return Alert(accountId: account.id, accountName: account.name, key: "spendBurst",
                      title: "\(account.name) — extra usage started",
                      body: "\(spend.format(minor: delta)) just used · \(monthly)",
-                     level: .warning)
+                     level: .warning,
+                     gauge: spend.limitFormatted.map {  // no cap, no bar
+                         AlertGauge(percent: spend.percent, threshold: nil, resetsAt: nil,
+                                    value: spend.usedFormatted, limit: $0, note: "\(spend.format(minor: delta)) just used")
+                     })
     }
 
     /// Same logical window iff both absent, or both present within `windowTolerance`.

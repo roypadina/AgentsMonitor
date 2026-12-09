@@ -27,9 +27,9 @@ enum ToastPanel {
     static func show(_ alert: AgentsMonitorKit.Alert, style: PopupStyle? = nil, sound: Bool? = nil, key: String? = nil) {
         guard let screen = NSScreen.main else { return }
         let settings = AppStore.shared.settings
-        let style = style ?? settings.alertStyle(for: AlertCase(alert.level))
+        let style = alert.style(style ?? settings.alertStyle(for: AlertCase(alert.level)))
         let panel = NSPanel(
-            contentRect: NSRect(origin: .zero, size: style.panelSize),
+            contentRect: NSRect(origin: .zero, size: style.panelSize()),
             styleMask: [.nonactivatingPanel, .borderless],
             backing: .buffered,
             defer: false
@@ -137,7 +137,7 @@ enum ToastPanel {
             : screen.visibleFrame.maxY - margin
         let heights = active.map { ($0.style.collapsed ?? $0.style.expanded).height }
         return zip(active, offsets(heights, gap: gap)).map { entry, offset in
-            let size = entry.style.panelSize
+            let size = entry.style.panelSize()
             return NSRect(x: screen.visibleFrame.maxX - margin - entry.style.expanded.width - entry.style.inset,
                           y: top - offset - size.height, width: size.width, height: size.height)
         }

@@ -7,13 +7,39 @@ import AgentsMonitorKit
 final class ToastStyleTests: XCTestCase {
     func test_offsetsAndPanelSizes() {
         XCTAssertEqual(ToastPanel.offsets([40, 96, 36], gap: 8), [0, 48, 152])
-        XCTAssertEqual(PopupStyle.meter.panelSize, CGSize(width: 360, height: 132))
-        XCTAssertEqual(PopupStyle.hairline.panelSize, CGSize(width: 360, height: 96))
-        XCTAssertEqual(PopupStyle.capsule.panelSize, CGSize(width: 416, height: 116))
-        XCTAssertEqual(PopupStyle.island.panelSize, CGSize(width: 416, height: 112))
+        XCTAssertEqual(PopupStyle.meter.panelSize(), CGSize(width: 360, height: 132))
+        XCTAssertEqual(PopupStyle.hairline.panelSize(), CGSize(width: 360, height: 96))
+        XCTAssertEqual(PopupStyle.capsule.panelSize(), CGSize(width: 416, height: 116))
+        XCTAssertEqual(PopupStyle.island.panelSize(), CGSize(width: 416, height: 112))
         for style in PopupStyle.allCases {
             XCTAssertEqual(style.collapsed?.width ?? style.expanded.width, style.expanded.width, style.rawValue)
         }
+    }
+
+    /// A pop-up with actions: the panel grows by the action row; actions keep their names (VoiceOver action names) and run.
+    func test_actionsGrowThePanel() {
+        XCTAssertEqual(PopupStyle.capsule.panelSize(actions: true).height, 116 + PopupView.actionRowHeight)
+        XCTAssertEqual(PopupStyle.hairline.panelSize(actions: true).height, 96 + PopupView.actionRowHeight)
+        var content = PopupContent(title: "t", meta: "m", word: "Warning", symbol: "bell", level: .warning)
+        var tapped = ""
+        content.actions = [PopupAction(title: "Snooze") { tapped = "Snooze" }, PopupAction(title: "Open", prominent: true) { tapped = "Open" }]
+        XCTAssertEqual(content.actions.map(\.id), ["Snooze", "Open"])
+        content.actions[1].perform()
+        XCTAssertEqual(tapped, "Open")
+        let view = PopupView(content: content, style: .capsule, forceExpanded: true).inPanel()
+        XCTAssertNotNil(ImageRenderer(content: view).nsImage)  // lays out with the action row
+    }
+
+    /// The one resolver: a Meter with no numbers falls back to the level's base style; a gauge keeps the Meter.
+    func test_meterFallsBackWithoutNumbers() {
+        func alert(_ level: AlertLevel, gauge: AlertGauge? = nil) -> AgentsMonitorKit.Alert {
+            .init(accountId: UUID(), accountName: "a", key: "k", title: "t", body: "b", level: level, gauge: gauge)
+        }
+        XCTAssertEqual(alert(.warning).style(.meter), .capsule)
+        XCTAssertEqual(alert(.critical).style(.meter), .hairline)
+        XCTAssertEqual(alert(.critical).style(.island), .island)
+        XCTAssertEqual(alert(.warning, gauge: AlertGauge(percent: 85, threshold: 80, resetsAt: nil)).style(.meter), .meter)
+        XCTAssertEqual(ToastContent(alert: alert(.critical)).resolved, .hairline)
     }
 
     // Pure Settings values: never AppStore.shared, never save().

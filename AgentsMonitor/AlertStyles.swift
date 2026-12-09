@@ -25,12 +25,28 @@ extension AgentsMonitorKit.Settings {
 }
 
 extension AgentsMonitorKit.Alert {
+    /// The one style resolver: the chosen style, except that a Meter with no numbers to draw falls back to the
+    /// level's base style (warning → Capsule, critical → Hairline).
+    func style(_ chosen: PopupStyle) -> PopupStyle {
+        guard chosen == .meter, gauge == nil else { return chosen }
+        return level == .critical ? .hairline : .capsule
+    }
+
+    private var isSpend: Bool { key == "spendBurst" }
+
     var popup: PopupContent {
-        var content = PopupContent(title: title, meta: body, word: level.word, symbol: level.symbol, level: level.popupLevel)
+        var content = PopupContent(title: title, meta: body, word: isSpend ? "Paid usage" : level.word,
+                                   symbol: isSpend ? "creditcard.fill" : level.symbol, level: level.popupLevel)
         if let gauge {
-            content.gauge = PopupGauge(fraction: Double(gauge.percent) / 100, value: "\(gauge.percent)", unit: "%",
-                                       tick: Double(gauge.threshold) / 100, tickLabel: "\(gauge.threshold)%", end: "limit",
-                                       note: gauge.resetsAt.map(Self.resetNote))
+            let money = gauge.value != nil && gauge.limit != nil
+            content.gauge = PopupGauge(fraction: Double(gauge.percent) / 100,
+                                       value: gauge.value ?? "\(gauge.percent)",
+                                       unit: money ? " of \(gauge.limit!)" : "%",
+                                       tick: gauge.threshold.map { Double($0) / 100 },
+                                       tickLabel: gauge.threshold.map { "\($0)%" },
+                                       end: money ? "cap" : "limit",
+                                       note: gauge.note ?? gauge.resetsAt.map(Self.resetNote),
+                                       noteSymbol: gauge.note != nil ? "arrow.up.circle" : "clock")
         }
         return content
     }
@@ -53,7 +69,7 @@ struct ToastContent: View {
     var onHover: (Bool) -> Void = { _ in }
     var onClick: () -> Void = {}
 
-    var resolved: PopupStyle { style ?? AlertCase(alert.level).defaultStyle }
+    var resolved: PopupStyle { alert.style(style ?? AlertCase(alert.level).defaultStyle) }
     private var popup: PopupView {
         PopupView(content: alert.popup, style: resolved, forceExpanded: forceExpanded, onHover: onHover, onClick: onClick)
     }
