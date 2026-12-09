@@ -6,6 +6,8 @@ import AgentsMonitorKit
 // `render guide`: only the Guide and What's New pages, light and dark, into $RENDER_GUIDE (default $TMPDIR/guide-renders/AgentsMonitor).
 // `render styles`: every toast style × case, the stack, Settings › Alert Style and the alert-style Guide pages,
 // into build/popup-styles (gitignored) with an index.html. Run from the repo root.
+// `render live`: real toasts on screen from a fixed script (Live.swift); runs until killed.
+if CommandLine.arguments.dropFirst().first == "live" { MainActor.assumeIsolated { runLive() } }
 let guideOnly = CommandLine.arguments.dropFirst().first == "guide"
 let stylesOnly = CommandLine.arguments.dropFirst().first == "styles"
 let outDir = URL(fileURLWithPath: guideOnly
