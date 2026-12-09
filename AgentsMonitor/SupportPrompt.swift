@@ -221,7 +221,7 @@ enum SupportPanel {
         self.onAnswer = onAnswer
         self.onClosed = onClosed
         AccessibilityNotification.Announcement(
-            "Agents Monitor: \(SupportPromptView.checks(usageChecks, since: since)), every limit watched for you. Tip a coffee on Ko-fi? Options are in the Agents Monitor menu: right-click its icon."
+            "Agents Monitor: \(SupportPromptView.headline(usageChecks: usageChecks, alertsSent: alertsSent, since: since)), every limit watched for you. Tip a coffee on Ko-fi? Options are in the Agents Monitor menu: right-click its icon."
         ).post()
         Task {  // unanswered 5 min, or 2 min without input (walked off): fade away as "Ask me in 2 weeks"
             for _ in 0..<20 {
@@ -316,7 +316,12 @@ struct SupportPromptView: View {
 
     private static let width: CGFloat = 340
     private static let radius: CGFloat = 18
-    private var title: String { "\(Self.checks(usageChecks, since: since)).\nEvery limit watched for you. 🎯" }
+    private var title: String { "\(Self.headline(usageChecks: usageChecks, alertsSent: alertsSent, since: since)).\nEvery limit watched for you. 🎯" }
+    /// Alerts sent lead when there are any (a moment the user remembers); else the usage checks.
+    static func headline(usageChecks: Int, alertsSent: Int, since: Date?) -> String {
+        guard alertsSent > 0 else { return checks(usageChecks, since: since) }
+        return "\(alertsSent.formatted()) alert\(alertsSent == 1 ? "" : "s") sent" + (since.map { " since \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "")
+    }
     /// "N usage checks since <date>": counting started at the update that added the card, not at install.
     static func checks(_ n: Int, since: Date?) -> String {
         "\(n.formatted()) usage checks" + (since.map { " since \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "")
@@ -392,7 +397,7 @@ struct SupportPromptView: View {
                 .font(.system(size: 11.5, weight: .bold, design: .monospaced))
             VStack(spacing: 3) {
                 Text(title).font(.system(size: 13.5, weight: .semibold))
-                Text("Agents Monitor is free, open source and made by one person. Tip the human behind the meter?")
+                Text("Agents Monitor is free, open source and made by one person. Tip the human behind the meter? Supporters' feature requests go to the front of the queue.")
                     .font(.system(size: 11.5)).foregroundStyle(faded)
             }
             .multilineTextAlignment(.center)

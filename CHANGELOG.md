@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-10
+
+### Added
+- Alert toasts are now a **Meter**: the % used on a bar with your alert threshold marked, the limit, and when the window resets ("Resets 14:30 · in 1h 12m"). The level shows as a symbol and a word, never by colour alone. Extra usage on an account with a monthly cap shows **Paid usage** and the amount against the cap ("$212.40 of $800.00").
+- Settings › Alert Style: pick Meter, Hairline (a flat card), Capsule (a one-line pill) or Island (a dark tab under the menu bar) for warnings and for critical alerts, with **Preview** and **Restore Defaults**. Capsule and Island open when you point at them, and an opened toast pushes the ones below it down. Alerts with no numbers to draw (OpenRouter, extra usage with no cap) show as a Capsule or a Hairline.
+- Point at a toast to keep it on screen; click it to close it. VoiceOver reads each toast, its reset time included.
+- Guide and What's New pages for the new styles.
+
+### Changed
+- The support card leads with the number of alerts sent, when there are any, and says that supporters' feature requests go to the front of the queue.
+
 ## [1.16.0] - 2026-12-07
 
 ### Added
