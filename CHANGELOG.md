@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-10
+
+### Added
+- Settings › Alert Style › Alerts in a group: **Click to expand** (the default) or **Always expanded**.
+
+### Changed
+- Several alerts at once now arrive as one group: a single card with "N alerts" and a row per alert, newest first (up to 5, then "+N more"), with the Meter bar inline. Click a row to open it in place; critical rows start open. The group grows downward from a fixed top and nothing else on screen moves. Point at it to keep it; **Close All** closes it. A single alert still shows on its own, in its style.
+
+### Fixed
+- The support card stays away for an hour after an alert even when the app restarts in that hour (for example, to install an update).
+
+### Removed
+- The stack of toasts: an opened toast no longer pushes the ones below it down.
+
 ## [1.18.1] - 2026-12-10
 
 ### Changed

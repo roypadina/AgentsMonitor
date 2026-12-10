@@ -148,7 +148,7 @@ struct PopupView: View {
                 }
                 .foregroundStyle(theme.ink)
                 .padding(.top, 4)
-                bar(gauge, width: size.width - 30).padding(.top, 6)
+                PopupBar(gauge: gauge, level: content.level, width: size.width - 30).padding(.top, 6)
                 if let note = gauge.note {
                     Label(note, systemImage: gauge.noteSymbol).labelStyle(.titleAndIcon)
                         .font(theme.bodyFont).foregroundStyle(theme.secondaryInk).lineLimit(1).padding(.top, 8)
@@ -164,33 +164,6 @@ struct PopupView: View {
         .background(surface(shape))
         .clipShape(shape)
         .modifier(card(shape))
-    }
-
-    /// Track, signal fill, the tick, and a scale of 0 · tick label · end under it.
-    private func bar(_ gauge: PopupGauge, width: CGFloat) -> some View {
-        let track = Capsule()
-        return VStack(alignment: .leading, spacing: 5) {
-            ZStack(alignment: .leading) {
-                track.fill(theme.trackFill)
-                track.fill(theme.signal(content.level)).frame(width: width * min(max(gauge.fraction, 0), 1))
-                if let tick = gauge.tick {
-                    RoundedRectangle(cornerRadius: 1).fill(theme.secondaryInk).frame(width: 2, height: 14).offset(x: width * tick - 1)
-                }
-            }
-            .frame(width: width, height: 8)
-            .overlay { if opaque { track.strokeBorder(theme.contrastStroke, lineWidth: 1) } }
-            ZStack(alignment: .leading) {
-                Text(verbatim: "0")
-                if let tick = gauge.tick, let label = gauge.tickLabel {
-                    Text(label).fixedSize().frame(width: 0).offset(x: width * tick)  // centred under the tick
-                }
-                if (gauge.tick ?? 0) < 0.85 {  // a tick near the end would collide with its label
-                    Text(gauge.end).frame(width: width, alignment: .trailing)
-                }
-            }
-            .font(theme.captionFont).foregroundStyle(theme.secondaryInk)
-            .frame(width: width, alignment: .leading)
-        }
     }
 
     // MARK: Hairline
@@ -325,6 +298,10 @@ struct PopupView: View {
     /// Glass (tint over material) with a neutral hairline edge, never the signal hue; opaque with a thicker
     /// edge under Increase Contrast or Reduce Transparency.
     private func surface<S: InsettableShape>(_ shape: S) -> some View {
+        Self.surface(shape, theme: theme, opaque: opaque)
+    }
+
+    static func surface<S: InsettableShape>(_ shape: S, theme: PopupTheme, opaque: Bool) -> some View {
         ZStack {
             if opaque {
                 shape.fill(theme.opaqueSurface)
@@ -405,5 +382,231 @@ private struct PopupCard<S: Shape>: ViewModifier {
             .accessibilityActions {
                 ForEach(actions) { action in Button(action.title, action: action.perform) }
             }
+    }
+}
+
+/// Track, signal fill, the tick, and (unless `scale` is off) a scale of 0 · tick label · end under it.
+private struct PopupBar: View {
+    let gauge: PopupGauge
+    let level: PopupLevel
+    let width: CGFloat
+    var scale = true
+    @Environment(\.popupTheme) private var theme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        let track = Capsule()
+        VStack(alignment: .leading, spacing: 5) {
+            ZStack(alignment: .leading) {
+                track.fill(theme.trackFill)
+                track.fill(theme.signal(level)).frame(width: width * min(max(gauge.fraction, 0), 1))
+                if let tick = gauge.tick {
+                    RoundedRectangle(cornerRadius: 1).fill(theme.secondaryInk).frame(width: 2, height: scale ? 14 : 10).offset(x: width * tick - 1)
+                }
+            }
+            .frame(width: width, height: scale ? 8 : 6)
+            .overlay { if contrast == .increased || reduceTransparency { track.strokeBorder(theme.contrastStroke, lineWidth: 1) } }
+            if scale {
+                ZStack(alignment: .leading) {
+                    Text(verbatim: "0")
+                    if let tick = gauge.tick, let label = gauge.tickLabel {
+                        Text(label).fixedSize().frame(width: 0).offset(x: width * tick)  // centred under the tick
+                    }
+                    if (gauge.tick ?? 0) < 0.85 {  // a tick near the end would collide with its label
+                        Text(gauge.end).frame(width: width, alignment: .trailing)
+                    }
+                }
+                .font(theme.captionFont).foregroundStyle(theme.secondaryInk)
+                .frame(width: width, alignment: .leading)
+            }
+        }
+    }
+}
+
+// MARK: - Group block
+
+/// One row of a group block.
+struct PopupGroupRow: Identifiable {
+    let id: String
+    var content: PopupContent
+    /// Starts open, outside the accordion (e.g. a critical alert); a click closes it.
+    var urgent = false
+}
+
+/// A group block's rows: one opened by a click at a time (an accordion), or all open (`always`). Urgent rows start open
+/// and close on their own click, outside the accordion.
+@MainActor @Observable final class PopupGroupState {
+    var expanded: String? { didSet { if expanded != oldValue { onChange() } } }
+    /// Urgent rows the user closed.
+    var collapsed: Set<String> = [] { didSet { if collapsed != oldValue { onChange() } } }
+    var always = false { didSet { if always != oldValue { onChange() } } }
+    /// The block's height may have changed.
+    @ObservationIgnored var onChange: () -> Void = {}
+
+    func isOpen(_ row: PopupGroupRow) -> Bool { always || (row.urgent ? !collapsed.contains(row.id) : expanded == row.id) }
+
+    /// A click on a row: it opens and the open one closes; a click on the open one closes it. An urgent row just
+    /// opens or closes.
+    func toggle(_ row: PopupGroupRow) {
+        if row.urgent { collapsed.formSymmetricDifference([row.id]) } else { expanded = expanded == row.id ? nil : row.id }
+    }
+}
+
+/// The group block's geometry, pure: one card top-right, its top edge fixed; only its height changes.
+enum PopupGroupLayout {
+    static let maxRows = 5
+    static let width: CGFloat = 360
+    static let header: CGFloat = 40
+    static let row: CGFloat = 40
+    static let more: CGFloat = 34
+
+    /// Rows shown (the rest go under "+N more"): at most `maxRows`, and fewer while the block (`height(n)` with n rows) is
+    /// taller than `room`; at least one.
+    static func shown(_ count: Int, room: CGFloat, height: (Int) -> CGFloat) -> Int {
+        var n = min(count, maxRows)
+        while n > 1, height(n) > room { n -= 1 }
+        return n
+    }
+
+    /// Top-right, the top edge `margin` under the visible frame's top whatever the height; the height capped to the
+    /// visible frame.
+    static func frame(height: CGFloat, in visible: CGRect, margin: CGFloat) -> CGRect {
+        let h = min(height, visible.height - 2 * margin)
+        return CGRect(x: visible.maxX - margin - width, y: visible.maxY - margin - h, width: width, height: h)
+    }
+}
+
+/// Several pop-ups as one card: a header (symbol + title, e.g. "3 alerts") with an optional button, one row per pop-up
+/// under a hairline, then "+N more". A click opens a row in place (`PopupGroupState`); hover changes nothing. The card
+/// grows and shrinks downward from its top edge.
+struct PopupGroupView: View {
+    let title: String
+    let symbol: String
+    let level: PopupLevel          // the header's hue: the most urgent row's
+    let rows: [PopupGroupRow]
+    var shown = PopupGroupLayout.maxRows
+    let state: PopupGroupState
+    var button: PopupAction? = nil
+    var onHover: (Bool) -> Void = { _ in }
+
+    @Environment(\.popupTheme) private var theme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: theme.cardRadius, style: .continuous)
+        let count = min(shown, rows.count)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 6) {
+                Image(systemName: symbol).font(theme.symbolFont).accessibilityHidden(true)
+                Text(title).font(theme.wordFont)
+                Spacer(minLength: 0)
+                if let button { PopupButton(action: button, ink: theme.ink, signal: theme.signal(level)) }
+            }
+            .foregroundStyle(theme.signal(level))
+            .padding(.horizontal, 16)
+            .frame(height: PopupGroupLayout.header)
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isHeader)
+            ForEach(rows.prefix(count)) { row in
+                divider
+                PopupGroupRowView(row: row, open: state.isOpen(row),
+                                  toggle: state.always ? nil : { state.toggle(row) })
+            }
+            if count < rows.count {
+                divider
+                Text("+\(rows.count - count) more").font(theme.smallWordFont).foregroundStyle(theme.secondaryInk)
+                    .padding(.horizontal, 16)
+                    .frame(height: PopupGroupLayout.more)
+            }
+        }
+        .frame(width: PopupGroupLayout.width, alignment: .topLeading)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(PopupView.surface(shape, theme: theme, opaque: contrast == .increased || reduceTransparency))
+        .clipShape(shape)
+        .contentShape(shape)
+        .onHover(perform: onHover)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
+    }
+
+    private var divider: some View {
+        Rectangle().fill(contrast == .increased || reduceTransparency ? theme.contrastStroke : theme.stroke)
+            .frame(height: 1).accessibilityHidden(true)
+    }
+}
+
+/// One row: symbol, word and title, then the value on a small bar (or the meta line); open, the full bar with its scale
+/// and note (or the whole meta) and the row's buttons. One VoiceOver element: its default action opens or closes it.
+private struct PopupGroupRowView: View {
+    let row: PopupGroupRow
+    let open: Bool
+    let toggle: (() -> Void)?
+    @Environment(\.popupTheme) private var theme
+
+    var body: some View {
+        let c = row.content
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                HStack(spacing: 5) {
+                    Image(systemName: c.symbol).font(theme.smallSymbolFont)
+                    Text(c.word).font(theme.smallWordFont)
+                }
+                .foregroundStyle(theme.signal(c.level))
+                .fixedSize()
+                Text(c.title).font(theme.titleFont).foregroundStyle(theme.ink).lineLimit(1).layoutPriority(1)
+                if c.gauge == nil, !open {  // whole or not at all: a lone "…" says nothing
+                    ViewThatFits(in: .horizontal) {
+                        Text(c.meta).font(theme.bodyFont).foregroundStyle(theme.secondaryInk).lineLimit(1).fixedSize()
+                        Color.clear.frame(width: 0, height: 0)
+                    }
+                }
+                Spacer(minLength: 0)
+                if let gauge = c.gauge {
+                    if !open { PopupBar(gauge: gauge, level: c.level, width: 44, scale: false) }
+                    // A long unit (" of $50.00") waits for the open row's scale.
+                    Text(gauge.value + (gauge.unit.count <= 1 ? gauge.unit : ""))
+                        .font(theme.smallWordFont).foregroundStyle(theme.ink).fixedSize()
+                }
+                if toggle != nil {
+                    Image(systemName: open ? "chevron.up" : "chevron.down")
+                        .font(theme.smallSymbolFont).foregroundStyle(theme.secondaryInk)
+                }
+            }
+            .frame(height: PopupGroupLayout.row)
+            if open {
+                VStack(alignment: .leading, spacing: 8) {
+                    if let gauge = c.gauge {
+                        PopupBar(gauge: gauge, level: c.level, width: PopupGroupLayout.width - 32)
+                        if let note = gauge.note {
+                            Label(note, systemImage: gauge.noteSymbol).labelStyle(.titleAndIcon)
+                                .font(theme.bodyFont).foregroundStyle(theme.secondaryInk).lineLimit(1)
+                        }
+                    } else {
+                        Text(c.meta).font(theme.bodyFont).foregroundStyle(theme.secondaryInk).lineLimit(3)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if !c.actions.isEmpty {
+                        HStack(spacing: 8) {
+                            Spacer(minLength: 0)
+                            ForEach(c.actions) { PopupButton(action: $0, ink: theme.ink, signal: theme.signal(c.level)) }
+                        }
+                    }
+                }
+                .padding(.bottom, 12)
+            }
+        }
+        .padding(.horizontal, 16)
+        .contentShape(Rectangle())
+        .onTapGesture { toggle?() }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(c.accessibilityLabel)
+        .accessibilityValue(toggle == nil ? "" : open ? "Expanded" : "Collapsed")
+        .accessibilityAddTraits(toggle == nil ? [] : .isButton)
+        .accessibilityAction { toggle?() }
+        .accessibilityActions {
+            ForEach(c.actions) { action in Button(action.title, action: action.perform) }
+        }
     }
 }

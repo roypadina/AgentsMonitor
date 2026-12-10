@@ -160,12 +160,16 @@ so each account can have both, one, or none. Settings → Alerts adds an **Alert
   Style picks Meter, Hairline (a flat card), Capsule (a one-line pill) or Island (a dark tab under
   the menu bar) for warnings and for critical alerts, with Preview and Restore Defaults. Alerts with
   no numbers to draw (OpenRouter, extra usage with no cap) show as a Capsule or a Hairline. Point at
-  a toast to keep it on screen; click it to close it
+  a toast to keep it on screen; click it to close it. Two or more alerts at once arrive as one
+  group: "N alerts" and a row per alert, newest first (up to 5, then "+N more"), with the bar
+  inline. Click a row to open it; critical rows start open, and **Alerts in a group** in
+  Settings → Alert Style can keep every row open. Point at the group to keep it; **Close All**
+  closes it. Nothing else on screen moves
 
 <div align="center">
 <img src="docs/screenshots/settings-accounts.png" alt="Settings, Accounts tab: a list of accounts (Work, Personal, Side project, Codex) with + and − below, and the selected account's options: Name with Rename…, Show in set to Menu Bar and Popover, Mac alerts and ntfy alerts switches and the ntfy topic." width="420">
 <br><br>
-<img src="docs/screenshots/toasts.png" alt="Three Meter toasts stacked: a critical weekly limit at 96% with its reset time, extra usage at $212.40 of an $800.00 cap, and a Codex session warning at 80%." width="420">
+<img src="docs/screenshots/toasts.png" alt="Three alerts as one group, newest first: a Codex session warning at 80% and extra usage at $212.40 as closed rows with small bars, and a critical weekly limit at 96% open with its bar and reset time." width="420">
 <br><br>
 <img src="docs/screenshots/settings-openrouter.png" alt="Settings, OpenRouter tab: a connected management key with the balance, four keys with their placement pop-ups, and four spend alerts with Desktop and ntfy delivery." width="420">
 <br><br>

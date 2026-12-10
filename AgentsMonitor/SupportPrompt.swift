@@ -12,14 +12,19 @@ final class SupportPrompt {
     private(set) var showing = false  // mirrored in the status menu: the card never takes keyboard focus
     weak var popover: NSWindow?  // set by PopoverWindowReader: MenuBarExtra gives no handle to its window
     private var pending: Task<Void, Never>?
-    private var lastAlertAt = Date.distantPast
     private var kofiOpenedAt = Date.distantPast
     private var popoverKeyAt = Date.distantFuture  // when the popover last took focus: a look needs ≥ 2 s
 
     private static let installDateKey = "AgentsMonitor.supportInstallDate"
     private static let alertsSentKey = "AgentsMonitor.alertsSent"
+    private static let lastAlertKey = "AgentsMonitor.lastAlertAt"
     private static let stateKey = "AgentsMonitor.supportPrompt"
     private static var appVersion: String { AboutInfo.version }
+
+    /// When the last alert went out. Saved, so the quiet hour after an alert survives a relaunch (a Sparkle update
+    /// right after an alert).
+    static func lastAlert(in d: UserDefaults = .standard) -> Date { d.object(forKey: lastAlertKey) as? Date ?? .distantPast }
+    static func noteAlert(_ date: Date, in d: UserDefaults = .standard) { d.set(date, forKey: lastAlertKey) }
 
     private var state: SupportPromptState {
         get {
@@ -56,7 +61,7 @@ final class SupportPrompt {
     /// Nothing sent (every channel off for that account) = the user saw nothing, so no effect.
     func alerted(sent: Int) {
         guard sent > 0 else { return }
-        lastAlertAt = Date()
+        Self.noteAlert(Date())
         let d = UserDefaults.standard
         d.set(d.integer(forKey: Self.alertsSentKey) + sent, forKey: Self.alertsSentKey)
         makeWay()
@@ -99,7 +104,7 @@ final class SupportPrompt {
         guard !showing, popover?.isVisible != true, !GuideWindow.isShowing, !GuideLauncher.quietForSupport(now: now),
               !NSApp.windows.contains(where: { $0.isVisible && $0.canBecomeMain }),
               !store.isRefreshing, store.isCalm,
-              now.timeIntervalSince(lastAlertAt) > 3600, now.timeIntervalSince(kofiOpenedAt) > 600,
+              now.timeIntervalSince(Self.lastAlert()) > 3600, now.timeIntervalSince(kofiOpenedAt) > 600,
               Self.idleSeconds() < 10, Self.idleSeconds(.keyDown) > 2,
               RunLoop.main.currentMode != .eventTracking, !Self.menuOpen(), NSEvent.pressedMouseButtons == 0,
               !Self.screenLocked, !Self.micInUse(),

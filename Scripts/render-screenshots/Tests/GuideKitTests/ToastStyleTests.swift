@@ -15,29 +15,104 @@ final class ToastStyleTests: XCTestCase {
         }
     }
 
-    /// The stack: in every open/closed combination no two toasts' shapes overlap and all stay inside the room (the
-    /// visible screen below the menu bar); an opened compact toast pushes the ones below it down; a pinned toast holds.
-    func test_stackNeverOverlapsAndFitsTheScreen() {
-        XCTAssertEqual(ToastPanel.layout([40, 96, 36], gap: 8, room: 1000), [0, 48, 152])
-        let styles: [PopupStyle] = [.capsule, .island, .meter, .capsule, .hairline, .island]
-        for room: CGFloat in [1000, 300] {
-            for mask in 0..<(1 << styles.count) {
-                let heights = styles.indices.map { i -> CGFloat in
-                    let s = styles[i]
-                    return (mask & (1 << i) != 0 && s.collapsed != nil ? s.expanded : s.collapsed ?? s.expanded).height
-                }
-                let offsets = ToastPanel.layout(heights, gap: 8, room: room)
-                let shown = zip(offsets, heights).compactMap { o, h in o.map { (top: $0, bottom: $0 + h) } }
-                XCTAssertEqual(offsets.prefix(shown.count).filter { $0 == nil }.count, 0, "hidden toasts are only at the end")
-                for (a, b) in zip(shown, shown.dropFirst()) { XCTAssertLessThanOrEqual(a.bottom + 8, b.top, "mask \(mask)") }
-                for f in shown { XCTAssertTrue(f.top >= 0 && f.bottom <= room, "mask \(mask) room \(room)") }
-            }
+    private func alert(_ level: AlertLevel, _ n: Int, gauge: Bool = true) -> (id: String, alert: AgentsMonitorKit.Alert) {
+        ("\(n)", .init(accountId: UUID(), accountName: "a", key: "k\(n)", title: "Alert \(n)", body: "85% used", level: level,
+                       gauge: gauge ? AlertGauge(percent: 85, threshold: 80, resetsAt: Date(timeIntervalSinceNow: 3_600)) : nil))
+    }
+
+    private func height(_ view: some View) -> CGFloat { NSHostingView(rootView: view).fittingSize.height }
+
+    /// One alert keeps its own panel in its style; two or more are the block. Under the pointer nothing swaps.
+    func test_singleAloneBlockAtTwo() {
+        let (a, b) = (UUID(), UUID())
+        XCTAssertNil(ToastPanel.target([], current: nil, held: false))
+        XCTAssertEqual(ToastPanel.target([a], current: nil, held: false), .single(a))
+        XCTAssertEqual(ToastPanel.target([a, b], current: .single(a), held: false), .block)
+        XCTAssertEqual(ToastPanel.target([a, b], current: .single(a), held: true), .single(a), "held: no swap under the pointer")
+        XCTAssertEqual(ToastPanel.target([b], current: .block, held: true), .block)
+        XCTAssertEqual(ToastPanel.target([b], current: .block, held: false), .single(b))
+        XCTAssertEqual(ToastPanel.target([b], current: .single(a), held: true), .single(b), "the held one is gone")
+        XCTAssertNil(ToastPanel.target([], current: .block, held: true))
+        let visible = NSRect(x: 0, y: 0, width: 1440, height: 875)
+        for style in PopupStyle.allCases {
+            let f = ToastPanel.singleFrame(style, visible: visible, menuBarBottom: 875)
+            XCTAssertEqual(f.size, style.panelSize(), style.rawValue)
+            XCTAssertEqual(f.maxX, visible.maxX - 12 + style.inset, style.rawValue)
         }
-        // Opening the first Capsule moves the toast below it down by the extra height.
-        let closed = ToastPanel.layout([40, 96], gap: 8, room: 1000), opened = ToastPanel.layout([88, 96], gap: 8, room: 1000)
-        XCTAssertEqual(opened[1]! - closed[1]!, 48)
-        // A toast above the pointed-at one closes: the pointed-at one stays put, the next one stays below it.
-        XCTAssertEqual(ToastPanel.layout([88, 40], gap: 8, room: 1000, pin: (index: 0, offset: 48)), [48, 144])
+    }
+
+    /// Newest first, at most 5 rows, the rest under "+N more"; the header counts every alert.
+    func test_blockRowsCapAndOverflow() {
+        let state = PopupGroupState()
+        let seven = (0..<7).map { alert(.warning, $0) }
+        let group = ToastGroup(alerts: seven, state: state)
+        XCTAssertEqual(group.rows.map(\.id), ["6", "5", "4", "3", "2", "1", "0"])
+        XCTAssertEqual(group.title, "7 alerts")
+        XCTAssertEqual(PopupGroupLayout.shown(7, room: .greatestFiniteMagnitude) { _ in 0 }, 5)
+        XCTAssertEqual(PopupGroupLayout.shown(2, room: .greatestFiniteMagnitude) { _ in 0 }, 2)
+        // Closed rows: the header, then a hairline and a row each; "+2 more" adds a hairline and its line.
+        let five = height(ToastGroup(alerts: Array(seven.prefix(5)), state: state))
+        XCTAssertEqual(five, PopupGroupLayout.header + 5 * (PopupGroupLayout.row + 1))
+        XCTAssertEqual(height(group), five + 1 + PopupGroupLayout.more)
+        XCTAssertEqual(ToastGroup(alerts: [alert(.warning, 0), alert(.critical, 1)], state: state).level, .critical)
+    }
+
+    /// A click opens a row in place and closes the open one; a click on the open one closes it; Always expanded opens all.
+    func test_accordionExpandCollapse() {
+        let state = PopupGroupState()
+        var changes = 0
+        state.onChange = { changes += 1 }
+        let group = ToastGroup(alerts: [alert(.warning, 0), alert(.warning, 1, gauge: false)], state: state)
+        let closed = height(group)
+        let rows = group.rows  // newest first: "1", "0"
+        state.toggle(rows[0])
+        XCTAssertEqual(group.rows.map(state.isOpen), [true, false])
+        XCTAssertGreaterThan(height(group), closed, "the open row grows the block")
+        state.toggle(rows[1])
+        XCTAssertEqual(group.rows.map(state.isOpen), [false, true])
+        state.toggle(rows[1])
+        XCTAssertEqual(group.rows.map(state.isOpen), [false, false])
+        XCTAssertEqual(height(group), closed)
+        state.always = true
+        XCTAssertEqual(group.rows.map(state.isOpen), [true, true])
+        XCTAssertEqual(changes, 4)
+    }
+
+    /// A critical row starts open; its own click closes and reopens it, outside the accordion (opening another row
+    /// leaves it as it is).
+    func test_criticalRowStartsExpanded() {
+        let state = PopupGroupState()
+        let group = ToastGroup(alerts: [alert(.critical, 0), alert(.warning, 1)], state: state)
+        let rows = group.rows  // newest first: warning "1", critical "0"
+        XCTAssertEqual(rows.map(\.urgent), [false, true])
+        XCTAssertEqual(rows.map(state.isOpen), [false, true])
+        XCTAssertGreaterThan(height(group), PopupGroupLayout.header + 2 * (PopupGroupLayout.row + 1))
+        state.toggle(rows[0])
+        XCTAssertEqual(rows.map(state.isOpen), [true, true])
+        state.toggle(rows[1])
+        XCTAssertEqual(rows.map(state.isOpen), [true, false])
+        state.toggle(rows[1])
+        XCTAssertTrue(state.isOpen(rows[1]))
+    }
+
+    /// The block never leaves the visible frame: on a short screen rows fold into "+N more" (at least one shown) and the
+    /// frame keeps its top edge under the menu bar, capped to the screen.
+    func test_blockFitsTheVisibleFrame() {
+        let state = PopupGroupState()
+        state.always = true
+        let alerts = (0..<7).map { alert(.critical, $0) }
+        for visibleHeight: CGFloat in [900, 400, 200] {
+            let visible = NSRect(x: 0, y: 0, width: 1440, height: visibleHeight)
+            let room = visibleHeight - 24
+            let heights = (1...5).map { height(ToastGroup(alerts: alerts, state: state, shown: $0)) }
+            let n = PopupGroupLayout.shown(alerts.count, room: room) { heights[$0 - 1] }
+            XCTAssertTrue(n == 1 || heights[n - 1] <= room, "\(visibleHeight): \(n) rows, \(heights[n - 1])")
+            let f = PopupGroupLayout.frame(height: heights[n - 1], in: visible, margin: 12)
+            XCTAssertEqual(f.maxY, visible.maxY - 12)
+            XCTAssertGreaterThanOrEqual(f.minY, visible.minY + 12)
+            XCTAssertEqual(f.maxX, visible.maxX - 12)
+        }
+        XCTAssertEqual(PopupGroupLayout.frame(height: 5_000, in: NSRect(x: 0, y: 0, width: 800, height: 600), margin: 12).height, 576)
     }
 
     /// A pop-up with actions: the panel grows by the action row; actions keep their names (VoiceOver action names) and run.
