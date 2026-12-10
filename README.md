@@ -73,7 +73,8 @@ Claude Code and the status line in Codex:
   every active API key in your Claude Console organization with its last 30 days of spend: actual
   cost from the Admin API cost report for days that ended more than a day ago (it fills in late),
   plus an estimate for yesterday and today from token counts at list prices (about 30 minutes
-  behind), and a total
+  behind), and a total. Click the section header to collapse the list; the keys you turn on in
+  Settings → Anthropic API → Show when collapsed (or right-click a key) stay visible while it is collapsed
 - **Placement** for every account and key: menu bar and popover, popover only, More page, or hidden
 - Menu-bar label, fully configurable (Settings → General + the per-account **Show in**
   pop-up): pick **which accounts** appear, **which value** each one shows (worst limit,

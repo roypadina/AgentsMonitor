@@ -19,7 +19,7 @@ enum GuideApp {
     static func present(_ window: NSWindow) { AccessoryWindows.shared.show(window) }
 
     /// A release with Added/Changed entries that deliberately gets no What's New page: set to that version.
-    static let reviewedFor = "1.16.0"
+    static let reviewedFor = "1.18.0"
 
     static let tour: [GuidePage] = [
         GuidePage(tour: "menu-bar", introduced: "1.16.0",
@@ -47,7 +47,8 @@ enum GuideApp {
                   title: "Your accounts are found for you",
                   text: "Claude Code and Codex logins on this Mac are added by themselves. In Settings › Accounts, click + to add another, rename one, or choose where it shows with Show in.",
                   picture: "The accounts list in Settings with one account selected and its Show in setting.", art: .accounts),
-        GuidePage(tour: "api-spend", introduced: "1.16.0",
+        GuidePage(tour: "api-spend", introduced: "1.16.0", updated: "1.18.0",
+                  changed: "Click the Anthropic API header to collapse the key list; pick the keys that stay visible.",
                   title: "Watch API spend too",
                   text: "Settings › OpenRouter tracks your OpenRouter keys and credit balance, with spend alerts. Connect an Admin API key in Settings › Anthropic API, and the popover lists each Claude Console API key with its last 30 days of spend.",
                   picture: "OpenRouter balance and key spend, and Anthropic API spend per key.", art: .apiSpend),
@@ -320,6 +321,7 @@ struct GuidePicture: View {
             card(width: 420) {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
+                        Image(systemName: "chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                         Text("Anthropic API").font(.subheadline.weight(.semibold))
                         Text("last 30 days").font(.caption).foregroundStyle(.secondary)
                     }
