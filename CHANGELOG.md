@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-10
+
+### Added
+- Collapse or expand the Anthropic API key list in the popover: click its header. Choose which keys stay visible while it is collapsed in Settings › Anthropic API › Show when collapsed, or right-click a key in the popover. The total still counts every key.
+
 ## [1.17.0] - 2026-12-10
 
 ### Added

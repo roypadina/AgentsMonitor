@@ -4,6 +4,8 @@ import AgentsMonitorKit
 /// Popover section: one row per Claude Console API key, last 30 days (actual cost + an estimate where the cost report lags).
 struct AnthropicSpendSection: View {
     private let store = AppStore.shared
+    @AppStorage(AnthropicKeyPins.collapsedKey) private var collapsed = false
+    @AppStorage(AnthropicKeyPins.storageKey) private var pinnedRaw = ""
 
     var body: some View {
         switch store.anthropicSpend {
@@ -29,7 +31,9 @@ struct AnthropicSpendSection: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 8)
         }
-        ForEach(s.keys) { key in
+        let pinned = AnthropicKeyPins.decode(pinnedRaw)
+        let shown = collapsed ? s.keys.filter { pinned.contains($0.id) } : s.keys
+        ForEach(shown) { key in
             HStack(spacing: 6) {
                 Text(key.name).font(.subheadline).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 8)
@@ -46,9 +50,18 @@ struct AnthropicSpendSection: View {
             .help(key.hint ?? key.id)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("\(key.name), \(OpenRouter.formatUSD(key.totalUSD)) in 30 days, about \(OpenRouter.formatUSD(key.estimatedUSD)) of it estimated")
+            .contextMenu {
+                Toggle("Show When Collapsed", isOn: AnthropicKeyPins.binding(key.id, $pinnedRaw))
+            }
         }
         if s.keys.count > 1 {
             HStack {
+                if shown.count < s.keys.count {
+                    Button("\(s.keys.count - shown.count) more") { collapsed = false }
+                        .buttonStyle(.plain)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 Spacer(minLength: 8)
                 Text("Total " + OpenRouter.formatUSD(s.keys.reduce(0) { $0 + $1.totalUSD }))
                     .font(.caption.weight(.semibold).monospacedDigit())
@@ -59,7 +72,18 @@ struct AnthropicSpendSection: View {
 
     private func header(detail: String?, problem: String?) -> some View {
         HStack(spacing: 6) {
-            Text("Anthropic API").font(.subheadline.weight(.semibold))
+            Button { collapsed.toggle() } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.semibold))
+                        .rotationEffect(.degrees(collapsed ? 0 : 90))
+                        .foregroundStyle(.secondary)
+                    Text("Anthropic API").font(.subheadline.weight(.semibold))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(collapsed ? "Expand Anthropic API keys" : "Collapse Anthropic API keys")
             Text("last 30 days").font(.caption).foregroundStyle(.secondary)
             if let problem {
                 Image(systemName: "exclamationmark.triangle.fill")
@@ -89,8 +113,25 @@ struct AnthropicSpendSection: View {
     }
 }
 
+/// Which keys stay visible while the popover's Anthropic API section is collapsed (UserDefaults, space-separated key ids).
+enum AnthropicKeyPins {
+    static let collapsedKey = "anthropicSpendCollapsed"
+    static let storageKey = "anthropicSpendPinnedKeys"
+    static func decode(_ raw: String) -> Set<String> { Set(raw.split(separator: " ").map(String.init)) }
+    static func binding(_ id: String, _ raw: Binding<String>) -> Binding<Bool> {
+        Binding(
+            get: { decode(raw.wrappedValue).contains(id) },
+            set: { on in
+                var set = decode(raw.wrappedValue)
+                if on { set.insert(id) } else { set.remove(id) }
+                raw.wrappedValue = set.sorted().joined(separator: " ")
+            })
+    }
+}
+
 /// Settings › Anthropic API: connect or disconnect the Admin API key.
 struct AnthropicTab: View {
+    @AppStorage(AnthropicKeyPins.storageKey) private var pinnedRaw = ""
     @State private var key = ""
     @State private var busy = false
     @State private var error: String?
@@ -125,8 +166,29 @@ struct AnthropicTab: View {
                     }
                 }
             }
+            if let keys = Self.keys(store.anthropicSpend), !keys.isEmpty {
+                Section {
+                    ForEach(keys) { k in
+                        Toggle(k.name, isOn: AnthropicKeyPins.binding(k.id, $pinnedRaw))
+                    }
+                } header: {
+                    Text("Show when collapsed")
+                } footer: {
+                    Text("Click the Anthropic API header in the popover to collapse or expand the list. The keys turned on here stay visible while it is collapsed.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+            }
         }
         .formStyle(.grouped)
+    }
+
+    private static func keys(_ state: AnthropicSpendState) -> [AnthropicKeySpend]? {
+        switch state {
+        case .ok(let s): s.keys
+        case .failed(_, let last): last?.keys
+        default: nil
+        }
     }
 
     private func connect() {
