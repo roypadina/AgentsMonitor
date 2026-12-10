@@ -4,7 +4,7 @@ import AgentsMonitorKit
 
 // Sources/render/*.swift (except this file) are symlinks to the app's views.
 // `render guide`: only the Guide and What's New pages, light and dark, into $RENDER_GUIDE (default $TMPDIR/guide-renders/AgentsMonitor).
-// `render styles`: every toast style × case, the stack, Settings › Alert Style and the alert-style Guide pages,
+// `render styles`: every toast style × case, the group block, Settings › Alert Style and the alert-style Guide pages,
 // into build/popup-styles (gitignored) with an index.html. Run from the repo root.
 // `render live`: real toasts on screen from a fixed script (Live.swift); runs until killed.
 if CommandLine.arguments.dropFirst().first == "live" { MainActor.assumeIsolated { runLive() } }
@@ -236,6 +236,7 @@ MainActor.assumeIsolated {
         Alert(accountId: codex.id, accountName: "Codex", key: "session", title: "Codex — Session", body: "80% used", level: .warning,
               gauge: AlertGauge(percent: 80, threshold: 80, resetsAt: Date(timeIntervalSinceNow: 65 * 60 + 30))),
     ]
-    let stack = VStack(spacing: 8) { ForEach(alerts.indices, id: \.self) { ToastContent(alert: alerts[$0]) } }.padding(16)
-    render(stack, size: CGSize(width: 392, height: 0), name: "toasts")
+    // Three at once: one group block, newest first; the critical row is always open.
+    let group = ToastGroup(alerts: alerts.indices.map { (id: "\($0)", alert: alerts[$0]) }, state: PopupGroupState()).padding(16)
+    render(group, size: CGSize(width: 392, height: 0), name: "toasts")
 }

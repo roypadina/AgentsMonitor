@@ -152,8 +152,8 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
                                    ("settings-alert-style-dark", AgentsMonitorKit.Settings(), true),
                                    ("settings-alert-style-custom", custom, false),
                                    ("settings-alert-style-off", off, false)] {
-        render(AlertStyleForm(settings: .constant(settings), preview: { _, _, _ in }).frame(width: 520, height: 260),
-               size: CGSize(width: 520, height: 260), name: name, dark: dark)
+        render(AlertStyleForm(settings: .constant(settings), preview: { _, _, _ in }).frame(width: 520, height: 320),
+               size: CGSize(width: 520, height: 320), name: name, dark: dark)
         figures.append(figure(name, dark: dark, width: 520))
     }
     section("Settings › Alert Style", figures)
@@ -161,6 +161,6 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
     // Guide + What's New (every page is written; the index shows the alert-style ones).
     guidePages(GuideApp.tour, "tour")
     guidePages(GuideApp.news, "news", labels: GuideApp.news.map { GuidePageLabel(badge: GuideSchedule.badge($0, seen: "0").text) })
-    let pages = ["news-alert-styles", "news-alert-style-per-case", "tour-alerts", "tour-alert-style"]
+    let pages = ["news-alert-group", "news-alert-styles", "news-alert-style-per-case", "tour-alerts", "tour-alert-style"]
     section("Guide + What's New", pages.flatMap { [figure($0, dark: false, width: 560), figure("\($0)-dark", dark: true, width: 560)] })
 }

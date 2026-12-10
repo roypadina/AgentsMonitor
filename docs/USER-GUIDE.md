@@ -337,13 +337,14 @@ Each toggled per account in Settings → Accounts:
   used it.
 - **Toast** — an in-app floating panel, top-right, slide-and-fade with sound, shown regardless
   of which app is frontmost. Shown for accounts with **Mac alerts** on; global on/off in
-  Settings → General.
+  Settings → General. Two or more at once arrive as one group: "N alerts", a row per alert
+  (newest first, up to 5, then "+N more"); click a row to open it, critical rows are always open.
 
 The account's **Mac alerts** switch covers Desktop + Toast, **ntfy alerts** covers ntfy, so an
 account can have both, only one, or none. Settings → Alerts adds a master **Alerts** switch and
 **Warning alerts** / **Critical alerts** switches that apply to every account (and OpenRouter rules).
 
-<img src="screenshots/toasts.png" alt="Two Agents Monitor toast alerts stacked top-right" width="420">
+<img src="screenshots/toasts.png" alt="Three Agents Monitor alerts as one group, top-right: two closed rows with small bars and an open critical row" width="420">
 
 ## Settings
 

@@ -67,7 +67,7 @@ final class SettingsWindow {
             add(tabs, "OpenRouter", "arrow.triangle.branch", OpenRouterTab(), height: 820)
             add(tabs, "Anthropic API", "dollarsign.circle", AnthropicTab(), height: 420)
             add(tabs, "Alerts", "bell", AlertsTab(), height: 860)
-            add(tabs, "Alert Style", "rectangle.stack", AlertStyleTab(), height: 260)
+            add(tabs, "Alert Style", "rectangle.stack", AlertStyleTab(), height: 320)
             add(tabs, "General", "gearshape", GeneralTab(), height: 860)
             add(tabs, "About", "info.circle", AboutTab(), height: 300)
             if let last = UserDefaults.standard.string(forKey: SettingsTabs.lastTabKey),  // reopen on the last pane (SET-3)
