@@ -493,7 +493,7 @@ struct PopupGroupView: View {
         let count = min(shown, rows.count)
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
-                Image(systemName: symbol).font(theme.symbolFont)
+                Image(systemName: symbol).font(theme.symbolFont).accessibilityHidden(true)
                 Text(title).font(theme.wordFont)
                 Spacer(minLength: 0)
                 if let button { PopupButton(action: button, ink: theme.ink, signal: theme.signal(level)) }
@@ -525,7 +525,10 @@ struct PopupGroupView: View {
         .accessibilityLabel(title)
     }
 
-    private var divider: some View { Rectangle().fill(theme.stroke).frame(height: 1).accessibilityHidden(true) }
+    private var divider: some View {
+        Rectangle().fill(contrast == .increased || reduceTransparency ? theme.contrastStroke : theme.stroke)
+            .frame(height: 1).accessibilityHidden(true)
+    }
 }
 
 /// One row: symbol, word and title, then the value on a small bar (or the meta line); open, the full bar with its scale

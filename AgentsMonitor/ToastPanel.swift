@@ -95,7 +95,12 @@ enum ToastPanel {
         let mine = item.generation
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(seconds))
-            if item.generation == mine, !hovered { dismiss(item) }  // pointed at: the pointer leaving reschedules it
+            guard item.generation == mine, !hovered else { return }  // pointed at: the pointer leaving reschedules it
+            guard showing == .block else { return dismiss(item) }
+            // The block leaves as one, at its latest deadline: rows never drop out (and shift) on their own.
+            guard !items.contains(where: { $0.deadline.timeIntervalSinceNow > 0.05 }) else { return }
+            items = []
+            apply()
         }
     }
 
@@ -116,10 +121,14 @@ enum ToastPanel {
         if inside {
             panel?.orderFrontRegardless()
         } else {
-            // Every alert, also those behind a preview: their timers did not fire while pointed at.
-            for item in items + [preview].compactMap({ $0 }) { schedule(item, after: max(2, item.deadline.timeIntervalSinceNow)) }
+            rearm()
             apply()  // a swap held under the pointer
         }
+    }
+
+    /// Every alert, also those behind a preview: their timers did not fire while pointed at.
+    private static func rearm() {
+        for item in items + [preview].compactMap({ $0 }) { schedule(item, after: max(2, item.deadline.timeIntervalSinceNow)) }
     }
 
     private static func dismiss(_ item: Item) {
@@ -168,6 +177,11 @@ enum ToastPanel {
             panel.hasShadow = true
             frame = PopupGroupLayout.frame(height: heights[n - 1], in: screen.visibleFrame, margin: margin)
         }
+        let swapped = showing != nil && showing != target
+        if swapped, hovered {  // the pointed-at pop-up went (a click): the new content may not be under the pointer
+            hovered = false
+            rearm()
+        }
         showing = target
 
         let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
@@ -177,6 +191,10 @@ enum ToastPanel {
             panel.orderFrontRegardless()
         }
         guard isNew || panel.frame != frame else { return }
+        if swapped, !isNew {  // new content at its own size: animating the frame would recentre it on the way
+            panel.setFrame(frame, display: true)
+            return panel.invalidateShadow()
+        }
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = isNew ? (reduceMotion ? 0.12 : 0.25) : (reduceMotion ? 0 : 0.2)
             panel.animator().setFrame(frame, display: true)
