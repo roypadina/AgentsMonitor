@@ -1,4 +1,4 @@
-// GuideKit 1.1.3 — vendored from finalize-app-release/references/guide-kit. Do not edit here.
+// GuideKit 1.1.4 — vendored from finalize-app-release/references/guide-kit. Do not edit here.
 // The guide + What's New window and launcher (AppKit + SwiftUI). Identical in every app: names only the kit's own
 // types and the app's `GuideApp`, `GuideArt` and `GuidePicture` (GuideContent.swift). No app code here.
 import OSLog
@@ -229,17 +229,6 @@ enum GuideLauncher {
             let name = String(describing: type(of: owner))  // Sparkle's update and permission windows: SU…, SPU…
             return name.hasPrefix("SU") || name.hasPrefix("SPU")
         }
-    }
-}
-
-/// Settings › General: off = nothing opens after updates; the pages wait in the menus.
-struct GuideSettingsToggle: View {
-    @State private var on = GuideLauncher.store.autoShowNews
-
-    var body: some View {
-        Toggle("Show What's New after updates", isOn: $on)
-            .onChange(of: on) { _, value in GuideLauncher.store.autoShowNews = value }
-            .help("Open What's New by itself after an update that brings new features")
     }
 }
 
