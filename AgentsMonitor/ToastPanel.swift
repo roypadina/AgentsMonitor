@@ -2,80 +2,57 @@ import AppKit
 import SwiftUI
 import AgentsMonitorKit
 
-/// Floating, non-activating toast that slides in from the top-right and auto-dismisses.
-/// Multiple toasts stack vertically; dismissing one closes the gap for the ones below it.
-/// Its style (Hairline, Capsule, Island) is resolved once, at show time, from Settings › Alert Style.
+/// Floating, non-activating toasts top-right that auto-dismiss, in one panel. One alert: its own pop-up in its style
+/// (Settings › Alert Style), resolved at show time; a Capsule or Island opens when pointed at; a click closes it. Two or
+/// more at once: one group block (`ToastGroup`) whose rows open on a click; it grows downward from a fixed top edge and
+/// nothing else on screen moves. Pointing at the panel keeps every alert up (and holds a single ↔ block swap); they go
+/// 2 s after the pointer leaves, or at their own time if later.
 @MainActor
 enum ToastPanel {
-    private final class Entry {
-        let panel: NSPanel
+    private final class Item {
+        let id = UUID()
+        let alert: AgentsMonitorKit.Alert
         let style: PopupStyle
-        let key: String?
-        var generation = 0  // bumped by every hover and dismiss timer; a timer only fires if still current
-        var hovered = false
-        var open = false    // a Capsule/Island opened by the pointer: the toasts below make room for it
-        var height: CGFloat { (open ? style.expanded : style.collapsed ?? style.expanded).height }
+        var generation = 0  // bumped by every schedule; a timer only fires if still current
+        var deadline = Date()
 
-        init(panel: NSPanel, style: PopupStyle, key: String?) {
-            self.panel = panel
+        init(alert: AgentsMonitorKit.Alert, style: PopupStyle) {
+            self.alert = alert
             self.style = style
-            self.key = key
         }
     }
 
-    private static var active: [Entry] = []
-    private static let gap: CGFloat = 8
+    /// What the panel shows.
+    enum Shown: Equatable {
+        case single(UUID)
+        case block
+    }
+
+    private static var items: [Item] = []          // oldest first
+    private static var preview: Item?              // Settings' Preview: takes the panel alone; a real alert ends it
+    private static var batch: [(item: Item, sound: Bool)] = []
+    private static var panel: NSPanel?
+    private static var host: FirstMouseHostingView<AnyView>?
+    private static var showing: Shown?
+    private static var hovered = false
+    private static let group: PopupGroupState = {
+        let state = PopupGroupState()
+        state.onChange = { Task { @MainActor in apply() } }  // a row opened or closed: re-measure
+        return state
+    }()
     private static let margin: CGFloat = 12
 
-    static func show(_ alert: AgentsMonitorKit.Alert, style: PopupStyle? = nil, sound: Bool? = nil, key: String? = nil) {
-        guard let screen = NSScreen.main else { return }
+    static func show(_ alert: AgentsMonitorKit.Alert, style: PopupStyle? = nil, sound: Bool? = nil) {
         let settings = AppStore.shared.settings
-        let style = alert.style(style ?? settings.alertStyle(for: AlertCase(alert.level)))
-        let panel = NSPanel(
-            contentRect: NSRect(origin: .zero, size: style.panelSize()),
-            styleMask: [.nonactivatingPanel, .borderless],
-            backing: .buffered,
-            defer: false
-        )
-        panel.isFloatingPanel = true
-        panel.level = .floating
-        panel.hasShadow = style.inset == 0  // compact styles draw their own shadow inside the transparent inset
-        panel.backgroundColor = .clear
-        panel.isOpaque = false
-        panel.hidesOnDeactivate = false
-        panel.isReleasedWhenClosed = false
-        panel.collectionBehavior = [.canJoinAllSpaces, .stationary]
-        let entry = Entry(panel: panel, style: style, key: key)
-        panel.contentView = NSHostingView(rootView: ToastContent(
-            alert: alert, style: style,
-            onHover: { hover(entry, inside: $0) },
-            onClick: { dismiss(entry) }
-        ).inPanel())
-
-        active.append(entry)
-        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        panel.alphaValue = 0
-        if let endFrame = frames(screen: screen)[active.count - 1] {  // no room left on screen: shown by a later reflow
-            panel.setFrame(reduceMotion ? endFrame : endFrame.offsetBy(dx: style.expanded.width + margin, dy: 0), display: false)
-            panel.orderFrontRegardless()
-            NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = reduceMotion ? 0.12 : 0.25
-                panel.animator().setFrame(endFrame, display: true)
-                panel.animator().alphaValue = 1
-            }
-        }
-
-        if sound ?? settings.soundEnabled {
-            NSSound(named: alert.level == .critical ? "Basso" : "Glass")?.play()
-        }
-        AccessibilityNotification.Announcement("Alert. \(alert.popup.accessibilityLabel)").post()
-        schedule(entry, after: alert.level == .critical ? 8 : 4)
+        let item = Item(alert: alert, style: alert.style(style ?? settings.alertStyle(for: AlertCase(alert.level))))
+        batch.append((item, sound ?? settings.soundEnabled))
+        // Alerts from one refresh arrive in one turn of the run loop: they appear together, as one block.
+        if batch.count == 1 { Task { @MainActor in flush() } }
     }
 
-    /// Settings › Alert Style: a made-up alert in the chosen style. Never goes through Notifier, so no
-    /// desktop notification and no ntfy push; replaces the previous preview.
+    /// Settings › Alert Style: a made-up alert in the chosen style. Never goes through Notifier, so no desktop
+    /// notification and no ntfy push; replaces the previous preview and shows alone until it goes.
     static func showPreview(_ alertCase: AlertCase, style: PopupStyle, sound: Bool) {
-        for entry in active where entry.key == "preview" { dismiss(entry) }
         let critical = alertCase == .critical
         let sample = AgentsMonitorKit.Alert(accountId: UUID(), accountName: "Claude", key: "preview",
                                             title: critical ? "Claude — Week" : "Claude — Session",
@@ -83,92 +60,173 @@ enum ToastPanel {
                                             level: critical ? .critical : .warning,
                                             gauge: AlertGauge(percent: critical ? 95 : 80, threshold: critical ? 95 : 80,
                                                               resetsAt: Date(timeIntervalSinceNow: critical ? 213_000 : 4_350)))
-        show(sample, style: style, sound: sound, key: "preview")
+        let item = Item(alert: sample, style: sample.style(style))
+        preview = item
+        schedule(item, after: critical ? 8 : 4)
+        if sound { play([item]) }
+        AccessibilityNotification.Announcement("Alert. \(sample.popup.accessibilityLabel)").post()
+        apply()
     }
 
-    private static func schedule(_ entry: Entry, after seconds: Double) {
-        entry.generation += 1
-        let mine = entry.generation
+    /// Settings changed (Alerts in a group): the panel follows.
+    static func refresh() { apply() }
+
+    private static func flush() {
+        let new = batch
+        batch = []
+        guard !new.isEmpty else { return }
+        preview = nil
+        items += new.map(\.item)
+        for (item, _) in new { schedule(item, after: item.alert.level == .critical ? 8 : 4) }
+        let sounded = new.filter(\.sound).map(\.item)
+        if !sounded.isEmpty { play(sounded) }
+        let newest = new.last!.item.alert.popup.accessibilityLabel
+        AccessibilityNotification.Announcement(items.count == 1 ? "Alert. \(newest)" : "\(items.count) alerts. \(newest)").post()
+        apply()
+    }
+
+    private static func play(_ items: [Item]) {
+        NSSound(named: items.contains { $0.alert.level == .critical } ? "Basso" : "Glass")?.play()
+    }
+
+    private static func schedule(_ item: Item, after seconds: Double) {
+        item.generation += 1
+        item.deadline = Date(timeIntervalSinceNow: seconds)
+        let mine = item.generation
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(seconds))
-            if entry.generation == mine { dismiss(entry) }
+            if item.generation == mine, !hovered { dismiss(item) }  // pointed at: the pointer leaving reschedules it
         }
     }
 
-    /// Pointing at a toast keeps it up; it goes 2 s after the pointer leaves. An opened Capsule or Island pushes
-    /// the toasts below it down, and they move back 0.3 s after the pointer leaves (when the view closes).
-    private static func hover(_ entry: Entry, inside: Bool) {
-        entry.hovered = inside
+    private static var shownItems: [Item] { preview.map { [$0] } ?? items }
+
+    /// What the panel shows: nothing, one alert alone or the block. Under the pointer (`held`) it never swaps between a
+    /// single pop-up and the block, nor to another single one; it does once the pointer leaves.
+    static func target(_ ids: [UUID], current: Shown?, held: Bool) -> Shown? {
+        let wanted: Shown? = ids.count > 1 ? .block : ids.first.map(Shown.single)
+        guard held, let current, wanted != nil else { return wanted }
+        if case .single(let id) = current, !ids.contains(id) { return wanted }
+        return current
+    }
+
+    /// Pointing at the panel keeps every alert up; 2 s after the pointer leaves they go (or at their own time if later).
+    private static func hover(_ inside: Bool) {
+        hovered = inside
         if inside {
-            entry.generation += 1
-            entry.panel.orderFrontRegardless()
-            if entry.style.collapsed != nil, !entry.open { entry.open = true; reflow() }
+            panel?.orderFrontRegardless()
         } else {
-            schedule(entry, after: 2)
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(300))
-                if !entry.hovered, entry.open { entry.open = false; reflow() }
-            }
+            // Every alert, also those behind a preview: their timers did not fire while pointed at.
+            for item in items + [preview].compactMap({ $0 }) { schedule(item, after: max(2, item.deadline.timeIntervalSinceNow)) }
+            apply()  // a swap held under the pointer
         }
     }
 
-    private static func dismiss(_ entry: Entry) {
-        guard let idx = active.firstIndex(where: { $0 === entry }) else { return }
-        active.remove(at: idx)
-        entry.generation += 1
-        let panel = entry.panel
+    private static func dismiss(_ item: Item) {
+        items.removeAll { $0 === item }
+        if preview === item { preview = nil }
+        apply()
+    }
+
+    private static func closeAll() {
+        items = []
+        preview = nil
+        apply()
+    }
+
+    private static func apply() {
+        let shown = shownItems
+        guard let screen = NSScreen.main, let target = target(shown.map(\.id), current: showing, held: hovered) else { return close() }
+        if let open = group.expanded, !shown.contains(where: { $0.id.uuidString == open }) { group.expanded = nil }
+        group.always = AppStore.shared.settings.groupAlwaysExpanded
+        let isNew = panel == nil
+        let panel = self.panel ?? makePanel()
+        let host = self.host!
+        let frame: NSRect
+        switch target {
+        case .single(let id):
+            let item = shown.first { $0.id == id }!
+            if showing != target {
+                host.rootView = AnyView(ToastContent(alert: item.alert, style: item.style,
+                                                     onHover: { hover($0) }, onClick: { dismiss(item) }).inPanel())
+            }
+            panel.hasShadow = item.style.inset == 0  // compact styles draw their own shadow inside the transparent inset
+            frame = singleFrame(item.style, visible: screen.visibleFrame,
+                                menuBarBottom: min(screen.visibleFrame.maxY, screen.frame.maxY - screen.safeAreaInsets.top))
+        case .block:
+            let alerts = shown.map { (id: $0.id.uuidString, alert: $0.alert) }
+            func view(_ n: Int) -> ToastGroup {
+                ToastGroup(alerts: alerts, state: group, shown: n, onClose: { closeAll() }, onHover: { hover($0) })
+            }
+            let heights = (1...max(1, min(alerts.count, PopupGroupLayout.maxRows))).map {
+                NSHostingView(rootView: view($0)).fittingSize.height
+            }
+            let room = screen.visibleFrame.height - 2 * margin
+            let n = PopupGroupLayout.shown(alerts.count, room: room) { heights[$0 - 1] }
+            // Top-aligned: while the panel animates to a new height the card stays put under the menu bar.
+            host.rootView = AnyView(view(n).frame(maxHeight: .infinity, alignment: .top))
+            panel.hasShadow = true
+            frame = PopupGroupLayout.frame(height: heights[n - 1], in: screen.visibleFrame, margin: margin)
+        }
+        showing = target
+
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        if isNew {
+            panel.alphaValue = 0
+            panel.setFrame(reduceMotion ? frame : frame.offsetBy(dx: frame.width + margin, dy: 0), display: false)
+            panel.orderFrontRegardless()
+        }
+        guard isNew || panel.frame != frame else { return }
+        NSAnimationContext.runAnimationGroup({ ctx in
+            ctx.duration = isNew ? (reduceMotion ? 0.12 : 0.25) : (reduceMotion ? 0 : 0.2)
+            panel.animator().setFrame(frame, display: true)
+            panel.animator().alphaValue = 1
+        }, completionHandler: { panel.invalidateShadow() })
+    }
+
+    /// One pop-up alone: top-right, its panel size; an Island hugs the menu bar (and notch).
+    static func singleFrame(_ style: PopupStyle, visible: NSRect, menuBarBottom: CGFloat) -> NSRect {
+        let top = style == .island ? menuBarBottom : visible.maxY - margin
+        let size = style.panelSize()
+        return NSRect(x: visible.maxX - margin - style.expanded.width - style.inset, y: top - size.height,
+                      width: size.width, height: size.height)
+    }
+
+    private static func makePanel() -> NSPanel {
+        let panel = NSPanel(contentRect: .zero, styleMask: [.nonactivatingPanel, .borderless], backing: .buffered, defer: false)
+        panel.isFloatingPanel = true
+        panel.level = .floating
+        panel.backgroundColor = .clear
+        panel.isOpaque = false
+        panel.hidesOnDeactivate = false
+        panel.isReleasedWhenClosed = false
+        panel.collectionBehavior = [.canJoinAllSpaces, .stationary]
+        let host = FirstMouseHostingView(rootView: AnyView(EmptyView()))
+        host.sizingOptions = []  // the panel's frame is set here, never by the content
+        panel.contentView = host
+        self.panel = panel
+        self.host = host
+        return panel
+    }
+
+    private static func close() {
+        showing = nil
+        hovered = false
+        group.expanded = nil
+        guard let panel else { return }
+        self.panel = nil
+        host = nil
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = 0.25
             panel.animator().alphaValue = 0
         }, completionHandler: {
-            panel.contentView = nil  // breaks the entry ↔ view callback cycle
+            panel.contentView = nil  // breaks the item ↔ view callback cycle
             panel.close()
         })
-        reflow()
     }
+}
 
-    private static func reflow() {
-        guard let screen = NSScreen.main else { return }
-        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        for (entry, target) in zip(active, frames(screen: screen)) {
-            guard let target else { entry.panel.orderOut(nil); continue }  // pushed past the screen bottom
-            if !entry.panel.isVisible { entry.panel.alphaValue = 1; entry.panel.orderFrontRegardless() }
-            NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = reduceMotion ? 0 : 0.2
-                entry.panel.animator().setFrame(target, display: true)
-            }
-        }
-    }
-
-    /// Top-right, top-down, from each toast's shown height (open or closed). An Island hugs the menu bar (and notch)
-    /// only when it is first. nil = no room on screen.
-    private static func frames(screen: NSScreen) -> [NSRect?] {
-        guard let first = active.first else { return [] }
-        let top = first.style == .island
-            ? min(screen.visibleFrame.maxY, screen.frame.maxY - screen.safeAreaInsets.top)
-            : screen.visibleFrame.maxY - margin
-        // The pointed-at toast never moves (a toast above it may close meanwhile).
-        let pin = active.firstIndex(where: \.hovered).map { (index: $0, offset: top - active[$0].panel.frame.maxY) }
-        let offsets = layout(active.map(\.height), gap: gap, room: top - screen.visibleFrame.minY, pin: pin)
-        return zip(active, offsets).map { entry, offset in
-            offset.map {
-                let size = entry.style.panelSize()
-                return NSRect(x: screen.visibleFrame.maxX - margin - entry.style.expanded.width - entry.style.inset,
-                              y: top - $0 - size.height, width: size.width, height: size.height)
-            }
-        }
-    }
-
-    /// Distance from the stack top for each toast's shape: a running sum of the heights above it plus gaps, so an
-    /// open toast pushes the ones below it down. `pin` holds one toast where it is (never higher than the sum).
-    /// nil = it does not fit in `room`, nor does anything after it.
-    static func layout(_ heights: [CGFloat], gap: CGFloat, room: CGFloat, pin: (index: Int, offset: CGFloat)? = nil) -> [CGFloat?] {
-        var next: CGFloat = 0
-        return heights.indices.map { i in
-            if let pin, pin.index == i { next = max(next, pin.offset) }
-            let offset = next
-            next += heights[i] + gap
-            return offset + heights[i] <= room ? offset : nil
-        }
-    }
+/// Clicks reach the rows and buttons though the panel is never key.
+final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }

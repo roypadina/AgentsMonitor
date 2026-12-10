@@ -79,3 +79,26 @@ struct ToastContent: View {
     func inPanel() -> some View { popup.inPanel() }
     func inStack() -> some View { popup.inStack() }
 }
+
+/// Two or more alerts at once, as one group block (`PopupGroupView`): "N alerts", a row per alert, newest first, the
+/// Meter bar inline when an alert has numbers. A critical row is always open; the others open on a click (Settings ›
+/// Alert Style › Alerts in a group).
+struct ToastGroup: View {
+    /// Oldest first, as they came.
+    let alerts: [(id: String, alert: AgentsMonitorKit.Alert)]
+    let state: PopupGroupState
+    var shown = PopupGroupLayout.maxRows
+    var onClose: () -> Void = {}
+    var onHover: (Bool) -> Void = { _ in }
+
+    var rows: [PopupGroupRow] {
+        alerts.reversed().map { PopupGroupRow(id: $0.id, content: $0.alert.popup, urgent: $0.alert.level == .critical) }
+    }
+    var level: AlertLevel { alerts.contains { $0.alert.level == .critical } ? .critical : .warning }
+    var title: String { "\(alerts.count) alerts" }
+
+    var body: some View {
+        PopupGroupView(title: title, symbol: level.symbol, level: level.popupLevel, rows: rows, shown: shown, state: state,
+                       button: PopupAction(title: "Close All", perform: onClose), onHover: onHover)
+    }
+}

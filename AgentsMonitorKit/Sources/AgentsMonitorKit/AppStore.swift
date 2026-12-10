@@ -24,6 +24,8 @@ public struct Settings: Codable, Equatable, Sendable {
     /// AlertCase → pop-up style raw values (app-side PopupStyle), only the user's choices (a JSON object). Raw strings because the
     /// synthesized encode would write an enum-keyed dictionary as an array.
     public var alertStyles: [String: String] = [:]
+    /// Two or more alerts at once arrive as one group: false = a row opens on a click, true = every row is open.
+    public var groupAlwaysExpanded: Bool = false
 
     public init() {}
 
@@ -53,6 +55,7 @@ public struct Settings: Codable, Equatable, Sendable {
         openRouter = try c.decodeIfPresent(OpenRouterSettings.self, forKey: .openRouter) ?? d.openRouter
         // Never throws: a wrong type or an unknown case is dropped; the app maps an unknown style (e.g. "classic")
         // to that case's default.
+        groupAlwaysExpanded = try c.decodeIfPresent(Bool.self, forKey: .groupAlwaysExpanded) ?? d.groupAlwaysExpanded
         alertStyles = (((try? c.decodeIfPresent([String: String].self, forKey: .alertStyles)) ?? nil) ?? [:])
             .filter { AlertCase(rawValue: $0.key) != nil }
     }

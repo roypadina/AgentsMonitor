@@ -60,21 +60,27 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
     }
     section("Default ladder", ladder)
 
-    // A stack of several, as they line up top-right.
-    let stackAlerts: [(AgentsMonitorKit.Alert, PopupStyle)] = [
-        (sample(.warning), .meter), (sample(.critical), .hairline),
-        (AgentsMonitorKit.Alert(accountId: sampleId, accountName: "Work", key: "spendBurst", title: "Work — extra usage started",
-                                body: "$4.10 just used · $212.40 of $800.00 this month", level: .warning), .island),
-        (AgentsMonitorKit.Alert(accountId: sampleId, accountName: "Codex", key: "session", title: "Codex — Session", body: "96% used", level: .critical), .capsule),
+    // Several at once: one group block, newest first. Click to expand (one row opened) and Always expanded.
+    let groupAlerts: [(id: String, alert: AgentsMonitorKit.Alert)] = [
+        ("0", sample(.warning)),
+        ("1", AgentsMonitorKit.Alert(accountId: sampleId, accountName: "Work", key: "spendBurst", title: "Work — extra usage started",
+                                     body: "$4.10 just used · $212.40 of $800.00 this month", level: .warning)),
+        ("2", sample(.critical)),
+        ("3", AgentsMonitorKit.Alert(accountId: sampleId, accountName: "Codex", key: "session", title: "Codex — Session", body: "86% used", level: .warning,
+                                     gauge: AlertGauge(percent: 86, threshold: 80, resetsAt: Date(timeIntervalSinceNow: 7_200)))),
     ]
-    var stack: [String] = []
-    for (dark, mode) in modes {
-        let view = VStack(spacing: 8) { ForEach(stackAlerts.indices, id: \.self) { ToastContent(alert: stackAlerts[$0].0, style: stackAlerts[$0].1).inStack() } }
-            .padding(28)
-        render(view, size: CGSize(width: 416, height: 0), name: "stack-\(mode)", dark: dark, backdrop: false)
-        stack.append(figure("stack-\(mode)", dark: dark, width: 416, caption: "stack-\(mode): Meter, Hairline, Island, Capsule"))
+    var group: [String] = []
+    for (form, always) in [("click", false), ("always", true)] {
+        for (dark, mode) in modes {
+            let state = PopupGroupState()
+            state.always = always
+            if !always { state.expanded = "3" }
+            let name = "group-\(form)-\(mode)"
+            render(ToastGroup(alerts: groupAlerts, state: state).padding(28), size: CGSize(width: 416, height: 0), name: name, dark: dark, backdrop: false)
+            group.append(figure(name, dark: dark, width: 416, caption: "\(name): 4 alerts, critical always open"))
+        }
     }
-    section("Stack", stack)
+    section("Group block", group)
 
     // Every theme × style × case (+ the longest strings), collapsed (c) and open (x) for the compact styles.
     for theme in PopupTheme.all {

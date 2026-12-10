@@ -46,4 +46,14 @@ final class AlertStyleTests: XCTestCase {
         let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         XCTAssertEqual(object?["alertStyles"] as? [String: String], ["critical": "island"])
     }
+
+    /// "Alerts in a group": an older blob has no key → Click to expand; Always expanded survives a save.
+    func testGroupAlwaysExpanded() throws {
+        XCTAssertFalse(try decode("{}").groupAlwaysExpanded)
+        XCTAssertFalse(try decode(#"{"toastEnabled":false}"#).groupAlwaysExpanded)
+        var s = Settings()
+        s.groupAlwaysExpanded = true
+        let back = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(s))
+        XCTAssertTrue(back.groupAlwaysExpanded)
+    }
 }

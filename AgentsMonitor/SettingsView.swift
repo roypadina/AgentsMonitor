@@ -591,9 +591,13 @@ struct AlertStyleForm: View {
                         }
                     }
                 }
+                Picker("Alerts in a group", selection: $settings.groupAlwaysExpanded) {
+                    Text("Click to expand").tag(false)
+                    Text("Always expanded").tag(true)
+                }
             } footer: {
                 Text(settings.toastEnabled
-                     ? "Meter shows the % used on a bar, the limit and when it resets. Hairline is a flat card. Capsule is a one-line pill and Island is a dark tab under the menu bar; both open when you point at them. Point at a toast to keep it; click it to close it. OpenRouter alerts and extra usage with no cap have no bar: they show as a Capsule or Hairline."
+                     ? "Meter shows the % used on a bar, the limit and when it resets. Hairline is a flat card. Capsule is a one-line pill and Island is a dark tab under the menu bar; both open when you point at them. Point at a toast to keep it; click it to close it. OpenRouter alerts and extra usage with no cap have no bar: they show as a Capsule or Hairline. Two or more alerts at once arrive as one group: click a row to open it. Critical rows are always open."
                      : "Toasts are off. Turn on Toast notifications in Settings › General to use these styles.")
                     .formFooter()
             }
@@ -601,8 +605,9 @@ struct AlertStyleForm: View {
             Section {
                 HStack {
                     Spacer()
-                    Button("Restore Defaults") { settings.alertStyles = [:] }
-                        .disabled(AlertCase.allCases.allSatisfy { settings.alertStyle(for: $0) == $0.defaultStyle })
+                    Button("Restore Defaults") { settings.alertStyles = [:]; settings.groupAlwaysExpanded = false }
+                        .disabled(AlertCase.allCases.allSatisfy { settings.alertStyle(for: $0) == $0.defaultStyle }
+                                  && !settings.groupAlwaysExpanded)
                 }
             }
         }
@@ -628,7 +633,7 @@ struct AlertStyleTab: View {
 
     var body: some View {
         AlertStyleForm(
-            settings: Binding(get: { store.settings }, set: { store.settings = $0; store.save() }),
+            settings: Binding(get: { store.settings }, set: { store.settings = $0; store.save(); ToastPanel.refresh() }),
             preview: { ToastPanel.showPreview($0, style: $1, sound: $2 && store.settings.soundEnabled) }
         )
     }
