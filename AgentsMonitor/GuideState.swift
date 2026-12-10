@@ -1,4 +1,4 @@
-// GuideKit 1.1.3 — vendored from finalize-app-release/references/guide-kit. Do not edit here.
+// GuideKit 1.1.4 — vendored from finalize-app-release/references/guide-kit. Do not edit here.
 // The guide + What's New version logic, pure Foundation. Identical in every app; no app code here.
 import Foundation
 
@@ -85,11 +85,6 @@ final class GuideStore: @unchecked Sendable {
         get { defaults.object(forKey: "guide.autoOpenedAt") as? Date }
         set { defaults.set(newValue, forKey: "guide.autoOpenedAt") }
     }
-    /// Settings: "Show What's New after updates", on by default.
-    var autoShowNews: Bool {
-        get { defaults.object(forKey: "guide.autoShowNews") as? Bool ?? true }
-        set { defaults.set(newValue, forKey: "guide.autoShowNews") }
-    }
 }
 
 enum GuidePlan<Page: Equatable>: Equatable {
@@ -139,7 +134,7 @@ enum GuideSchedule {
             store.newsSeenVersion = latest(seen, current)
             return .nothing
         }
-        return quietLaunch || !store.autoShowNews ? .nothing : .news(pages, from: seen)
+        return quietLaunch ? .nothing : .news(pages, from: seen)
     }
 
     /// What the menus' "New" badge counts.

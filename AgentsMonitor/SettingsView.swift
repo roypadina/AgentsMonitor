@@ -653,7 +653,6 @@ struct GeneralTab: View {
             }
 
             LaunchAtLoginToggle()
-            GuideSettingsToggle()
             Button("Agents Monitor Guide") { GuideWindow.showTour() }
                 .help("A short tour of the menu bar, the popover, alerts and accounts")
 
