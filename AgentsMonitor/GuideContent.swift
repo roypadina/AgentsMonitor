@@ -19,7 +19,7 @@ enum GuideApp {
     static func present(_ window: NSWindow) { AccessoryWindows.shared.show(window) }
 
     /// A release with Added/Changed entries that deliberately gets no What's New page: set to that version.
-    static let reviewedFor = "1.16.0"
+    static let reviewedFor = "1.18.0"
 
     static let tour: [GuidePage] = [
         GuidePage(tour: "menu-bar", introduced: "1.16.0",
@@ -321,6 +321,7 @@ struct GuidePicture: View {
             card(width: 420) {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
+                        Image(systemName: "chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                         Text("Anthropic API").font(.subheadline.weight(.semibold))
                         Text("last 30 days").font(.caption).foregroundStyle(.secondary)
                     }

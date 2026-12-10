@@ -54,13 +54,14 @@ struct AnthropicSpendSection: View {
                 Toggle("Show When Collapsed", isOn: AnthropicKeyPins.binding(key.id, $pinnedRaw))
             }
         }
-        if s.keys.count > 1 {
+        if s.keys.count > 1 || shown.count < s.keys.count {
             HStack {
                 if shown.count < s.keys.count {
                     Button("\(s.keys.count - shown.count) more") { collapsed = false }
                         .buttonStyle(.plain)
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .accessibilityLabel("Show \(s.keys.count - shown.count) more Anthropic API keys")
                 }
                 Spacer(minLength: 8)
                 Text("Total " + OpenRouter.formatUSD(s.keys.reduce(0) { $0 + $1.totalUSD }))
