@@ -117,6 +117,7 @@ enum ToastPanel {
 
     /// Pointing at the panel keeps every alert up; 2 s after the pointer leaves they go (or at their own time if later).
     private static func hover(_ inside: Bool) {
+        guard showing != nil else { return }  // a closed panel fading out: its view still reports
         hovered = inside
         if inside {
             panel?.orderFrontRegardless()
@@ -126,9 +127,12 @@ enum ToastPanel {
         }
     }
 
-    /// Every alert, also those behind a preview: their timers did not fire while pointed at.
+    /// Every alert, also those behind a preview: their timers did not fire while pointed at. A lone pop-up goes 2 s
+    /// after the pointer leaves, as before; in a group (or held back) each keeps at least its own time.
     private static func rearm() {
-        for item in items + [preview].compactMap({ $0 }) { schedule(item, after: max(2, item.deadline.timeIntervalSinceNow)) }
+        for item in items + [preview].compactMap({ $0 }) {
+            schedule(item, after: showing == .single(item.id) ? 2 : max(2, item.deadline.timeIntervalSinceNow))
+        }
     }
 
     private static func dismiss(_ item: Item) {
@@ -138,6 +142,7 @@ enum ToastPanel {
     }
 
     private static func closeAll() {
+        guard showing != nil else { return }  // a click on a panel already fading out
         items = []
         preview = nil
         apply()
@@ -234,6 +239,7 @@ enum ToastPanel {
         group.expanded = nil
         group.collapsed = []
         guard let panel else { return }
+        panel.ignoresMouseEvents = true
         self.panel = nil
         host = nil
         NSAnimationContext.runAnimationGroup({ ctx in

@@ -556,8 +556,11 @@ private struct PopupGroupRowView: View {
                 .foregroundStyle(theme.signal(c.level))
                 .fixedSize()
                 Text(c.title).font(theme.titleFont).foregroundStyle(theme.ink).lineLimit(1).layoutPriority(1)
-                if c.gauge == nil, !open {
-                    Text(c.meta).font(theme.bodyFont).foregroundStyle(theme.secondaryInk).lineLimit(1)
+                if c.gauge == nil, !open {  // whole or not at all: a lone "…" says nothing
+                    ViewThatFits(in: .horizontal) {
+                        Text(c.meta).font(theme.bodyFont).foregroundStyle(theme.secondaryInk).lineLimit(1).fixedSize()
+                        Color.clear.frame(width: 0, height: 0)
+                    }
                 }
                 Spacer(minLength: 0)
                 if let gauge = c.gauge {

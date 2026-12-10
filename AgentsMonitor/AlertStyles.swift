@@ -95,7 +95,7 @@ struct ToastGroup: View {
         alerts.reversed().map { PopupGroupRow(id: $0.id, content: $0.alert.popup, urgent: $0.alert.level == .critical) }
     }
     var level: AlertLevel { alerts.contains { $0.alert.level == .critical } ? .critical : .warning }
-    var title: String { "\(alerts.count) alerts" }
+    var title: String { alerts.count == 1 ? "1 alert" : "\(alerts.count) alerts" }  // 1: a group held under the pointer
 
     var body: some View {
         PopupGroupView(title: title, symbol: level.symbol, level: level.popupLevel, rows: rows, shown: shown, state: state,

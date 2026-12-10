@@ -53,9 +53,9 @@ public struct Settings: Codable, Equatable, Sendable {
         providerBadge = try c.decodeIfPresent(ProviderBadgeStyle.self, forKey: .providerBadge) ?? d.providerBadge
         providerColors = try c.decodeIfPresent(Bool.self, forKey: .providerColors) ?? d.providerColors
         openRouter = try c.decodeIfPresent(OpenRouterSettings.self, forKey: .openRouter) ?? d.openRouter
+        groupAlwaysExpanded = try c.decodeIfPresent(Bool.self, forKey: .groupAlwaysExpanded) ?? d.groupAlwaysExpanded
         // Never throws: a wrong type or an unknown case is dropped; the app maps an unknown style (e.g. "classic")
         // to that case's default.
-        groupAlwaysExpanded = try c.decodeIfPresent(Bool.self, forKey: .groupAlwaysExpanded) ?? d.groupAlwaysExpanded
         alertStyles = (((try? c.decodeIfPresent([String: String].self, forKey: .alertStyles)) ?? nil) ?? [:])
             .filter { AlertCase(rawValue: $0.key) != nil }
     }
