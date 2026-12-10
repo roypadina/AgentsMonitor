@@ -430,21 +430,27 @@ private struct PopupBar: View {
 struct PopupGroupRow: Identifiable {
     let id: String
     var content: PopupContent
-    /// Always open, never folded behind a click (e.g. a critical alert).
+    /// Starts open, outside the accordion (e.g. a critical alert); a click closes it.
     var urgent = false
 }
 
-/// A group block's rows: one opened by a click at a time (an accordion), or all open (`always`). Urgent rows are always open.
+/// A group block's rows: one opened by a click at a time (an accordion), or all open (`always`). Urgent rows start open
+/// and close on their own click, outside the accordion.
 @MainActor @Observable final class PopupGroupState {
     var expanded: String? { didSet { if expanded != oldValue { onChange() } } }
+    /// Urgent rows the user closed.
+    var collapsed: Set<String> = [] { didSet { if collapsed != oldValue { onChange() } } }
     var always = false { didSet { if always != oldValue { onChange() } } }
     /// The block's height may have changed.
     @ObservationIgnored var onChange: () -> Void = {}
 
-    func isOpen(_ row: PopupGroupRow) -> Bool { always || row.urgent || expanded == row.id }
+    func isOpen(_ row: PopupGroupRow) -> Bool { always || (row.urgent ? !collapsed.contains(row.id) : expanded == row.id) }
 
-    /// A click on a row: it opens and the open one closes; a click on the open one closes it.
-    func toggle(_ id: String) { expanded = expanded == id ? nil : id }
+    /// A click on a row: it opens and the open one closes; a click on the open one closes it. An urgent row just
+    /// opens or closes.
+    func toggle(_ row: PopupGroupRow) {
+        if row.urgent { collapsed.formSymmetricDifference([row.id]) } else { expanded = expanded == row.id ? nil : row.id }
+    }
 }
 
 /// The group block's geometry, pure: one card top-right, its top edge fixed; only its height changes.
@@ -506,7 +512,7 @@ struct PopupGroupView: View {
             ForEach(rows.prefix(count)) { row in
                 divider
                 PopupGroupRowView(row: row, open: state.isOpen(row),
-                                  toggle: state.always || row.urgent ? nil : { state.toggle(row.id) })
+                                  toggle: state.always ? nil : { state.toggle(row) })
             }
             if count < rows.count {
                 divider

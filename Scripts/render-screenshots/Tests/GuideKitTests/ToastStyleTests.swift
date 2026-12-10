@@ -64,12 +64,13 @@ final class ToastStyleTests: XCTestCase {
         state.onChange = { changes += 1 }
         let group = ToastGroup(alerts: [alert(.warning, 0), alert(.warning, 1, gauge: false)], state: state)
         let closed = height(group)
-        state.toggle("1")
+        let rows = group.rows  // newest first: "1", "0"
+        state.toggle(rows[0])
         XCTAssertEqual(group.rows.map(state.isOpen), [true, false])
         XCTAssertGreaterThan(height(group), closed, "the open row grows the block")
-        state.toggle("0")
+        state.toggle(rows[1])
         XCTAssertEqual(group.rows.map(state.isOpen), [false, true])
-        state.toggle("0")
+        state.toggle(rows[1])
         XCTAssertEqual(group.rows.map(state.isOpen), [false, false])
         XCTAssertEqual(height(group), closed)
         state.always = true
@@ -77,15 +78,21 @@ final class ToastStyleTests: XCTestCase {
         XCTAssertEqual(changes, 4)
     }
 
-    /// A critical row is open from the start and stays open (no click folds it).
-    func test_criticalRowStartsAndStaysExpanded() {
+    /// A critical row starts open; its own click closes and reopens it, outside the accordion (opening another row
+    /// leaves it as it is).
+    func test_criticalRowStartsExpanded() {
         let state = PopupGroupState()
         let group = ToastGroup(alerts: [alert(.critical, 0), alert(.warning, 1)], state: state)
-        XCTAssertEqual(group.rows.map(\.urgent), [false, true])
-        XCTAssertEqual(group.rows.map(state.isOpen), [false, true])
-        state.toggle("0")
-        XCTAssertTrue(state.isOpen(group.rows[1]))
+        let rows = group.rows  // newest first: warning "1", critical "0"
+        XCTAssertEqual(rows.map(\.urgent), [false, true])
+        XCTAssertEqual(rows.map(state.isOpen), [false, true])
         XCTAssertGreaterThan(height(group), PopupGroupLayout.header + 2 * (PopupGroupLayout.row + 1))
+        state.toggle(rows[0])
+        XCTAssertEqual(rows.map(state.isOpen), [true, true])
+        state.toggle(rows[1])
+        XCTAssertEqual(rows.map(state.isOpen), [true, false])
+        state.toggle(rows[1])
+        XCTAssertTrue(state.isOpen(rows[1]))
     }
 
     /// The block never leaves the visible frame: on a short screen rows fold into "+N more" (at least one shown) and the

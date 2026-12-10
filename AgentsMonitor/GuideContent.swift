@@ -37,7 +37,7 @@ enum GuideApp {
         GuidePage(tour: "alerts", introduced: "1.16.0", updated: "1.19.0",
                   changed: "Several alerts at once now arrive as one group; click a row to open it.",
                   title: "Warned before a limit runs out",
-                  text: "At 80% and again at 95%, you get a notification and a toast with sound, or an ntfy push to your phone. Several at once arrive as one group. Change both in Settings › Alerts, and pick Mac alerts or ntfy alerts per account.",
+                  text: "At 80% and again at 95%, you get a notification and a toast with sound, or an ntfy push to your phone. Change both in Settings › Alerts, and pick Mac alerts or ntfy alerts per account. Several at once arrive as one group.",
                   picture: "A group of two alerts: a critical one open, a warning below it.", art: .alerts),
         GuidePage(tour: "alert-style", introduced: "1.17.0",
                   title: "Choose how alerts look",
@@ -75,7 +75,7 @@ enum GuideApp {
                   art: .ladderSettings, guide: "alert-style"),
         GuidePage(news: "alert-group", introduced: "1.19.0",
                   title: "Several alerts at once, as one group",
-                  text: "Two or more alerts now share one card, newest first, each with its bar. Click a row to open it; critical rows are always open. Settings › Alert Style › Alerts in a group can keep every row open.",
+                  text: "Two or more alerts now share one card, newest first, a limit with its bar inline. Click a row to open it; critical rows start open. Settings › Alert Style › Alerts in a group can keep every row open.",
                   picture: "A group of four alerts: a critical row and a clicked warning row open, two rows closed.",
                   art: .group, guide: "alerts")
     ]

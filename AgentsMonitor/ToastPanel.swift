@@ -147,6 +147,7 @@ enum ToastPanel {
         let shown = shownItems
         guard let screen = NSScreen.main, let target = target(shown.map(\.id), current: showing, held: hovered) else { return close() }
         if let open = group.expanded, !shown.contains(where: { $0.id.uuidString == open }) { group.expanded = nil }
+        group.collapsed.formIntersection(shown.map(\.id.uuidString))
         group.always = AppStore.shared.settings.groupAlwaysExpanded
         let isNew = panel == nil
         let panel = self.panel ?? makePanel()
@@ -231,6 +232,7 @@ enum ToastPanel {
         showing = nil
         hovered = false
         group.expanded = nil
+        group.collapsed = []
         guard let panel else { return }
         self.panel = nil
         host = nil

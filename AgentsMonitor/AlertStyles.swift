@@ -81,8 +81,8 @@ struct ToastContent: View {
 }
 
 /// Two or more alerts at once, as one group block (`PopupGroupView`): "N alerts", a row per alert, newest first, the
-/// Meter bar inline when an alert has numbers. A critical row is always open; the others open on a click (Settings ›
-/// Alert Style › Alerts in a group).
+/// Meter bar inline when an alert has numbers. A critical row starts open; the others open on a click (Settings ›
+/// Alert Style › Alerts in a group); a click closes any of them.
 struct ToastGroup: View {
     /// Oldest first, as they came.
     let alerts: [(id: String, alert: AgentsMonitorKit.Alert)]

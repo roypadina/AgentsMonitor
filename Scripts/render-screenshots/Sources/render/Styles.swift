@@ -77,7 +77,7 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
             if !always { state.expanded = "3" }
             let name = "group-\(form)-\(mode)"
             render(ToastGroup(alerts: groupAlerts, state: state).padding(28), size: CGSize(width: 416, height: 0), name: name, dark: dark, backdrop: false)
-            group.append(figure(name, dark: dark, width: 416, caption: "\(name): 4 alerts, critical always open"))
+            group.append(figure(name, dark: dark, width: 416, caption: "\(name): 4 alerts, critical starts open"))
         }
     }
     section("Group block", group)

@@ -597,7 +597,7 @@ struct AlertStyleForm: View {
                 }
             } footer: {
                 Text(settings.toastEnabled
-                     ? "Meter shows the % used on a bar, the limit and when it resets. Hairline is a flat card. Capsule is a one-line pill and Island is a dark tab under the menu bar; both open when you point at them. Point at a toast to keep it; click it to close it. OpenRouter alerts and extra usage with no cap have no bar: they show as a Capsule or Hairline. Two or more alerts at once arrive as one group: click a row to open it. Critical rows are always open."
+                     ? "Meter shows the % used on a bar, the limit and when it resets. Hairline is a flat card. Capsule is a one-line pill and Island is a dark tab under the menu bar; both open when you point at them. Point at a toast to keep it; click it to close it. OpenRouter alerts and extra usage with no cap have no bar: they show as a Capsule or Hairline. Two or more alerts at once arrive as one group: click a row to open it. Critical rows start open."
                      : "Toasts are off. Turn on Toast notifications in Settings › General to use these styles.")
                     .formFooter()
             }

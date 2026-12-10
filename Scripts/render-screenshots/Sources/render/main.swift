@@ -236,7 +236,7 @@ MainActor.assumeIsolated {
         Alert(accountId: codex.id, accountName: "Codex", key: "session", title: "Codex — Session", body: "80% used", level: .warning,
               gauge: AlertGauge(percent: 80, threshold: 80, resetsAt: Date(timeIntervalSinceNow: 65 * 60 + 30))),
     ]
-    // Three at once: one group block, newest first; the critical row is always open.
+    // Three at once: one group block, newest first; the critical row starts open.
     let group = ToastGroup(alerts: alerts.indices.map { (id: "\($0)", alert: alerts[$0]) }, state: PopupGroupState()).padding(16)
     render(group, size: CGSize(width: 392, height: 0), name: "toasts")
 }
