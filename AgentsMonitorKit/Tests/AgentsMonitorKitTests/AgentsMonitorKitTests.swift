@@ -987,6 +987,31 @@ final class HistoryTests: XCTestCase {
         XCTAssertEqual(history.load(since: .distantPast), [new])
     }
 
+    func testExtraUsagePerDayAndMonth() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        let now = Date(timeIntervalSince1970: 1_796_947_200 + 12 * 3600)  // 2026-12-10 12:00 UTC
+        let d = 86400.0
+        func sample(_ age: Double, _ spend: Int?) -> UsageSample {
+            let snap = UsageSnapshot(limits: [], spend: spend.map {
+                SpendInfo(usedMinor: $0, limitMinor: 10_000, exponent: 2, currency: "USD", percent: 0, severity: .normal, enabled: true)
+            })
+            return UsageSample(account: UUID(), snapshot: snap, at: now.addingTimeInterval(-age))
+        }
+        let samples = [
+            sample(12 * d, 9_000),   // 2026-11-28: no baseline, counts nowhere
+            sample(11 * d, 9_500),   // +500 on 11-29
+            sample(10 * d, 300),     // 11-30: counter reset, the new 300 is that day's spend
+            sample(1 * d, 1_300),    // +1000 yesterday
+            sample(1 * d - 60, nil), // extra usage off: skipped
+            sample(0, 1_450),        // +150 today
+        ]
+        let days = extraUsagePerDay(samples, days: 12, now: now, calendar: cal)
+        XCTAssertEqual(days, [500, 300, 0, 0, 0, 0, 0, 0, 0, 0, 1_000, 150])
+        XCTAssertEqual(extraUsagePerDay([sample(0, 4_000)], days: 3, now: now, calendar: cal), [0, 0, 0])
+        XCTAssertEqual(extraUsagePerMonth(samples, calendar: cal).map(\.minor), [9_500, 1_450])
+    }
+
     func testMissingFileLoadsEmpty() {
         XCTAssertEqual(UsageHistory(url: tempURL()).load(since: .distantPast), [])
     }
