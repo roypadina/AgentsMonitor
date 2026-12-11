@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.20.1] - 2026-12-11
 
 ### Fixed
-- Settings › Alerts: **Notify when extra usage starts** can be switched off (or on) while **Alerts** is off. It was greyed out and stuck on.
+- Settings › Alerts: **Notify when extra usage starts** can be switched off (or on) while **Alerts** is off. It was greyed out and could not be changed.
 
 ## [1.20.0] - 2026-12-11
 
