@@ -447,7 +447,7 @@ struct AlertsTab: View {
             } footer: {
                 Text(store.settings.alertsEnabled
                      ? "Pick Mac and ntfy alerts per account in the Accounts tab."
-                     : "Alerts are off: nothing goes out on any channel, for any account. Turn Alerts on to use the switches here and in Extra usage.")
+                     : "Alerts are off: nothing goes out on any channel, for any account. Turn Alerts on to use the Warning and Critical switches.")
                     .formFooter()
             }
             Section("Thresholds") {
@@ -455,7 +455,7 @@ struct AlertsTab: View {
                 Stepper("Critical: \(store.settings.thresholds.critical)%", value: criticalBinding, in: 1...100)
             }
             Section("Extra usage") {
-                Toggle("Notify when extra usage starts", isOn: extraUsageBinding).disabled(!store.settings.alertsEnabled)
+                Toggle("Notify when extra usage starts", isOn: extraUsageBinding)  // its own switch: settable while Alerts is off
                 Text("Alerts the moment paid usage starts being consumed, then stays quiet until spending pauses for 30 minutes.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
