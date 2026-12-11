@@ -31,7 +31,7 @@ brew install --cask roypadina/tap/agents-monitor
 
 <br>
 
-<img src="docs/screenshots/popover.png" alt="Agents Monitor popover: four Claude accounts and one Codex account as one-line rows with 5h, 7d and Fable meter chips, warning lines under the busy ones, one expired login, then the OpenRouter row with the balance and two pinned keys showing today, week and month spend." width="420">
+<img src="docs/screenshots/popover.png" alt="Agents Monitor popover: four Claude accounts and one Codex account as rows of fill pills under 5h, 7d and F, two pills orange with a triangle, one red at 100% with a no-entry sign, one expired login, then the OpenRouter row with the balance and two pinned keys showing today, week and month spend." width="400">
 
 </div>
 
@@ -48,13 +48,14 @@ Claude Code and the status line in Codex:
 - **Extra-usage spend this month** (`$728.60 / $800.00 · 91%`) — Claude accounts only; the Codex
   payload reports a remaining credit balance rather than an amount spent, so there is nothing
   honest to show as spend
-- Severity coloring (green / orange / red) — as the API reports it for Claude, graded at the same
-  cutoffs locally for Codex, which sends none — a **pacing tick** on
+- Severity at a glance — monochrome below your warning level, orange with a triangle from it, red
+  with a no-entry sign at 100%, never colour alone — a **pacing tick** on
   each bar (where an even burn rate would put you right now), and a "resets in 2h 14m" countdown
-- **Usage graphs** — the chart button on a card turns it over: the same rows as graphs over the
-  last 24 hours, 7 days or 30 days (the chip in the card's header switches the span). Every poll
-  is kept in `~/Library/Application Support/AgentsMonitor/history.jsonl` for 90 days
-  <br><img src="docs/screenshots/graphs.png" alt="Account cards expanded and turned over to their graph side: Session, Week, Week · Fable and Spend as line graphs over the last 24 hours." width="393">
+- **A page per account** — click an account (or pick it in the menu at the top, or step with ‹ ›)
+  for its limits with pace and reset times, **History** graphs over a day, week or month, and its
+  **extra usage** per day or per month. Every poll is kept in
+  `~/Library/Application Support/AgentsMonitor/history.jsonl` for 90 days
+  <br><img src="docs/screenshots/graphs.png" alt="An account's page: Session, Week and Week · Fable with bars, pace ticks and reset times, History graphs with Day, Week and Month, and extra usage as a bar per day with the Spend bar." width="400">
 - A **"full in ~7h at this pace"** warning under any limit that will run out before it resets at
   the current burn rate
 - A **provider badge** on every account — the agent's mark plus its name, in its own color, with
@@ -62,13 +63,13 @@ Claude Code and the status line in Codex:
   how much shows (icon and name, icon only, name only, hidden) and whether it's colored. The
   color stays on the badge and the stripe: bars and dots mean *severity*, so tinting those by
   provider would read as a health signal
-- A **compact popover**: one line per account with up to three meter chips (`5h`, `7d`, `F`), a
-  second line only when something needs attention, and a click to expand the full card
+- A **compact popover**: one row per account with three fill pills (`5h`, `7d`, `F`), its status
+  in place of the pills when it needs you, and a click to open its page
 - **OpenRouter keys**: paste one management key and every key in your workspace appears with the
   credit balance, or paste single keys. Today / week / month spend (OpenRouter's UTC calendar),
   caps, a **More page** for long key lists, and **spend alerts** ("all keys over $20 this week",
   "each key over $5 in the last hour", "cap below 10% left", "balance below $10")
-  <br><img src="docs/screenshots/popover-more.png" alt="The More page inside the popover: OpenRouter balance and spend today, a key filter, eleven keys with today, week and month spend, cap bars on four of them, one rejected key, and an account placed on the More page." width="420">
+  <br><img src="docs/screenshots/popover-more.png" alt="The More page inside the popover: OpenRouter balance and spend today, a key filter, eleven keys with today, week and month spend, cap bars on four of them, one rejected key, and an account placed on the More page." width="400">
 - **Anthropic API spend**: connect an Admin API key (Settings → Anthropic API) and the popover lists
   every active API key in your Claude Console organization with its last 30 days of spend: actual
   cost from the Admin API cost report for days that ended more than a day ago (it fills in late),

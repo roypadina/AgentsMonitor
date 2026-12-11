@@ -36,55 +36,57 @@ always plain text/icon. Color lives in the popover and in toasts instead.
 
 ## Popover
 
-Click the menu bar icon to open the popover: one compact row per account. A row is the account
-name, the login email (local Claude accounts), its provider badge and up to three **meter chips**: a short tag, a small bar and the percent
-(`5h` = Session, `7d` = Week, a model initial such as `F` = Week · Fable, `CR` = Code Review for
-Codex). A **second line** appears only when the account needs attention: a login problem, a window
-at warning or critical, a blocked window, or a "full in ~Xh at this pace" warning. A healthy
-account is one short line.
+Click the menu bar icon to open the popover on **All accounts**: one row per account with its provider
+mark, its name, a laptop for a login on this Mac, and three **fill pills** under the heads `5h`
+(Session), `7d` (Week) and a model initial such as `F` (Week · Fable); `–` when the account has no
+such limit (Codex). Each pill fills to its percent: monochrome below your warning level, orange with
+a triangle from it, red with a no-entry sign at 100%. Point at a pill for its reset time. An account
+with no fresh numbers shows its status in place of the pills (`Last known · 2h 10m`, a login problem,
+**Paste credentials…** for expired remote credentials).
 
-Click a row (or its chevron) to **expand** it into the full card described below; the **chevron up**
-button in the card's header collapses it again. With one or two accounts every row starts expanded.
-Which rows are expanded is remembered until you quit the app.
+Click a row to open that **account's page** in place of the list. The title at the top is a pop-up
+menu: All accounts, then every account (except hidden ones) with its fullest limit or its status,
+the open one checked. **‹ ›** step through the accounts (from All, ‹ is the last and › the first).
 
-<img src="screenshots/popover.png" alt="Agents Monitor popover: five accounts as one-line rows with meter chips, one expired login, then the OpenRouter row and two pinned keys" width="420">
+<img src="screenshots/popover.png" alt="Agents Monitor popover: All accounts as rows of fill pills under 5h, 7d and F, two pills orange, one red at 100%, an expired login, then the OpenRouter row and two pinned keys" width="400">
 
-**Per limit row** (in the expanded card):
+**An account's page** starts with its login email and where it shows (Settings › Accounts › Show in).
+
+**Per limit** (on the account's page):
 - **Label** — `Session` (the rolling 5-hour window), `Week` (7-day window), or
   `Week · <model>` for a model-scoped weekly limit (e.g. `Week · Fable`). Any limit kind
   Anthropic adds in the future renders the same way automatically — no update required.
-- **Progress bar**, colored by severity exactly as the API reports it:
-  - green = normal
-  - orange = warning
-  - red = critical
+- **Progress bar**: monochrome below your warning level (or the server's warning), orange with a
+  triangle from it, red with a no-entry sign at 100%. The level never shows by colour alone.
 - **Pacing tick** — the thin vertical mark on the bar. It marks where you'd be right now if
   you were burning the limit at a perfectly even rate across the whole window (elapsed time ÷
   window length). Your percent bar sitting to the *left* of the tick means you're pacing under
   budget for the window; sitting to the *right* means you're burning faster than even and will
   likely hit the limit before it resets.
-- **Percent** and a **"resets in Xh Ym"** countdown, computed from the API's `resets_at`.
+- **Percent**, a **"resets in 5d 11h · Wed 20:54"** countdown computed from the API's `resets_at`,
+  and **pace** (how much of the window has gone, where the tick sits).
 - **"full in ~Xh Ym at this pace"** (orange), only when the limit will run out before it
   resets at the current burn rate. The pace is the rise over the last fifth of the window (the
   last hour of a session, about 33 hours of a week), so it needs that much history first.
 
-**Spend row** (only shown when there's an extra-usage budget configured or something's already
-been spent): `$728.60 / $800.00 · 91%` — extra usage billed this month, in dollars. There's no
-progress bar or percent shown if the account has no configured spend limit, just the amount
-used.
+**History:** one small graph per limit over the last **Day**, **Week** or **Month** (30 days).
+Every poll is saved to `~/Library/Application Support/AgentsMonitor/history.jsonl` (90 days kept;
+the popover reads the last 30), so the graphs fill in as the app runs.
 
-**Graphs:** the chart button in a card's header turns the card over. The back shows the same
-rows as graphs, in the bar's color, over the last 24 hours, 7 days or 30 days: click the chip in
-the header to switch, and the bar button to turn it back. Every poll is saved to
-`~/Library/Application Support/AgentsMonitor/history.jsonl` (90 days kept), so the graphs fill
-in as the app runs.
+**Extra usage** (Claude accounts): `$728.60 of $800.00 · 91%` this month, and a bar per **Day**
+(the last 30 days, today darkest) or per **Month**, worked out from the spend recorded in the
+history (a month's bar is the highest total seen in it, so Month shows only the months the history
+reaches). Below it the **Spend** bar when there is a budget. "Extra usage · Off" when the account
+has none.
 
-<img src="screenshots/graphs.png" alt="Account cards expanded and turned over to their graph side, 24-hour span" width="393">
+<img src="screenshots/graphs.png" alt="An account's page: Session, Week and Week · Fable with bars, pace ticks and reset times, History with Day, Week and Month, and extra usage per day with the Spend bar" width="400">
 
-**Error states**, shown in place of the limit rows when something's wrong with that account:
+**Error states**, shown in place of the limits when something's wrong with that account (a stale
+account keeps its numbers under "Showing the last known numbers · 2h 10m old"):
 see the [Troubleshooting table](#troubleshooting) for what each one means and how to fix it.
 
-**Footer:** last-refresh time, **Refresh** (manual poll, ignores the interval, **⌘R**), **Settings**
-(**⌘,**), **About**, **Support**, **Quit** (**⌘Q**). When the rows grow taller than the screen allows
+**Footer:** last-refresh time, **Refresh** (manual poll, ignores the interval, **⌘R**) and a **⋯**
+menu with **Settings…** (**⌘,**), **About**, **Support ☕** and **Quit** (**⌘Q**). When the rows grow taller than the screen allows
 they scroll, so the footer stays on screen. With no accounts the popover shows an **Add Account…** button.
 
 **OpenRouter row:** when OpenRouter is set up (or an account is placed on the More page), a row at
