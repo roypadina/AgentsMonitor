@@ -26,14 +26,16 @@ enum GuideApp {
                   title: "Agents Monitor lives in the menu bar",
                   text: "Its dots and numbers show how much of each account's limits you've used, green through red. Click them to open the popover with all your accounts.",
                   picture: "The menu bar with three usage dots and percents, and the popover open below it.", art: .menuBar),
-        GuidePage(tour: "popover", introduced: "1.16.0",
+        GuidePage(tour: "popover", introduced: "1.16.0", updated: "NEXT",
+                  changed: "Accounts are now rows of pills; click one to open its own page.",
                   title: "Every limit at a glance",
-                  text: "Each account is one row with small bars for its 5h, 7d and per-model limits. A second line shows only when an account needs you. Click a row for reset times and pacing.",
-                  picture: "Three account rows with meter chips, one with a warning line.", art: .rows),
-        GuidePage(tour: "graphs", introduced: "1.16.0",
-                  title: "See how fast you use it",
-                  text: "Click the chart button in an open card to turn it over to graphs of each limit. Click the 24h chip to switch to 7 days or 30 days.",
-                  picture: "An account card turned over to its usage graphs.", art: .graphs),
+                  text: "Each account is one row of pills for its 5h, 7d and per-model limits: orange with a triangle from your warning level, red with a no-entry sign at 100%. An account that needs you shows why in place of its pills.",
+                  picture: "Three account rows of fill pills under 5h, 7d and F, one pill orange.", art: .rows),
+        GuidePage(tour: "graphs", introduced: "1.16.0", updated: "NEXT",
+                  changed: "Each account has its own page, with History and extra usage.",
+                  title: "One account in full",
+                  text: "Click an account, or pick it in the menu at the top, for its page: each limit with its reset time and pace, History over a day, week or month, and extra usage per day or month. ‹ › step through your accounts.",
+                  picture: "An account page: the account menu at the top, then History with Day, Week and Month.", art: .graphs),
         GuidePage(tour: "alerts", introduced: "1.16.0", updated: "1.19.0",
                   changed: "Several alerts at once now arrive as one group; click a row to open it.",
                   title: "Warned before a limit runs out",
@@ -77,7 +79,12 @@ enum GuideApp {
                   title: "Several alerts at once, as one group",
                   text: "Two or more alerts now share one card, newest first, a limit with its bar inline. Click a row to open it; critical rows start open. Settings › Alert Style › Alerts in a group can keep every row open.",
                   picture: "A group of four alerts: a critical row and a clicked warning row open, two rows closed.",
-                  art: .group, guide: "alerts")
+                  art: .group, guide: "alerts"),
+        GuidePage(news: "account-pages", introduced: "NEXT",
+                  title: "A page for each account",
+                  text: "The popover is narrower and calmer: accounts are rows of pills, and a click opens that account's page with its limits, pace, History and extra usage. Pick an account in the menu at the top, or step with ‹ ›.",
+                  picture: "An account page: the account menu at the top, then History with Day, Week and Month.",
+                  art: .graphs, guide: "graphs")
     ]
 }
 
@@ -94,7 +101,7 @@ struct GuidePicture: View {
     var body: some View {
         switch art {
         case .menuBar: menuBar
-        case .rows: card(width: 440) { rows(Sample.all).padding(8) }
+        case .rows: card(width: 400) { rows(Sample.all).padding(.vertical, 8) }
         case .graphs: graphs
         case .alerts: alerts
         case .accounts: accounts
@@ -137,8 +144,11 @@ struct GuidePicture: View {
     }
 
     private func rows(_ accounts: [(Account, AccountState)]) -> some View {
-        VStack(spacing: 6) {
-            ForEach(accounts, id: \.0.id) { AccountRow(account: $0.0, state: $0.1, onToggle: {}, onRepaste: {}) }
+        VStack(spacing: 0) {
+            PillHeader(accounts: accounts.map(\.0), states: Dictionary(uniqueKeysWithValues: accounts.map { ($0.0.id, $0.1) }))
+            ForEach(Array(accounts.enumerated()), id: \.element.0.id) { index, row in
+                AccountPillRow(account: row.0, state: row.1, index: index, onOpen: {}, onRepaste: {})
+            }
         }
         .fixedSize(horizontal: false, vertical: true)  // rows keep their popover height
     }
@@ -159,7 +169,7 @@ struct GuidePicture: View {
             .padding(.horizontal, 12).padding(.vertical, 4)
             .frame(width: 440, alignment: .trailing)
             .background(.bar, in: RoundedRectangle(cornerRadius: 6))
-            card(width: 440) { rows(Array(Sample.all.prefix(2))).padding(8) }
+            card(width: 400) { rows(Array(Sample.all.prefix(2))).padding(.vertical, 8) }
         }
     }
 
@@ -170,21 +180,28 @@ struct GuidePicture: View {
             (date: now.addingTimeInterval(-age), value: (18000 - age.truncatingRemainder(dividingBy: 18000)) / 18000 * 70)
         }
         let week = stride(from: 0.0, through: 86400, by: 1800).map { age in (date: now.addingTimeInterval(-age), value: 41 - age / 86400 * 12) }
-        return card(width: 420) {
-            VStack(spacing: 10) {
+        return card(width: 400) {
+            VStack(spacing: 4) {
                 HStack(spacing: 6) {
+                    ProviderGlyph(provider: .claude, size: 12)
                     Text("Claude").font(.headline)
-                    ProviderBadge(provider: .claude)
+                    Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                    LocalCapsule()
                     Spacer()
-                    Text("24h").font(.caption2)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(Color.secondary.opacity(0.15), in: Capsule())
-                    Image(systemName: "chart.bar.xaxis").font(.caption).foregroundStyle(.tint)
+                    Image(systemName: "chevron.left")
+                    Image(systemName: "chevron.right")
                 }
-                LimitGraphRow(label: "Session", value: "64%", color: .green, points: session, since: now.addingTimeInterval(-86400))
-                    .frame(height: 56)
-                LimitGraphRow(label: "Week", value: "41%", color: .green, points: week, since: now.addingTimeInterval(-86400))
-                    .frame(height: 56)
+                .padding(.bottom, 6)
+                HStack {
+                    Text("History").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Spacer()
+                    Picker("History span", selection: .constant(GraphSpan.day)) {
+                        ForEach(GraphSpan.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                    .pickerStyle(.segmented).labelsHidden().controlSize(.small).fixedSize()
+                }
+                LimitGraphRow(label: "5h", value: "64%", color: .secondary, points: session, since: now.addingTimeInterval(-86400))
+                LimitGraphRow(label: "7d", value: "41%", color: .secondary, points: week, since: now.addingTimeInterval(-86400))
             }
             .padding(12)
         }

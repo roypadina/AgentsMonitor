@@ -55,10 +55,10 @@ struct OpenRouterHeaderRow: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
-            .padding(.vertical, 6)
-            .padding(.horizontal, 8)
-            .background(.background.secondary, in: RoundedRectangle(cornerRadius: 8))
-            .contentShape(RoundedRectangle(cornerRadius: 8))
+            .padding(.horizontal, popoverInset)
+            .frame(minHeight: popoverRowHeight)
+            .contentShape(Rectangle())
+            .modifier(HoverTint())
         }
         .buttonStyle(.plain)
         .help("Show every key")
@@ -90,9 +90,8 @@ struct OpenRouterKeyRow: View {
             .accessibilityValue(accessibilityValue(usage))
             if showsMenu { placementMenu }
         }
-        .padding(.vertical, 6)
-        .padding(.horizontal, 8)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 8))
+        .padding(.vertical, 4)
+        .padding(.horizontal, popoverInset)
     }
 
     private func line1(_ usage: OpenRouterKeyUsage?) -> some View {
@@ -103,11 +102,12 @@ struct OpenRouterKeyRow: View {
                 .frame(width: 90, alignment: .leading)
                 .help(config.displayName)
             if let label = maskedLabel(usage) {
-                Text(label)
+                // Only the tail ("…c3f") at popover width: it is what tells keys apart; the help shows it all.
+                Text(label.components(separatedBy: "…").last.map { "…" + $0 } ?? label)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                    .truncationMode(.middle)
+                    .truncationMode(.head)  // the tail tells keys apart; at 400 pt only "…c3f" fits
                     .frame(maxWidth: 64, alignment: .leading)
                     .help(label)
             }
@@ -117,6 +117,7 @@ struct OpenRouterKeyRow: View {
                 Text(money(usage ?? OpenRouterKeyUsage(id: config.id, label: "")))
                     .font(.caption.monospacedDigit())
                     .lineLimit(1)
+                    .layoutPriority(1)  // the masked label gives way first
                     .redacted(reason: usage == nil ? .placeholder : [])
             }
         }
@@ -207,6 +208,8 @@ struct MorePage: View {
     @Binding var filter: String
     var onBack: () -> Void
     var onRepaste: (Account) -> Void
+    /// An account row opens its page in the popover.
+    var onOpen: (Account) -> Void = { _ in }
     private let store = AppStore.shared
 
     private var query: String { filter.trimmingCharacters(in: .whitespaces) }
@@ -226,7 +229,7 @@ struct MorePage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header.padding(12)
+            header.padding(.horizontal, popoverInset - 4).padding(.top, 8).padding(.bottom, 4)
             if isEmpty {
                 ContentUnavailableView {
                     Label("No keys", systemImage: "arrow.triangle.branch")
@@ -248,14 +251,14 @@ struct MorePage: View {
                             .controlSize(.small)
                     }
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, popoverInset)
                 CappedScroll(maxHeight: 520) { list }
                 if store.openRouterConfigured {
                     Text("Day, week and month follow OpenRouter's UTC calendar."
                          + (store.hiddenKeyCount > 0 ? " \(hiddenKeys) — see Settings." : ""))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                        .padding([.horizontal, .bottom], 12)
+                        .padding(.horizontal, popoverInset).padding(.bottom, 8)
                 }
             }
         }
@@ -303,20 +306,25 @@ struct MorePage: View {
     }
 
     private var list: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(keys) { OpenRouterKeyRow(config: $0, showsMenu: true) }
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(keys.enumerated()), id: \.element.id) { index, key in
+                if index > 0 { Divider().padding(.horizontal, popoverInset) }
+                OpenRouterKeyRow(config: key, showsMenu: true)
+            }
             if keys.isEmpty && !query.isEmpty {
                 Text("No keys match “\(query)”.").font(.caption).foregroundStyle(.secondary)
+                    .padding(.horizontal, popoverInset)
             }
             if !store.moreAccounts.isEmpty {
                 Text("Accounts")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
-                    .padding(.top, 6)
+                    .padding(.horizontal, popoverInset)
+                    .padding(.top, 10)
                     .accessibilityAddTraits(.isHeader)
-                AccountList(accounts: store.moreAccounts, onRepaste: onRepaste)
+                AccountList(accounts: store.moreAccounts, onOpen: onOpen, onRepaste: onRepaste)
             }
         }
-        .padding(12)
+        .padding(.vertical, 8)
     }
 }

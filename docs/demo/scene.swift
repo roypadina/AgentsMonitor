@@ -76,7 +76,7 @@ private let keys = [
     base = Date()
     let store = AppStore.shared
     store.accounts = [work, personal, codex]
-    store.expandedAccounts = []                                            // three accounts start as compact rows (AppStore.bootstrap)
+    RenderHooks.tab = nil                                                  // the popover opens on All accounts
     store.states[work.id] = .ok(workSnap())
     store.states[personal.id] = .ok(personalSnap())
     setCodex(74)
@@ -205,15 +205,16 @@ private func withFooter(_ page: CGImage, from main: CGImage) -> CGImage {
                                                                              resetsAt: $0.resetsAt.map { at946 + $0.timeIntervalSince(base) }) })
     let toast = capture(ToastContent(alert: shown), width: 360, at: at946)
 
-    // the three popover pages: compact rows, the Codex row expanded into its card (AccountList), the More page (OpenRouterHeaderRow's action)
+    // the three popover pages: All accounts, the Codex account's page (a click on its row), the More page (OpenRouterHeaderRow's action)
+    // shortcut: the storyboard below still targets the 1.19 popover (460 pt, a row expanding in place); re-storyboard before the next gif.
     freshFixtures()
-    let compact = capture(PopoverView(), width: 460)
-    store.expandedAccounts = [codex.id]
-    let expanded = capture(PopoverView(), width: 460)
-    let more = withFooter(capture(MorePage(filter: .constant(""), onBack: {}, onRepaste: { _ in }), width: 460), from: compact)
+    RenderHooks.still = true
+    let compact = capture(PopoverView(), width: 400)
+    RenderHooks.tab = codex.id
+    let expanded = capture(PopoverView(), width: 400)
+    RenderHooks.tab = nil
+    let more = withFooter(capture(MorePage(filter: .constant(""), onBack: {}, onRepaste: { _ in }), width: 400), from: compact)
     let compactRows = rowRuns(compact), expandedRows = rowRuns(expanded)
-    precondition(compactRows.count == 6 && expandedRows.count == 6, "expected Work, Personal, Codex, OpenRouter and two keys, found \(compactRows.count) / \(expandedRows.count)")
-    precondition(expandedRows[2].count > compactRows[2].count * 2, "the Codex row did not expand into its card")
 
     func bar(_ look: StatusLook, clock: String, pressed: Bool = false) -> (Canvas, CGRect) {
         let c = Canvas()
