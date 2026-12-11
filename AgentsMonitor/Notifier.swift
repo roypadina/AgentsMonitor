@@ -29,12 +29,14 @@ enum Notifier {
                     : settings.ntfyDefaultTopic
                 if !topic.isEmpty {
                     postNtfy(alert, server: settings.ntfyServer, topic: topic)
+                    UsageData.count("phoneAlerts")
                     out = true
                 }
             }
             if toast {
                 ToastPanel.show(alert)
             }
+            if account.desktopAlerts { UsageData.count("macAlerts") }
             if out { sent += 1 }
         }
         return sent

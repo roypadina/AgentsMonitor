@@ -45,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         _ = Updates.controller  // starts the daily update check
         StatusMenu.shared.install()
         SupportPrompt.shared.start()
+        startFeedback()
 
         // First launch only (MBX-18). Existing users see it once after the update.
         if !UserDefaults.standard.bool(forKey: "didShowWelcome") {
@@ -63,6 +64,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         }
 
         store.startPolling()
+    }
+
+    /// Bug reports / feature requests and the daily usage report. Both need the relay URL a release build carries in Info.plist;
+    /// a source build has none, so reports open GitHub in the browser and nothing is sent.
+    @MainActor private func startFeedback() {
+        FeedbackWindow.app = FeedbackApp(
+            name: "Agents Monitor", slug: "agentsmonitor", repo: "roypadina/AgentsMonitor",
+            diagnostics: {
+                let accounts = AppStore.shared.accounts
+                return ["Accounts: \(accounts.filter { $0.provider == .claude }.count) Claude, \(accounts.filter { $0.provider == .codex }.count) Codex",
+                        "Alerts: \(AppStore.shared.settings.alertsEnabled ? "on" : "off")"]
+            },
+            present: { AccessoryWindows.shared.show($0) },
+            supporterNote: "Tipped on Ko-fi? Add your Ko-fi name and your request goes to the front of my queue.",
+            onBugSent: { SupportPrompt.shared.recordBugSent() })
+        UsageData.slug = "agentsmonitor"
+        UsageData.endpoint = { FeedbackWindow.app.endpoint }
+        let send = { UsageData.sendIfDue(installDate: SupportPrompt.installDate, settings: UsageData.usageSettings()) }
+        send()
+        Timer.scheduledTimer(withTimeInterval: 15 * 60, repeats: true) { _ in MainActor.assumeIsolated { send() } }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }

@@ -35,10 +35,22 @@ import AgentsMonitorKit
             }
             m.addItem(.separator())
         }
+        if SupportPrompt.shared.feedbackShowing {  // the feedback card is mouse-only too; same four answers here
+            m.addItem(.sectionHeader(title: "Feedback for Agents Monitor"))
+            for (tag, title) in ["Report a Bug…", "Request a Feature…", "Not Now", "Don't Ask Again"].enumerated() {
+                item(title, #selector(answerFeedback(_:))).tag = tag  // index into feedbackAnswers
+            }
+            m.addItem(.separator())
+        }
         item(Updates.menuTitle, #selector(update))
         m.addItem(.separator())
         item("Settings…", #selector(settings), key: ",")
         item("About Agents Monitor", #selector(about))
+        item(FeedbackKind.bug.menuTitle, #selector(reportBug)).keyEquivalentModifierMask = []  // no modifier, so ⌥ swaps in the alternate below
+        let feedbackPreview = item("Show Feedback Prompt Now", #selector(previewFeedback))  // hold ⌥; never recorded
+        feedbackPreview.keyEquivalentModifierMask = .option
+        feedbackPreview.isAlternate = true
+        item(FeedbackKind.feature.menuTitle, #selector(requestFeature))
         item("Support on Ko-fi ☕", #selector(kofi)).keyEquivalentModifierMask = []  // no modifier, so ⌥ swaps in the alternate below
         let preview = item("Show Support Prompt Now", #selector(previewSupport))  // hold ⌥; never recorded
         preview.keyEquivalentModifierMask = .option
@@ -66,5 +78,10 @@ import AgentsMonitorKit
     @objc private func allNews() { GuideWindow.showAllNews() }
     private static let supportAnswers: [SupportPromptState.Answer] = [.support, .snooze, .never]
     @objc private func answerSupport(_ sender: NSMenuItem) { SupportPrompt.shared.answerFromMenu(Self.supportAnswers[sender.tag]) }
+    @objc private func reportBug() { FeedbackWindow.show(.bug) }
+    @objc private func requestFeature() { FeedbackWindow.show(.feature) }
+    @objc private func previewFeedback() { SupportPrompt.shared.presentFeedback(record: false) }
+    private static let feedbackAnswers: [FeedbackPromptState.Answer] = [.report(.bug), .report(.feature), .notNow, .never]
+    @objc private func answerFeedback(_ sender: NSMenuItem) { FeedbackCardPanel.answer(Self.feedbackAnswers[sender.tag]) }
     @objc private func quit() { NSApp.terminate(nil) }
 }

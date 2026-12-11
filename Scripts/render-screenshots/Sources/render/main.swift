@@ -6,13 +6,16 @@ import AgentsMonitorKit
 // `render guide`: only the Guide and What's New pages, light and dark, into $RENDER_GUIDE (default $TMPDIR/guide-renders/AgentsMonitor).
 // `render styles`: every toast style × case, the group block, Settings › Alert Style and the alert-style Guide pages,
 // into build/popup-styles (gitignored) with an index.html. Run from the repo root.
+// `render feedback`: the feedback card, the report form (bug, feature, sent, failed) and Settings › General with the Usage Data
+// switch, light and dark, into build/feedback (gitignored).
 // `render live`: real toasts on screen from a fixed script (Live.swift); runs until killed.
 if CommandLine.arguments.dropFirst().first == "live" { MainActor.assumeIsolated { runLive() } }
 let guideOnly = CommandLine.arguments.dropFirst().first == "guide"
 let stylesOnly = CommandLine.arguments.dropFirst().first == "styles"
+let feedbackOnly = CommandLine.arguments.dropFirst().first == "feedback"
 let outDir = URL(fileURLWithPath: guideOnly
     ? ProcessInfo.processInfo.environment["RENDER_GUIDE"] ?? NSTemporaryDirectory() + "guide-renders/AgentsMonitor"
-    : stylesOnly ? "build/popup-styles" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
+    : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
 try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
 _ = NSApplication.shared
 
@@ -73,6 +76,33 @@ if guideOnly {
 
 if stylesOnly {
     MainActor.assumeIsolated { renderStyles() }
+    exit(0)
+}
+
+if feedbackOnly {
+    MainActor.assumeIsolated {
+        let app = FeedbackApp(name: "Agents Monitor", slug: "agentsmonitor", repo: "roypadina/AgentsMonitor", compiledEndpoint: "http://127.0.0.1:8787",
+                              diagnostics: { ["Accounts: 3 Claude, 1 Codex", "Alerts: on"] },
+                              supporterNote: "Tipped on Ko-fi? Add your Ko-fi name and your request goes to the front of my queue.")
+        UsageData.endpoint = { "http://127.0.0.1:8787" }
+        for dark in [false, true] {
+            let mode = dark ? "dark" : "light"
+            render(FeedbackCardView(appName: "Agents Monitor", accent: Theme.feedback, onAccent: Theme.onSignal),
+                   size: CGSize(width: 396, height: 250), name: "card-\(mode)", dark: dark)
+            for kind in FeedbackKind.allCases {
+                let model = FeedbackFormModel(app: app, kind: kind)
+                if kind == .bug { model.title = "Menu bar shows 0% after wake"; model.details = "After the Mac wakes the numbers stay at 0% until I click Refresh." }
+                render(FeedbackForm(model: model), size: CGSize(width: 500, height: 480), name: "form-\(kind.rawValue)-\(mode)", dark: dark)
+            }
+            let sent = FeedbackFormModel(app: app, kind: .bug)
+            sent.phase = .sent(42, URL(string: "https://github.com/roypadina/AgentsMonitor/issues/42")!)
+            render(FeedbackForm(model: sent), size: CGSize(width: 500, height: 220), name: "form-sent-\(mode)", dark: dark)
+            let failed = FeedbackFormModel(app: app, kind: .bug)
+            failed.title = "Crash on wake"; failed.details = "x"; failed.phase = .failed(.offline)
+            render(FeedbackForm(model: failed), size: CGSize(width: 500, height: 480), name: "form-failed-\(mode)", dark: dark)
+            render(GeneralTab().frame(width: 520, height: 960), size: CGSize(width: 520, height: 960), name: "settings-general-\(mode)", dark: dark)
+        }
+    }
     exit(0)
 }
 

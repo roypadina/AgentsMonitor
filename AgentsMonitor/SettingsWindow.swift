@@ -58,6 +58,7 @@ final class SettingsWindow {
 
     /// `tab`: the pane to open on, by label (the More page's Settings… opens "OpenRouter").
     func show(tab: String? = nil) {
+        UsageData.count("settingsOpened")
         if window == nil {
             let tabs = SettingsTabs()
             tabs.tabStyle = .toolbar
@@ -68,7 +69,7 @@ final class SettingsWindow {
             add(tabs, "Anthropic API", "dollarsign.circle", AnthropicTab(), height: 420)
             add(tabs, "Alerts", "bell", AlertsTab(), height: 860)
             add(tabs, "Alert Style", "rectangle.stack", AlertStyleTab(), height: 320)
-            add(tabs, "General", "gearshape", GeneralTab(), height: 860)
+            add(tabs, "General", "gearshape", GeneralTab(), height: UsageData.endpoint().isEmpty ? 860 : 960)  // +Usage Data section
             add(tabs, "About", "info.circle", AboutTab(), height: 300)
             if let last = UserDefaults.standard.string(forKey: SettingsTabs.lastTabKey),  // reopen on the last pane (SET-3)
                let index = tabs.tabViewItems.firstIndex(where: { $0.label == last }) {

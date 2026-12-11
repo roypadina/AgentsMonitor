@@ -16,6 +16,6 @@ and the report disclosed, with credit unless you prefer otherwise.
 
 Relevant areas: reading the keychain items of other apps (via `/usr/bin/security`), storing
 pasted remote credentials, OpenRouter keys and an Anthropic Admin API key in the keychain, the
-usage-endpoint requests (including `openrouter.ai` and the Anthropic Admin API cost, usage and key-list requests), and the optional
-[ntfy](https://ntfy.sh) push. Tokens are never logged or written to disk by the app, and a
+usage-endpoint requests (including `openrouter.ai` and the Anthropic Admin API cost, usage and key-list requests), the optional
+[ntfy](https://ntfy.sh) push, and in release builds the bug-report and usage-data relay (see README, Privacy). Tokens are never logged or written to disk by the app, and a
 local account's OAuth token is never refreshed by it.
