@@ -6,8 +6,11 @@
 # Otherwise (CI, contributors) the build stays ad-hoc signed.
 set -e
 cd "$(dirname "$0")/.."
+# Optional: FEEDBACK_ENDPOINT=<relay URL> turns on in-app bug reports and usage data (the repo itself has no URL).
+# Unset = the build still works, but reports open GitHub in the browser and nothing is sent.
+case "${FEEDBACK_ENDPOINT:-}" in ""|https://*) ;; *) echo "FEEDBACK_ENDPOINT must be an https URL" >&2; exit 1 ;; esac
 xcodebuild -workspace AgentsMonitor.xcworkspace -scheme AgentsMonitor -configuration Release \
-  -derivedDataPath build ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO build
+  -derivedDataPath build ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO FEEDBACK_ENDPOINT="${FEEDBACK_ENDPOINT:-}" build
 APP=build/Build/Products/Release/AgentsMonitor.app
 ID="${AGENTSMONITOR_SIGN_IDENTITY:-}"
 if [ -z "$ID" ] && security find-identity -v -p codesigning | grep -q "KeyLayoutSwitcher Dev"; then

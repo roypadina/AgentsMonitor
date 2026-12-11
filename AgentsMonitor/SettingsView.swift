@@ -565,7 +565,7 @@ struct AlertsTab: View {
         var testAccount = Account(name: "Test", kind: .remote)
         testAccount.desktopAlerts = true
         testAccount.ntfyEnabled = !store.settings.ntfyDefaultTopic.isEmpty
-        Notifier.deliver([alert], account: testAccount)
+        Notifier.deliver([alert], account: testAccount, counted: false)  // a test is not usage
     }
 }
 
@@ -644,6 +644,7 @@ struct AlertStyleTab: View {
 @MainActor
 struct GeneralTab: View {
     private let store = AppStore.shared
+    @State private var usageData = UsageData.enabled
 
     private static let pollOptions: [(String, Int)] = [
         ("30s", 30), ("1m", 60), ("3m", 180), ("5m", 300), ("10m", 600),
@@ -718,8 +719,19 @@ struct GeneralTab: View {
             }
             Toggle("Toast notifications", isOn: bindingBool(\.toastEnabled))
             Toggle("Sound", isOn: bindingBool(\.soundEnabled))
+            if !UsageData.endpoint().isEmpty {  // builds without a relay send nothing, so no switch either
+                Section {
+                    Toggle("Share anonymous usage data", isOn: $usageData)
+                        .onChange(of: usageData) { _, on in UsageData.enabled = on }
+                } header: {
+                    Text("Usage Data")
+                } footer: {
+                    Text("Once a day: app version, macOS version, which features are on and counts such as alerts sent, with a random ID that isn't tied to you or your Mac. Never account names, emails, topics, keys or how much you use. Turning this off deletes the ID.").formFooter()
+                }
+            }
         }
         .formStyle(.grouped)
+        .onAppear { usageData = UsageData.enabled }
     }
 
     private var badgeBinding: Binding<ProviderBadgeStyle> {

@@ -12,5 +12,8 @@
 	<string>qq4oZAVmJanKJ1bTAzGSO94WWX6cx+/5kCjBZxJXEm0=</string>
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
+	<!-- In-app reports + usage data relay (https only). Empty in the repo; Scripts/build-release.sh passes FEEDBACK_ENDPOINT. -->
+	<key>FeedbackEndpoint</key>
+	<string>$(FEEDBACK_ENDPOINT)</string>
 </dict>
 </plist>

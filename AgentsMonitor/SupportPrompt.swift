@@ -10,6 +10,7 @@ import AgentsMonitorKit
 final class SupportPrompt {
     static let shared = SupportPrompt()
     private(set) var showing = false  // mirrored in the status menu: the card never takes keyboard focus
+    private(set) var feedbackShowing = false  // same, for the "tell me what's missing" card
     weak var popover: NSWindow?  // set by PopoverWindowReader: MenuBarExtra gives no handle to its window
     private var pending: Task<Void, Never>?
     private var kofiOpenedAt = Date.distantPast
@@ -19,6 +20,9 @@ final class SupportPrompt {
     private static let alertsSentKey = "AgentsMonitor.alertsSent"
     private static let lastAlertKey = "AgentsMonitor.lastAlertAt"
     private static let stateKey = "AgentsMonitor.supportPrompt"
+    private static let feedbackStateKey = "AgentsMonitor.feedbackPrompt"
+    /// "Real uses" for the feedback card = successful usage checks: ≈ 2 days of normal use (5-min polling, Mac awake ~8 h).
+    private static let feedbackMinUses = 200
     private static var appVersion: String { AboutInfo.version }
 
     /// When the last alert went out. Saved, so the quiet hour after an alert survives a relaunch (a Sparkle update
@@ -34,6 +38,16 @@ final class SupportPrompt {
         set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: Self.stateKey) }
     }
 
+    private var feedback: FeedbackPromptState {
+        get {
+            UserDefaults.standard.data(forKey: Self.feedbackStateKey)
+                .flatMap { try? JSONDecoder().decode(FeedbackPromptState.self, from: $0) } ?? FeedbackPromptState()
+        }
+        set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: Self.feedbackStateKey) }
+    }
+
+    static var installDate: Date? { UserDefaults.standard.object(forKey: installDateKey) as? Date }
+
     /// At launch: the first-ask clock starts at the first launch of the version that ships the card. Our own UI
     /// taking focus (popover, Settings, About, Welcome, Sparkle) or the user leaving (sleep, screen lock) drops a
     /// pending try and closes a card on screen as "Ask me in 2 weeks".
@@ -43,7 +57,10 @@ final class SupportPrompt {
         let makeWay: @Sendable (Notification) -> Void = { _ in MainActor.assumeIsolated { SupportPrompt.shared.makeWay() } }
         NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main) { note in
             MainActor.assumeIsolated {
-                if (note.object as? NSWindow) === SupportPrompt.shared.popover { SupportPrompt.shared.popoverKeyAt = Date() }
+                if (note.object as? NSWindow) === SupportPrompt.shared.popover {
+                    SupportPrompt.shared.popoverKeyAt = Date()
+                    UsageData.count("popoverOpened")
+                }
                 SupportPrompt.shared.makeWay()
             }
         }
@@ -62,6 +79,7 @@ final class SupportPrompt {
     func alerted(sent: Int) {
         guard sent > 0 else { return }
         Self.noteAlert(Date())
+        UsageData.count("alerts", by: sent)
         let d = UserDefaults.standard
         d.set(d.integer(forKey: Self.alertsSentKey) + sent, forKey: Self.alertsSentKey)
         makeWay()
@@ -76,6 +94,7 @@ final class SupportPrompt {
 
     func makeWay() {
         pending?.cancel()
+        if feedbackShowing { FeedbackCardPanel.answer(.notNow) }
         guard showing else { return }
         SupportPanel.respond(.snooze)
         SupportPanel.close()
@@ -102,23 +121,54 @@ final class SupportPrompt {
         // hour or numbers no longer calm, extra usage spent today, Ko-fi just opened by hand, nobody settled at the desk
         // (input in the last 10 s, but not mid-typing), a menu open or a mouse button down, the screen locked, or a call (mic in use).
         // Skipped, not queued: the next calm look tries again.
-        guard !showing, popover?.isVisible != true, !GuideWindow.isShowing, !GuideLauncher.quietForSupport(now: now),
+        guard !showing, !feedbackShowing, popover?.isVisible != true, !GuideWindow.isShowing, !GuideLauncher.quietForSupport(now: now),
               !NSApp.windows.contains(where: { $0.isVisible && $0.canBecomeMain }),
               !store.isRefreshing, store.isCalm, !store.spentExtraUsageToday(now: now),
               now.timeIntervalSince(Self.lastAlert()) > 3600, now.timeIntervalSince(kofiOpenedAt) > 600,
               Self.idleSeconds() < 10, Self.idleSeconds(.keyDown) > 2,
               RunLoop.main.currentMode != .eventTracking, !Self.menuOpen(), NSEvent.pressedMouseButtons == 0,
               !Self.screenLocked, !Self.micInUse(),
-              let installDate = UserDefaults.standard.object(forKey: Self.installDateKey) as? Date,
-              state.mayAsk(now: now, installDate: installDate, usageChecks: store.usageChecks, appVersion: Self.appVersion)
+              let installDate = Self.installDate
         else { return }
+        // Feedback card first (it asks for words, not money); the two cards stay ≥ 14 days apart.
+        if feedback.mayAsk(now: now, installDate: installDate, uses: store.usageChecks, minUses: Self.feedbackMinUses,
+                           otherCardShownAt: state.shownAt.max()) {
+            feedback.recordShown(now)
+            return presentFeedback()
+        }
+        if let feedbackShown = feedback.shownAt.max(), now < feedbackShown.addingTimeInterval(14 * SupportPromptState.day) { return }
+        if feedback.holdsSupportAsk(now: now, appVersion: Self.appVersion) { return }  // a bug they sent is still unfixed
+        guard state.mayAsk(now: now, installDate: installDate, usageChecks: store.usageChecks, appVersion: Self.appVersion) else { return }
         state.recordShown(now)
         present()
     }
 
+    /// `record: false` = the ⌥ menu preview: the real card, but the ask bookkeeping stays untouched.
+    func presentFeedback(record: Bool = true) {
+        guard !feedbackShowing, !showing else { return }
+        feedbackShowing = true
+        FeedbackCardPanel.show(appName: "Agents Monitor", accent: Theme.feedback, onAccent: Theme.onSignal,
+                               hasRelay: !FeedbackWindow.app.endpoint.isEmpty,
+                               giveUp: { Self.idleSeconds() > 120 || Self.micInUse() },
+                               onAnswer: { [weak self] answer in self?.answerFeedback(answer, record: record) },
+                               onClosed: { [weak self] in self?.feedbackShowing = false })
+    }
+
+    /// A bug report reached GitHub: no Ko-fi card until the next version or 30 days.
+    func recordBugSent() { feedback.recordBugSent(now: Date(), appVersion: Self.appVersion) }
+
+    private func answerFeedback(_ answer: FeedbackPromptState.Answer, record: Bool) {
+        // Next turn, not now: the form taking focus runs makeWay(), which would answer this card a second time (as "Not now").
+        if case .report(let kind) = answer { Task { @MainActor in FeedbackWindow.show(kind) } }
+        guard record else { return }
+        let name = switch answer { case .report: "feedbackCard_report"; case .notNow: "feedbackCard_notNow"; case .never: "feedbackCard_never" }
+        UsageData.count(name)
+        feedback.record(answer, now: Date())
+    }
+
     /// `record: false` = the ⌥ menu preview: shows the real card but never touches the ask bookkeeping.
     func present(record: Bool = true) {
-        guard !showing else { return }
+        guard !showing, !feedbackShowing else { return }
         showing = true
         SupportPanel.show(usageChecks: AppStore.shared.usageChecks,
                           since: UserDefaults.standard.object(forKey: Self.installDateKey) as? Date,
@@ -137,6 +187,8 @@ final class SupportPrompt {
     private func answer(_ answer: SupportPromptState.Answer, record: Bool) {
         if answer == .support { NSWorkspace.shared.open(AboutInfo.kofi) }
         guard record else { return }
+        let name = switch answer { case .support: "supportCard_tip"; case .snooze: "supportCard_snooze"; case .never: "supportCard_never" }
+        UsageData.count(name)
         state.record(answer, now: Date(), appVersion: Self.appVersion)
     }
 

@@ -199,6 +199,9 @@ struct PopoverView: View {
                 Button("About") { AboutInfo.showWindow() }
                 Button("Support ☕") { SupportPrompt.shared.openKofi() }
                 Divider()
+                Button(FeedbackKind.bug.menuTitle) { FeedbackWindow.show(.bug) }
+                Button(FeedbackKind.feature.menuTitle) { FeedbackWindow.show(.feature) }
+                Divider()
                 Button("Quit") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
             } label: {
                 Image(systemName: "ellipsis.circle")
@@ -206,8 +209,8 @@ struct PopoverView: View {
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
-            .help("Settings, About, Support, Quit")
-            .accessibilityLabel("More: Settings, About, Support, Quit")
+            .help("Settings, About, Support, Feedback, Quit")
+            .accessibilityLabel("More: Settings, About, Support, Report a Bug, Request a Feature, Quit")
         }
         // ⌘, and ⌘Q work with the menu closed too: a menu item's shortcut only fires once its menu is built.
         .background {
@@ -225,7 +228,7 @@ struct PopoverView: View {
         .padding(.vertical, 6)
     }
 
-    private func refresh() { Task { await store.refresh(); await store.refreshAnthropicSpendNow() } }
+    private func refresh() { UsageData.count("refreshes"); Task { await store.refresh(); await store.refreshAnthropicSpendNow() } }
 }
 
 // MARK: - Account list

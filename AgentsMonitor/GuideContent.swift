@@ -12,14 +12,15 @@ enum GuideApp {
     static var version: String { AboutInfo.version }
     /// Other windows the guide waits for: Welcome, the Ko-fi card, the popover, a sheet in Settings.
     static var isBusy: Bool {
-        WelcomeWindow.isShowing || SupportPrompt.shared.showing || SupportPrompt.shared.popover?.isVisible == true
+        WelcomeWindow.isShowing || SupportPrompt.shared.showing || SupportPrompt.shared.feedbackShowing
+            || SupportPrompt.shared.popover?.isVisible == true
             || NSApp.windows.contains { $0.attachedSheet != nil }
     }
     /// The app's other windows go the same way: Dock icon while open, forceful activate, keepFront.
     static func present(_ window: NSWindow) { AccessoryWindows.shared.show(window) }
 
     /// A release with Added/Changed entries that deliberately gets no What's New page: set to that version.
-    static let reviewedFor = "1.18.1"
+    static let reviewedFor = "1.21.0"
 
     static let tour: [GuidePage] = [
         GuidePage(tour: "menu-bar", introduced: "1.16.0",
@@ -56,7 +57,7 @@ enum GuideApp {
                   picture: "OpenRouter balance and key spend, and the Anthropic API section collapsed to its total.", art: .apiSpend),
         GuidePage(tour: "menu", introduced: "1.16.0",
                   title: "Right-click for the rest",
-                  text: "Right-click the menu-bar icon for Check for Updates, Settings, About and this guide. The Agents Monitor Guide is also in Settings › General and in About.",
+                  text: "Right-click the menu-bar icon for Check for Updates, Settings, About, Report a Bug, Request a Feature and this guide. The Agents Monitor Guide is also in Settings › General and in About.",
                   picture: "The menu-bar icon's right-click menu.", art: .menu)
     ]
 
@@ -407,6 +408,8 @@ struct GuidePicture: View {
                     Divider().padding(.vertical, 2)
                     menuRow("Settings…", key: "⌘,")
                     menuRow("About Agents Monitor")
+                    menuRow("Report a Bug…")
+                    menuRow("Request a Feature…")
                     menuRow("Support on Ko-fi ☕")
                     menuRow("Agents Monitor Guide", selected: true)
                     menuRow("What's New in Agents Monitor")
