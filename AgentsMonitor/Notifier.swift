@@ -11,7 +11,7 @@ import AgentsMonitorKit
 enum Notifier {
     /// Returns how many alerts went out on at least one channel.
     @discardableResult
-    static func deliver(_ alerts: [Alert], account: Account) -> Int {
+    static func deliver(_ alerts: [Alert], account: Account, counted: Bool = true) -> Int {
         guard !alerts.isEmpty else { return 0 }
         let settings = AppStore.shared.settings
         var sent = 0
@@ -29,14 +29,14 @@ enum Notifier {
                     : settings.ntfyDefaultTopic
                 if !topic.isEmpty {
                     postNtfy(alert, server: settings.ntfyServer, topic: topic)
-                    UsageData.count("phoneAlerts")
+                    if counted { UsageData.count("phoneAlerts") }
                     out = true
                 }
             }
             if toast {
                 ToastPanel.show(alert)
             }
-            if account.desktopAlerts { UsageData.count("macAlerts") }
+            if counted, account.desktopAlerts { UsageData.count("macAlerts") }
             if out { sent += 1 }
         }
         return sent

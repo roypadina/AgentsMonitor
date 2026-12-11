@@ -565,7 +565,7 @@ struct AlertsTab: View {
         var testAccount = Account(name: "Test", kind: .remote)
         testAccount.desktopAlerts = true
         testAccount.ntfyEnabled = !store.settings.ntfyDefaultTopic.isEmpty
-        Notifier.deliver([alert], account: testAccount)
+        Notifier.deliver([alert], account: testAccount, counted: false)  // a test is not usage
     }
 }
 

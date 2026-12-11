@@ -491,7 +491,7 @@ published.
   `chatgpt.com`), OpenRouter's API (`openrouter.ai`) for the keys you add, Anthropic's token endpoint for *remote* accounts only, and your own ntfy
   server (if configured), plus a daily update check that downloads the release feed from github.com.
   Release builds also send one anonymous usage report a day (switch in Settings › General › Usage Data) and the bug
-  reports and feature requests you send. No third party ever sees your usage numbers or account names.
+  reports and feature requests you send. The usage report never holds your usage numbers or account names.
   See [Privacy](../README.md#privacy).
 - **Never refreshes a local account's token.** The one thing that could damage something
   *outside* this app — burning Claude Code's own refresh token — is explicitly guarded against

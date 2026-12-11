@@ -58,8 +58,8 @@ final class SettingsWindow {
 
     /// `tab`: the pane to open on, by label (the More page's Settings… opens "OpenRouter").
     func show(tab: String? = nil) {
-        UsageData.count("settingsOpened")
         if window == nil {
+            UsageData.count("settingsOpened")
             let tabs = SettingsTabs()
             tabs.tabStyle = .toolbar
             // Each pane gets its own height (SET-8): grouped forms have no intrinsic height. Measured offscreen:
