@@ -61,7 +61,7 @@ Claude Code and the status line in Codex:
 - A **provider badge** on every account — the agent's mark plus its name, in its own color (in
   the popover, the mark before the account name). Settings → General → Accounts picks
   how much shows (icon and name, icon only, name only, hidden) and whether it's colored. The
-  color stays on the badge and the stripe: bars and dots mean *severity*, so tinting those by
+  color stays on the badge and the account's mark: bars and dots mean *severity*, so tinting those by
   provider would read as a health signal
 - A **compact popover**: one row per account with three fill pills (`5h`, `7d`, `F`), its status
   in place of the pills when it needs you, and a click to open its page
@@ -74,7 +74,7 @@ Claude Code and the status line in Codex:
   every active API key in your Claude Console organization with its last 30 days of spend: actual
   cost from the Admin API cost report for days that ended more than a day ago (it fills in late),
   plus an estimate for yesterday and today from token counts at list prices (about 30 minutes
-  behind), and a total. Click the section header to collapse the list; the keys you turn on in
+  behind), and a total. The list starts collapsed; click the header to expand it. The keys you turn on in
   Settings → Anthropic API → Show when collapsed (or right-click a key) stay visible while it is collapsed
 - **Placement** for every account and key: menu bar and popover, popover only, More page, or hidden
 - Menu-bar label, fully configurable (Settings → General + the per-account **Show in**

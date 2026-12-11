@@ -11,11 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - A new popover, 400 pt wide. **All accounts** is a row per account with three fill pills (5h, 7d and the per-model week): monochrome below your warning level, orange with a triangle from it, red with a no-entry sign at 100%. An account that needs you shows its status in place of its pills.
-- Each account has its own page: click its row, pick it in the menu at the top, or step with ‹ ›. It shows every limit with its reset time, pace and "full in" warning, History over a day, week or month, and the account's extra usage as a bar per day or per month (from the spend in the usage history), with the Spend bar. Nothing expands in place any more.
+- **A page per account**: click its row, pick it in the menu at the top, or step with ‹ ›. Each page shows every limit with its reset time, pace and "full in" warning, History over a day, week or month, and the account's extra usage as a bar per day or per month (from the spend in the usage history), with the Spend bar. Nothing expands in place any more.
 - The footer is the update time, Refresh and a ⋯ menu with Settings…, About, Support ☕ and Quit; ⌘R, ⌘, and ⌘Q still work.
-- The OpenRouter and Anthropic API sections lose their boxes, key rows show the key's tail ("…c3f"), and the Anthropic API list starts collapsed.
+- The OpenRouter and Anthropic API sections lose their boxes, OpenRouter key rows show the key's tail ("…c3f"), and the Anthropic API list starts collapsed.
 - The support card stays away on any day one of your accounts spent extra usage.
 - Opening Ko-fi yourself (Settings, About, the Welcome window, the popover's ⋯ menu or the status menu) counts as support: the card stays away for 180 days, as after its own Tip button.
+
+### Fixed
+- An OpenRouter cap that resets more than a day away counts down in days and hours ("20d 9h") instead of being cut off.
 
 ### Removed
 - Turning an account card over to its graphs: History is on each account's page.

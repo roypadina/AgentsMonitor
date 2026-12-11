@@ -76,8 +76,8 @@ the popover reads the last 30), so the graphs fill in as the app runs.
 **Extra usage** (Claude accounts): `$728.60 of $800.00 · 91%` this month, and a bar per **Day**
 (the last 30 days, today's bar the strongest) or per **Month**, worked out from the spend recorded in the
 history (a month's bar is the highest total seen in it, so Month shows only the months the history
-reaches). Below it the **Spend** bar when there is a budget. "Extra usage · Off" when the account
-has none.
+reaches). Below it the **Spend** bar when there is a budget. An account with no extra usage shows
+"Extra usage" on the left and "Off" on the right.
 
 <img src="screenshots/graphs.png" alt="An account's page: Session, Week and Week · Fable with bars, pace ticks and reset times, History with Day, Week and Month, and extra usage per day with the Spend bar" width="400">
 
@@ -138,8 +138,8 @@ default, or `~/.codex-<name>` for an additional profile.
 - **What's shown:** the rolling 5-hour window as **Session** and the weekly one as **Week**,
   plus the code-review cap if your plan reports one. There's no spend row: the Codex payload
   reports a remaining credit balance rather than an amount spent, so there is nothing honest to
-  put there. OpenAI also sends no severity per window, so the green/orange/red grading is
-  applied locally at the same cutoffs Anthropic returns — the two providers' rows mean the same
+  put there. OpenAI also sends no severity per window, so the warning and critical grading
+  (orange, then red) is applied locally at the same cutoffs Anthropic returns — the two providers' rows mean the same
   thing side by side.
 
 ### Remote accounts
@@ -197,7 +197,7 @@ Connect an Anthropic Admin API key in Settings → Anthropic API and the popover
 in your Claude Console organization with its last 30 days of spend and a total. Actual cost comes from the
 Admin API cost report for days that ended more than a day ago (it fills in late); yesterday and today are
 estimated from token counts at list prices (about 30 minutes behind). **Refresh** fetches it at once (at most once a minute);
-otherwise it updates every 15 minutes. Details: the [Anthropic API wiki page](https://github.com/roypadina/AgentsMonitor/wiki/Anthropic-API).
+otherwise it updates every 15 minutes. The list starts collapsed; click the header to expand it. Details: the [Anthropic API wiki page](https://github.com/roypadina/AgentsMonitor/wiki/Anthropic-API).
 
 ## OpenRouter
 
@@ -223,9 +223,9 @@ Rename a key by clicking its name in the Settings list (an empty name goes back 
 name). Drag keys to reorder them: that is their order in the popover. Keys are never shown in
 full; the app shows OpenRouter's own masked form, such as `sk-or-…c3f`.
 
-**Key row:** the name, the masked key, then **Today · Week · Month** in dollars. These are
+**Key row:** the name, the end of the key (`…c3f`), then **Today · Week · Month** in dollars. These are
 OpenRouter's own UTC calendar windows (weeks start Monday), the same numbers as its dashboard. A
-key with a cap gets a second line: a bar and **$12.00 of $20.00 · resets daily in 4h 12m**. A key
+key with a cap gets a second line: a bar and **$12.00 of $20.00 · resets daily in 4h 12m** (past a day, `20d 9h`). A key
 whose check failed shows the error on its second line instead.
 
 **Menu bar:** a key placed in the menu bar shows as `o` plus the digits in its name (`o1`, `o2`, …
@@ -395,12 +395,14 @@ and **Remove**.
   can confirm they're wired up without waiting for a real threshold breach.
 
 **General:**
-- **Provider badge** — how much of the provider shows next to each account name, here and in the
-  popover: **Icon and name** (default), **Icon only**, **Name only**, or **Hidden**. The badge is
+- **Provider badge** — how much of the provider shows next to each account name here: **Icon and
+  name** (default), **Icon only**, **Name only**, or **Hidden**. In the popover the provider's mark
+  sits before each account's name unless the style is **Hidden**. The badge is
   the reason a Codex account named `you@example.com` doesn't have to be read to be identified.
 - **Color-code by provider** — tints the badge in that agent's own accent color, and the
   account's mark in the popover. Deliberately *not* applied to the limit bars
-  or the usage dot: those are green/orange/red by **severity**, and a provider tint there would
+  or the usage dot: those show **severity** (bars monochrome below your warning level, then orange,
+  then red), and a provider tint there would
   read as a health signal. Both controls have a live preview of the two providers side by side.
 - **Poll interval** — 30s / 1m / 3m / 5m / 10m. Changing it restarts the poll loop immediately
   with the new interval.
