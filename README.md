@@ -23,7 +23,7 @@ or spend limit runs out from under you.
 
 <br>
 
-<img src="docs/demo.gif" alt="Agents Monitor in action: usage dots and numbers in the menu bar, a click opens one compact line per account and per pinned OpenRouter key, a row expands into its card with limit bars and reset times, the OpenRouter row opens the More page with every key's spend, and a toast warns when Codex crosses its limit." width="720">
+<img src="docs/demo.gif" alt="Agents Monitor in action: usage dots and numbers in the menu bar, a click opens All accounts with a row of fill pills per account, a row opens that account's page with its limits, History and extra usage, Week redraws the History graphs, the account menu at the top goes back to All accounts, and a toast warns when Codex crosses its limit." width="720">
 
 ```bash
 brew install --cask roypadina/tap/agents-monitor
@@ -378,7 +378,7 @@ Free, open-source Mac menu-bar apps and terminal tools, all on one site: **[apps
 
 If Agents Monitor saves you from hitting a usage limit by surprise, you can support its development — it's optional and always appreciated.
 
-Once in a while, Agents Monitor asks too. A small receipt card shows up about 10 seconds after you close the popover on a calm look at your usage, with every account under your warning threshold. It only appears after more than 2,000 usage checks (about 3 weeks), and at most 3 times a year. "Ask me in 2 weeks" snoozes it, and "Nope, don't ask again" keeps it away until the next major version. If an alert fires or an Agents Monitor window opens while the card is still open, it closes and counts as a snooze; one left unanswered for 5 minutes, or when you step away, fades and counts as a snooze too. It never shows next to a limit, an alert or an error, never takes keyboard focus, and its counts stay on your Mac.
+Once in a while, Agents Monitor asks too. A small receipt card shows up about 10 seconds after you close the popover on a calm look at your usage, with every account under your warning threshold. It only appears after more than 2,000 usage checks (about 3 weeks), and at most 3 times a year. "Ask me in 2 weeks" snoozes it, and "Nope, don't ask again" keeps it away until the next major version. If an alert fires or an Agents Monitor window opens while the card is still open, it closes and counts as a snooze; one left unanswered for 5 minutes, or when you step away, fades and counts as a snooze too. It never shows next to a limit, an alert or an error, or on a day one of your accounts spent extra usage, never takes keyboard focus, and its counts stay on your Mac. Tipping from the card, or opening Ko-fi from the app yourself (Settings, About, Welcome, the popover's ⋯ menu), keeps it away for 180 days.
 
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/roypadina)
 

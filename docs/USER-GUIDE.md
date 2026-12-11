@@ -74,7 +74,7 @@ Every poll is saved to `~/Library/Application Support/AgentsMonitor/history.json
 the popover reads the last 30), so the graphs fill in as the app runs.
 
 **Extra usage** (Claude accounts): `$728.60 of $800.00 · 91%` this month, and a bar per **Day**
-(the last 30 days, today darkest) or per **Month**, worked out from the spend recorded in the
+(the last 30 days, today's bar the strongest) or per **Month**, worked out from the spend recorded in the
 history (a month's bar is the highest total seen in it, so Month shows only the months the history
 reaches). Below it the **Spend** bar when there is a budget. "Extra usage · Off" when the account
 has none.
