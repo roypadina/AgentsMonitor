@@ -33,7 +33,7 @@ enum GuideApp {
                   picture: "Three account rows of fill pills under 5h, 7d and F, one pill orange.", art: .rows),
         GuidePage(tour: "graphs", introduced: "1.16.0", updated: "1.20.0",
                   changed: "Each account has its own page, with History and extra usage.",
-                  title: "One account in full",
+                  title: "A page per account",
                   text: "Click an account, or pick it in the menu at the top, for its page: each limit with its reset time and pace, History over a day, week or month, and extra usage per day or month. ‹ › step through your accounts.",
                   picture: "An account page: the account menu at the top, then History with Day, Week and Month.", art: .graphs),
         GuidePage(tour: "alerts", introduced: "1.16.0", updated: "1.19.0",
@@ -49,11 +49,11 @@ enum GuideApp {
                   title: "Your accounts are found for you",
                   text: "Claude Code and Codex logins on this Mac are added by themselves. In Settings › Accounts, click + to add another, rename one, or choose where it shows with Show in.",
                   picture: "The accounts list in Settings with one account selected and its Show in setting.", art: .accounts),
-        GuidePage(tour: "api-spend", introduced: "1.16.0", updated: "1.18.0",
-                  changed: "Click the Anthropic API header to collapse the key list; pick the keys that stay visible.",
+        GuidePage(tour: "api-spend", introduced: "1.16.0", updated: "1.20.0",
+                  changed: "The Anthropic API list starts collapsed: click its header for every key.",
                   title: "Watch API spend too",
-                  text: "Settings › OpenRouter tracks your OpenRouter keys and credit balance, with spend alerts. Connect an Admin API key in Settings › Anthropic API, and the popover lists each Claude Console API key with its last 30 days of spend.",
-                  picture: "OpenRouter balance and key spend, and Anthropic API spend per key.", art: .apiSpend),
+                  text: "Settings › OpenRouter tracks your OpenRouter keys and credit balance, with spend alerts. Connect an Admin API key in Settings › Anthropic API, then click Anthropic API in the popover for each key's last 30 days of spend.",
+                  picture: "OpenRouter balance and key spend, and the Anthropic API section collapsed to its total.", art: .apiSpend),
         GuidePage(tour: "menu", introduced: "1.16.0",
                   title: "Right-click for the rest",
                   text: "Right-click the menu-bar icon for Check for Updates, Settings, About and this guide. The Agents Monitor Guide is also in Settings › General and in About.",
@@ -81,7 +81,7 @@ enum GuideApp {
                   picture: "A group of four alerts: a critical row and a clicked warning row open, two rows closed.",
                   art: .group, guide: "alerts"),
         GuidePage(news: "account-pages", introduced: "1.20.0",
-                  title: "A page for each account",
+                  title: "A page per account",
                   text: "The popover is narrower and calmer: accounts are rows of pills, and a click opens that account's page with its limits, pace, History and extra usage. Pick an account in the menu at the top, or step with ‹ ›.",
                   picture: "An account page: the account menu at the top, then History with Day, Week and Month.",
                   art: .graphs, guide: "graphs")
@@ -354,7 +354,7 @@ struct GuidePicture: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text("OpenRouter").font(.subheadline.weight(.semibold))
-                        Text("· balance $42.00 · $3.20 today · 6 keys").font(.caption).foregroundStyle(.secondary)
+                        Text("balance $42.00 · $3.20 today · 6 keys").font(.caption).foregroundStyle(.secondary)
                         Spacer()
                         Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
                     }
@@ -364,15 +364,16 @@ struct GuidePicture: View {
             }
             card(width: 420) {
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Image(systemName: "chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                    HStack {  // collapsed, as the popover starts (AnthropicSpendViews.swift header)
+                        Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                         Text("Anthropic API").font(.subheadline.weight(.semibold))
                         Text("last 30 days").font(.caption).foregroundStyle(.secondary)
                     }
-                    spendLine("ci-runner", "$12.40")
-                    spendLine("eval-batch", "$48.10")
-                    Divider()
-                    spendLine("Total", "$60.50")
+                    HStack {
+                        Text("2 more").font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Text("Total $60.50").font(.caption.weight(.semibold).monospacedDigit())
+                    }
                 }
                 .padding(10)
             }

@@ -677,7 +677,7 @@ struct GeneralTab: View {
                                           colored: store.settings.providerColors)
                         }
                     }
-                    Text("Shown next to every account name, here and in the popover. The color also runs down the edge of each card. Limit bars and the usage dot stay severity-colored — rename an account from the Accounts tab.")
+                    Text("Shown next to every account name here. In the popover, the provider's mark sits before each account's name unless the style is Hidden. Limit bars and the usage dot stay severity-colored — rename an account from the Accounts tab.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

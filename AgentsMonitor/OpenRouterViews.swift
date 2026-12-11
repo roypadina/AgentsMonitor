@@ -167,7 +167,7 @@ struct OpenRouterKeyRow: View {
         var text = "\(OpenRouter.formatUSD(max(total - remaining, 0))) of \(OpenRouter.formatUSD(total))"
         if let resetsAt = usage.capResetsAt(now: Date()) {
             let interval = (usage.limitReset ?? usage.budget?.resetInterval).map { "\($0) " } ?? ""
-            text += " · resets \(interval)in \(shortCountdown(to: resetsAt))"
+            text += " · resets \(interval)in \(dayCountdown(to: resetsAt))"
         }
         return text
     }
