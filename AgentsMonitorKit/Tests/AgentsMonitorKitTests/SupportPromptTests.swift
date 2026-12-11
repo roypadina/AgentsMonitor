@@ -77,6 +77,27 @@ final class SupportPromptTests: XCTestCase {
     }
 
     @MainActor
+    func testExtraUsageSpentTodayBlocksTheCard() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        let now = install.addingTimeInterval(12 * 3600)  // noon
+        let store = AppStore()
+        let account = Account(name: "a", kind: .remote)
+        store.accounts = [account]
+        func sample(_ hoursAgo: Double, _ spend: Int) -> UsageSample {
+            let spendInfo = SpendInfo(usedMinor: spend, limitMinor: 10_000, exponent: 2, currency: "USD", percent: 0, severity: .normal, enabled: true)
+            return UsageSample(account: account.id, snapshot: UsageSnapshot(limits: [], spend: spendInfo), at: now.addingTimeInterval(-hoursAgo * 3600))
+        }
+        XCTAssertFalse(store.spentExtraUsageToday(now: now, calendar: cal), "no history")
+        store.history[account.id] = [sample(20, 500), sample(14, 900), sample(2, 900)]
+        XCTAssertFalse(store.spentExtraUsageToday(now: now, calendar: cal), "spent yesterday only")
+        store.history[account.id]?.append(sample(1, 950))
+        XCTAssertTrue(store.spentExtraUsageToday(now: now, calendar: cal))
+        store.accounts = []
+        XCTAssertFalse(store.spentExtraUsageToday(now: now, calendar: cal), "a removed account's history does not count")
+    }
+
+    @MainActor
     func testCalmOnlyWithFreshNumbersUnderTheWarningThreshold() {
         let store = AppStore()
         XCTAssertFalse(store.isCalm, "no accounts: nothing was looked at")

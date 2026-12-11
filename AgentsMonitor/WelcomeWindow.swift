@@ -85,7 +85,7 @@ struct SupportBox: View {
                         .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
-                Link("Support on Ko-fi ☕", destination: AboutInfo.kofi).buttonStyle(.bordered)
+                Button("Support on Ko-fi ☕") { SupportPrompt.shared.openKofi() }.buttonStyle(.bordered)
             }
             .padding(4)
         }
