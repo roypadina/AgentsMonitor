@@ -57,7 +57,7 @@ after a `brew install --cask`, the `xattr` command above works regardless of ins
 Because the app is ad-hoc signed, its designated requirement (the cdhash) changes on every
 rebuild. If you build from source repeatedly, expect the Gatekeeper prompt — and any keychain
 "Always Allow" you granted — to reset each time. This is expected and harmless for a personal
-tool; see [the Architecture wiki page](wiki/Architecture.md) for why the app doesn't need it
+tool; see [the How it works wiki page](https://github.com/roypadina/AgentsMonitor/wiki/How-it-works) for why the app doesn't need it
 anyway.
 
 ## Clear quarantine first
@@ -93,7 +93,7 @@ history live in `defaults`, so reinstalling and clearing quarantine brings it al
    directory for a matching keychain entry, and `~/.codex` and any `~/.codex-*` directory for a
    readable `auth.json`, adding every one it finds — named from that profile's email/org in its
    `.claude.json`, or from the signed-in address in the stored Codex token. If you use one
-   profile of one agent, you'll see exactly one account card. Nothing is added for a directory
+   profile of one agent, you'll see one account row. Nothing is added for a directory
    without usable credentials — check
    [Troubleshooting](USER-GUIDE.md#troubleshooting) if you expected an account that didn't show
    up. Each provider is scanned once, so upgrading picks up a newly supported one without

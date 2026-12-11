@@ -2,14 +2,19 @@ import SwiftUI
 import Charts
 import AgentsMonitorKit
 
-// MARK: - Card flip
+// MARK: - Graph span
 
-/// Dev-only switch for Scripts/render-screenshots: renders the cards graph side up.
-enum RenderHooks { nonisolated(unsafe) static var flipCards = false }
+/// Dev-only switches for Scripts/render-screenshots and docs/demo: the account page to open on, its History span, and bars
+/// drawn filled from the start (an offscreen render would catch the fill-in mid-way).
+enum RenderHooks {
+    nonisolated(unsafe) static var tab: UUID?
+    nonisolated(unsafe) static var span: GraphSpan = .day
+    nonisolated(unsafe) static var still = false
+}
 
-/// How far back the graph side of a card reaches; tapping the header chip cycles it.
+/// How far back an account page's History reaches.
 enum GraphSpan: String, CaseIterable {
-    case day = "24h", week = "7d", month = "30d"
+    case day = "Day", week = "Week", month = "Month"
 
     var seconds: TimeInterval {
         switch self {
@@ -19,31 +24,12 @@ enum GraphSpan: String, CaseIterable {
         }
     }
 
-    var next: GraphSpan {
-        let all = Self.allCases
-        return all[(all.firstIndex(of: self)! + 1) % all.count]
-    }
-}
-
-/// One face of a flipping card: visible only on its half of the turn, so the face that is
-/// turned away never shows mirrored and never takes clicks. Each face turns itself, so the one
-/// showing sits at 0° at rest — clicks never reach a view left rotated by 180°.
-struct FlipFace: AnimatableModifier {
-    var angle: Double                    // 0 = front up, 180 = back up
-    let isBack: Bool
-
-    var animatableData: Double {
-        get { angle }
-        set { angle = newValue }
-    }
-
-    func body(content: Content) -> some View {
-        let visible = (angle >= 90) == isBack
-        content
-            .rotation3DEffect(.degrees(isBack ? angle - 180 : angle), axis: (x: 0, y: 1, z: 0), perspective: 0.3)
-            .opacity(visible ? 1 : 0)
-            .allowsHitTesting(visible)
-            .accessibilityHidden(!visible)
+    var spoken: String {
+        switch self {
+        case .day: return "last 24 hours"
+        case .week: return "last 7 days"
+        case .month: return "last 30 days"
+        }
     }
 }
 
@@ -60,8 +46,8 @@ extension Severity {
 
 // MARK: - Graph row
 
-/// The graph side of one limit row: same header as the bar, then the value over time in the
-/// bar's color.
+/// One limit over time on an account page: its tag, a 22 pt sparkline (no axes) that draws in from the left, and the
+/// value now.
 struct LimitGraphRow: View {
     let label: String
     let value: String
@@ -70,39 +56,47 @@ struct LimitGraphRow: View {
     let since: Date
     /// nil = scale to the data (spend without a cap).
     var domain: ClosedRange<Double>? = 0...100
+    /// Position in its list: each row starts drawing a little after the one above.
+    var index = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var revealed = RenderHooks.still
 
     var body: some View {
         let now = Date()
         let shown = Self.thin(points.filter { $0.date >= since }, to: 150)
-        VStack(alignment: .leading, spacing: 3) {
-            HStack {
-                Text(label).font(.caption)
-                Spacer()
-                Text(value).font(.caption.monospacedDigit())
-            }
+        HStack(spacing: 8) {
+            Text(label).font(.caption2).foregroundStyle(.secondary).frame(width: 18, alignment: .leading)
             Chart {
                 ForEach(shown.indices, id: \.self) { i in
                     AreaMark(x: .value("Time", shown[i].date), y: .value("Value", shown[i].value))
-                        .foregroundStyle(color.opacity(0.25))
+                        .foregroundStyle(Color.primary.opacity(0.07))
                     LineMark(x: .value("Time", shown[i].date), y: .value("Value", shown[i].value))
                         .foregroundStyle(color)
-                        .lineStyle(StrokeStyle(lineWidth: 1.5))
+                        .lineStyle(StrokeStyle(lineWidth: 1.4, lineJoin: .round))
                 }
             }
             .chartXScale(domain: since...now)
             .chartYScale(domain: domain ?? 0...max(shown.map(\.value).max() ?? 1, 1))
             .chartXAxis(.hidden)
             .chartYAxis(.hidden)
-            .chartPlotStyle { plot in
-                plot.background(Color.secondary.opacity(0.12))
-                    .clipShape(RoundedRectangle(cornerRadius: 3))
+            .mask(alignment: .leading) {
+                Rectangle().scaleEffect(x: revealed || reduceMotion ? 1 : 0, y: 1, anchor: .leading)
             }
             .overlay {
                 if shown.count < 2 {
                     Text("collecting data…").font(.caption2).foregroundStyle(.secondary)
                 }
             }
-            .frame(minHeight: 18, maxHeight: .infinity)
+            .frame(height: 22)
+            Text(value).font(.caption.monospacedDigit())
+                .foregroundStyle(color == .secondary ? Color.primary : color)
+                .frame(width: 38, alignment: .trailing)
+        }
+        .frame(minHeight: popoverRowHeight + 2)
+        .accessibilityElement(children: .ignore)
+        .onAppear {
+            guard !revealed, !reduceMotion else { return }
+            withAnimation(.smooth(duration: 0.6).delay(0.16 + Double(index) * 0.04)) { revealed = true }
         }
     }
 

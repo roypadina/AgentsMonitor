@@ -23,7 +23,7 @@ or spend limit runs out from under you.
 
 <br>
 
-<img src="docs/demo.gif" alt="Agents Monitor in action: usage dots and numbers in the menu bar, a click opens one compact line per account and per pinned OpenRouter key, a row expands into its card with limit bars and reset times, the OpenRouter row opens the More page with every key's spend, and a toast warns when Codex crosses its limit." width="720">
+<img src="docs/demo.gif" alt="Agents Monitor in action: usage dots and numbers in the menu bar, a click opens All accounts with a row of fill pills per account, a row opens that account's page with its limits, History and extra usage, Week redraws the History graphs, the account menu at the top goes back to All accounts, and a toast warns when Codex crosses its limit." width="720">
 
 ```bash
 brew install --cask roypadina/tap/agents-monitor
@@ -31,7 +31,7 @@ brew install --cask roypadina/tap/agents-monitor
 
 <br>
 
-<img src="docs/screenshots/popover.png" alt="Agents Monitor popover: four Claude accounts and one Codex account as one-line rows with 5h, 7d and Fable meter chips, warning lines under the busy ones, one expired login, then the OpenRouter row with the balance and two pinned keys showing today, week and month spend." width="420">
+<img src="docs/screenshots/popover.png" alt="Agents Monitor popover: four Claude accounts and one Codex account as rows of fill pills under 5h, 7d and F, two pills orange with a triangle, one red at 100% with a no-entry sign, one expired login, then the OpenRouter row with the balance and two pinned keys showing today, week and month spend." width="400">
 
 </div>
 
@@ -48,32 +48,33 @@ Claude Code and the status line in Codex:
 - **Extra-usage spend this month** (`$728.60 / $800.00 · 91%`) — Claude accounts only; the Codex
   payload reports a remaining credit balance rather than an amount spent, so there is nothing
   honest to show as spend
-- Severity coloring (green / orange / red) — as the API reports it for Claude, graded at the same
-  cutoffs locally for Codex, which sends none — a **pacing tick** on
+- Severity at a glance — monochrome below your warning level, orange with a triangle from it, red
+  with a no-entry sign at 100%, never colour alone — a **pacing tick** on
   each bar (where an even burn rate would put you right now), and a "resets in 2h 14m" countdown
-- **Usage graphs** — the chart button on a card turns it over: the same rows as graphs over the
-  last 24 hours, 7 days or 30 days (the chip in the card's header switches the span). Every poll
-  is kept in `~/Library/Application Support/AgentsMonitor/history.jsonl` for 90 days
-  <br><img src="docs/screenshots/graphs.png" alt="Account cards expanded and turned over to their graph side: Session, Week, Week · Fable and Spend as line graphs over the last 24 hours." width="393">
+- **A page per account** — click an account (or pick it in the menu at the top, or step with ‹ ›)
+  for its limits with pace and reset times, **History** graphs over a day, week or month, and its
+  **extra usage** per day or per month. Every poll is kept in
+  `~/Library/Application Support/AgentsMonitor/history.jsonl` for 90 days
+  <br><img src="docs/screenshots/graphs.png" alt="An account's page: Session, Week and Week · Fable with bars, pace ticks and reset times, History graphs with Day, Week and Month, and extra usage as a bar per day with the Spend bar." width="400">
 - A **"full in ~7h at this pace"** warning under any limit that will run out before it resets at
   the current burn rate
-- A **provider badge** on every account — the agent's mark plus its name, in its own color, with
-  the color also running down the leading edge of the card. Settings → General → Accounts picks
+- A **provider badge** on every account — the agent's mark plus its name, in its own color (in
+  the popover, the mark before the account name). Settings → General → Accounts picks
   how much shows (icon and name, icon only, name only, hidden) and whether it's colored. The
-  color stays on the badge and the stripe: bars and dots mean *severity*, so tinting those by
+  color stays on the badge and the account's mark: bars and dots mean *severity*, so tinting those by
   provider would read as a health signal
-- A **compact popover**: one line per account with up to three meter chips (`5h`, `7d`, `F`), a
-  second line only when something needs attention, and a click to expand the full card
+- A **compact popover**: one row per account with three fill pills (`5h`, `7d`, `F`), its status
+  in place of the pills when it needs you, and a click to open its page
 - **OpenRouter keys**: paste one management key and every key in your workspace appears with the
   credit balance, or paste single keys. Today / week / month spend (OpenRouter's UTC calendar),
   caps, a **More page** for long key lists, and **spend alerts** ("all keys over $20 this week",
   "each key over $5 in the last hour", "cap below 10% left", "balance below $10")
-  <br><img src="docs/screenshots/popover-more.png" alt="The More page inside the popover: OpenRouter balance and spend today, a key filter, eleven keys with today, week and month spend, cap bars on four of them, one rejected key, and an account placed on the More page." width="420">
+  <br><img src="docs/screenshots/popover-more.png" alt="The More page inside the popover: OpenRouter balance and spend today, a key filter, eleven keys with today, week and month spend, cap bars on four of them, one rejected key, and an account placed on the More page." width="400">
 - **Anthropic API spend**: connect an Admin API key (Settings → Anthropic API) and the popover lists
   every active API key in your Claude Console organization with its last 30 days of spend: actual
   cost from the Admin API cost report for days that ended more than a day ago (it fills in late),
   plus an estimate for yesterday and today from token counts at list prices (about 30 minutes
-  behind), and a total. Click the section header to collapse the list; the keys you turn on in
+  behind), and a total. The list starts collapsed; click the header to expand it. The keys you turn on in
   Settings → Anthropic API → Show when collapsed (or right-click a key) stay visible while it is collapsed
 - **Placement** for every account and key: menu bar and popover, popover only, More page, or hidden
 - Menu-bar label, fully configurable (Settings → General + the per-account **Show in**
@@ -93,7 +94,7 @@ menu bar and popover use.
 - **Claude, local** — any `CLAUDE_CONFIG_DIR` already logged in on this Mac (`~/.claude`,
   `~/.claude-work`, …). Auto-discovered straight from the keychain, and labeled using the
   email/org in `~/.claude*/.claude.json`; that login email (for `~/.claude`, also `~/.claude.json`) shows next to the account name (unless the
-  name is the email) in the panel rows, the account card and Settings → Accounts. Tokens are read fresh from the keychain on every poll
+  name is the email) on the account's page in the popover and in Settings → Accounts. Tokens are read fresh from the keychain on every poll
   and **never refreshed by this app** — refreshing would burn Claude Code's single-use refresh
   token and force that profile into `/login`.
 - **Codex, local** — any `CODEX_HOME` signed in with a ChatGPT account (`~/.codex`,
@@ -110,7 +111,7 @@ menu bar and popover use.
   Remote accounts are Claude-only. Stored in a login-keychain item, device-only (no iCloud
   sync). Agents Monitor refreshes
   these tokens itself once they expire. One caveat: if the source machine's own Claude Code also
-  refreshes that lineage, one side loses the race and the card falls back to
+  refreshes that lineage, one side loses the race and the popover falls back to
   *Paste credentials…* — see [the User Guide](docs/USER-GUIDE.md#remote-accounts) for the details.
 
 ### Profiles that don't use `/login`
@@ -377,7 +378,7 @@ Free, open-source Mac menu-bar apps and terminal tools, all on one site: **[apps
 
 If Agents Monitor saves you from hitting a usage limit by surprise, you can support its development — it's optional and always appreciated.
 
-Once in a while, Agents Monitor asks too. A small receipt card shows up about 10 seconds after you close the popover on a calm look at your usage, with every account under your warning threshold. It only appears after more than 2,000 usage checks (about 3 weeks), and at most 3 times a year. "Ask me in 2 weeks" snoozes it, and "Nope, don't ask again" keeps it away until the next major version. If an alert fires or an Agents Monitor window opens while the card is still open, it closes and counts as a snooze; one left unanswered for 5 minutes, or when you step away, fades and counts as a snooze too. It never shows next to a limit, an alert or an error, never takes keyboard focus, and its counts stay on your Mac.
+Once in a while, Agents Monitor asks too. A small receipt card shows up about 10 seconds after you close the popover on a calm look at your usage, with every account under your warning threshold. It only appears after more than 2,000 usage checks (about 3 weeks), and at most 3 times a year. "Ask me in 2 weeks" snoozes it, and "Nope, don't ask again" keeps it away until the next major version. If an alert fires or an Agents Monitor window opens while the card is still open, it closes and counts as a snooze; one left unanswered for 5 minutes, or when you step away, fades and counts as a snooze too. It never shows next to a limit, an alert or an error, or on a day one of your accounts spent extra usage, never takes keyboard focus, and its counts stay on your Mac. Tipping from the card, or opening Ko-fi from the app yourself (Settings, About, Welcome, the popover's ⋯ menu), keeps it away for 180 days.
 
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/roypadina)
 

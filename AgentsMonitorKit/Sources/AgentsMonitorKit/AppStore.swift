@@ -96,8 +96,6 @@ public final class AppStore {
     public var openRouterKeys: [OpenRouterKeyConfig] = []
     public var openRouterState: OpenRouterState = .idle
     public var spendRules: [SpendRule] = []
-    /// Popover rows shown as full cards; memory only.
-    public var expandedAccounts: Set<UUID> = []
     /// Login email per local Claude account, re-read each poll (views must not hit the disk).
     public var accountEmails: [UUID: String] = [:]
     var openRouterSamples: [String: [OpenRouterSample]] = [:]   // last 3 days, per key, oldest first
@@ -185,7 +183,6 @@ public final class AppStore {
         let openRouterStart = Date().addingTimeInterval(-Double(OpenRouterHistory.keepDays) * 86400)
         openRouterHistory.prune(before: openRouterStart)
         openRouterSamples = Dictionary(grouping: openRouterHistory.load(since: openRouterStart), by: \.id)
-        expandedAccounts = accounts.count <= 2 ? Set(accounts.map(\.id)) : []
     }
 
     /// The newer of the shared cache's last body (full detail) and the last history sample
@@ -466,6 +463,11 @@ public final class AppStore {
     }
 
     public var usageChecks: Int { UserDefaults.standard.integer(forKey: Self.usageChecksKey) }
+
+    /// Some account spent extra usage today (the usage history's rise since midnight): no Ko-fi card on a day that already cost money.
+    public func spentExtraUsageToday(now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        accounts.contains { (extraUsagePerDay(history[$0.id] ?? [], days: 1, now: now, calendar: calendar).first ?? 0) > 0 }
+    }
 
     /// Every account has fresh numbers, all under the warning threshold: a calm look at the popover is
     /// the Ko-fi card's moment, never one next to a limit or an error.

@@ -36,55 +36,57 @@ always plain text/icon. Color lives in the popover and in toasts instead.
 
 ## Popover
 
-Click the menu bar icon to open the popover: one compact row per account. A row is the account
-name, the login email (local Claude accounts), its provider badge and up to three **meter chips**: a short tag, a small bar and the percent
-(`5h` = Session, `7d` = Week, a model initial such as `F` = Week · Fable, `CR` = Code Review for
-Codex). A **second line** appears only when the account needs attention: a login problem, a window
-at warning or critical, a blocked window, or a "full in ~Xh at this pace" warning. A healthy
-account is one short line.
+Click the menu bar icon to open the popover on **All accounts**: one row per account with its provider
+mark, its name, a laptop for a login on this Mac, and three **fill pills** under the heads `5h`
+(Session), `7d` (Week) and a model initial such as `F` (Week · Fable); `–` when the account has no
+such limit (Codex). Each pill fills to its percent: monochrome below your warning level, orange with
+a triangle from it, red with a no-entry sign at 100%. Point at a pill for its reset time. An account
+with no fresh numbers shows its status in place of the pills (`Last known · 2h 10m`, a login problem,
+**Paste credentials…** for expired remote credentials).
 
-Click a row (or its chevron) to **expand** it into the full card described below; the **chevron up**
-button in the card's header collapses it again. With one or two accounts every row starts expanded.
-Which rows are expanded is remembered until you quit the app.
+Click a row to open that **account's page** in place of the list. The title at the top is a pop-up
+menu: All accounts, then every account (except hidden ones) with its fullest limit or its status,
+the open one checked. **‹ ›** step through the accounts (from All, ‹ is the last and › the first).
 
-<img src="screenshots/popover.png" alt="Agents Monitor popover: five accounts as one-line rows with meter chips, one expired login, then the OpenRouter row and two pinned keys" width="420">
+<img src="screenshots/popover.png" alt="Agents Monitor popover: All accounts as rows of fill pills under 5h, 7d and F, two pills orange, one red at 100%, an expired login, then the OpenRouter row and two pinned keys" width="400">
 
-**Per limit row** (in the expanded card):
+**An account's page** starts with its login email and where it shows (Settings › Accounts › Show in).
+
+**Per limit** (on the account's page):
 - **Label** — `Session` (the rolling 5-hour window), `Week` (7-day window), or
   `Week · <model>` for a model-scoped weekly limit (e.g. `Week · Fable`). Any limit kind
   Anthropic adds in the future renders the same way automatically — no update required.
-- **Progress bar**, colored by severity exactly as the API reports it:
-  - green = normal
-  - orange = warning
-  - red = critical
+- **Progress bar**: monochrome below your warning level (or the server's warning), orange with a
+  triangle from it, red with a no-entry sign at 100%. The level never shows by colour alone.
 - **Pacing tick** — the thin vertical mark on the bar. It marks where you'd be right now if
   you were burning the limit at a perfectly even rate across the whole window (elapsed time ÷
   window length). Your percent bar sitting to the *left* of the tick means you're pacing under
   budget for the window; sitting to the *right* means you're burning faster than even and will
   likely hit the limit before it resets.
-- **Percent** and a **"resets in Xh Ym"** countdown, computed from the API's `resets_at`.
+- **Percent**, a **"resets in 5d 11h · Wed 20:54"** countdown computed from the API's `resets_at`,
+  and **pace** (how much of the window has gone, where the tick sits).
 - **"full in ~Xh Ym at this pace"** (orange), only when the limit will run out before it
   resets at the current burn rate. The pace is the rise over the last fifth of the window (the
   last hour of a session, about 33 hours of a week), so it needs that much history first.
 
-**Spend row** (only shown when there's an extra-usage budget configured or something's already
-been spent): `$728.60 / $800.00 · 91%` — extra usage billed this month, in dollars. There's no
-progress bar or percent shown if the account has no configured spend limit, just the amount
-used.
+**History:** one small graph per limit over the last **Day**, **Week** or **Month** (30 days).
+Every poll is saved to `~/Library/Application Support/AgentsMonitor/history.jsonl` (90 days kept;
+the popover reads the last 30), so the graphs fill in as the app runs.
 
-**Graphs:** the chart button in a card's header turns the card over. The back shows the same
-rows as graphs, in the bar's color, over the last 24 hours, 7 days or 30 days: click the chip in
-the header to switch, and the bar button to turn it back. Every poll is saved to
-`~/Library/Application Support/AgentsMonitor/history.jsonl` (90 days kept), so the graphs fill
-in as the app runs.
+**Extra usage** (Claude accounts): `$728.60 of $800.00 · 91%` this month, and a bar per **Day**
+(the last 30 days, today's bar the strongest) or per **Month**, worked out from the spend recorded in the
+history (a month's bar is the highest total seen in it, so Month shows only the months the history
+reaches). Below it the **Spend** bar when there is a budget. An account with no extra usage shows
+"Extra usage" on the left and "Off" on the right.
 
-<img src="screenshots/graphs.png" alt="Account cards expanded and turned over to their graph side, 24-hour span" width="393">
+<img src="screenshots/graphs.png" alt="An account's page: Session, Week and Week · Fable with bars, pace ticks and reset times, History with Day, Week and Month, and extra usage per day with the Spend bar" width="400">
 
-**Error states**, shown in place of the limit rows when something's wrong with that account:
+**Error states**, shown in place of the limits when something's wrong with that account (a stale
+account keeps its numbers under "Showing the last known numbers · 2h 10m old"):
 see the [Troubleshooting table](#troubleshooting) for what each one means and how to fix it.
 
-**Footer:** last-refresh time, **Refresh** (manual poll, ignores the interval, **⌘R**), **Settings**
-(**⌘,**), **About**, **Support**, **Quit** (**⌘Q**). When the rows grow taller than the screen allows
+**Footer:** last-refresh time, **Refresh** (manual poll, ignores the interval, **⌘R**) and a **⋯**
+menu with **Settings…** (**⌘,**), **About**, **Support ☕** and **Quit** (**⌘Q**). When the rows grow taller than the screen allows
 they scroll, so the footer stays on screen. With no accounts the popover shows an **Add Account…** button.
 
 **OpenRouter row:** when OpenRouter is set up (or an account is placed on the More page), a row at
@@ -105,7 +107,7 @@ A local account is any `CLAUDE_CONFIG_DIR` that's already logged in to Claude Co
   `~/.claude*/.claude.json`. If no label is found, it falls back to the directory name. Rename
   any account from Settings → Accounts (double-click it, or **Rename…**).
 - **Login email:** that same `oauthAccount.emailAddress` (for `~/.claude`, also looked up in
-  `~/.claude.json`) shows next to the account name in the popover row, the account card and
+  `~/.claude.json`) shows on the account's page in the popover and in
   Settings → Accounts whenever the name is something else (after a rename).
 - **Order:** drag rows in Settings → Accounts (or right-click → **Move Up** / **Move Down**); the
   menu bar and popover follow that order.
@@ -115,7 +117,7 @@ A local account is any `CLAUDE_CONFIG_DIR` that's already logged in to Claude Co
   As long as you run Claude Code against that profile occasionally, its token stays fresh on its
   own and Agents Monitor just reads it.
 - If a local account's token *does* go stale (you haven't used that profile in a while), the
-  card shows **"Login token expired"** — open a Claude Code session for that profile (running
+  popover shows **"Login token expired"** — open a Claude Code session for that profile (running
   any command re-triggers its own refresh) rather than `/login`ing unless that doesn't fix it.
 
 ### Codex accounts
@@ -136,8 +138,8 @@ default, or `~/.codex-<name>` for an additional profile.
 - **What's shown:** the rolling 5-hour window as **Session** and the weekly one as **Week**,
   plus the code-review cap if your plan reports one. There's no spend row: the Codex payload
   reports a remaining credit balance rather than an amount spent, so there is nothing honest to
-  put there. OpenAI also sends no severity per window, so the green/orange/red grading is
-  applied locally at the same cutoffs Anthropic returns — the two providers' rows mean the same
+  put there. OpenAI also sends no severity per window, so the warning and critical grading
+  (orange, then red) is applied locally at the same cutoffs Anthropic returns — the two providers' rows mean the same
   thing side by side.
 
 ### Remote accounts
@@ -167,7 +169,7 @@ never written to `UserDefaults` and never logged.
 
 **Rotation-race caveat:** if the source machine's own Claude Code *also* refreshes that same
 OAuth lineage — because you're still actively using Claude Code there too — one side's refresh
-token wins and the other's becomes stale. When that happens on Agents Monitor's side, the card
+token wins and the other's becomes stale. When that happens on Agents Monitor's side, the popover
 shows **"Credentials expired"** with a **Paste credentials…** button; just repeat the paste with
 a fresh copy from the source machine. Remote accounts work best for machines you're *not*
 actively running Claude Code on concurrently — a spare laptop, a CI account, a profile you only
@@ -195,7 +197,7 @@ Connect an Anthropic Admin API key in Settings → Anthropic API and the popover
 in your Claude Console organization with its last 30 days of spend and a total. Actual cost comes from the
 Admin API cost report for days that ended more than a day ago (it fills in late); yesterday and today are
 estimated from token counts at list prices (about 30 minutes behind). **Refresh** fetches it at once (at most once a minute);
-otherwise it updates every 15 minutes. Details: the [Anthropic API wiki page](https://github.com/roypadina/AgentsMonitor/wiki/Anthropic-API).
+otherwise it updates every 15 minutes. The list starts collapsed; click the header to expand it. Details: the [Anthropic API wiki page](https://github.com/roypadina/AgentsMonitor/wiki/Anthropic-API).
 
 ## OpenRouter
 
@@ -221,9 +223,9 @@ Rename a key by clicking its name in the Settings list (an empty name goes back 
 name). Drag keys to reorder them: that is their order in the popover. Keys are never shown in
 full; the app shows OpenRouter's own masked form, such as `sk-or-…c3f`.
 
-**Key row:** the name, the masked key, then **Today · Week · Month** in dollars. These are
+**Key row:** the name, the end of the key (`…c3f`), then **Today · Week · Month** in dollars. These are
 OpenRouter's own UTC calendar windows (weeks start Monday), the same numbers as its dashboard. A
-key with a cap gets a second line: a bar and **$12.00 of $20.00 · resets daily in 4h 12m**. A key
+key with a cap gets a second line: a bar and **$12.00 of $20.00 · resets daily in 4h 12m** (past a day, `20d 9h`). A key
 whose check failed shows the error on its second line instead.
 
 **Menu bar:** a key placed in the menu bar shows as `o` plus the digits in its name (`o1`, `o2`, …
@@ -317,7 +319,7 @@ window. Rules:
 
 Login problems never send an alert. `needsReauth` (local account, 401) and
 `needsCredentialsRepaste` (remote account, refresh grant failed) show only in the popover, on
-that account's row and card. In practice these alerts were false alarms (token rotation, a poll
+that account's row and page. In practice these alerts were false alarms (token rotation, a poll
 racing the CLI) while the CLI kept working, so they were removed.
 
 A single 401 on a local account usually isn't a real auth failure — it's Claude Code itself
@@ -393,12 +395,14 @@ and **Remove**.
   can confirm they're wired up without waiting for a real threshold breach.
 
 **General:**
-- **Provider badge** — how much of the provider shows next to each account name, here and in the
-  popover: **Icon and name** (default), **Icon only**, **Name only**, or **Hidden**. The badge is
+- **Provider badge** — how much of the provider shows next to each account name here: **Icon and
+  name** (default), **Icon only**, **Name only**, or **Hidden**. In the popover the provider's mark
+  sits before each account's name unless the style is **Hidden**. The badge is
   the reason a Codex account named `you@example.com` doesn't have to be read to be identified.
-- **Color-code by provider** — tints the badge in that agent's own accent color and runs the same
-  color down the leading edge of its popover card. Deliberately *not* applied to the limit bars
-  or the usage dot: those are green/orange/red by **severity**, and a provider tint there would
+- **Color-code by provider** — tints the badge in that agent's own accent color, and the
+  account's mark in the popover. Deliberately *not* applied to the limit bars
+  or the usage dot: those show **severity** (bars monochrome below your warning level, then orange,
+  then red), and a provider tint there would
   read as a health signal. Both controls have a live preview of the two providers side by side.
 - **Poll interval** — 30s / 1m / 3m / 5m / 10m. Changing it restarts the poll loop immediately
   with the new interval.
@@ -439,7 +443,7 @@ for the public server.
 alerts** on in Settings → Accounts (ntfy also needs a topic). **Send Test Alert** ignores these
 switches, so a working test does not prove they are on.
 
-| Card shows… | Meaning | Fix |
+| The popover shows… | Meaning | Fix |
 |---|---|---|
 | **Waiting for first refresh…** | App just launched or account just added; no poll has completed yet. | Wait for the poll interval, or click **Refresh**. |
 | **Not logged in** | No matching keychain entry for this account's config dir. | Log in to Claude Code for that profile (`claude` then `/login`), or remove the account if it's stale. |
@@ -450,7 +454,7 @@ switches, so a working test does not prove they are on.
 | **Rate limited until HH:MM** | The usage endpoint returned 429 for this account. Backoff walks 3 → 6 → 12 → 15 minutes and holds; any successful poll resets it. | Nothing to do — it recovers on its own. Persisting past ~15 minutes on every account suggests you're hitting a shared-bucket throttle; check you're not also running another heavy poller against the same token. |
 | **Can't reach Anthropic: timed out** (or OpenAI; also *no internet connection*, *server not found*, *connection lost*) | The usage endpoint could not be reached. | Check your network or VPN. The next poll retries by itself. |
 | **Anthropic's servers are having problems** / **didn't accept the usage check** | The endpoint answered with an error. | Nothing to do; it usually clears on a later poll. |
-| Any error line under the bars, ending **· numbers from 12 hours ago** | The last poll failed, so the card keeps the last known numbers (also across a relaunch, minus windows that reset since) and says how old they are. Past an hour they leave the menu bar. | Read the error text; the numbers update on the next good poll. |
+| **Last known · 12h 0m** on the row, **Showing the last known numbers · 12h 0m old** on its page (point at it for the error) | The last poll failed, so the account keeps the last known numbers (also across a relaunch, minus windows that reset since) and says how old they are. Past an hour they leave the menu bar. | Read the error text; the numbers update on the next good poll. |
 | **Couldn't check usage** or **sent usage data this version can't read** | An unclassified failure, or a response format this version doesn't know. | Check the logs (below) for the exact error and open an issue with the log line if it looks like a bug. |
 | **OpenRouter · management key expired** / **That's not a management key** | OpenRouter refused the management key (401), or it is a regular API key (403). | Create a management key on openrouter.ai and paste it in Settings → OpenRouter → **Connect**. |
 | **Key rejected — paste a new one in Settings** (under a pasted key) | OpenRouter refused that pasted key; it was deleted or revoked. | Remove it in Settings → OpenRouter and add the new key with **Add Key…**. |

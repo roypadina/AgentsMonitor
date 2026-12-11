@@ -57,7 +57,7 @@ private struct AboutView: View {
             .fixedSize(horizontal: false, vertical: true)
 
             HStack {
-                Link(destination: AboutInfo.kofi) {
+                Button { SupportPrompt.shared.openKofi() } label: {
                     Text("Support on Ko-fi ☕").frame(minWidth: 140)
                 }
                 .buttonStyle(.borderedProminent)
@@ -121,7 +121,7 @@ struct AboutTab: View {
             HStack {
                 Button("About Agents Monitor…") { AboutInfo.showWindow() }
                 Button("Welcome Guide…") { WelcomeWindow.show() }
-                Link("Support on Ko-fi ☕", destination: AboutInfo.kofi)
+                Button("Support on Ko-fi ☕") { SupportPrompt.shared.openKofi() }
                     .buttonStyle(.borderedProminent)
             }
             .controlSize(.large)
@@ -677,7 +677,7 @@ struct GeneralTab: View {
                                           colored: store.settings.providerColors)
                         }
                     }
-                    Text("Shown next to every account name, here and in the popover. The color also runs down the edge of each card. Limit bars and the usage dot stay severity-colored — rename an account from the Accounts tab.")
+                    Text("Shown next to every account name here. In the popover, the provider's mark sits before each account's name unless the style is Hidden. Limit bars and the usage dot stay severity-colored — rename an account from the Accounts tab.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

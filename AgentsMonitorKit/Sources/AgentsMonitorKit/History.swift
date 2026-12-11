@@ -126,3 +126,34 @@ public func projectedFull(_ points: [(date: Date, percent: Int)], limit: LimitIn
     let full = now.addingTimeInterval(Double(100 - limit.percent) / perSecond)
     return full < resetsAt ? full : nil
 }
+
+// MARK: - Extra usage per day / month
+
+/// Extra usage spent per calendar day, oldest first, the last entry today. `UsageSample.spend` is a running
+/// "used this month" total, so a day is the rise over the sample before it; a drop means the counter reset,
+/// and the new value is that day's spend. The first sample has no baseline, so its own value counts nowhere.
+public func extraUsagePerDay(_ samples: [UsageSample], days: Int, now: Date = Date(),
+                             calendar: Calendar = .current) -> [Int] {
+    let today = calendar.startOfDay(for: now)
+    var out = Array(repeating: 0, count: days)
+    var last: Int?
+    for sample in samples {
+        guard let value = sample.spend else { continue }
+        defer { last = value }
+        guard let previous = last else { continue }
+        let back = calendar.dateComponents([.day], from: calendar.startOfDay(for: sample.date), to: today).day ?? days
+        if (0..<days).contains(back) { out[days - 1 - back] += value >= previous ? value - previous : value }
+    }
+    return out
+}
+
+/// Extra usage per calendar month, oldest first: the highest running total seen in it (the counter resets
+/// monthly). Only months with a sample are listed.
+public func extraUsagePerMonth(_ samples: [UsageSample], calendar: Calendar = .current) -> [(month: Date, minor: Int)] {
+    var top: [Date: Int] = [:]
+    for sample in samples {
+        guard let value = sample.spend, let month = calendar.dateInterval(of: .month, for: sample.date)?.start else { continue }
+        top[month] = max(top[month] ?? 0, value)
+    }
+    return top.sorted { $0.key < $1.key }.map { (month: $0.key, minor: $0.value) }
+}

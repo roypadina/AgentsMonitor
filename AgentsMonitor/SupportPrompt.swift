@@ -67,9 +67,10 @@ final class SupportPrompt {
         makeWay()
     }
 
-    /// The Support buttons: no card right after the user went to Ko-fi on their own.
+    /// The Support buttons: a Ko-fi visit the user starts counts as supported (180 quiet days), like the card's Tip button.
     func openKofi() {
         kofiOpenedAt = Date()
+        state.record(.support, now: Date(), appVersion: Self.appVersion)
         NSWorkspace.shared.open(AboutInfo.kofi)
     }
 
@@ -98,12 +99,12 @@ final class SupportPrompt {
     private func maybeShow(now: Date = Date()) {
         let store = AppStore.shared
         // Not now: our own UI up (popover, Settings, About, Welcome, Sparkle), a poll running, an alert in the last
-        // hour or numbers no longer calm, Ko-fi just opened by hand, nobody settled at the desk (input in the last
-        // 10 s, but not mid-typing), a menu open or a mouse button down, the screen locked, or a call (mic in use).
+        // hour or numbers no longer calm, extra usage spent today, Ko-fi just opened by hand, nobody settled at the desk
+        // (input in the last 10 s, but not mid-typing), a menu open or a mouse button down, the screen locked, or a call (mic in use).
         // Skipped, not queued: the next calm look tries again.
         guard !showing, popover?.isVisible != true, !GuideWindow.isShowing, !GuideLauncher.quietForSupport(now: now),
               !NSApp.windows.contains(where: { $0.isVisible && $0.canBecomeMain }),
-              !store.isRefreshing, store.isCalm,
+              !store.isRefreshing, store.isCalm, !store.spentExtraUsageToday(now: now),
               now.timeIntervalSince(Self.lastAlert()) > 3600, now.timeIntervalSince(kofiOpenedAt) > 600,
               Self.idleSeconds() < 10, Self.idleSeconds(.keyDown) > 2,
               RunLoop.main.currentMode != .eventTracking, !Self.menuOpen(), NSEvent.pressedMouseButtons == 0,

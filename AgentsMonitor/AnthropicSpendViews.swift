@@ -4,7 +4,8 @@ import AgentsMonitorKit
 /// Popover section: one row per Claude Console API key, last 30 days (actual cost + an estimate where the cost report lags).
 struct AnthropicSpendSection: View {
     private let store = AppStore.shared
-    @AppStorage(AnthropicKeyPins.collapsedKey) private var collapsed = false
+    @AppStorage(AnthropicKeyPins.collapsedKey) private var collapsed = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(AnthropicKeyPins.storageKey) private var pinnedRaw = ""
 
     var body: some View {
@@ -29,7 +30,7 @@ struct AnthropicSpendSection: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 8)
+                .padding(.horizontal, popoverInset)
         }
         let pinned = AnthropicKeyPins.decode(pinnedRaw)
         let shown = collapsed ? s.keys.filter { pinned.contains($0.id) } : s.keys
@@ -46,7 +47,8 @@ struct AnthropicSpendSection: View {
                     .frame(minWidth: 70, alignment: .trailing)
             }
             .foregroundStyle(key.totalUSD > 0 ? .primary : .secondary)
-            .padding(.horizontal, 8)
+            .padding(.horizontal, popoverInset)
+            .frame(minHeight: 22)
             .help(key.hint ?? key.id)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("\(key.name), \(OpenRouter.formatUSD(key.totalUSD)) in 30 days, about \(OpenRouter.formatUSD(key.estimatedUSD)) of it estimated")
@@ -67,7 +69,8 @@ struct AnthropicSpendSection: View {
                 Text("Total " + OpenRouter.formatUSD(s.keys.reduce(0) { $0 + $1.totalUSD }))
                     .font(.caption.weight(.semibold).monospacedDigit())
             }
-            .padding(.horizontal, 8)
+            .padding(.horizontal, popoverInset)
+            .frame(minHeight: 24)
         }
     }
 
@@ -78,6 +81,7 @@ struct AnthropicSpendSection: View {
                     Image(systemName: "chevron.right")
                         .font(.caption2.weight(.semibold))
                         .rotationEffect(.degrees(collapsed ? 0 : 90))
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: collapsed)
                         .foregroundStyle(.secondary)
                     Text("Anthropic API").font(.subheadline.weight(.semibold))
                 }
@@ -98,9 +102,9 @@ struct AnthropicSpendSection: View {
                 Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
             }
         }
-        .padding(.vertical, 6)
-        .padding(.horizontal, 8)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 8))
+        .padding(.horizontal, popoverInset)
+        .frame(minHeight: popoverRowHeight)
+        .modifier(HoverTint())
     }
 
     /// Actual cost runs to `costThrough`; the estimate from there to the last hourly token bucket.
