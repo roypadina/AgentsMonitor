@@ -36,9 +36,9 @@ private let personal = Account(id: UUID(uuidString: "00000000-0000-0000-0000-000
 private let codex = Account(id: UUID(uuidString: "00000000-0000-0000-0000-0000000000A2")!, name: "Codex",
                             kind: .local(configDirPath: "/Users/example/.codex"), provider: .codex)
 
+/// Work has no per-model week, so its page (two limits, History, extra usage) ends above the kit's caption pill.
 private func workSnap() -> UsageSnapshot {
-    UsageSnapshot(limits: [limit("session", 64, resetsIn: 156 * 60), limit("weekly_all", 41, resetsIn: 96 * hr),
-                           limit("weekly_scoped", 22, resetsIn: 96 * hr, model: "Fable")],
+    UsageSnapshot(limits: [limit("session", 64, resetsIn: 156 * 60), limit("weekly_all", 41, resetsIn: 96 * hr)],
                   spend: SpendInfo(usedMinor: 21_240, limitMinor: 80_000, exponent: 2, currency: "USD", percent: 26, severity: .normal, enabled: true))
 }
 private func personalSnap() -> UsageSnapshot {
@@ -228,8 +228,8 @@ private func differences(_ a: CGImage, _ b: CGImage) -> [CGRect] {
     RenderHooks.span = .day
     RenderHooks.tab = nil
     // Targets: the Work row (its pills change when its numbers do), the History span picker (the first band where Day and Week differ).
-    store.states[work.id] = .ok(UsageSnapshot(limits: [limit("session", 5, resetsIn: 156 * 60), limit("weekly_all", 95, resetsIn: 96 * hr),
-                                                         limit("weekly_scoped", 70, resetsIn: 96 * hr, model: "Fable")], spend: workSnap().spend))
+    store.states[work.id] = .ok(UsageSnapshot(limits: [limit("session", 5, resetsIn: 156 * 60), limit("weekly_all", 95, resetsIn: 96 * hr)],
+                                              spend: workSnap().spend))
     let allChanged = capture(PopoverView(), width: 400)
     store.states[work.id] = .ok(workSnap())
     let workBand = differences(all, allChanged).first!
