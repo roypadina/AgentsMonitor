@@ -20,7 +20,7 @@ extension Date {
 
 /// Fixtures hang off one anchor, the wall clock at launch: while a view is drawn its `Date()` is exactly `base`. (The Kit's own default-argument
 /// `Date()`s stay real — "resets in", pace, extra usage per day — so every reset carries +30 s and its countdown's minute digit cannot flip; the
-/// clock times on screen follow the render's own time, so two renders match only within the same minute.)
+/// clock times on screen follow the render's own time, so two renders are not byte-identical.)
 private let base = Date()
 
 /// `warnAt`: where the provider grades "warning" (Anthropic sends 81 % as warning, Codex.swift:191 grades Codex from 75 %).

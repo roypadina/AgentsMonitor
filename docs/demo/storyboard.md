@@ -36,7 +36,7 @@ Cursor: system arrow (`NSCursor.arrow`), eased glides, click = dip + white rippl
 Render: `./render.sh` (swiftc: real AgentsMonitorKit static lib, kit + scene + the app's real view files; 30 fps frames; encode). The views'
 `Date()` calls are pinned to the fixture anchor by a `Date.init()` shadow in `scene.swift`, but the anchor is the wall clock at launch (the
 Kit's own countdowns, pace and extra usage per day read the real time), so the menu bar clock and the reset times show the render's own time
-and two renders are byte-identical only within the same minute.
+(not the house 9:41) and two renders are not byte-identical.
 
 Approximated (not the app's own pixels): the popover sits in the kit's generic glass panel (16 pt corners, 6 pt under the bar) rather than a real
 MenuBarExtra window; the account menu is the kit's `MenuMock` typed out from `PopoverView.titleRow` (no provider icons in its rows), drawn on a
