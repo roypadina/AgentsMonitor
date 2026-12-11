@@ -158,7 +158,8 @@ final class SupportPrompt {
     func recordBugSent() { feedback.recordBugSent(now: Date(), appVersion: Self.appVersion) }
 
     private func answerFeedback(_ answer: FeedbackPromptState.Answer, record: Bool) {
-        if case .report(let kind) = answer { FeedbackWindow.show(kind) }
+        // Next turn, not now: the form taking focus runs makeWay(), which would answer this card a second time (as "Not now").
+        if case .report(let kind) = answer { Task { @MainActor in FeedbackWindow.show(kind) } }
         guard record else { return }
         let name = switch answer { case .report: "feedbackCard_report"; case .notNow: "feedbackCard_notNow"; case .never: "feedbackCard_never" }
         UsageData.count(name)
