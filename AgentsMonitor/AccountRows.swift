@@ -150,8 +150,8 @@ struct PillHeader: View {
         }.first ?? "F"
         HStack(spacing: pillSpacing) {
             Spacer(minLength: 0)
-            ForEach(["5h", "7d", scoped], id: \.self) {
-                Text($0).frame(width: pillWidth - 6, alignment: .trailing).padding(.trailing, 6)
+            ForEach(Array(["5h", "7d", scoped].enumerated()), id: \.offset) {
+                Text($0.element).frame(width: pillWidth - 6, alignment: .trailing).padding(.trailing, 6)
             }
         }
         .font(.caption2)
@@ -189,7 +189,8 @@ struct AccountPillRow: View {
                 } else if let snapshot {
                     HStack(spacing: pillSpacing) {
                         ForEach(Array(snapshot.pillSlots.enumerated()), id: \.offset) { slot, limit in
-                            FillPill(limit: limit, delay: 0.06 + Double(index * 3 + slot) * 0.028)
+                            FillPill(limit: limit, delay: 0.06 + Double(index * 3 + slot) * 0.028,
+                                     full: limit.flatMap { projectedFull(AppStore.shared.points(for: account.id, label: $0.label), limit: $0) })
                         }
                     }
                 }
@@ -259,6 +260,8 @@ struct AccountPillRow: View {
 struct FillPill: View {
     let limit: LimitInfo?
     var delay: Double = 0
+    /// When the recent pace runs it out before it resets (`projectedFull`), for the help tag.
+    var full: Date?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast
     @State private var filled = RenderHooks.still
@@ -306,16 +309,17 @@ struct FillPill: View {
     private func help(_ limit: LimitInfo) -> String {
         var text = "\(limit.label) · \(limit.percent)%"
         if let resetsAt = limit.resetsAt { text += " · resets in \(dayCountdown(to: resetsAt))" }
+        if let full { text += " · full in ~\(dayCountdown(to: full)) at this pace" }
         return text
     }
 }
 
-// MARK: - Line 2
+// MARK: - Status note
 
-/// What line 2 of a compact row says. `symbol` nil = no glyph (the stale ⚠ already sits in line 1).
+/// What a row says in place of its pills. `symbol` nil = no glyph.
 typealias CompactNote = (symbol: String?, color: Color, text: String, tooltip: String?)
 
-/// Line 2 of a compact row, first match wins (design §4.1 table); nil when the account is calm.
+/// The status of an account with no numbers to show (design §4.1 table); nil when it has numbers.
 @MainActor
 func compactNote(account: Account, state: AccountState) -> CompactNote? {
     switch state {
@@ -335,25 +339,7 @@ func compactNote(account: Account, state: AccountState) -> CompactNote? {
         return ("hourglass", .orange, "Usage API throttled — retrying \(until.formatted(date: .omitted, time: .shortened))", nil)
     case .failed(let message):
         return ("xmark.octagon", .red, message, nil)
-    case .stale(let snapshot, let error):
-        // Same text as the card: the numbers can predate this launch, so say how old they are.
-        return (nil, .secondary, Date().timeIntervalSince(snapshot.fetchedAt) < 60 ? error
-                : "\(error) · numbers from \(snapshot.fetchedAt.formatted(.relative(presentation: .numeric)))", nil)
-    case .ok(let snapshot):
-        let store = AppStore.shared
-        if let hit = snapshot.attentionLimit(thresholds: store.settings.thresholds, projectedFull: {
-            projectedFull(store.points(for: account.id, label: $0.label), limit: $0)
-        }) {
-            var text = "\(hit.limit.label) \(hit.limit.percent)%"
-            if let resetsAt = hit.limit.resetsAt { text += " · resets in \(shortCountdown(to: resetsAt))" }
-            if let full = hit.full { text += " · full in ~\(shortCountdown(to: full)) at this pace" }
-            if hit.limit.percent >= 100 { return ("nosign", .red, text, nil) }
-            return ("exclamationmark.triangle.fill", hit.severity == .critical ? .red : .orange, text, nil)
-        }
-        if let spend = snapshot.spend, spend.enabled, spend.severity >= .warning {
-            let of = spend.limitFormatted.map { " of \($0)" } ?? ""
-            return ("exclamationmark.triangle.fill", spend.severity.tint, "Extra usage \(spend.usedFormatted)\(of)", nil)
-        }
+    case .ok, .stale:  // numbers to show: the pills or the page say it
         return nil
     }
 }
@@ -588,7 +574,8 @@ private struct ExtraUsageSection: View {
     @State private var grown = RenderHooks.still
 
     var body: some View {
-        if let spend, spend.enabled {
+        // No budget and nothing spent: one quiet line, as before (no chart of zeros).
+        if let spend, spend.enabled, spend.limitMinor != nil || spend.usedMinor > 0 {
             let bars = bars(spend)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 8) {
@@ -621,7 +608,7 @@ private struct ExtraUsageSection: View {
             HStack {
                 Text("Extra usage").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Spacer()
-                Text("Off").font(.caption).foregroundStyle(.secondary)
+                Text(spend?.enabled == true ? spend?.usedFormatted ?? "" : "Off").font(.caption).foregroundStyle(.secondary)
             }
             .padding(.horizontal, popoverInset)
             .frame(minHeight: popoverRowHeight)
@@ -671,8 +658,8 @@ private struct ExtraUsageSection: View {
         .chartYAxis(.hidden)
         .frame(height: 44)
         .overlay {
-            if !bars.contains(where: { $0.minor > 0 }) {
-                Text(month ? "no months recorded yet" : "collecting data…").font(.caption2).foregroundStyle(.secondary)
+            if samples.lazy.filter({ $0.spend != nil }).prefix(2).count < 2 {
+                Text("collecting data…").font(.caption2).foregroundStyle(.secondary)
             }
         }
         .onAppear {
@@ -693,14 +680,7 @@ struct SpendRow: View {
         HStack(spacing: 8) {
             Text("Spend").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             Spacer(minLength: 8)
-            Capsule().fill(Color.primary.opacity(0.06))
-                .overlay(alignment: .leading) {
-                    GeometryReader { geo in
-                        Capsule().fill(heat.fill(strong: true)).frame(width: geo.size.width * CGFloat(spend.percent) / 100)
-                    }
-                }
-                .frame(width: 100, height: 5)
-                .accessibilityHidden(true)
+            MiniBar(percent: spend.percent, heat: heat).frame(width: 100)
             if let symbol = heat.symbol { Image(systemName: symbol).font(.caption).foregroundStyle(heat.ink) }
             Text("\(spend.usedFormatted) / \(spend.limitFormatted ?? "") · \(spend.percent)%")
                 .font(.caption.monospacedDigit())
@@ -709,5 +689,23 @@ struct SpendRow: View {
         }
         .frame(minHeight: popoverRowHeight)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A 5 pt bar for a cap or a budget, in the Heat look (the glyph goes beside it).
+struct MiniBar: View {
+    let percent: Int
+    let heat: Heat
+
+    var body: some View {
+        Capsule().fill(Color.primary.opacity(0.06))
+            .overlay(alignment: .leading) {
+                GeometryReader { geo in
+                    Capsule().fill(heat.fill(strong: true)).frame(width: geo.size.width * CGFloat(min(max(percent, 0), 100)) / 100)
+                }
+            }
+            .overlay(Capsule().strokeBorder(.primary.opacity(0.08)))
+            .frame(height: 5)
+            .accessibilityHidden(true)
     }
 }

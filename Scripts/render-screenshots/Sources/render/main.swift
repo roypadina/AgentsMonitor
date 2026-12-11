@@ -64,6 +64,7 @@ final class ActiveWindow: NSWindow {
 
 if guideOnly {
     MainActor.assumeIsolated {
+        RenderHooks.still = true  // pills and graphs drawn filled, not caught mid-animation
         guidePages(GuideApp.tour, "tour")
         guidePages(GuideApp.news, "news", labels: GuideApp.news.map { GuidePageLabel(badge: GuideSchedule.badge($0, seen: "0").text) })
     }

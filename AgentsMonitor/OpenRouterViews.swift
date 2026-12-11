@@ -99,7 +99,7 @@ struct OpenRouterKeyRow: View {
             Text(config.displayName)
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
-                .frame(width: 90, alignment: .leading)
+                .frame(minWidth: 48, maxWidth: 84, alignment: .leading)  // gives way before the money does
                 .help(config.displayName)
             if let label = maskedLabel(usage) {
                 // Only the tail ("…c3f") at popover width: it is what tells keys apart; the help shows it all.
@@ -107,8 +107,8 @@ struct OpenRouterKeyRow: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                    .truncationMode(.head)  // the tail tells keys apart; at 400 pt only "…c3f" fits
-                    .frame(maxWidth: 64, alignment: .leading)
+                    .fixedSize()  // the whole tail always: it is what tells keys apart
+                    .frame(minWidth: 32, alignment: .leading)
                     .help(label)
             }
             Spacer(minLength: 0)
@@ -132,11 +132,11 @@ struct OpenRouterKeyRow: View {
             }
             .font(.caption2)
         } else if let percent = usage.capPercent, let cap = capText(usage) {
+            let heat = Heat(percent: percent, severity: usage.capSeverity)
             HStack(spacing: 4) {
                 Text("cap").foregroundStyle(.secondary)
-                ProgressView(value: Double(percent), total: 100)
-                    .tint(usage.capSeverity.tint)
-                    .frame(width: 60)
+                MiniBar(percent: percent, heat: heat).frame(width: 50)
+                if let symbol = heat.symbol { Image(systemName: symbol).foregroundStyle(heat.ink) }
                 Text(cap).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
             }
             .font(.caption2)
