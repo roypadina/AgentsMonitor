@@ -58,8 +58,8 @@ Claude Code and the status line in Codex:
   <br><img src="docs/screenshots/graphs.png" alt="An account's page: Session, Week and Week · Fable with bars, pace ticks and reset times, History graphs with Day, Week and Month, and extra usage as a bar per day with the Spend bar." width="400">
 - A **"full in ~7h at this pace"** warning under any limit that will run out before it resets at
   the current burn rate
-- A **provider badge** on every account — the agent's mark plus its name, in its own color, with
-  the color also running down the leading edge of the card. Settings → General → Accounts picks
+- A **provider badge** on every account — the agent's mark plus its name, in its own color (in
+  the popover, the mark before the account name). Settings → General → Accounts picks
   how much shows (icon and name, icon only, name only, hidden) and whether it's colored. The
   color stays on the badge and the stripe: bars and dots mean *severity*, so tinting those by
   provider would read as a health signal
@@ -94,7 +94,7 @@ menu bar and popover use.
 - **Claude, local** — any `CLAUDE_CONFIG_DIR` already logged in on this Mac (`~/.claude`,
   `~/.claude-work`, …). Auto-discovered straight from the keychain, and labeled using the
   email/org in `~/.claude*/.claude.json`; that login email (for `~/.claude`, also `~/.claude.json`) shows next to the account name (unless the
-  name is the email) in the panel rows, the account card and Settings → Accounts. Tokens are read fresh from the keychain on every poll
+  name is the email) on the account's page in the popover and in Settings → Accounts. Tokens are read fresh from the keychain on every poll
   and **never refreshed by this app** — refreshing would burn Claude Code's single-use refresh
   token and force that profile into `/login`.
 - **Codex, local** — any `CODEX_HOME` signed in with a ChatGPT account (`~/.codex`,
@@ -111,7 +111,7 @@ menu bar and popover use.
   Remote accounts are Claude-only. Stored in a login-keychain item, device-only (no iCloud
   sync). Agents Monitor refreshes
   these tokens itself once they expire. One caveat: if the source machine's own Claude Code also
-  refreshes that lineage, one side loses the race and the card falls back to
+  refreshes that lineage, one side loses the race and the popover falls back to
   *Paste credentials…* — see [the User Guide](docs/USER-GUIDE.md#remote-accounts) for the details.
 
 ### Profiles that don't use `/login`

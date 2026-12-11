@@ -107,7 +107,7 @@ A local account is any `CLAUDE_CONFIG_DIR` that's already logged in to Claude Co
   `~/.claude*/.claude.json`. If no label is found, it falls back to the directory name. Rename
   any account from Settings → Accounts (double-click it, or **Rename…**).
 - **Login email:** that same `oauthAccount.emailAddress` (for `~/.claude`, also looked up in
-  `~/.claude.json`) shows next to the account name in the popover row, the account card and
+  `~/.claude.json`) shows on the account's page in the popover and in
   Settings → Accounts whenever the name is something else (after a rename).
 - **Order:** drag rows in Settings → Accounts (or right-click → **Move Up** / **Move Down**); the
   menu bar and popover follow that order.
@@ -117,7 +117,7 @@ A local account is any `CLAUDE_CONFIG_DIR` that's already logged in to Claude Co
   As long as you run Claude Code against that profile occasionally, its token stays fresh on its
   own and Agents Monitor just reads it.
 - If a local account's token *does* go stale (you haven't used that profile in a while), the
-  card shows **"Login token expired"** — open a Claude Code session for that profile (running
+  popover shows **"Login token expired"** — open a Claude Code session for that profile (running
   any command re-triggers its own refresh) rather than `/login`ing unless that doesn't fix it.
 
 ### Codex accounts
@@ -169,7 +169,7 @@ never written to `UserDefaults` and never logged.
 
 **Rotation-race caveat:** if the source machine's own Claude Code *also* refreshes that same
 OAuth lineage — because you're still actively using Claude Code there too — one side's refresh
-token wins and the other's becomes stale. When that happens on Agents Monitor's side, the card
+token wins and the other's becomes stale. When that happens on Agents Monitor's side, the popover
 shows **"Credentials expired"** with a **Paste credentials…** button; just repeat the paste with
 a fresh copy from the source machine. Remote accounts work best for machines you're *not*
 actively running Claude Code on concurrently — a spare laptop, a CI account, a profile you only
@@ -319,7 +319,7 @@ window. Rules:
 
 Login problems never send an alert. `needsReauth` (local account, 401) and
 `needsCredentialsRepaste` (remote account, refresh grant failed) show only in the popover, on
-that account's row and card. In practice these alerts were false alarms (token rotation, a poll
+that account's row and page. In practice these alerts were false alarms (token rotation, a poll
 racing the CLI) while the CLI kept working, so they were removed.
 
 A single 401 on a local account usually isn't a real auth failure — it's Claude Code itself
@@ -398,8 +398,8 @@ and **Remove**.
 - **Provider badge** — how much of the provider shows next to each account name, here and in the
   popover: **Icon and name** (default), **Icon only**, **Name only**, or **Hidden**. The badge is
   the reason a Codex account named `you@example.com` doesn't have to be read to be identified.
-- **Color-code by provider** — tints the badge in that agent's own accent color and runs the same
-  color down the leading edge of its popover card. Deliberately *not* applied to the limit bars
+- **Color-code by provider** — tints the badge in that agent's own accent color, and the
+  account's mark in the popover. Deliberately *not* applied to the limit bars
   or the usage dot: those are green/orange/red by **severity**, and a provider tint there would
   read as a health signal. Both controls have a live preview of the two providers side by side.
 - **Poll interval** — 30s / 1m / 3m / 5m / 10m. Changing it restarts the poll loop immediately
@@ -441,7 +441,7 @@ for the public server.
 alerts** on in Settings → Accounts (ntfy also needs a topic). **Send Test Alert** ignores these
 switches, so a working test does not prove they are on.
 
-| Card shows… | Meaning | Fix |
+| The popover shows… | Meaning | Fix |
 |---|---|---|
 | **Waiting for first refresh…** | App just launched or account just added; no poll has completed yet. | Wait for the poll interval, or click **Refresh**. |
 | **Not logged in** | No matching keychain entry for this account's config dir. | Log in to Claude Code for that profile (`claude` then `/login`), or remove the account if it's stale. |
@@ -452,7 +452,7 @@ switches, so a working test does not prove they are on.
 | **Rate limited until HH:MM** | The usage endpoint returned 429 for this account. Backoff walks 3 → 6 → 12 → 15 minutes and holds; any successful poll resets it. | Nothing to do — it recovers on its own. Persisting past ~15 minutes on every account suggests you're hitting a shared-bucket throttle; check you're not also running another heavy poller against the same token. |
 | **Can't reach Anthropic: timed out** (or OpenAI; also *no internet connection*, *server not found*, *connection lost*) | The usage endpoint could not be reached. | Check your network or VPN. The next poll retries by itself. |
 | **Anthropic's servers are having problems** / **didn't accept the usage check** | The endpoint answered with an error. | Nothing to do; it usually clears on a later poll. |
-| Any error line under the bars, ending **· numbers from 12 hours ago** | The last poll failed, so the card keeps the last known numbers (also across a relaunch, minus windows that reset since) and says how old they are. Past an hour they leave the menu bar. | Read the error text; the numbers update on the next good poll. |
+| **Last known · 12h 0m** on the row, **Showing the last known numbers · 12h 0m old** on its page (point at it for the error) | The last poll failed, so the account keeps the last known numbers (also across a relaunch, minus windows that reset since) and says how old they are. Past an hour they leave the menu bar. | Read the error text; the numbers update on the next good poll. |
 | **Couldn't check usage** or **sent usage data this version can't read** | An unclassified failure, or a response format this version doesn't know. | Check the logs (below) for the exact error and open an issue with the log line if it looks like a bug. |
 | **OpenRouter · management key expired** / **That's not a management key** | OpenRouter refused the management key (401), or it is a regular API key (403). | Create a management key on openrouter.ai and paste it in Settings → OpenRouter → **Connect**. |
 | **Key rejected — paste a new one in Settings** (under a pasted key) | OpenRouter refused that pasted key; it was deleted or revoked. | Remove it in Settings → OpenRouter and add the new key with **Add Key…**. |
