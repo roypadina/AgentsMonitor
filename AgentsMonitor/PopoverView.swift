@@ -15,7 +15,7 @@ struct PopoverView: View {
     @State private var filter = ""
     /// The account page showing in place of All (nil = All); kept across close and reopen like `page`.
     @State private var tab: UUID? = RenderHooks.tab
-    @State private var span: GraphSpan = .day
+    @State private var span: GraphSpan = RenderHooks.span
     @State private var extraMonth = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 

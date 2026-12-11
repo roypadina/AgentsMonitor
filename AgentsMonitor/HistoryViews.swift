@@ -4,10 +4,11 @@ import AgentsMonitorKit
 
 // MARK: - Graph span
 
-/// Dev-only switches for Scripts/render-screenshots: the account page to open on, and bars drawn filled from the start
-/// (an offscreen render would catch the fill-in mid-way).
+/// Dev-only switches for Scripts/render-screenshots and docs/demo: the account page to open on, its History span, and bars
+/// drawn filled from the start (an offscreen render would catch the fill-in mid-way).
 enum RenderHooks {
     nonisolated(unsafe) static var tab: UUID?
+    nonisolated(unsafe) static var span: GraphSpan = .day
     nonisolated(unsafe) static var still = false
 }
 
