@@ -323,6 +323,7 @@ every request (±1–2s observed) — exact comparison caused an alert on every 
 - **Usage data (on by default).** Once a day Agents Monitor sends one anonymous report, so I can see which versions and features are used and what to fix next. The report never holds your account names or emails, tokens, ntfy server or topic, OpenRouter key names, config folders, or how much of your limits or spend you use. It holds:
   - a random ID made on your Mac (not tied to you, your Mac or your Apple ID), the day, the app version and build, the macOS major version (for example 27), Apple Silicon or Intel, and your language;
   - how long ago Agents Monitor was installed, in ranges (0, 1, 2–7, 8–30, 31–90, 91+ days);
+  - which of my other apps are installed on this Mac: only their names, checked against a fixed list of my apps (for example MeetAlert or PullPing);
   - which features are on: booleans, choices and count ranges (0, 1–2, 3–5, 6–10, 11+), such as how many Claude, Codex and remote accounts you have, the poll interval, which alert switches are on, whether Mac alerts and phone alerts are on (and whether phone alerts use your own ntfy server, not which one), the alert style per level, the menu-bar options, how many OpenRouter keys, whether an Anthropic Admin key is connected, and Open at Login ([the full list](AgentsMonitor/UsageSettings.swift), `usageSettings()`);
   - counts since the last report: alerts sent, Mac and phone alerts, popover opens, manual refreshes, Settings opens, and how each feedback and Ko-fi card was answered (a button) or dismissed.
 

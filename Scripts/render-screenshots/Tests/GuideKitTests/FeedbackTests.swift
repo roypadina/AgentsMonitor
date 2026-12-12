@@ -94,7 +94,7 @@ final class UsageDataTests: XCTestCase {
         let report = UsageData.report(installDate: Date(timeIntervalSinceNow: -10 * 86400), settings: settings,
                                       counts: ["alerts": 3], now: Date())
         XCTAssertEqual(Set(report.keys), ["app", "install", "day", "version", "build", "os", "arch", "lang",
-                                          "installAge", "settings", "counts"])
+                                          "installAge", "settings", "counts", "otherApps"])
         XCTAssertEqual(Set(settings.keys), ["claudeAccounts", "codexAccounts", "remoteAccounts", "pollSeconds", "alertsOn", "warningAlerts",
                                             "criticalAlerts", "extraUsageAlerts", "defaultThresholds", "toast", "sound", "macAlerts",
                                             "phoneAlerts", "phoneSelfHosted", "styleWarning", "styleCritical", "groupAlwaysExpanded",
