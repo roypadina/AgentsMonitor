@@ -196,13 +196,17 @@ struct AccountPillRow: View {
                 } else if let snapshot {
                     HStack(spacing: pillSpacing) {
                         ForEach(Array(snapshot.pillSlots.enumerated()), id: \.offset) { slot, limit in
-                            FillPill(limit: limit, delay: 0.06 + Double(index * 3 + slot) * 0.028,
-                                     full: limit.flatMap { projectedFull(AppStore.shared.points(for: account.id, label: $0.label), limit: $0) })
+                            VStack(spacing: 1) {
+                                FillPill(limit: limit, delay: 0.06 + Double(index * 3 + slot) * 0.028,
+                                         full: limit.flatMap { projectedFull(AppStore.shared.points(for: account.id, label: $0.label), limit: $0) })
+                                ResetCaption(limit: limit, slot: slot)
+                            }
                         }
                     }
                 }
             }
             .padding(.horizontal, popoverInset)
+            .padding(.vertical, 1)
             .frame(minHeight: popoverRowHeight)
             .contentShape(Rectangle())
             .modifier(HoverTint())
@@ -253,11 +257,31 @@ struct AccountPillRow: View {
 
     /// "claude3, Claude, Session 52%, Week 12%, Week Fable 7% warning" (design §12).
     private var accessibilityLabel: String {
-        let pills = (snapshot?.pillSlots.compactMap { $0 } ?? []).map { limit in
-            ["\(limit.label.replacingOccurrences(of: " · ", with: " ")) \(limit.percent)%", Heat(limit).spoken]
-                .compactMap { $0 }.joined(separator: " ")
-        }
+        let pills = (snapshot?.pillSlots.enumerated().compactMap { slot, limit -> String? in
+            guard let limit else { return nil }
+            return ["\(limit.label.replacingOccurrences(of: " · ", with: " ")) \(limit.percent)%", Heat(limit).spoken,
+                    resetCaption(limit, slot: slot).map { "resets \($0)" }].compactMap { $0 }.joined(separator: " ")
+        } ?? [])
         return ([account.name, account.provider.displayName] + pills).joined(separator: ", ")
+    }
+}
+
+/// The pill's reset line, centred under it; blank (same height) when there is nothing to say. Colour follows the
+/// pill's heat, so a blocked limit's return time reads in the critical hue.
+@MainActor
+struct ResetCaption: View {
+    let limit: LimitInfo?
+    let slot: Int
+
+    var body: some View {
+        let heat = limit.map(Heat.init) ?? .calm
+        Text(resetCaption(limit, slot: slot) ?? " ")
+            .font(.caption2.monospacedDigit().weight(heat == .blocked ? .semibold : .regular))
+            .foregroundStyle(heat == .blocked ? AnyShapeStyle(heat.ink) : AnyShapeStyle(.secondary))
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .frame(width: pillWidth + 4)
+            .accessibilityHidden(true)  // the row's label already says it
     }
 }
 
