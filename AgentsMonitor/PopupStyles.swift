@@ -133,12 +133,13 @@ struct PopupView: View {
         let shape = RoundedRectangle(cornerRadius: theme.cardRadius, style: .continuous)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 5) {
-                Image(systemName: content.symbol).font(theme.smallSymbolFont)
-                Text(content.word).font(theme.smallWordFont)
+                PopupSourceTag()
+                PopupSourceTag.dot(12)
+                Image(systemName: content.symbol).font(theme.smallSymbolFont).foregroundStyle(theme.signal(content.level))
+                Text(content.word).font(theme.smallWordFont).foregroundStyle(theme.signal(content.level)).fixedSize()
                 Spacer(minLength: 0)
                 badge(theme.secondaryInk)
             }
-            .foregroundStyle(theme.signal(content.level))
             if let gauge = content.gauge {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(content.title).font(theme.titleFont).lineLimit(1)
@@ -172,12 +173,13 @@ struct PopupView: View {
         let shape = RoundedRectangle(cornerRadius: theme.cardRadius, style: .continuous)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 5) {
-                Image(systemName: content.symbol).font(theme.smallSymbolFont)
-                Text(content.word).font(theme.smallWordFont)
+                PopupSourceTag()
+                PopupSourceTag.dot(12)
+                Image(systemName: content.symbol).font(theme.smallSymbolFont).foregroundStyle(theme.signal(content.level))
+                Text(content.word).font(theme.smallWordFont).foregroundStyle(theme.signal(content.level)).fixedSize()
                 Spacer(minLength: 0)
                 badge(theme.secondaryInk)
             }
-            .foregroundStyle(theme.signal(content.level))
             Text(content.title).font(theme.cardTitleFont).foregroundStyle(theme.ink).lineLimit(1).padding(.top, 5)
             Text(content.meta).font(theme.bodyFont).foregroundStyle(theme.secondaryInk).lineLimit(2).padding(.top, 2)
             actionRow(theme.ink)
@@ -194,19 +196,9 @@ struct PopupView: View {
     private var capsule: some View {
         let shape = RoundedRectangle(cornerRadius: theme.pillRadius, style: .continuous)
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                HStack(spacing: 5) {
-                    Image(systemName: content.symbol).font(theme.symbolFont)
-                    Text(content.word.uppercased()).font(theme.capsWordFont).tracking(theme.capsTracking)
-                }
-                .foregroundStyle(theme.signal(content.level))
-                .fixedSize()
-                Text(content.title).font(theme.titleFont).foregroundStyle(theme.ink).lineLimit(1).layoutPriority(1)
-                if !expanded {  // open, the meta line has its own line below
-                    Text(content.meta).font(theme.bodyFont).foregroundStyle(theme.secondaryInk).lineLimit(1)
-                }
-                Spacer(minLength: 0)
-                badge(theme.secondaryInk)
+            ViewThatFits(in: .horizontal) {  // the name goes first when a long title would be squeezed to a sliver
+                capsuleRow(iconOnly: false)
+                capsuleRow(iconOnly: true)
             }
             .frame(height: style.collapsed!.height)
             if expanded {
@@ -227,6 +219,25 @@ struct PopupView: View {
         .animation(reduceMotion ? nil : .spring(duration: 0.3), value: expanded)
     }
 
+    @ViewBuilder private func capsuleRow(iconOnly: Bool) -> some View {
+        HStack(spacing: 8) {
+            PopupSourceTag(iconOnly: iconOnly)
+            PopupSourceTag.divider(22)
+            HStack(spacing: 5) {
+                Image(systemName: content.symbol).font(theme.symbolFont)
+                Text(content.word.uppercased()).font(theme.capsWordFont).tracking(theme.capsTracking)
+            }
+            .foregroundStyle(theme.signal(content.level))
+            .fixedSize()
+            Text(content.title).font(theme.titleFont).foregroundStyle(theme.ink).lineLimit(1).layoutPriority(1)
+            if !expanded {  // open, the meta line has its own line below
+                Text(content.meta).font(theme.bodyFont).foregroundStyle(theme.secondaryInk).lineLimit(1).frame(idealWidth: 0)
+            }
+            Spacer(minLength: 0)
+            badge(theme.secondaryInk)
+        }
+    }
+
     // MARK: Island
 
     private var island: some View {
@@ -238,20 +249,9 @@ struct PopupView: View {
         dark.colorScheme = .dark
         let signal = Color(theme.signal(content.level).resolve(in: dark))
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                HStack(spacing: 6) {
-                    // Inside Text: a bare Image tints with the window's appearance (white in light mode).
-                    Text(Image(systemName: content.symbol)).font(theme.symbolFont)
-                    Text(content.word).font(theme.wordFont)
-                }
-                .foregroundStyle(signal)
-                .fixedSize()
-                Text(content.title).font(theme.titleFont).foregroundStyle(theme.darkInk).lineLimit(1).layoutPriority(1)
-                if !expanded {
-                    Text(content.meta).font(theme.bodyFont).foregroundStyle(theme.darkSecondaryInk).lineLimit(1)
-                }
-                Spacer(minLength: 0)
-                badge(theme.darkSecondaryInk)
+            ViewThatFits(in: .horizontal) {
+                islandRow(iconOnly: false, signal: signal)
+                islandRow(iconOnly: true, signal: signal)
             }
             .frame(height: style.collapsed!.height)
             if expanded {
@@ -275,6 +275,26 @@ struct PopupView: View {
         .environment(\.colorScheme, .dark)
         .modifier(card(shape))
         .animation(reduceMotion ? nil : .spring(duration: 0.3), value: expanded)
+    }
+
+    @ViewBuilder private func islandRow(iconOnly: Bool, signal: Color) -> some View {
+        HStack(spacing: 8) {
+            PopupSourceTag(iconOnly: iconOnly)
+            PopupSourceTag.dot(13)
+            HStack(spacing: 6) {
+                // Inside Text: a bare Image tints with the window's appearance (white in light mode).
+                Text(Image(systemName: content.symbol)).font(theme.symbolFont)
+                Text(content.word).font(theme.wordFont)
+            }
+            .foregroundStyle(signal)
+            .fixedSize()
+            Text(content.title).font(theme.titleFont).foregroundStyle(theme.darkInk).lineLimit(1).layoutPriority(1)
+            if !expanded {
+                Text(content.meta).font(theme.bodyFont).foregroundStyle(theme.darkSecondaryInk).lineLimit(1).frame(idealWidth: 0)
+            }
+            Spacer(minLength: 0)
+            badge(theme.darkSecondaryInk)
+        }
     }
 
     // MARK: Shared
@@ -315,7 +335,7 @@ struct PopupView: View {
     }
 
     private func card<S: Shape>(_ shape: S) -> PopupCard<S> {
-        PopupCard(shape: shape, label: content.accessibilityLabel, actions: content.actions, hovering: $hovering,
+        PopupCard(shape: shape, label: "\(PopupSourceTag.name), \(content.accessibilityLabel)", actions: content.actions, hovering: $hovering,
                   generation: $hoverGeneration, onHover: onHover, onClick: onClick)
     }
 }
@@ -499,6 +519,8 @@ struct PopupGroupView: View {
         let count = min(shown, rows.count)
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
+                PopupSourceTag()
+                PopupSourceTag.dot(13).foregroundStyle(Color(nsColor: .tertiaryLabelColor))  // not tinted by the header's signal
                 Image(systemName: symbol).font(theme.symbolFont).accessibilityHidden(true)
                 Text(title).font(theme.wordFont)
                 Spacer(minLength: 0)
@@ -528,7 +550,7 @@ struct PopupGroupView: View {
         .contentShape(shape)
         .onHover(perform: onHover)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(title)
+        .accessibilityLabel("\(PopupSourceTag.name), \(title)")
     }
 
     private var divider: some View {
