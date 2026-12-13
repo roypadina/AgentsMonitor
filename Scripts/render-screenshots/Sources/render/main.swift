@@ -18,6 +18,8 @@ let outDir = URL(fileURLWithPath: guideOnly
     : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
 try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
 _ = NSApplication.shared
+// A renderer has no app icon: the pop-up tag shows Agents Monitor's.
+PopupSourceTag.iconOverride = NSImage(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../AgentsMonitor/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png"))
 
 // Controls draw in their grey "inactive" look in a window that is not key; claim to be key (never shown).
 final class ActiveWindow: NSWindow {

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Every pop-up now shows the app's icon and name at its top left, so you can tell which app it comes from.
+
 ### Fixed
 
 - The bug report's title hint no longer shows another app's example.
