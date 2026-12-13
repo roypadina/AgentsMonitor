@@ -72,6 +72,13 @@ func clockTime(_ date: Date) -> String {
     date.formatted(Calendar.current.isDateInToday(date) ? .dateTime.hour().minute() : .dateTime.weekday(.abbreviated).hour().minute())
 }
 
+/// The line under a pill: when that limit resets. The 5h session reads as a countdown ("2h 14m"), the week limits as
+/// day + time ("Thu 14:00"). nil when the server gave no reset or it has already passed.
+func resetCaption(_ limit: LimitInfo?, slot: Int, now: Date = Date()) -> String? {
+    guard let at = limit?.resetsAt, at > now else { return nil }
+    return slot == 0 ? shortCountdown(to: at, now: now) : clockTime(at)
+}
+
 /// The account's look-at-me number: its fullest limit.
 extension UsageSnapshot {
     var worstPercent: Int? { compactLimits.map(\.percent).max() }

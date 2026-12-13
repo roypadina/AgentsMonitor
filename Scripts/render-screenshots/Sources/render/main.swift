@@ -8,14 +8,16 @@ import AgentsMonitorKit
 // into build/popup-styles (gitignored) with an index.html. Run from the repo root.
 // `render feedback`: the feedback card, the report form (bug, feature, sent, failed) and Settings › General with the Usage Data
 // switch, light and dark, into build/feedback (gitignored).
+// `render resets`: the All accounts popover with reset times, light and dark, into build/reset-times (gitignored).
 // `render live`: real toasts on screen from a fixed script (Live.swift); runs until killed.
 if CommandLine.arguments.dropFirst().first == "live" { MainActor.assumeIsolated { runLive() } }
 let guideOnly = CommandLine.arguments.dropFirst().first == "guide"
 let stylesOnly = CommandLine.arguments.dropFirst().first == "styles"
 let feedbackOnly = CommandLine.arguments.dropFirst().first == "feedback"
+let resetsOnly = CommandLine.arguments.dropFirst().first == "resets"
 let outDir = URL(fileURLWithPath: guideOnly
     ? ProcessInfo.processInfo.environment["RENDER_GUIDE"] ?? NSTemporaryDirectory() + "guide-renders/AgentsMonitor"
-    : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
+    : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : resetsOnly ? "build/reset-times" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
 try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
 _ = NSApplication.shared
 // A renderer has no app icon: the pop-up tag shows Agents Monitor's.
@@ -78,6 +80,11 @@ if guideOnly {
 
 if stylesOnly {
     MainActor.assumeIsolated { renderStyles() }
+    exit(0)
+}
+
+if resetsOnly {
+    MainActor.assumeIsolated { renderResets() }
     exit(0)
 }
 
