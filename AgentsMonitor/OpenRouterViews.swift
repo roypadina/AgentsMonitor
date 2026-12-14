@@ -208,8 +208,10 @@ struct MorePage: View {
     @Binding var filter: String
     var onBack: () -> Void
     var onRepaste: (Account) -> Void
-    /// An account row opens its page in the popover.
-    var onOpen: (Account) -> Void = { _ in }
+    /// Expanded cards on this page; gone with the page when the popover hides.
+    @State private var expanded: Set<UUID> = []
+    @State private var span: GraphSpan = .day
+    @State private var extraMonth = false
     private let store = AppStore.shared
 
     private var query: String { filter.trimmingCharacters(in: .whitespaces) }
@@ -322,7 +324,8 @@ struct MorePage: View {
                     .padding(.horizontal, popoverInset)
                     .padding(.top, 10)
                     .accessibilityAddTraits(.isHeader)
-                AccountList(accounts: store.moreAccounts, onOpen: onOpen, onRepaste: onRepaste)
+                AccountList(accounts: store.moreAccounts, expanded: $expanded, span: $span, extraMonth: $extraMonth, onRepaste: onRepaste)
+                    .padding(.horizontal, 10)
             }
         }
         .padding(.vertical, 8)

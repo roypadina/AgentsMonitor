@@ -404,8 +404,9 @@ extension AppStore {
         return tags
     }
 
-    /// Menu-bar keys (config order), then the balance. Numbers past `menuBarMaxAge` leave, as for accounts.
-    var openRouterMenuBarSegments: [MenuBarSegment] {
+    /// Menu-bar keys (config order) as "o1 60%" (or the day's spend when the key has no cap), then the balance.
+    /// Numbers past `menuBarMaxAge` leave, as for accounts.
+    var openRouterMenuBarTexts: [String] {
         let snapshot: OpenRouterSnapshot
         switch openRouterState {
         case .ok(let live): snapshot = live
@@ -413,19 +414,16 @@ extension AppStore {
         default: return []
         }
         let shown = openRouterKeys.filter { $0.placement.showsInMenuBar }
-        let tags = Self.openRouterTags(for: shown)
-        var segments = shown.compactMap { config -> MenuBarSegment? in
+        // A lone key with no account beside it needs no tag.
+        let tags = shown.count == 1 && menuBarAccounts.isEmpty ? [:] : Self.openRouterTags(for: shown)
+        var texts = shown.compactMap { config -> String? in
             guard let usage = snapshot.keys.first(where: { $0.id == config.id }), usage.error == nil else { return nil }
-            let percent = openRouterPercent(for: config.id)
-            let text = (settings.showPercentInMenuBar ? percent.map { "\($0)%" } : nil)
-                ?? OpenRouter.formatUSDCompact(usage.usageDaily)
-            return MenuBarSegment(id: config.id, tag: tags[config.id], dotPercent: percent,
-                                  showDot: settings.menuBarBlockedDot && percent != nil, text: text)
+            let value = openRouterPercent(for: config.id).map { "\($0)%" } ?? OpenRouter.formatUSDCompact(usage.usageDaily)
+            return [tags[config.id], value].compactMap { $0 }.joined(separator: " ")
         }
         if settings.openRouter.balancePlacement.showsInMenuBar, let balance = snapshot.balance {
-            segments.append(MenuBarSegment(id: "openrouter-balance", tag: nil, dotPercent: nil, showDot: false,
-                                           text: OpenRouter.money(balance.usd, fractionDigits: 0)))
+            texts.append(OpenRouter.money(balance.usd, fractionDigits: 0))
         }
-        return segments
+        return texts
     }
 }

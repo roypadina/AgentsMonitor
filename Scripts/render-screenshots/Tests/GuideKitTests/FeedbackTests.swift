@@ -98,7 +98,7 @@ final class UsageDataTests: XCTestCase {
         XCTAssertEqual(Set(settings.keys), ["claudeAccounts", "codexAccounts", "remoteAccounts", "pollSeconds", "alertsOn", "warningAlerts",
                                             "criticalAlerts", "extraUsageAlerts", "defaultThresholds", "toast", "sound", "macAlerts",
                                             "phoneAlerts", "phoneSelfHosted", "styleWarning", "styleCritical", "groupAlwaysExpanded",
-                                            "menuBarMetric", "showPercent", "usageDot", "modelWindow", "menuBarSpend", "providerBadge",
+                                            "numberFollows", "numberSource", "numberVisible", "marks", "menuBarSpend", "defaultLook", "providerBadge",
                                             "providerColors", "openRouterKeys", "openRouterManagement", "anthropicApi", "launchAtLogin"])
         XCTAssertEqual(settings["claudeAccounts"], "1-2")
         XCTAssertEqual(settings["remoteAccounts"], "1-2")

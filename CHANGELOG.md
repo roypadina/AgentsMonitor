@@ -8,12 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Settings › Appearance: choose how the menu bar and the popover look — card sizes and spacing, bar style and colour, where and how reset times show, the warning level for colours (alerts keep their own), what an open card shows, the mark style, and which account the menu-bar number follows. Restore Defaults brings back the tuned look.
+- The Anthropic API section in the popover shows spend per day for the last 30 days as a graph, with today and the daily average; the per-key list opens when you expand the section.
 - When several alerts are stacked in one pop-up, the header's button is now Dismiss All (it was Close All) and clears every alert, including those behind "+N more"; each row also has its own X, visible without opening the row. Dismissing the last one closes the pop-up.
-- Each Claude account's usage check now also reads its claude.ai limit resets (Settings › Usage, such as a free Fable reset): how many are left, when each expires, and whether it can be used now. Using one stays in Claude Code (`/limit-reset`).
+- An open Claude account card lists its claude.ai limit resets (Settings › Usage, such as a free Fable reset): how many are left and when each expires. While one can be used now, it says "Run /limit-reset in Claude Code on this profile".
+
+### Changed
+- The popover is back to one card per account (the 1.19 look, refined): a provider stripe, the name, and small 5h, 7d and per-model bars with the reset time under each. Bars stay grey until 75%, then orange; red at the limit. Click a card to open its details in place — every limit with its reset date and pace, History, and extra usage with its spend graph; every open card closes when the popover closes. The account menu and the account pages are gone.
+- The popover is 500 pt wide and darker in dark mode.
+- The menu bar shows one mark per account (a small bar that fills up, green, orange, red) and one number: by default the account with the most room. The per-account letters ("c 52% · c2 12%") and the per-model and "Show percent" switches are gone; the Number for picker and the other choices are in Settings › Appearance. Existing "Show percent" and "Usage dot" choices carry over.
 
 ### Fixed
 - Update windows opened from the popover (Check for Updates…) now close it right away, like every other window opened from it.
-- The popover now closes itself on any click outside it, when Settings or another window opens, and when you switch apps. It reopens on the main page, with no account page, filter or graph range left expanded.
+- The popover now closes itself on any click outside it, when Settings or another window opens, and when you switch apps. It reopens on the main page with every card closed and no filter or graph range left changed.
 
 ## [1.22.1] - 2026-12-14
 

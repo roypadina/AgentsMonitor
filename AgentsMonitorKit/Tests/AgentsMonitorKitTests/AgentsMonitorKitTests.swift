@@ -446,7 +446,6 @@ final class MenuBarTextTests: XCTestCase {
     /// percents: [session, weekly_all, weekly_scoped] per account; nil account = no snapshot.
     private func store(names: [String], limits: [[Int]?], spendMinor: [Int?]? = nil) -> AppStore {
         let store = AppStore()
-        store.settings.menuBarBlockedDot = false      // opt in per test
         store.accounts = names.map { Account(name: $0, kind: .local(configDirPath: "/tmp/\($0)")) }
         for (index, pair) in zip(store.accounts, limits).enumerated() {
             let (account, percents) = pair
@@ -466,117 +465,120 @@ final class MenuBarTextTests: XCTestCase {
         return store
     }
 
-    func testDefaultMetricIsMaxOfSessionAndWeeklyIgnoringPerModel() {
+    func testDefaultNumberFollowsTheAccountWithTheMostRoom() {
         let s = store(names: ["claude", "claude2"], limits: [[37, 85, 100], [10, 28, 12]])
-        // claude's Fable window is at 100% but that does not block work -> headline is weekly 85%.
-        XCTAssertEqual(s.menuBarText, "c 85% · c2 28%")
+        // Higher of session and week: claude 85, claude2 28 -> the number is claude2's; no per-account tags.
+        XCTAssertEqual(s.menuBarText, "28%")
+        XCTAssertEqual(s.menuBarModel.numberAccount, "claude2")
+        XCTAssertEqual(s.menuBarModel.marks.map(\.percent), [85, 28], "a mark for every account, higher of session and week")
+        XCTAssertEqual(s.menuBarModel.marks.map(\.followed), [false, true])
     }
 
-    func testPerModelShownSeparatelyWhenEnabled() {
+    func testNumberFollowsWorstLocalOrAChosenAccount() {
+        let s = store(names: ["claude", "claude2"], limits: [[37, 85, 100], [10, 28, 12]])
+        s.settings.look.numberFollows = NumberFollow.worst
+        XCTAssertEqual(s.menuBarText, "85%")
+        s.settings.look.numberFollows = NumberFollow.local
+        XCTAssertEqual(s.menuBarText, "85%", "the first local Claude account")
+        s.settings.look.numberFollows = s.accounts[1].id.uuidString
+        XCTAssertEqual(s.menuBarText, "28%")
+        s.settings.look.numberFollows = UUID().uuidString
+        XCTAssertEqual(s.menuBarText, "28%", "a removed account falls back to the most room")
+    }
+
+    func testNumberSourceSelectsTheRequestedLimit() {
         let s = store(names: ["claude"], limits: [[37, 85, 100]])
-        s.settings.menuBarShowModelScoped = true
-        XCTAssertEqual(s.menuBarText, "85% F 100%")
+        s.settings.look.numberSource = .session
+        XCTAssertEqual(s.menuBarText, "37%")
+        s.settings.look.numberSource = .week
+        XCTAssertEqual(s.menuBarText, "85%")
+        s.settings.look.numberSource = .all
+        XCTAssertEqual(s.menuBarText, "100%", "worst of all three counts the per-model window")
+        s.settings.look.numberSource = .higher
+        XCTAssertEqual(s.menuBarText, "85%", "the per-model window does not block work")
     }
 
-    func testPerModelNotDuplicatedWhenItIsAlreadyTheMetric() {
-        let s = store(names: ["claude"], limits: [[37, 85, 100]])
-        s.settings.menuBarMetric = .modelScoped
-        s.settings.menuBarShowModelScoped = true
-        XCTAssertEqual(s.menuBarText, "100%")
+    func testNumberVisibility() {
+        let s = store(names: ["claude"], limits: [[37, 60, 10]])
+        s.settings.look.numberVisible = .fromWarn
+        XCTAssertEqual(s.menuBarText, "", "60% is under the 75% warn line")
+        s.settings.look.warnFrom = 60
+        XCTAssertEqual(s.menuBarText, "60%")
+        s.settings.look.numberVisible = .never
+        XCTAssertEqual(s.menuBarText, "")
+        XCTAssertEqual(s.menuBarModel.marks.count, 1, "marks stay when the number is hidden")
     }
 
-    func testExtraUsageAppendedWhenEnabled() {
+    func testExtraUsageTotalAppendedWhenEnabled() {
         let s = store(names: ["claude", "claude2"], limits: [[37, 85, 100], [10, 28, 12]],
                       spendMinor: [73_859, 0])
         s.settings.menuBarShowSpend = true
         // Zero spend adds nothing — an account that has not paid shows no money.
-        XCTAssertEqual(s.menuBarText, "c 85% $739 · c2 28%")
+        XCTAssertEqual(s.menuBarText, "28% · $739")
     }
 
-    func testSingleAccountOmitsTag() {
-        let s = store(names: ["claude"], limits: [[37, 96, 12]])
-        XCTAssertEqual(s.menuBarText, "96%")
-    }
-
-    func testMetricSelectsTheRequestedLimit() {
+    func testOnlyMenuBarAccountsCount() {
         let s = store(names: ["claude", "claude2"], limits: [[37, 85, 100], [10, 28, 12]])
-        s.settings.menuBarMetric = .session
-        XCTAssertEqual(s.menuBarText, "c 37% · c2 10%")
-        s.settings.menuBarMetric = .weekly
-        XCTAssertEqual(s.menuBarText, "c 85% · c2 28%")
-        s.settings.menuBarMetric = .modelScoped
-        XCTAssertEqual(s.menuBarText, "c 100% · c2 12%")
-        s.settings.menuBarMetric = .worst
-        XCTAssertEqual(s.menuBarText, "c 85% · c2 28%")
+        s.accounts[1].showInMenuBar = false
+        XCTAssertEqual(s.menuBarText, "85%")
+        XCTAssertEqual(s.menuBarModel.marks.count, 1)
     }
 
-    func testOnlyCheckedAccountsAppear() {
-        let s = store(names: ["claude", "claude2"], limits: [[37, 85, 100], [10, 28, 12]])
-        s.accounts[0].showInMenuBar = false
-        XCTAssertEqual(s.menuBarText, "28%", "one remaining account drops the tag too")
-    }
-
-    func testDotPercentIsSessionWeeklyMaxIgnoringPerModel() {
+    func testMarkScopeAndSource() {
         let s = store(names: ["claude", "claude2"], limits: [[37, 85, 100], [100, 28, 12]])
-        s.settings.menuBarBlockedDot = true
-        let segments = s.menuBarSegments
-        // claude's Fable window is at 100% but the dot tracks only what can stop you: weekly 85%.
-        XCTAssertEqual(segments[0].dotPercent, 85)
-        XCTAssertEqual(segments[1].dotPercent, 100, "session exhausted -> full red")
-        XCTAssertTrue(segments.allSatisfy(\.showDot))
         XCTAssertFalse(s.isBlocked(s.accounts[0].id))
         XCTAssertTrue(s.isBlocked(s.accounts[1].id))
+        s.settings.look.markSource = .session
+        XCTAssertEqual(s.menuBarModel.marks.map(\.percent), [37, 100])
+        s.settings.look.markScope = .none
+        XCTAssertTrue(s.menuBarModel.marks.isEmpty)
+        XCTAssertEqual(s.menuBarText, "85%", "the number stays without marks")
     }
 
-    func testDotOnlyModeDropsAllTextIncludingTags() {
-        let s = store(names: ["claude", "claude2"], limits: [[37, 85, 100], [100, 28, 12]])
-        s.settings.menuBarBlockedDot = true
-        s.settings.showPercentInMenuBar = false
-        XCTAssertEqual(s.menuBarText, "", "dots carry the whole signal; tags would only add width")
-        XCTAssertEqual(s.menuBarSegments.count, 2)
-        XCTAssertEqual(s.menuBarSegments.map(\.dotPercent), [85, 100])
+    func testClaudeOnlyMarksSkipCodex() {
+        let s = store(names: ["claude", "codex"], limits: [[10, 20, 0], [5, 5, 0]])
+        s.accounts[1].provider = .codex
+        s.settings.look.markScope = .claude
+        XCTAssertEqual(s.menuBarModel.marks.map(\.name), ["claude"])
     }
 
-    func testDotColorRunsGreenToRed() {
-        // Pure function on the app side of the boundary is exercised in the app; here we just pin
-        // the input the app consumes: a nil percent must stay nil (unknown), never 0 (healthy).
-        let s = store(names: ["claude"], limits: [nil])
-        s.settings.menuBarBlockedDot = true
-        XCTAssertEqual(s.menuBarSegments.count, 0, "no snapshot -> nothing to draw yet")
-    }
-
-    func testAccountsWithoutDataAreSkippedNotBlank() {
+    func testAccountsWithoutDataAreSkipped() {
         let s = store(names: ["claude", "claude2"], limits: [nil, [10, 28, 12]])
-        // Tag stays: it keys off configured accounts, so the label doesn't reshuffle
-        // when the other account's first snapshot lands.
-        XCTAssertEqual(s.menuBarText, "c2 28%")
+        XCTAssertEqual(s.menuBarText, "28%")
+        XCTAssertEqual(s.menuBarModel.marks.count, 1, "no snapshot -> no mark yet")
+        XCTAssertEqual(store(names: ["claude"], limits: [nil]).menuBarText, "")
     }
 
-    func testHiddenWhenEverythingDisabled() {
-        let s = store(names: ["claude"], limits: [[37, 85, 96]])
-        s.settings.showPercentInMenuBar = false
-        XCTAssertEqual(s.menuBarText, "", "dot already off in this fixture -> nothing to draw")
+    func testLevelUsesTheDisplayThresholdsAndServerWarnings() {
+        let look = Look()
+        XCTAssertEqual(look.level(74), 0)
+        XCTAssertEqual(look.level(75), 1)
+        XCTAssertEqual(look.level(99), 1)
+        XCTAssertEqual(look.level(100), 2)
+        XCTAssertEqual(look.level(10, severity: .warning), 1)
+    }
+}
+
+final class LookCodableTests: XCTestCase {
+    func testOldMenuBarSwitchesCarryOver() throws {
+        let old = #"{"showPercentInMenuBar":false,"menuBarBlockedDot":false,"menuBarMetric":"weekly"}"#
+        let decoded = try JSONDecoder().decode(Settings.self, from: Data(old.utf8))
+        XCTAssertEqual(decoded.look.numberVisible, .never)
+        XCTAssertEqual(decoded.look.markScope, MarkScope.none)
+        XCTAssertEqual(decoded.look.numberSource, .week)
+        XCTAssertEqual(decoded.look.popoverWidth, 500, "everything else at the tuned defaults")
     }
 
-    func testCollidingTagsFallBackToNumbering() {
-        let accounts = ["claude", "clive"].map { Account(name: $0, kind: .local(configDirPath: "/tmp/\($0)")) }
-        let tags = AppStore.menuBarTags(for: accounts)
-        XCTAssertEqual(tags[accounts[0].id], "1")
-        XCTAssertEqual(tags[accounts[1].id], "2")
-    }
-
-    /// A Codex account is named after an email address, so the tag letter has to come from the
-    /// provider — otherwise "user@…" reads as "r" next to Claude's "c".
-    func testCodexAccountsTagWithX() {
-        let accounts = [
-            Account(name: "claude", kind: .local(configDirPath: "/tmp/.claude")),
-            Account(name: "claude2", kind: .local(configDirPath: "/tmp/.claude-work2")),
-            Account(name: "someone@example.com", kind: .local(configDirPath: "/tmp/.codex"), provider: .codex),
-        ]
-        let tags = AppStore.menuBarTags(for: accounts)
-        XCTAssertEqual(tags[accounts[0].id], "c")
-        XCTAssertEqual(tags[accounts[1].id], "c2")
-        XCTAssertEqual(tags[accounts[2].id], "x")
+    func testRoundTripAndUnknownValuesFallBack() throws {
+        var s = Settings()
+        s.look.barStyle = .segmented
+        s.look.numberFollows = NumberFollow.worst
+        let back = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(s))
+        XCTAssertEqual(back.look, s.look)
+        let odd = #"{"look":{"barStyle":"zigzag","popoverWidth":420}}"#
+        let decoded = try JSONDecoder().decode(Settings.self, from: Data(odd.utf8))
+        XCTAssertEqual(decoded.look.barStyle, .outlined, "an unknown case falls back to its default")
+        XCTAssertEqual(decoded.look.popoverWidth, 420)
     }
 }
 

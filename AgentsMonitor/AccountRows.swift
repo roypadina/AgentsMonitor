@@ -2,9 +2,6 @@ import SwiftUI
 import Charts
 import AgentsMonitorKit
 
-// Fill pills: three fixed 54 pt columns keep the pills lined up down the popover, whatever a row has.
-private let pillWidth: CGFloat = 54
-private let pillSpacing: CGFloat = 6
 /// Row height (compact density).
 let popoverRowHeight: CGFloat = 26
 /// Leading and trailing inset of every popover row.
@@ -12,24 +9,26 @@ let popoverInset: CGFloat = 12
 
 // MARK: - Heat (severity look)
 
-/// How a percent looks in the popover: monochrome below the warning threshold, the warning hue with a triangle
-/// from it (or when the server says warning), the critical hue with a no-entry sign at 100%. The colour never
-/// comes alone, and it is PopupTheme's (contrast-checked, with Increase Contrast variants), not plain .orange/.red.
-enum Heat {
+/// How a percent looks in the popover: monochrome below the warn threshold, the warning hue from it (or when the
+/// server says warning), the critical hue at the blocked threshold (Settings › Appearance; display only, alerts keep
+/// their own thresholds). The colours are PopupTheme's (contrast-checked, with Increase Contrast variants); the
+/// triangle / no-entry glyph is optional (Look.popoverGlyph), and VoiceOver always says the level.
+enum Heat: Int {
     case calm, hot, blocked
 
     @MainActor init(percent: Int, severity: Severity = .normal) {
-        self = percent >= 100 ? .blocked
-            : severity >= .warning || percent >= AppStore.shared.settings.thresholds.warning ? .hot : .calm
+        self = Heat(rawValue: AppStore.shared.settings.look.level(percent, severity: severity)) ?? .calm
     }
 
     @MainActor init(_ limit: LimitInfo) { self.init(percent: limit.percent, severity: limit.severity) }
 
-    var symbol: String? {
+    /// The glyph beside a hot percent, when Settings › Appearance has it on.
+    @MainActor var symbol: String? {
+        guard AppStore.shared.settings.look.popoverGlyph else { return nil }
         switch self {
-        case .calm: nil
-        case .hot: "exclamationmark.triangle.fill"
-        case .blocked: "nosign"
+        case .calm: return nil
+        case .hot: return "exclamationmark.triangle.fill"
+        case .blocked: return "nosign"
         }
     }
 
@@ -62,9 +61,9 @@ enum Heat {
 }
 
 /// "131h 26m" reads as "5d 11h" past a day.
-func dayCountdown(to date: Date) -> String {
-    let hours = Int(max(0, date.timeIntervalSinceNow)) / 3600
-    return hours >= 24 ? "\(hours / 24)d \(hours % 24)h" : shortCountdown(to: date)
+func dayCountdown(to date: Date, now: Date = Date()) -> String {
+    let hours = Int(max(0, date.timeIntervalSince(now))) / 3600
+    return hours >= 24 ? "\(hours / 24)d \(hours % 24)h" : shortCountdown(to: date, now: now)
 }
 
 /// "14:14" today, "Wed 20:54" on another day.
@@ -72,11 +71,22 @@ func clockTime(_ date: Date) -> String {
     date.formatted(Calendar.current.isDateInToday(date) ? .dateTime.hour().minute() : .dateTime.weekday(.abbreviated).hour().minute())
 }
 
-/// The line under a pill: when that limit resets. The 5h session reads as a countdown ("2h 14m"), the week limits as
-/// day + time ("Thu 14:00"). nil when the server gave no reset or it has already passed.
-func resetCaption(_ limit: LimitInfo?, slot: Int, now: Date = Date()) -> String? {
-    guard let at = limit?.resetsAt, at > now else { return nil }
-    return slot == 0 ? shortCountdown(to: at, now: now) : clockTime(at)
+/// The caption under a bar: when that limit resets, in the Settings › Appearance format ("smart": the 5h session as a
+/// countdown, "2h 14m", the week limits as day + time, "Thu 14:00"). "not started" when the server gave no reset.
+func resetCaption(_ limit: LimitInfo, slot: Int, look: Look, now: Date = Date()) -> String {
+    guard let at = limit.resetsAt, at > now else { return "not started" }
+    let text: String
+    switch look.resetFormat {
+    case .smart: text = slot == 0 ? shortCountdown(to: at, now: now) : clockTime(at)
+    case .relative: text = dayCountdown(to: at, now: now)
+    case .clock: text = clockTime(at)
+    case .both: text = "\(dayCountdown(to: at, now: now)) · \(clockTime(at))"
+    }
+    switch look.resetPrefix {
+    case .none: return text
+    case .resets: return "resets " + text
+    case .arrow: return "↻ " + text
+    }
 }
 
 /// The account's look-at-me number: its fullest limit.
@@ -130,222 +140,6 @@ extension Account {
     }
 }
 
-// MARK: - All page: fill-pill rows
-
-/// The three pill slots: session, week, and the fullest per-model week. Other limits (Codex code review) show on the
-/// account's page.
-private extension UsageSnapshot {
-    var pillSlots: [LimitInfo?] {
-        [limits.first { ["session", "five_hour"].contains($0.kind) },
-         limits.first { ["weekly_all", "seven_day"].contains($0.kind) },
-         limits.filter { $0.kind == "weekly_scoped" }.max { $0.percent < $1.percent }]
-    }
-}
-
-/// "5h  7d  F" over the pill columns; the third is the per-model tag of the first account that has one.
-@MainActor
-struct PillHeader: View {
-    let accounts: [Account]
-    var states: [UUID: AccountState]
-
-    var body: some View {
-        let scoped = accounts.lazy.compactMap { account -> String? in
-            switch states[account.id] {
-            case .ok(let s), .stale(let s, _): s.pillSlots[2]?.shortTag
-            default: nil
-            }
-        }.first ?? "F"
-        HStack(spacing: pillSpacing) {
-            Spacer(minLength: 0)
-            ForEach(Array(["5h", "7d", scoped].enumerated()), id: \.offset) {
-                Text($0.element).frame(width: pillWidth - 6, alignment: .trailing).padding(.trailing, 6)
-            }
-        }
-        .font(.caption2)
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, popoverInset)
-        .frame(minHeight: 16)
-        .accessibilityHidden(true)
-    }
-}
-
-/// One line per account: glyph, name, Local, then three fill pills — or the account's status when it has no
-/// numbers. The whole row opens the account's page.
-@MainActor
-struct AccountPillRow: View {
-    let account: Account
-    let state: AccountState
-    var index = 0
-    var onOpen: () -> Void
-    var onRepaste: () -> Void
-
-    var body: some View {
-        let note = statusNote
-        Button(action: onOpen) {
-            HStack(spacing: 6) {
-                ProviderGlyph(provider: account.provider)
-                Text(account.name).lineLimit(1).truncationMode(.tail).help(account.name)
-                if account.isLocal {
-                    Image(systemName: "laptopcomputer").font(.caption2).foregroundStyle(.secondary)
-                        .accessibilityLabel("Local account")
-                }
-                Spacer(minLength: 6)
-                if let note {
-                    statusLabel(note)
-                    if isExpired { Color.clear.frame(width: 116, height: 1) }  // room for the Paste link below
-                } else if let snapshot {
-                    HStack(spacing: pillSpacing) {
-                        ForEach(Array(snapshot.pillSlots.enumerated()), id: \.offset) { slot, limit in
-                            VStack(spacing: 2) {
-                                FillPill(limit: limit, delay: 0.06 + Double(index * 3 + slot) * 0.028,
-                                         full: limit.flatMap { projectedFull(AppStore.shared.points(for: account.id, label: $0.label), limit: $0) })
-                                ResetCaption(limit: limit, slot: slot)
-                            }
-                        }
-                    }
-                }
-            }
-            .padding(.horizontal, popoverInset)
-            .padding(.vertical, 5)  // a clear gap between a reset caption and the next row's pill
-            .fixedSize(horizontal: false, vertical: true)  // never squeezed below its content when the window is short
-            .frame(minHeight: popoverRowHeight)
-            .contentShape(Rectangle())
-            .modifier(HoverTint())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(accessibilityLabel)
-        .accessibilityValue(note?.text ?? "no warnings")
-        .accessibilityHint("Opens the account's page")
-        // A sibling on top, not inside the row button: nested buttons do not fire.
-        .overlay(alignment: .trailing) {
-            if isExpired {
-                Button("Paste credentials…", action: onRepaste)
-                    .buttonStyle(.link)
-                    .font(.caption)
-                    .padding(.trailing, popoverInset)
-            }
-        }
-    }
-
-    private var snapshot: UsageSnapshot? {
-        if case .ok(let snapshot) = state { return snapshot }
-        return nil
-    }
-
-    private var isExpired: Bool {
-        if case .needsCredentialsRepaste = state { return true }
-        return false
-    }
-
-    /// Any state but fresh numbers shows its status in place of the pills (stale: how old the numbers are).
-    private var statusNote: CompactNote? {
-        switch state {
-        case .ok: return nil
-        case .stale(let snapshot, let error):
-            return ("clock", .secondary, "Last known · \(shortCountdown(to: Date(), now: snapshot.fetchedAt))", error)
-        default: return compactNote(account: account, state: state)
-        }
-    }
-
-    private func statusLabel(_ note: CompactNote) -> some View {
-        HStack(spacing: 5) {
-            if let symbol = note.symbol { Image(systemName: symbol).foregroundStyle(note.color) }
-            Text(note.text).foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
-        }
-        .font(.caption)
-        .help(note.tooltip ?? note.text)
-    }
-
-    /// "claude3, Claude, Session 52%, Week 12%, Week Fable 7% warning" (design §12).
-    private var accessibilityLabel: String {
-        let pills = (snapshot?.pillSlots.enumerated().compactMap { slot, limit -> String? in
-            guard let limit else { return nil }
-            return ["\(limit.label.replacingOccurrences(of: " · ", with: " ")) \(limit.percent)%", Heat(limit).spoken,
-                    resetCaption(limit, slot: slot).map { "resets \(slot == 0 ? "in " : "")\($0)" }].compactMap { $0 }.joined(separator: " ")
-        } ?? [])
-        return ([account.name, account.provider.displayName] + pills).joined(separator: ", ")
-    }
-}
-
-/// The pill's reset line, centred under it; blank (same height) when there is nothing to say. Colour follows the
-/// pill's heat, so a blocked limit's return time reads in the critical hue.
-@MainActor
-struct ResetCaption: View {
-    let limit: LimitInfo?
-    let slot: Int
-
-    var body: some View {
-        let heat = limit.map(Heat.init) ?? .calm
-        Text(resetCaption(limit, slot: slot) ?? " ")
-            .font(.caption2.monospacedDigit().weight(heat == .blocked ? .semibold : .regular))
-            .foregroundStyle(heat == .blocked ? AnyShapeStyle(heat.ink) : AnyShapeStyle(.secondary))
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
-            .frame(width: pillWidth)
-            .accessibilityHidden(true)  // the row's label already says it
-    }
-}
-
-/// A 54×20 capsule filled to the percent; orange with a triangle at the warning threshold, red with a no-entry sign
-/// at 100%. nil = this account has no such limit ("–").
-@MainActor
-struct FillPill: View {
-    let limit: LimitInfo?
-    var delay: Double = 0
-    /// When the recent pace runs it out before it resets (`projectedFull`), for the help tag.
-    var full: Date?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorSchemeContrast) private var contrast
-    @State private var filled = RenderHooks.still
-
-    var body: some View {
-        if let limit {
-            let heat = Heat(limit)
-            let full = filled || reduceMotion
-            HStack(spacing: 2) {
-                if let symbol = heat.symbol {
-                    Image(systemName: symbol).font(.system(size: 9, weight: .bold))
-                }
-                (Text("\(limit.percent)").font(.system(size: 12, weight: heat == .calm ? .medium : .semibold).monospacedDigit())
-                 + Text("%").font(.system(size: 10)))
-                    .contentTransition(.numericText())
-                    .animation(reduceMotion ? nil : .smooth, value: limit.percent)
-            }
-            .foregroundStyle(limit.percent == 0 ? AnyShapeStyle(.secondary) : AnyShapeStyle(heat.ink))
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .padding(.horizontal, 6)
-            .frame(width: pillWidth, height: 20, alignment: .trailing)
-            .background(alignment: .leading) {
-                GeometryReader { geo in
-                    Rectangle().fill(heat.fill(strong: false))
-                        .frame(width: geo.size.width * CGFloat(min(limit.percent, 100)) / 100 * (full ? 1 : 0))
-                }
-            }
-            .background(Color.primary.opacity(0.06))
-            .clipShape(Capsule())
-            .overlay { if contrast == .increased { Capsule().strokeBorder(.primary.opacity(0.5)) } }
-            .help(help(limit))
-            .onAppear {
-                guard !filled, !reduceMotion else { return }
-                withAnimation(.smooth(duration: 0.5).delay(delay)) { filled = true }
-            }
-        } else {
-            Text("–").font(.system(size: 12)).foregroundStyle(.secondary)
-                .padding(.trailing, 6)
-                .frame(width: pillWidth, alignment: .trailing)
-                .accessibilityHidden(true)
-        }
-    }
-
-    private func help(_ limit: LimitInfo) -> String {
-        var text = "\(limit.label) · \(limit.percent)%"
-        if let resetsAt = limit.resetsAt { text += " · resets in \(dayCountdown(to: resetsAt))" }
-        if let full { text += " · full in ~\(dayCountdown(to: full)) at this pace" }
-        return text
-    }
-}
-
 // MARK: - Status note
 
 /// What a row says in place of its pills. `symbol` nil = no glyph.
@@ -376,121 +170,6 @@ func compactNote(account: Account, state: AccountState) -> CompactNote? {
     }
 }
 
-// MARK: - Account page
-
-/// One account in full, in place of the All page: its email and placement, every limit with pace and reset, History
-/// over a day, week or month, and its extra usage. A status with no numbers shows only the status.
-@MainActor
-struct AccountDetailView: View {
-    let account: Account
-    let state: AccountState
-    @Binding var span: GraphSpan
-    @Binding var extraMonth: Bool
-    var onRepaste: () -> Void
-    private let store = AppStore.shared
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            subtitle
-            switch state {
-            case .ok(let snapshot):
-                numbers(snapshot)
-            case .stale(let snapshot, let error):
-                Label("Showing the last known numbers · \(shortCountdown(to: Date(), now: snapshot.fetchedAt)) old",
-                      systemImage: "clock")
-                    .font(.caption).foregroundStyle(.secondary)
-                    .padding(.horizontal, popoverInset).padding(.bottom, 4)
-                    .help(error)
-                numbers(snapshot)
-            default:
-                status
-            }
-        }
-        .padding(.bottom, 4)
-    }
-
-    /// Email (middle-truncated) and where the account shows (Settings › Accounts › Show in).
-    private var subtitle: some View {
-        HStack(spacing: 8) {
-            if let email = store.accountEmails[account.id], email != account.name {
-                Text(email).lineLimit(1).truncationMode(.middle).help(email)
-            }
-            Spacer(minLength: 0)
-            Text(account.placement.label).help("Show in (Settings › Accounts)")
-        }
-        .font(.caption)
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, popoverInset)
-        .frame(minHeight: 18)
-        .padding(.bottom, 4)
-    }
-
-    @ViewBuilder
-    private var status: some View {
-        if let note = compactNote(account: account, state: state) {
-            VStack(alignment: .leading, spacing: 8) {
-                // Only the symbol is tinted: orange/red text is under 4.5:1 on the light popover (CLR-5).
-                Label {
-                    Text(note.tooltip ?? note.text).foregroundStyle(.primary)
-                } icon: {
-                    Image(systemName: note.symbol ?? "info.circle").foregroundStyle(note.color)
-                }
-                .font(.body)
-                if case .needsCredentialsRepaste = state {
-                    Button("Paste credentials…", action: onRepaste)
-                        .controlSize(.small)
-                        .padding(.leading, 22)
-                }
-            }
-            .padding(.horizontal, popoverInset)
-            .padding(.vertical, 10)
-        }
-    }
-
-    @ViewBuilder
-    private func numbers(_ snapshot: UsageSnapshot) -> some View {
-        ForEach(Array(snapshot.limits.enumerated()), id: \.element.id) { index, limit in
-            LimitBlock(limit: limit, index: index,
-                       full: projectedFull(store.points(for: account.id, label: limit.label), limit: limit))
-        }
-        PopoverDivider()
-        history(snapshot)
-        if account.provider != .codex {
-            PopoverDivider()
-            ExtraUsageSection(spend: snapshot.spend, samples: store.history[account.id] ?? [], month: $extraMonth)
-        }
-    }
-
-    @ViewBuilder
-    private func history(_ snapshot: UsageSnapshot) -> some View {
-        let since = Date().addingTimeInterval(-span.seconds)
-        let samples = store.history[account.id] ?? []
-        HStack {
-            Text("History").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                .accessibilityAddTraits(.isHeader)
-            Spacer()
-            Picker("History span", selection: $span) {
-                ForEach(GraphSpan.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .controlSize(.small)
-            .fixedSize()
-        }
-        .padding(.horizontal, popoverInset)
-        .frame(minHeight: popoverRowHeight)
-        ForEach(Array(snapshot.limits.enumerated()), id: \.element.id) { index, limit in
-            let heat = Heat(limit)
-            LimitGraphRow(label: limit.shortTag, value: "\(limit.percent)%",
-                          color: heat == .calm ? .secondary : heat.ink,
-                          points: samples.compactMap { s in s.p[limit.label].map { (s.date, Double($0)) } },
-                          since: since, index: index)
-                .accessibilityLabel("\(limit.label), \(span.spoken), now \(limit.percent)%")
-                .padding(.horizontal, popoverInset)
-        }
-    }
-}
-
 /// A hairline between popover sections.
 struct PopoverDivider: View {
     var body: some View {
@@ -498,16 +177,18 @@ struct PopoverDivider: View {
     }
 }
 
-// MARK: - Limit block (account page)
+// MARK: - Limit block (expanded card)
 
-/// "Week 7d … 49%" over an 8 pt bar with the even-pace tick, then "resets in 5d 11h · Wed 20:54 … pace 22%" and,
-/// when the recent pace runs it out first, "full in ~2d 3h at this pace".
+/// "Week 7d … 49%" over a 6 pt bar with the even-pace tick, then "resets in 5d 11h · Wed 16 Dec, 20:54 … pace 22%"
+/// and, when the recent pace runs it out first, "full in ~2d 3h at this pace".
 @MainActor
-private struct LimitBlock: View {
+struct LimitBlock: View {
     let limit: LimitInfo
     var index = 0
-    /// When the recent pace runs it out before it resets (`projectedFull`).
+    /// When the recent pace runs it out before it resets (`projectedFull`); nil hides the line.
     var full: Date?
+    /// The full reset date after the countdown (Settings › Appearance › Full reset date).
+    var showDate = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast
     @State private var filled = RenderHooks.still
@@ -538,10 +219,13 @@ private struct LimitBlock: View {
                 .foregroundStyle(limit.percent == 0 ? AnyShapeStyle(.secondary) : AnyShapeStyle(heat.ink))
             }
             bar(heat, shown: shown)
-                .padding(.top, 5).padding(.bottom, 6)
+                .padding(.top, 6).padding(.bottom, 7)
             HStack {
                 if let resetsAt = limit.resetsAt {
-                    Text("resets in \(dayCountdown(to: resetsAt)) · \(clockTime(resetsAt))")
+                    Text("resets in \(dayCountdown(to: resetsAt))"
+                         + (showDate ? " · " + resetsAt.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()) : ""))
+                } else {
+                    Text(["session", "five_hour"].contains(limit.kind) ? "Starts with your next message" : "Not started")
                 }
                 Spacer(minLength: 8)
                 if let pacing {
@@ -574,13 +258,13 @@ private struct LimitBlock: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.primary.opacity(0.06))
                     .overlay(Capsule().strokeBorder(.primary.opacity(contrast == .increased ? 0.5 : 0.08)))
-                Capsule().fill(heat.fill(strong: true))
+                Capsule().fill(barFill(heat, percent: limit.percent))
                     .frame(width: geo.size.width * CGFloat(min(limit.percent, 100)) / 100 * (shown ? 1 : 0))
                 if let pacing {
                     // Where an even burn rate would be right now.
                     RoundedRectangle(cornerRadius: 1)
                         .fill(Color.primary.opacity(0.85))
-                        .frame(width: 2, height: 14)
+                        .frame(width: 2, height: 10)
                         .offset(x: max(0, geo.size.width * pacing - 1))
                         .opacity(shown ? 1 : 0)
                         .animation(reduceMotion ? nil : .easeOut(duration: 0.22).delay(0.42 + Double(index) * 0.04), value: shown)
@@ -588,17 +272,17 @@ private struct LimitBlock: View {
                 }
             }
         }
-        .frame(height: 8)
+        .frame(height: 6)
         .accessibilityHidden(true)
     }
 }
 
-// MARK: - Extra usage (account page)
+// MARK: - Extra usage (expanded card)
 
 /// "Extra usage · Dec  [Day|Month]  $61.20 of $100.00 · 61%" over a bar per day (last 30) or per month, from the
 /// spend recorded in the usage history; then the Spend bar when there is a budget. "Off" when the account has none.
 @MainActor
-private struct ExtraUsageSection: View {
+struct ExtraUsageSection: View {
     let spend: SpendInfo?
     let samples: [UsageSample]
     @Binding var month: Bool

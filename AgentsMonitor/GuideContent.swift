@@ -23,20 +23,21 @@ enum GuideApp {
     static let reviewedFor = "1.22.1"
 
     static let tour: [GuidePage] = [
-        GuidePage(tour: "menu-bar", introduced: "1.16.0",
+        GuidePage(tour: "menu-bar", introduced: "1.16.0", updated: "NEXT",
+                  changed: "One mark per account, then one number.",
                   title: "Agents Monitor lives in the menu bar",
-                  text: "Its dots and numbers show how much of each account's limits you've used, green through red. Click them to open the popover with all your accounts.",
-                  picture: "The menu bar with three usage dots and percents, and the popover open below it.", art: .menuBar),
-        GuidePage(tour: "popover", introduced: "1.16.0", updated: "1.20.0",
-                  changed: "Accounts are now rows of pills; click one to open its own page.",
+                  text: "One mark per account fills as you use its limits: green, orange from your warning level, red at the limit. The number is one account's, by default the one with the most room. Click to open the popover with all your accounts.",
+                  picture: "The menu bar with three usage marks and one percent, and the popover open below it.", art: .menuBar),
+        GuidePage(tour: "popover", introduced: "1.16.0", updated: "NEXT",
+                  changed: "Accounts are cards again, with three small bars and their reset times.",
                   title: "Every limit at a glance",
-                  text: "Each account is one row of pills for its 5h, 7d and per-model limits: orange with a triangle from your warning level, red with a no-entry sign at 100%. An account that needs you shows why in place of its pills.",
-                  picture: "Three account rows of fill pills under 5h, 7d and F, one pill orange.", art: .rows),
-        GuidePage(tour: "graphs", introduced: "1.16.0", updated: "1.20.0",
-                  changed: "Each account has its own page, with History and extra usage.",
-                  title: "A page per account",
-                  text: "Click an account, or pick it in the menu at the top, for its page: each limit with its reset time and pace, History over a day, week or month, and extra usage per day or month. ‹ › step through your accounts.",
-                  picture: "An account page: the account menu at the top, then History with Day, Week and Month.", art: .graphs),
+                  text: "Each account is a card with small bars for its 5h, 7d and per-model limits and the reset time under each: orange from your warning level, red at the limit. An account that needs you shows why in place of its bars.",
+                  picture: "Three account cards with 5h, 7d and F bars and reset times, one bar orange.", art: .rows),
+        GuidePage(tour: "graphs", introduced: "1.16.0", updated: "NEXT",
+                  changed: "Details now open inside the account's card.",
+                  title: "Details in the card",
+                  text: "Click an account's card to open it in place: each limit with its reset date and pace, History over a day, week or month, and extra usage per day or month. Every card closes again when the popover closes.",
+                  picture: "An open card: the account's name, then History with Day, Week and Month.", art: .graphs),
         GuidePage(tour: "alerts", introduced: "1.16.0", updated: "1.19.0",
                   changed: "Several alerts at once now arrive as one group; click a row to open it.",
                   title: "Warned before a limit runs out",
@@ -85,7 +86,11 @@ enum GuideApp {
                   title: "A page per account",
                   text: "The popover is narrower and calmer: accounts are rows of pills, and a click opens that account's page with its limits, pace, History and extra usage. Pick an account in the menu at the top, or step with ‹ ›.",
                   picture: "An account page: the account menu at the top, then History with Day, Week and Month.",
-                  art: .graphs, guide: "graphs")
+                  art: .graphs, guide: "graphs"),
+        GuidePage(news: "cards", introduced: "NEXT",
+                  title: "Cards, and a look of your own",
+                  text: "Each account is a card again, with 5h, 7d and per-model bars and when each resets; click one to open it. The menu bar shows a mark per account and one number. Settings › Appearance lets you set how both look.",
+                  picture: "Three account cards with bars and reset times.", art: .rows, guide: "popover")
     ]
 }
 
@@ -145,13 +150,28 @@ struct GuidePicture: View {
     }
 
     private func rows(_ accounts: [(Account, AccountState)]) -> some View {
-        VStack(spacing: 0) {
-            PillHeader(accounts: accounts.map(\.0), states: Dictionary(uniqueKeysWithValues: accounts.map { ($0.0.id, $0.1) }))
-            ForEach(Array(accounts.enumerated()), id: \.element.0.id) { index, row in
-                AccountPillRow(account: row.0, state: row.1, index: index, onOpen: {}, onRepaste: {})
+        VStack(spacing: 8) {
+            ForEach(accounts, id: \.0.id) { row in
+                AccountCard(account: row.0, state: row.1, expanded: false, span: .constant(.day), extraMonth: .constant(false),
+                            onToggle: {}, onRepaste: {})
             }
         }
-        .fixedSize(horizontal: false, vertical: true)  // rows keep their popover height
+        .padding(.horizontal, 10)
+        .fixedSize(horizontal: false, vertical: true)  // cards keep their popover height
+        .allowsHitTesting(false)
+    }
+
+    /// The menu-bar item as the app draws it: marks for 64, 93 and 37, then the number with the most room.
+    private static var marks: some View {
+        var model = AppStore.MenuBarModel()
+        model.marks = [(Sample.claude, 64), (Sample.claude2, 93), (Sample.codex, 37)].map {
+            AppStore.MenuBarMark(id: $0.0.id, name: $0.0.name, provider: $0.0.provider, percent: $0.1, followed: $0.1 == 37)
+        }
+        model.number = 37
+        return HStack(spacing: 4) {
+            if let image = UsageMarks.image(model, look: Look()) { Image(nsImage: image) }
+            Text(model.text)
+        }
     }
 
     private var menuBar: some View {
@@ -160,8 +180,7 @@ struct GuidePicture: View {
                 Image(systemName: "wifi")
                 Image(systemName: "battery.75percent")
                 HStack(spacing: 4) {
-                    Image(nsImage: UsageDot.composite(percents: [64, 93, 37], diameter: 9))
-                    Text("c 64% · c2 93% · x 37%")
+                    Self.marks
                 }
                 .padding(.horizontal, 6).padding(.vertical, 2)
                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 5))
@@ -183,14 +202,12 @@ struct GuidePicture: View {
         let week = stride(from: 0.0, through: 86400, by: 1800).map { age in (date: now.addingTimeInterval(-age), value: 41 - age / 86400 * 12) }
         return card(width: 400) {
             VStack(spacing: 4) {
-                HStack(spacing: 6) {
+                HStack(spacing: 5) {
                     ProviderGlyph(provider: .claude, size: 12)
-                    Text("Claude").font(.headline)
-                    Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-                    LocalCapsule()
+                    Text("Claude").font(.system(size: 13, weight: .semibold))
+                    Image(systemName: "laptopcomputer").font(.caption).foregroundStyle(.secondary)
                     Spacer()
-                    Image(systemName: "chevron.left")
-                    Image(systemName: "chevron.right")
+                    Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
                 }
                 .padding(.bottom, 6)
                 HStack {
@@ -396,8 +413,7 @@ struct GuidePicture: View {
     private var menu: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 4) {
-                Image(nsImage: UsageDot.composite(percents: [64, 93, 37], diameter: 9))
-                Text("c 64% · c2 93% · x 37%")
+                Self.marks
             }
             .font(.callout)
             .padding(.horizontal, 8).padding(.vertical, 3)

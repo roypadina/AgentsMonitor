@@ -37,14 +37,14 @@ final class OpenRouterStoreTests: XCTestCase {
                              OpenRouterKeyConfig(id: "hash-b", source: .managed, nickname: "research", placement: .menuBar)],
                       usages: [capped, plain], balance: OpenRouterBalance(totalCredits: 50, totalUsage: 8))
         s.settings.openRouter.balancePlacement = .menuBar
-        XCTAssertEqual(s.menuBarText, "c 52% · c2 12% · o1 60% · o2 $0.41 · $42")
+        XCTAssertEqual(s.menuBarText, "12% · o1 60% · o2 $0.41 · $42", "one number (most room), then the keys and balance")
     }
 
     func testOneAccountAndOneKeyKeepTags() {
         let s = store(accounts: [("claude", 52, 10)],
                       keys: [OpenRouterKeyConfig(id: "hash-a", source: .managed, nickname: "agent1", placement: .menuBar)],
                       usages: [capped])
-        XCTAssertEqual(s.menuBarText, "c 52% · o1 60%")
+        XCTAssertEqual(s.menuBarText, "52% · o1 60%")
     }
 
     func testSingleKeyDropsItsTag() {
@@ -61,12 +61,8 @@ final class OpenRouterStoreTests: XCTestCase {
                              OpenRouterKeyConfig(id: "hash-c", source: .managed, placement: .popover)],
                       usages: [capped, OpenRouterKeyUsage(id: "hash-b", label: "x", usageDaily: 3.2),
                                OpenRouterKeyUsage(id: "hash-c", label: "y", usageDaily: 1)])
-        let segments = s.menuBarSegments
-        XCTAssertEqual(segments.map(\.id), ["hash-a", "hash-b"], "popover keys yield no segment")
-        XCTAssertEqual(segments[0].dotPercent, capped.capPercent)
-        XCTAssertTrue(segments[0].showDot)
-        XCTAssertFalse(segments[1].showDot, "no cap and no rule: no line, no dot")
-        XCTAssertEqual(segments[1].text, "$3.20")
+        // Popover keys stay out; a key with no cap and no rule shows the day's spend.
+        XCTAssertEqual(s.menuBarText, "o1 60% · o2 $3.20")
     }
 
     func testNothingConfiguredLeavesMenuBarAsBefore() async {

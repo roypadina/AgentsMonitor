@@ -7,7 +7,8 @@ import AgentsMonitorKit
 /// Dev-only switches for Scripts/render-screenshots and docs/demo: the account page to open on, its History span, and bars
 /// drawn filled from the start (an offscreen render would catch the fill-in mid-way).
 enum RenderHooks {
-    nonisolated(unsafe) static var tab: UUID?
+    /// Cards drawn expanded (renders only; the app starts with none).
+    nonisolated(unsafe) static var expanded: Set<UUID> = []
     nonisolated(unsafe) static var span: GraphSpan = .day
     nonisolated(unsafe) static var still = false
 }

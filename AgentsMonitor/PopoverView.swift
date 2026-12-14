@@ -13,45 +13,35 @@ struct PopoverView: View {
     // Reset when the popover hides (MBX-23); Back (⌘[) returns to Main.
     @State private var page: Page = .main
     @State private var filter = ""
-    /// The account page showing in place of All (nil = All); reset like `page` when the popover hides.
-    @State private var tab: UUID? = RenderHooks.tab
+    /// Expanded cards; every one collapses when the popover hides.
+    @State private var expanded: Set<UUID> = RenderHooks.expanded
     @State private var span: GraphSpan = RenderHooks.span
     @State private var extraMonth = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
 
     private enum Page { case main, more }
 
     var body: some View {
         VStack(spacing: 0) {
             if page == .more {
-                MorePage(filter: $filter, onBack: { page = .main }, onRepaste: { repasteAccount = $0 }, onOpen: { open($0.id) })
+                MorePage(filter: $filter, onBack: { page = .main }, onRepaste: { repasteAccount = $0 })
             } else if store.accounts.isEmpty && !store.showsMoreEntry {
                 emptyState
             } else {
-                titleRow
-                // Taller than the screen allows, the rows scroll so the footer (Settings, Quit) stays on it.
-                CappedScroll(maxHeight: min(700, (NSScreen.main?.visibleFrame.height ?? 900) - 160)) {
-                    ZStack(alignment: .top) {  // the page leaving and the one arriving overlap while they swap
-                        if let current {
-                            AccountDetailView(account: current, state: store.states[current.id] ?? .idle,
-                                              span: $span, extraMonth: $extraMonth, onRepaste: { repasteAccount = current })
-                                .id(current.id)
-                                .transition(pageSwap)
-                        } else {
-                            allPage.transition(pageSwap)
-                        }
-                    }
-                }
+                // Taller than the screen allows, the cards scroll so the footer (Settings, Quit) stays on it.
+                CappedScroll(maxHeight: min(760, (NSScreen.main?.visibleFrame.height ?? 900) - 120)) { allPage }
             }
             Divider()
             footer
         }
-        .frame(width: 400)
+        .frame(width: CGFloat(store.settings.look.popoverWidth))
+        // Blacker than the stock material in dark mode (Roy, 2026-12-14); light mode keeps the system look.
+        .background(scheme == .dark ? Color.black.opacity(0.45) : Color.clear)
         .background(PopoverWindowReader())  // the Ko-fi card's moment is this window closing (SupportPrompt.swift)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification)) { note in
             // Hidden = back to the main page: expanded and detail state never survives a close.
             guard let w = note.object as? NSWindow, w === SupportPrompt.shared.popover, !w.occlusionState.contains(.visible) else { return }
-            page = .main; filter = ""; tab = RenderHooks.tab; span = RenderHooks.span; extraMonth = false
+            page = .main; filter = ""; expanded = []; span = RenderHooks.span; extraMonth = false
         }
         .sheet(item: $repasteAccount) { account in
             RemoteCredentialsSheet(
@@ -61,97 +51,15 @@ struct PopoverView: View {
         }
     }
 
-    /// Every account the title menu and the ‹ › buttons go through: all but the hidden ones, More-page ones included.
-    private var tabs: [Account] { store.accounts.filter { $0.placement != .hidden } }
-    /// The open account page; nil (or an account since hidden or removed) = All.
-    private var current: Account? { tab.flatMap { id in tabs.first { $0.id == id } } }
-
-    private var pageSwap: AnyTransition { reduceMotion ? .identity : .opacity.combined(with: .offset(y: 4)) }
-
-    private func open(_ id: UUID?) {
-        page = .main
-        withAnimation(reduceMotion ? nil : .smooth(duration: 0.2)) { tab = id }
-    }
-
-    /// ‹ › wrap around; from All, ‹ is the last account and › the first.
-    private func step(_ by: Int) {
-        guard !tabs.isEmpty else { return }
-        let index = current.flatMap { tabs.firstIndex(of: $0) }
-        let next = index.map { ($0 + by + tabs.count) % tabs.count } ?? (by < 0 ? tabs.count - 1 : 0)
-        open(tabs[next].id)
-    }
-
-    // MARK: Title row
-
-    /// The account pop-up (All accounts, then each account with its fullest limit or its status, the open one
-    /// checked), the Local capsule, and ‹ › through the accounts.
-    private var titleRow: some View {
-        HStack(spacing: 6) {
-            Menu {
-                Toggle("All accounts", isOn: selection(nil))
-                Divider()
-                ForEach(tabs) { account in
-                    Toggle(isOn: selection(account.id)) {
-                        Label("\(account.name) — \(menuDetail(account))", systemImage: account.provider.iconSystemName)
-                    }
-                }
-            } label: {
-                HStack(spacing: 6) {
-                    if let current { ProviderGlyph(provider: current.provider, size: 12) }
-                    Text(current?.name ?? "All accounts").font(.headline).lineLimit(1)
-                    Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-                }
-                .contentShape(Rectangle())
-            }
-            .menuStyle(.button)
-            .buttonStyle(.plain)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .help("Choose an account")
-            .accessibilityLabel("Account: \(current?.name ?? "All accounts")")
-            if let current, current.isLocal { LocalCapsule() }
-            Spacer(minLength: 0)
-            if !tabs.isEmpty {
-                Button { step(-1) } label: { Image(systemName: "chevron.left").frame(width: 20, height: 20) }
-                    .help(stepName(-1).map { "Previous account: \($0)" } ?? "")
-                    .accessibilityLabel(stepName(-1).map { "Previous account: \($0)" } ?? "Previous account")
-                Button { step(1) } label: { Image(systemName: "chevron.right").frame(width: 20, height: 20) }
-                    .help(stepName(1).map { "Next account: \($0)" } ?? "")
-                    .accessibilityLabel(stepName(1).map { "Next account: \($0)" } ?? "Next account")
-            }
-        }
-        .buttonStyle(.borderless)
-        .padding(.leading, popoverInset)
-        .padding(.trailing, popoverInset - 4)
-        .padding(.top, 8)
-        .padding(.bottom, 4)
-    }
-
-    private func selection(_ id: UUID?) -> Binding<Bool> {
-        Binding(get: { current?.id == id }, set: { if $0 { open(id) } })
-    }
-
-    private func stepName(_ by: Int) -> String? {
-        guard !tabs.isEmpty else { return nil }
-        let index = current.flatMap { tabs.firstIndex(of: $0) }
-        return tabs[index.map { ($0 + by + tabs.count) % tabs.count } ?? (by < 0 ? tabs.count - 1 : 0)].name
-    }
-
-    /// "49%" for an account with numbers, else its status ("Credentials expired").
-    private func menuDetail(_ account: Account) -> String {
-        let state = store.states[account.id] ?? .idle
-        switch state {
-        case .ok(let s), .stale(let s, _): return s.worstPercent.map { "\($0)%" } ?? "no limits"
-        default: return compactNote(account: account, state: state)?.text ?? ""
-        }
-    }
-
     // MARK: All page
 
     private var allPage: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !store.popoverAccounts.isEmpty {
-                AccountList(accounts: store.popoverAccounts, onOpen: { open($0.id) }) { repasteAccount = $0 }
+                AccountList(accounts: store.popoverAccounts, expanded: $expanded, span: $span, extraMonth: $extraMonth) { repasteAccount = $0 }
+                    .padding(.horizontal, 10)
+                    .padding(.top, 10)
+                    .padding(.bottom, 4)
                 if store.showsMoreEntry || store.anthropicSpend != .off { PopoverDivider() }
             }
             if store.showsMoreEntry {
@@ -234,25 +142,6 @@ struct PopoverView: View {
     }
 
     private func refresh() { UsageData.count("refreshes"); Task { await store.refresh(); await store.refreshAnthropicSpendNow() } }
-}
-
-// MARK: - Account list
-
-/// Fill-pill rows under their "5h 7d F" heads; a row opens that account's page.
-@MainActor
-struct AccountList: View {
-    let accounts: [Account]
-    var onOpen: (Account) -> Void
-    var onRepaste: (Account) -> Void
-    private let store = AppStore.shared
-
-    var body: some View {
-        PillHeader(accounts: accounts, states: store.states)
-        ForEach(Array(accounts.enumerated()), id: \.element.id) { index, account in
-            AccountPillRow(account: account, state: store.states[account.id] ?? .idle, index: index,
-                           onOpen: { onOpen(account) }, onRepaste: { onRepaste(account) })
-        }
-    }
 }
 
 /// Content at its own height up to `maxHeight`; when the window gives it less, it scrolls instead of squeezing its

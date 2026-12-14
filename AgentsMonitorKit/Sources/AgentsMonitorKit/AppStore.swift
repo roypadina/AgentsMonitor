@@ -7,11 +7,9 @@ public struct Settings: Codable, Equatable, Sendable {
     public var thresholds = AlertThresholds()
     public var ntfyServer: String = "https://ntfy.sh"
     public var ntfyDefaultTopic: String = ""   // user-local only, never committed
-    public var showPercentInMenuBar: Bool = true
-    public var menuBarMetric: MenuBarMetric = .worst
-    public var menuBarBlockedDot: Bool = true      // green/red dot per account (session/weekly only)
-    public var menuBarShowModelScoped: Bool = false // append the per-model window, e.g. "F 100%"
     public var menuBarShowSpend: Bool = false       // append extra-usage spend, e.g. "$739"
+    /// Popover and menu-bar look (Settings › Appearance).
+    public var look = Look()
     public var toastEnabled: Bool = true
     public var soundEnabled: Bool = true
     public var extraUsageAlerts: Bool = true   // notify when paid extra usage starts moving
@@ -39,10 +37,6 @@ public struct Settings: Codable, Equatable, Sendable {
         thresholds = try c.decodeIfPresent(AlertThresholds.self, forKey: .thresholds) ?? d.thresholds
         ntfyServer = try c.decodeIfPresent(String.self, forKey: .ntfyServer) ?? d.ntfyServer
         ntfyDefaultTopic = try c.decodeIfPresent(String.self, forKey: .ntfyDefaultTopic) ?? d.ntfyDefaultTopic
-        showPercentInMenuBar = try c.decodeIfPresent(Bool.self, forKey: .showPercentInMenuBar) ?? d.showPercentInMenuBar
-        menuBarMetric = try c.decodeIfPresent(MenuBarMetric.self, forKey: .menuBarMetric) ?? d.menuBarMetric
-        menuBarBlockedDot = try c.decodeIfPresent(Bool.self, forKey: .menuBarBlockedDot) ?? d.menuBarBlockedDot
-        menuBarShowModelScoped = try c.decodeIfPresent(Bool.self, forKey: .menuBarShowModelScoped) ?? d.menuBarShowModelScoped
         menuBarShowSpend = try c.decodeIfPresent(Bool.self, forKey: .menuBarShowSpend) ?? d.menuBarShowSpend
         toastEnabled = try c.decodeIfPresent(Bool.self, forKey: .toastEnabled) ?? d.toastEnabled
         soundEnabled = try c.decodeIfPresent(Bool.self, forKey: .soundEnabled) ?? d.soundEnabled
@@ -54,11 +48,26 @@ public struct Settings: Codable, Equatable, Sendable {
         providerColors = try c.decodeIfPresent(Bool.self, forKey: .providerColors) ?? d.providerColors
         openRouter = try c.decodeIfPresent(OpenRouterSettings.self, forKey: .openRouter) ?? d.openRouter
         groupAlwaysExpanded = try c.decodeIfPresent(Bool.self, forKey: .groupAlwaysExpanded) ?? d.groupAlwaysExpanded
+        if let look = try? c.decodeIfPresent(Look.self, forKey: .look) {
+            self.look = look
+        } else if let old = try? decoder.container(keyedBy: LegacyKeys.self) {
+            // Before 1.23 (one number per account): carry the old switches over once.
+            if (try? old.decodeIfPresent(Bool.self, forKey: .showPercentInMenuBar)) == false { look.numberVisible = .never }
+            if (try? old.decodeIfPresent(Bool.self, forKey: .menuBarBlockedDot)) == false { look.markScope = .none }
+            switch (try? old.decodeIfPresent(MenuBarMetric.self, forKey: .menuBarMetric)) ?? nil {
+            case .session: look.numberSource = .session
+            case .weekly: look.numberSource = .week
+            case .modelScoped: look.numberSource = .all
+            default: break
+            }
+        }
         // Never throws: a wrong type or an unknown case is dropped; the app maps an unknown style (e.g. "classic")
         // to that case's default.
         alertStyles = (((try? c.decodeIfPresent([String: String].self, forKey: .alertStyles)) ?? nil) ?? [:])
             .filter { AlertCase(rawValue: $0.key) != nil }
     }
+
+    private enum LegacyKeys: String, CodingKey { case showPercentInMenuBar, menuBarMetric, menuBarBlockedDot }
 
     /// Whether a fired alert may go out. Filtered at delivery, not in AlertEngine, so de-dupe
     /// memory keeps tracking and re-enabling a level never floods old alerts.
@@ -498,17 +507,6 @@ public final class AppStore {
         snapshot(for: accountId)?.worstPercent
     }
 
-    /// The percent for the configured metric, or nil when the account has no such limit.
-    public func percent(for accountId: UUID, metric: MenuBarMetric) -> Int? {
-        guard let snapshot = snapshot(for: accountId) else { return nil }
-        switch metric {
-        case .worst: return snapshot.blockingPercent
-        case .session: return snapshot.limits.first { $0.kind == "session" }?.percent
-        case .weekly: return snapshot.limits.first { $0.kind == "weekly_all" }?.percent
-        case .modelScoped: return snapshot.limits.filter { $0.kind == "weekly_scoped" }.map(\.percent).max()
-        }
-    }
-
     /// Blocked = a limit you cannot work around is exhausted. Per-model windows are ignored on
     /// purpose: with Fable at 100% you can still work on another model.
     public func isBlocked(_ accountId: UUID) -> Bool {
@@ -532,87 +530,87 @@ public final class AppStore {
 
     static let menuBarMaxAge: TimeInterval = 3600
 
-    /// Short per-account labels for the menu bar: a provider letter plus any digits in the name
-    /// ("claude" -> "c", "claude2" -> "c2", a Codex account -> "x"). The letter comes from the
-    /// provider rather than the name because Codex names default to an email address, whose
-    /// first letter says nothing. Falls back to 1-based numbering if the tags collide.
-    public static func menuBarTags(for accounts: [Account]) -> [UUID: String] {
-        func tag(_ account: Account) -> String {
-            let letter: String
-            switch account.provider {
-            case .claude: letter = "c"
-            case .codex: letter = "x"
-            case .openrouter: letter = "o"
-            }
-            return letter + account.name.filter(\.isNumber)
-        }
-        var tags = accounts.reduce(into: [UUID: String]()) { $0[$1.id] = tag($1) }
-        if Set(tags.values).count != accounts.count {
-            for (index, account) in accounts.enumerated() { tags[account.id] = String(index + 1) }
-        }
-        return tags
-    }
-
     /// Accounts the user chose to show in the menu bar (all of them by default).
     public var menuBarAccounts: [Account] {
         accounts.filter { $0.placement.showsInMenuBar }
     }
 
-    /// One entry per shown account. `dotPercent` is the session/weekly max — deliberately
-    /// independent of the displayed metric, so the dot always means "how close to being stopped".
-    /// nil means no data yet (drawn gray).
-    public struct MenuBarSegment: Identifiable, Sendable, Equatable {
-        public let id: String          // account UUID string, OpenRouter key id, or "openrouter-balance"
-        public var tag: String?
-        public let dotPercent: Int?
-        public let showDot: Bool
-        public let text: String
+    /// One mark per menu-bar account with numbers: `percent` is what the mark draws (Look.markSource).
+    public struct MenuBarMark: Identifiable, Sendable, Equatable {
+        public let id: UUID
+        public let name: String
+        public let provider: Provider
+        public let percent: Int
+        public let severity: Severity
+        public let followed: Bool
+
+        public init(id: UUID, name: String, provider: Provider, percent: Int, severity: Severity = .normal, followed: Bool = false) {
+            self.id = id; self.name = name; self.provider = provider; self.percent = percent; self.severity = severity; self.followed = followed
+        }
     }
 
-    public var menuBarSegments: [MenuBarSegment] {
-        let shown = menuBarAccounts
-        let tags = Self.menuBarTags(for: shown)
-        var openRouter = openRouterMenuBarSegments
-        let single = shown.count + openRouter.count == 1
-        if single, !openRouter.isEmpty { openRouter[0].tag = nil }
+    /// The menu-bar item: the marks (one composite image), then one number for one account, then any extras
+    /// (extra usage spent, OpenRouter keys and balance) as text.
+    public struct MenuBarModel: Sendable, Equatable {
+        public var marks: [MenuBarMark] = []
+        public var number: Int?
+        public var numberAccount: String?
+        public var extras: [String] = []
+        public init() {}
 
-        return shown.compactMap { account -> MenuBarSegment? in
-            let snapshot = snapshot(for: account.id)
-            var fields: [String] = []
-
-            if settings.showPercentInMenuBar, let percent = percent(for: account.id, metric: settings.menuBarMetric) {
-                fields.append("\(percent)%")
-            }
-            // Per-model window kept separate on purpose: a maxed-out model is not a block, so it
-            // must never masquerade as the account's headline number.
-            if settings.menuBarShowModelScoped, let model = snapshot?.modelScoped,
-               settings.menuBarMetric != .modelScoped {
-                let initial = model.modelName?.first.map { String($0).uppercased() } ?? "M"
-                fields.append("\(initial) \(model.percent)%")
-            }
-            if settings.menuBarShowSpend, let spend = snapshot?.spend, spend.enabled, spend.usedMinor > 0 {
-                fields.append(spend.usedCompactFormatted)
-            }
-
-            let showDot = settings.menuBarBlockedDot && snapshot != nil
-            guard showDot || !fields.isEmpty else { return nil }
-            // No numbers -> no tag either: a bare "c · c2" adds nothing the dot order doesn't
-            // already say, and the point of dots-only mode is minimum width.
-            return MenuBarSegment(id: account.id.uuidString,
-                                  tag: (single || fields.isEmpty) ? nil : tags[account.id],
-                                  dotPercent: snapshot?.blockingPercent,
-                                  showDot: showDot,
-                                  text: fields.joined(separator: " "))
-        } + openRouter
+        /// "16% · $739 · o1 60%" — the text after the marks.
+        public var text: String {
+            ([number.map { "\($0)%" }].compactMap { $0 } + extras).joined(separator: " · ")
+        }
     }
 
-    /// Text-only rendering (no dots) — used for logging, tests, and as the accessibility title.
-    public var menuBarText: String {
-        menuBarSegments.compactMap { segment in
-            let parts = [segment.tag, segment.text.isEmpty ? nil : segment.text].compactMap { $0 }
-            return parts.isEmpty ? nil : parts.joined(separator: " ")
-        }.joined(separator: " · ")
+    public var menuBarModel: MenuBarModel {
+        let look = settings.look
+        let live = menuBarAccounts.compactMap { account in snapshot(for: account.id).map { (account, $0) } }
+        var model = MenuBarModel()
+        // The number's account: most room / worst by the number's limit, the local Claude account, or a chosen one.
+        let valued = live.compactMap { pair in look.numberSource.percent(pair.1).map { (pair.0, $0) } }
+        let followed: (Account, Int)? = {
+            let room = valued.min { $0.1 < $1.1 }
+            switch look.numberFollows {
+            case NumberFollow.mostRoom: return room
+            case NumberFollow.worst: return valued.max { $0.1 < $1.1 }
+            case NumberFollow.local:
+                return valued.first { pair in
+                    if case .local = pair.0.kind { return pair.0.provider == .claude }
+                    return false
+                } ?? room
+            default: return valued.first { $0.0.id.uuidString == look.numberFollows } ?? room
+            }
+        }()
+        if let followed, look.numberVisible == .always || (look.numberVisible == .fromWarn && look.level(followed.1) > 0) {
+            model.number = followed.1
+            model.numberAccount = followed.0.name
+        }
+        if look.markScope != .none {
+            model.marks = live.filter { look.markScope == .all || $0.0.provider == .claude }.compactMap { account, snapshot in
+                look.markSource.percent(snapshot).map {
+                    // Colour by the display thresholds only: a per-model warning must not tint a mark that shows another limit.
+                    MenuBarMark(id: account.id, name: account.name, provider: account.provider, percent: $0,
+                                followed: account.id == followed?.0.id)
+                }
+            }
+        }
+        if settings.menuBarShowSpend {
+            let spends = live.compactMap { $0.1.spend }.filter { $0.enabled && $0.usedMinor > 0 }
+            if let first = spends.first {
+                let same = spends.filter { $0.currency == first.currency && $0.exponent == first.exponent }
+                let total = SpendInfo(usedMinor: same.reduce(0) { $0 + $1.usedMinor }, limitMinor: nil, exponent: first.exponent,
+                                      currency: first.currency, percent: 0, severity: .normal, enabled: true)
+                model.extras.append(total.usedCompactFormatted)
+            }
+        }
+        model.extras += openRouterMenuBarTexts
+        return model
     }
+
+    /// Plain-text menu bar (no marks): tests, logging and the status item's accessibility label.
+    public var menuBarText: String { menuBarModel.text }
 
     // MARK: - Off-main fetch (nonisolated: runs inside TaskGroup child tasks)
 

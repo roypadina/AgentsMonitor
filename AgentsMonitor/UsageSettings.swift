@@ -32,11 +32,14 @@ extension UsageData {
             "styleWarning": style(.warning),
             "styleCritical": style(.critical),
             "groupAlwaysExpanded": String(s.groupAlwaysExpanded),
-            "menuBarMetric": s.menuBarMetric.rawValue,
-            "showPercent": String(s.showPercentInMenuBar),
-            "usageDot": String(s.menuBarBlockedDot),
-            "modelWindow": String(s.menuBarShowModelScoped),
+            // Never an account name: a chosen account is just "account".
+            "numberFollows": [NumberFollow.mostRoom, NumberFollow.worst, NumberFollow.local].contains(s.look.numberFollows)
+                ? s.look.numberFollows : "account",
+            "numberSource": s.look.numberSource.rawValue,
+            "numberVisible": s.look.numberVisible.rawValue,
+            "marks": s.look.markScope.rawValue,
             "menuBarSpend": String(s.menuBarShowSpend),
+            "defaultLook": String(s.look == Look()),
             "providerBadge": s.providerBadge.rawValue,
             "providerColors": String(s.providerColors),
             "openRouterKeys": bucket(store.openRouterKeys.count),

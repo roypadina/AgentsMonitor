@@ -678,44 +678,14 @@ struct GeneralTab: View {
                                           colored: store.settings.providerColors)
                         }
                     }
-                    Text("Shown next to every account name here. In the popover, the provider's mark sits before each account's name unless the style is Hidden. Limit bars and the usage dot stay severity-colored — rename an account from the Accounts tab.")
+                    Text("Shown next to every account name here. In the popover, the provider's mark sits before each account's name unless the style is Hidden. Limit bars and the menu-bar marks stay severity-colored — rename an account from the Accounts tab.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
 
             Section("Menu bar") {
-                Toggle("Show percent", isOn: bindingBool(\.showPercentInMenuBar))
-                Picker("Value", selection: metricBinding) {
-                    ForEach(MenuBarMetric.allCases, id: \.self) { metric in
-                        Text(metric.label).tag(metric)
-                    }
-                }
-                .disabled(!store.settings.showPercentInMenuBar)
-                Toggle("Also show per-model window", isOn: bindingBool(\.menuBarShowModelScoped))
-                    .disabled(store.settings.menuBarMetric == .modelScoped)
-                Toggle("Also show extra usage spent", isOn: bindingBool(\.menuBarShowSpend))
-                VStack(alignment: .leading, spacing: 4) {
-                    Toggle("Usage dot", isOn: bindingBool(\.menuBarBlockedDot))
-                    HStack(spacing: 5) {
-                        ForEach([0, 25, 50, 75, 100], id: \.self) { percent in
-                            HStack(spacing: 2) {
-                                Image(nsImage: UsageDot.composite(percents: [percent], diameter: 9))
-                                Text("\(percent)%")
-                            }
-                        }
-                    }
-                    .font(.caption2)
-                    Text("Green through red by session/weekly usage — per-model windows are excluded, since a maxed-out model still leaves the others usable. Turn off \"Show percent\" for a dots-only menu bar.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(store.menuBarText.isEmpty ? "Preview: (hidden)" : "Preview: \(store.menuBarText)")
-                    Text("Choose where each account appears with Show in, in the Accounts tab.")
-                        .foregroundStyle(.secondary)
-                }
-                .font(.caption)
+                Button("Menu Bar and Popover Appearance…") { SettingsWindow.shared.show(tab: "Appearance") }
             }
             Toggle("Toast notifications", isOn: bindingBool(\.toastEnabled))
             Toggle("Sound", isOn: bindingBool(\.soundEnabled))
@@ -749,13 +719,6 @@ struct GeneralTab: View {
                 store.save()
                 store.startPolling() // restart the sleep loop so the new interval takes effect now
             }
-        )
-    }
-
-    private var metricBinding: Binding<MenuBarMetric> {
-        Binding(
-            get: { store.settings.menuBarMetric },
-            set: { store.settings.menuBarMetric = $0; store.save() }
         )
     }
 
