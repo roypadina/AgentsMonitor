@@ -22,6 +22,10 @@ public struct AnthropicKeySpend: Hashable, Sendable, Identifiable {
     public let estimatedUSD: Double    // tokens × list price, `costThrough` to `usageThrough`
     public var totalUSD: Double { actualUSD + estimatedUSD }
     public let active: Bool            // false: archived/expired/inactive, or gone from the key list
+
+    public init(id: String, name: String, hint: String?, actualUSD: Double, estimatedUSD: Double, active: Bool) {
+        self.id = id; self.name = name; self.hint = hint; self.actualUSD = actualUSD; self.estimatedUSD = estimatedUSD; self.active = active
+    }
 }
 
 public struct AnthropicSpendSnapshot: Hashable, Sendable {
@@ -29,6 +33,23 @@ public struct AnthropicSpendSnapshot: Hashable, Sendable {
     public let costThrough: Date           // the split: actual cost before it, estimate from it
     public let usageThrough: Date?         // end of the last hourly usage bucket counted
     public let fetchedAt: Date
+    /// Spend per UTC day across the keys, oldest first, today last (30 days); empty when the per-day cost could not be read.
+    public let daily: [AnthropicDaySpend]
+
+    public init(keys: [AnthropicKeySpend], costThrough: Date, usageThrough: Date?, fetchedAt: Date, daily: [AnthropicDaySpend] = []) {
+        self.keys = keys; self.costThrough = costThrough; self.usageThrough = usageThrough; self.fetchedAt = fetchedAt; self.daily = daily
+    }
+}
+
+public struct AnthropicDaySpend: Hashable, Sendable {
+    public let day: Date                   // UTC midnight
+    public let actualUSD: Double
+    public let estimatedUSD: Double
+    public var totalUSD: Double { actualUSD + estimatedUSD }
+
+    public init(day: Date, actualUSD: Double, estimatedUSD: Double) {
+        self.day = day; self.actualUSD = actualUSD; self.estimatedUSD = estimatedUSD
+    }
 }
 
 public enum AnthropicSpendState: Equatable, Sendable {
@@ -64,7 +85,7 @@ public struct AnthropicSpendClient: Sendable {
                              URLQueryItem(name: "limit", value: "1000")]
                 if let page { query.append(URLQueryItem(name: "page", value: page)) }
                 let decoded = try Self.decodeCost(try await get("analytics/cost", query: query, key: adminKey, beta: true))
-                for (id, usd) in decoded.rows { actual[id, default: 0] += usd }
+                for (id, usd, _) in decoded.rows { actual[id, default: 0] += usd }
                 guard decoded.hasMore, let next = decoded.nextPage else { done = true; break }
                 page = next
             }
@@ -72,6 +93,7 @@ public struct AnthropicSpendClient: Sendable {
         }
         // 3. Estimated cost from the split on.
         var estimated: [String?: Double] = [:]
+        var estimatedByDay: [Date: Double] = [:]
         var usageThrough: Date?
         page = nil
         var done = false
@@ -84,7 +106,10 @@ public struct AnthropicSpendClient: Sendable {
                          URLQueryItem(name: "limit", value: "168")]
             if let page { query.append(URLQueryItem(name: "page", value: page)) }
             let decoded = try Self.decodeUsage(try await get("usage_report/messages", query: query, key: adminKey, beta: false))
-            for (id, usd) in decoded.rows { estimated[id, default: 0] += usd }
+            for (id, usd, start) in decoded.rows {
+                estimated[id, default: 0] += usd
+                if id != nil, let start { estimatedByDay[Self.dayStart(start), default: 0] += usd }
+            }
             usageThrough = decoded.through ?? usageThrough
             guard decoded.hasMore, let next = decoded.nextPage else { done = true; break }
             page = next
@@ -102,8 +127,40 @@ public struct AnthropicSpendClient: Sendable {
             after = last
         }
         guard done else { throw UsageError.decode("api_keys: too many pages") }
+        // 4. Actual cost per day, for the popover's graph. Its own request so a failure here never costs the key totals.
+        let actualByDay = split > windowStart ? try? await dailyCost(from: windowStart, to: split, key: adminKey) : [:]
+        let daily = actualByDay.map { Self.daily(actual: $0, estimated: estimatedByDay, windowStart: windowStart, now: now) } ?? []
         return Self.snapshot(actual: actual, estimated: estimated, names: names, costThrough: split,
-                             usageThrough: usageThrough, now: now)
+                             usageThrough: usageThrough, now: now, daily: daily)
+    }
+
+    /// Cost report in 1-day buckets per key; usage no key authenticated (Console workbench) is dropped, as in the key list.
+    private func dailyCost(from start: Date, to end: Date, key: String) async throws -> [Date: Double] {
+        var byDay: [Date: Double] = [:]
+        var page: String?
+        for _ in 0..<Self.maxPages {
+            var query = [URLQueryItem(name: "starting_at", value: Self.iso(start)),
+                         URLQueryItem(name: "ending_at", value: Self.iso(end)),
+                         URLQueryItem(name: "time_bucket_width", value: "1d"),
+                         URLQueryItem(name: "group_by[]", value: "api_key_id"),
+                         URLQueryItem(name: "limit", value: "1000")]
+            if let page { query.append(URLQueryItem(name: "page", value: page)) }
+            let decoded = try Self.decodeCost(try await get("analytics/cost", query: query, key: key, beta: true))
+            for (id, usd, day) in decoded.rows where id != nil {
+                guard let day else { throw UsageError.decode("cost report: day bucket without starting_at") }
+                byDay[Self.dayStart(day), default: 0] += usd
+            }
+            guard decoded.hasMore, let next = decoded.nextPage else { return byDay }
+            page = next
+        }
+        throw UsageError.decode("cost report: too many pages")
+    }
+
+    /// One entry per UTC day from `windowStart` through today.
+    static func daily(actual: [Date: Double], estimated: [Date: Double], windowStart: Date, now: Date) -> [AnthropicDaySpend] {
+        stride(from: windowStart, through: dayStart(now), by: 86400).map { day in
+            AnthropicDaySpend(day: day, actualUSD: actual[day] ?? 0, estimatedUSD: estimated[day] ?? 0)
+        }
     }
 
     /// Yesterday's UTC midnight, or the cost report's refresh mark (rounded down to the hour) when that is
@@ -118,14 +175,15 @@ public struct AnthropicSpendClient: Sendable {
     /// Every active key plus any key that spent in the window; usage no key authenticated (Console workbench) is dropped.
     static func snapshot(actual: [String?: Double], estimated: [String?: Double] = [:],
                          names: [String: (name: String, hint: String?, active: Bool)],
-                         costThrough: Date, usageThrough: Date? = nil, now: Date) -> AnthropicSpendSnapshot {
+                         costThrough: Date, usageThrough: Date? = nil, now: Date,
+                         daily: [AnthropicDaySpend] = []) -> AnthropicSpendSnapshot {
         let ids = Set(actual.keys.compactMap { $0 }).union(estimated.keys.compactMap { $0 })
             .union(names.filter { $0.value.active }.keys)
         let keys = ids.map { id in
             AnthropicKeySpend(id: id, name: names[id]?.name ?? id, hint: names[id]?.hint,
                               actualUSD: actual[id] ?? 0, estimatedUSD: estimated[id] ?? 0, active: names[id]?.active ?? false)
         }.sorted { $0.totalUSD != $1.totalUSD ? $0.totalUSD > $1.totalUSD : $0.name < $1.name }
-        return AnthropicSpendSnapshot(keys: keys, costThrough: costThrough, usageThrough: usageThrough, fetchedAt: now)
+        return AnthropicSpendSnapshot(keys: keys, costThrough: costThrough, usageThrough: usageThrough, fetchedAt: now, daily: daily)
     }
 
     private func get(_ path: String, query: [URLQueryItem], key: String, beta: Bool) async throws -> Data {
@@ -158,16 +216,18 @@ public struct AnthropicSpendClient: Sendable {
 
     // MARK: Decoding
 
-    struct CostPage { var rows: [(String?, Double)]; var hasMore: Bool; var nextPage: String?; var refreshedAt: Date? }
-    struct UsagePage { var rows: [(String?, Double)]; var hasMore: Bool; var nextPage: String?; var through: Date? }
+    /// Rows: (api_key_id, USD, bucket start). The start is the row's own (cost) or its bucket's (usage).
+    struct CostPage { var rows: [(String?, Double, Date?)]; var hasMore: Bool; var nextPage: String?; var refreshedAt: Date? }
+    struct UsagePage { var rows: [(String?, Double, Date?)]; var hasMore: Bool; var nextPage: String?; var through: Date? }
 
     /// Legacy usage report: `data[]` buckets, each with `results[]` token counts per api_key_id/model/speed.
     static func decodeUsage(_ data: Data) throws -> UsagePage {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw UsageError.decode("usage: not an object") }
-        var rows: [(String?, Double)] = []
+        var rows: [(String?, Double, Date?)] = []
         var through: Date?
         for bucket in root["data"] as? [[String: Any]] ?? [] {
             let results = bucket["results"] as? [[String: Any]] ?? []
+            let start = (bucket["starting_at"] as? String).flatMap(parseDate)
             if !results.isEmpty, let end = (bucket["ending_at"] as? String).flatMap(parseDate) { through = max(through ?? end, end) }
             for r in results {
                 func n(_ v: Any?) -> Double { (v as? NSNumber)?.doubleValue ?? 0 }
@@ -177,7 +237,7 @@ public struct AnthropicSpendClient: Sendable {
                                                      cacheWrite5m: n(cache["ephemeral_5m_input_tokens"]),
                                                      cacheWrite1h: n(cache["ephemeral_1h_input_tokens"]))
                 let usd = AnthropicPricing.usd(tokens, model: r["model"] as? String ?? "", fast: (r["speed"] as? String) == "fast")
-                rows.append((r["api_key_id"] as? String, usd))
+                rows.append((r["api_key_id"] as? String, usd, start))
             }
         }
         return UsagePage(rows: rows, hasMore: root["has_more"] as? Bool ?? false, nextPage: root["next_page"] as? String, through: through)
@@ -188,10 +248,11 @@ public struct AnthropicSpendClient: Sendable {
     /// `cost.amount` is a decimal string in cents; empty `data` with `data_refreshed_at: null` means "nothing landed yet".
     static func decodeCost(_ data: Data) throws -> CostPage {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw UsageError.decode("cost: not an object") }
-        let rows = (root["data"] as? [[String: Any]] ?? []).compactMap { row -> (String?, Double)? in
+        let rows = (root["data"] as? [[String: Any]] ?? []).compactMap { row -> (String?, Double, Date?)? in
             guard let cost = row["cost"] as? [String: Any],
                   let cents = (cost["amount"] as? String).flatMap(Double.init) ?? (cost["amount"] as? Double) else { return nil }
-            return ((row["group"] as? [String: Any])?["api_key_id"] as? String, cents / 100)
+            return ((row["group"] as? [String: Any])?["api_key_id"] as? String, cents / 100,
+                    (row["starting_at"] as? String).flatMap(parseDate))
         }
         return CostPage(rows: rows, hasMore: root["has_more"] as? Bool ?? false, nextPage: root["next_page"] as? String,
                         refreshedAt: (root["data_refreshed_at"] as? String).flatMap(parseDate))

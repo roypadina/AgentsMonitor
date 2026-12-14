@@ -1,7 +1,9 @@
 import SwiftUI
+import Charts
 import AgentsMonitorKit
 
-/// Popover section: one row per Claude Console API key, last 30 days (actual cost + an estimate where the cost report lags).
+/// Popover section: spend per day over the last 30 days as a bar graph, then (expanded, or pinned keys while collapsed)
+/// one row per Claude Console API key (actual cost + an estimate where the cost report lags).
 struct AnthropicSpendSection: View {
     private let store = AppStore.shared
     @AppStorage(AnthropicKeyPins.collapsedKey) private var collapsed = true
@@ -25,6 +27,11 @@ struct AnthropicSpendSection: View {
     @ViewBuilder
     private func content(_ s: AnthropicSpendSnapshot, problem: String?) -> some View {
         header(detail: Self.asOf(s), problem: problem)
+        if !s.daily.isEmpty {
+            AnthropicDailyChart(days: s.daily)
+                .padding(.horizontal, popoverInset)
+                .padding(.bottom, 4)
+        }
         if s.keys.isEmpty {
             Text("No API keys in this organization.")
                 .font(.caption)
@@ -115,6 +122,54 @@ struct AnthropicSpendSection: View {
         let actual = "cost to " + t(s.costThrough)
         guard let est = s.usageThrough, est > s.costThrough else { return actual }
         return actual + " · est. to " + t(est)
+    }
+}
+
+/// "Spend per day" bars, today last, from the snapshot's per-UTC-day cost (estimated for the last day or two), with
+/// today and the 30-day average in words beside it (never in a tooltip only).
+struct AnthropicDailyChart: View {
+    let days: [AnthropicDaySpend]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var grown = RenderHooks.still
+
+    var body: some View {
+        let shown = grown || reduceMotion
+        let average = days.map(\.totalUSD).reduce(0, +) / Double(max(days.count, 1))
+        VStack(alignment: .leading, spacing: 3) {
+            Chart {
+                ForEach(Array(days.enumerated()), id: \.offset) { index, day in
+                    BarMark(x: .value("Day", day.day, unit: .day), y: .value("Spent", shown ? day.totalUSD : 0), width: .ratio(0.62))
+                        .foregroundStyle(index == days.count - 1 ? Color.primary.opacity(0.85) : Color.primary.opacity(0.28))
+                        .accessibilityLabel(index == days.count - 1 ? "Today" : day.day.formatted(Self.dayStyle))
+                        .accessibilityValue(OpenRouter.formatUSD(day.totalUSD) + (day.estimatedUSD > 0 ? ", partly estimated" : ""))
+                }
+                RuleMark(y: .value("Zero", 0)).lineStyle(StrokeStyle(lineWidth: 0.5)).foregroundStyle(Color.primary.opacity(0.15))
+            }
+            .chartXAxis(.hidden)
+            .chartYAxis(.hidden)
+            .frame(height: 40)
+            HStack {
+                Text(days.first.map { $0.day.formatted(Self.dayStyle) } ?? "")
+                Spacer()
+                Text("today \(OpenRouter.formatUSD(days.last?.totalUSD ?? 0)) · avg \(OpenRouter.formatUSD(average))/day")
+                    .monospacedDigit()
+            }
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Anthropic API spend per day, last 30 days")
+        .onAppear {
+            guard !grown, !reduceMotion else { return }
+            withAnimation(.smooth(duration: 0.46).delay(0.18)) { grown = true }
+        }
+    }
+
+    /// Days are UTC days (the cost report's buckets).
+    private static var dayStyle: Date.FormatStyle {
+        var style = Date.FormatStyle.dateTime.month(.abbreviated).day()
+        style.timeZone = TimeZone(identifier: "UTC")!
+        return style
     }
 }
 

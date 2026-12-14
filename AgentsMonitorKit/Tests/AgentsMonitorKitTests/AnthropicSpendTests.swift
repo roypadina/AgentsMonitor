@@ -91,4 +91,29 @@ final class AnthropicSpendTests: XCTestCase {
                                                  costThrough: Date(), now: Date())
         XCTAssertEqual(snap.keys.first?.totalUSD, 15)
     }
+
+    func testRowsCarryTheirDay() throws {
+        let cost = #"{"data":[{"starting_at":"2026-12-01T00:00:00Z","ending_at":"2026-12-02T00:00:00Z","group":{"api_key_id":"apikey_A"},"cost":{"currency":"USD","amount":"250"}}],"has_more":false}"#
+        let row = try XCTUnwrap(AnthropicSpendClient.decodeCost(Data(cost.utf8)).rows.first)
+        XCTAssertEqual(row.2.map(AnthropicSpendClient.iso), "2026-12-01T00:00:00Z")
+        let usage = #"{"data":[{"starting_at":"2026-12-02T17:00:00Z","ending_at":"2026-12-02T18:00:00Z","results":[{"output_tokens":1000000,"api_key_id":"apikey_A","model":"claude-opus-5-5","speed":"standard"}]}],"has_more":false}"#
+        let hour = try XCTUnwrap(AnthropicSpendClient.decodeUsage(Data(usage.utf8)).rows.first)
+        XCTAssertEqual(hour.2.map(AnthropicSpendClient.iso), "2026-12-02T17:00:00Z", "an hourly row keeps its bucket start")
+    }
+
+    func testDailyCoversEveryDayThroughToday() throws {
+        let now = try XCTUnwrap(AnthropicSpendClient.parseDate("2026-12-14T09:30:00Z"))
+        let today = AnthropicSpendClient.dayStart(now)
+        let start = today.addingTimeInterval(-30 * 86400)
+        let yesterday = today.addingTimeInterval(-86400)
+        let days = AnthropicSpendClient.daily(actual: [start: 4, start.addingTimeInterval(86400): 6],
+                                              estimated: [yesterday: 2, today: 1.5], windowStart: start, now: now)
+        XCTAssertEqual(days.count, 31, "30 days back plus today")
+        XCTAssertEqual(days.first?.totalUSD, 4)
+        XCTAssertEqual(days[1].actualUSD, 6)
+        XCTAssertEqual(days[29].estimatedUSD, 2)
+        XCTAssertEqual(days.last?.day, today)
+        XCTAssertEqual(days.last?.totalUSD, 1.5)
+        XCTAssertEqual(days.map(\.totalUSD).reduce(0, +), 13.5, accuracy: 1e-9)
+    }
 }
