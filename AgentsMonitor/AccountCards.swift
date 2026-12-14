@@ -266,7 +266,7 @@ struct AccountCard: View {
         return ("\(worst.label) \(worst.percent)%" + reset, Heat(worst))
     }
 
-    /// "royp, Claude, local, Session 0%, not started, Week 100%, limit reached, resets Wed 21:00" (state never colour alone).
+    /// "Work, Claude, local, Session 0%, not started, Week 100%, limit reached, resets Wed 21:00" (state never colour alone).
     private var spokenLabel: String {
         var parts = [account.name, account.provider.displayName]
         if account.isLocal { parts.append("local") }

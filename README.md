@@ -62,7 +62,7 @@ Claude Code and the status line in Codex:
 - A **provider badge** on every account — the agent's mark plus its name, in its own color (in
   the popover, the mark before the account name). Settings → General → Accounts picks
   how much shows (icon and name, icon only, name only, hidden) and whether it's colored. The
-  color stays on the badge and the account's mark: bars and dots mean *severity*, so tinting those by
+  color stays on the badge and the account's mark: bars and menu-bar marks mean *severity*, so tinting those by
   provider would read as a health signal
 - **A card per account**: three small bars (`5h`, `7d`, `F`) with the percent and, under each,
   when that limit resets (a countdown for 5h, day and time for the week limits; red when you are
@@ -77,7 +77,7 @@ Claude Code and the status line in Codex:
   cost from the Admin API cost report for days that ended more than a day ago (it fills in late),
   plus an estimate for yesterday and today from token counts at list prices (about 30 minutes
   behind), and a total. The list starts collapsed; click the header to expand it. The keys you turn on in
-  Settings → Anthropic API → Show when collapsed (or right-click a key) stay visible while it is collapsed
+  Settings → Anthropic API → Show when collapsed (or right-click a key) stay visible while it is collapsed. Click a key to open it in place into a card with its 30-day spend graph and model split (OpenRouter keys the same; a pasted key with no per-day data says what is missing); one key card is open at a time and it closes when the popover hides
 - **Placement** for every account and key: menu bar and popover, popover only, More page, or hidden
 - A **menu-bar item** with one **mark** per account (a small bar that fills with session or week
   usage, whichever is higher: green, orange from your warning level, red at the limit) and **one

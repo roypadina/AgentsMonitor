@@ -139,7 +139,7 @@ enum UsageMarks {
         }
     }
 
-    /// "Agents Monitor: number 28% for claude2. royp 100%, limit reached; claudroy 16%" — state never by colour alone.
+    /// "Agents Monitor: number 28% for Personal. Work 100%, limit reached; Client 16%" — state never by colour alone.
     static func spoken(_ model: AppStore.MenuBarModel, look: Look) -> String {
         var parts = ["Agents Monitor"]
         if let number = model.number {

@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings › Appearance: choose how the menu bar and the popover look — card sizes and spacing, bar style and colour, where and how reset times show, the warning level for colours (alerts keep their own), what an open card shows, the mark style, and which account the menu-bar number follows. Restore Defaults brings back the tuned look.
 - The Anthropic API section in the popover shows spend per day for the last 30 days as a graph, with today and the daily average; the per-key list opens when you expand the section.
 - When several alerts are stacked in one pop-up, the header's button is now Dismiss All (it was Close All) and clears every alert, including those behind "+N more"; each row also has its own X, visible without opening the row. Dismissing the last one closes the pop-up.
-- An open Claude account card lists its claude.ai limit resets (Settings › Usage, such as a free Fable reset): how many are left and when each expires. While one can be used now, it says "Run /limit-reset in Claude Code on this profile".
+- An open Claude account card lists its claude.ai limit resets (claude.ai › Settings › Usage, such as a free Fable reset): how many are left and when each expires. While one can be used now, it says "Run /limit-reset in Claude Code on this profile".
 - Click an API key (Anthropic API section, OpenRouter keys on the popover and the More page) to open it in place into a card, like an account card: its spend per day for the last 30 days as a graph, the model split, and what each API says about the key. Anthropic: key hint and status, cost per day, tokens and list-price cost per model (the usage report has no request counts). OpenRouter (managed keys): all-time spend, requests, prompt, completion and reasoning tokens, and spend per model. A key added on its own, or an API that did not answer, says what is missing instead of drawing an empty graph. One key card is open at a time (Settings › Appearance › One open card at a time) and all close when the popover hides.
 
 ### Changed
@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Everything you opened in the popover now closes when it hides: the Anthropic API section stayed open from one visit to the next (and across relaunches); it and the API key cards now collapse together with the account cards.
 - The popover's scroll bar is a thin overlay scroller that shows only while you scroll, not the wide grey bar macOS draws when a mouse is connected.
-- The popover could open empty, with only its header and footer (1.22.1): the account list took whatever height the menu-bar window first offered it, which can be none. It now always takes its own height, up to the screen, and scrolls past that.
+- The popover could open empty, with only its header and footer (1.22.1): the account list took whatever height the menu-bar window first offered it, which can be none. It now always takes its own height, up to a maximum height, and scrolls past that.
 - Update windows opened from the popover (Check for Updates…) now close it right away, like every other window opened from it.
 - The popover now closes itself on any click outside it, when Settings or another window opens, and when you switch apps. It reopens on the main page with every card closed and no filter or graph range left changed.
 

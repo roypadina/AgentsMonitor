@@ -212,7 +212,7 @@ Connect an Anthropic Admin API key in Settings → Anthropic API and the popover
 in your Claude Console organization with its last 30 days of spend and a total. Actual cost comes from the
 Admin API cost report for days that ended more than a day ago (it fills in late); yesterday and today are
 estimated from token counts at list prices (about 30 minutes behind). **Refresh** fetches it at once (at most once a minute);
-otherwise it updates every 15 minutes. Under the header a graph shows spend per day (UTC days) for the last 30 days, with today and the daily average in words. The key list starts collapsed; click the header to expand it. Details: the [Anthropic API wiki page](https://github.com/roypadina/AgentsMonitor/wiki/Anthropic-API).
+otherwise it updates every 15 minutes. Under the header a graph shows spend per day (UTC days) for the last 30 days, with today and the daily average in words. The key list starts collapsed; click the header to expand it. Click an API key (in the Anthropic API section, or an OpenRouter key on the popover or the More page) to open it in place into a card: its spend per day for the last 30 days as a graph and the model split. For a pasted OpenRouter key that has no per-day data, the card says what is missing. One key card is open at a time, and it closes when the popover hides. Details: the [Anthropic API wiki page](https://github.com/roypadina/AgentsMonitor/wiki/Anthropic-API).
 
 ## OpenRouter
 
@@ -262,7 +262,7 @@ Click the OpenRouter row at the bottom of the popover to open the More page, in 
 It shows the balance and today's total, every key that is not hidden, and the accounts placed on
 More Page. Each key's ⋯ menu changes its placement on the spot. With more than eight keys a filter
 field appears. **Back** (**⌘[**) returns to the main page; **Settings…** opens Settings →
-OpenRouter. When OpenRouter cannot be reached, the summary line keeps the last numbers, says how old
+OpenRouter. Click an API key (in the Anthropic API section, or an OpenRouter key on the popover or the More page) to open it in place into a card: its spend per day for the last 30 days as a graph and the model split. For a pasted OpenRouter key that has no per-day data, the card says what is missing. One key card is open at a time, and it closes when the popover hides. When OpenRouter cannot be reached, the summary line keeps the last numbers, says how old
 they are, and offers **Try Again**.
 
 <img src="screenshots/popover-more.png" alt="The More page: OpenRouter balance, a key filter, keys with today, week and month spend and cap bars, and an account placed there" width="420">
