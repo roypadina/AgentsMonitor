@@ -30,6 +30,6 @@ body:
     id: version
     attributes:
       label: Agents Monitor version and install method
-      placeholder: "1.22.0, Homebrew"
+      placeholder: "1.22.1, Homebrew"
     validations:
       required: true
