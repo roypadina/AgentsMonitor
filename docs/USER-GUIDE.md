@@ -27,32 +27,43 @@
 
 ## Menu bar
 
-Agents Monitor lives only in the menu bar — there's no Dock icon and no main window. The label
-is a gauge icon plus the **worst percent across every configured account** (e.g. `95%`), updated
-after every poll. If you turn off "Show percent in menu bar" in Settings, only the icon remains.
+Agents Monitor lives only in the menu bar — there's no Dock icon and no main window. The item is
+one **mark** per account, then **one number**, updated after every poll:
 
-The label is rendered as a template image by SwiftUI, so it can't carry severity color — it's
-always plain text/icon. Color lives in the popover and in toasts instead.
+- A mark is a small bar that fills with the account's session or week usage, whichever is higher:
+  green, orange from your warning level (75% by default), red at the limit. Per-model windows
+  (Fable) don't count: with one model maxed you can still work on another.
+- The number is one account's: by default the account with the **most room**. Settings ›
+  Appearance › **Number for** can make it the worst account, the local Claude account or one you
+  pick, and choose when it shows (always, only from the warning level, or never).
+- macOS draws menu-bar text in one colour, so the number never changes colour; turn on **Warning
+  sign before the number** for a triangle or a no-entry sign. VoiceOver reads every account's
+  number and level.
+- Choose which accounts appear with **Show in** (Settings › Accounts); OpenRouter keys you place
+  in the menu bar follow the number as text (`o1 60%`), and **Also show extra usage spent** adds
+  this month's total (`$739`).
 
 ## Popover
 
-Click the menu bar icon to open the popover on **All accounts**: one row per account with its provider
-mark, its name, a laptop for a login on this Mac, and three **fill pills** under the heads `5h`
-(Session), `7d` (Week) and a model initial such as `F` (Week · Fable); `–` when the account has no
-such limit (Codex). Each pill fills to its percent: monochrome below your warning level, orange with
-a triangle from it, red with a no-entry sign at 100%. Under each pill is when that limit resets: a countdown for `5h` ("2h 14m"), day and time for `7d` and the model week ("Thu 14:00"), in red when the limit is reached (100%). An account
-with no fresh numbers shows its status in place of the pills (`Last known · 2h 10m`, a login problem,
-**Paste credentials…** for expired remote credentials).
+Click the menu bar item to open the popover: one **card** per account with a provider stripe, its
+mark and name, a laptop for a login on this Mac, and three small **bars** labelled `5h` (Session),
+`7d` (Week) and a model initial such as `F` (Week · Fable), each with its percent; `—` when the
+account has no such limit (Codex). Bars are grey below your warning level, orange from it and red
+at the limit. Under each bar is when that limit resets: a countdown for `5h` ("2h 14m"), day and
+time for `7d` and the model week ("Thu 14:00"), tinted when the limit is near or reached, and "not
+started" for a window that starts with your next message. An account that needs you shows its
+status in place of the bars (a login problem, an error, **Paste credentials…** for expired remote
+credentials); one with old numbers keeps them, with "Last known numbers · 2h 10m old" under them.
 
-Click a row to open that **account's page** in place of the list. The title at the top is a pop-up
-menu: All accounts, then every account (except hidden ones) with its fullest limit or its status,
-the open one checked. **‹ ›** step through the accounts (from All, ‹ is the last and › the first).
+Click a card (or press Space on it) to **open it in place**; by default opening one closes the
+other. Every open card closes when the popover closes. Settings › Appearance changes all of this:
+sizes, bar style and colour, reset-time format, warning level and what an open card shows.
 
-<img src="screenshots/popover.png" alt="Agents Monitor popover: All accounts as rows of fill pills under 5h, 7d and F, each with its reset time, two pills orange, one red at 100%, an expired login, then the OpenRouter row and two pinned keys" width="400">
+<img src="screenshots/popover.png" alt="Agents Monitor popover: account cards with small 5h, 7d and F bars and the reset time under each, bars orange from the warning level, one red at 100%, an expired login, then the OpenRouter row and two pinned keys" width="500">
 
-**An account's page** starts with its login email and where it shows (Settings › Accounts › Show in).
+**An open card** starts with the account's login email, then:
 
-**Per limit** (on the account's page):
+**Per limit:**
 - **Label** — `Session` (the rolling 5-hour window), `Week` (7-day window), or
   `Week · <model>` for a model-scoped weekly limit (e.g. `Week · Fable`). Any limit kind
   Anthropic adds in the future renders the same way automatically — no update required.
@@ -79,14 +90,18 @@ history (a month's bar is the highest total seen in it, so Month shows only the 
 reaches). Below it the **Spend** bar when there is a budget. An account with no extra usage shows
 "Extra usage" on the left and "Off" on the right.
 
-<img src="screenshots/graphs.png" alt="An account's page: Session, Week and Week · Fable with bars, pace ticks and reset times, History with Day, Week and Month, and extra usage per day with the Spend bar" width="400">
+**Limit resets** (Claude accounts): any claude.ai limit resets left on the account (Settings ›
+Usage on claude.ai, such as a free Fable reset), how many and when each expires. While one can be
+used it says "Run /limit-reset in Claude Code on this profile"; Agents Monitor never uses one itself.
 
-**Error states**, shown in place of the limits when something's wrong with that account (a stale
-account keeps its numbers under "Showing the last known numbers · 2h 10m old"):
+<img src="screenshots/graphs.png" alt="An open card: Session, Week and Week · Fable with bars, pace ticks and reset dates, History with Day, Week and Month, and extra usage per day with the Spend bar" width="500">
+
+**Error states**, shown in place of the bars when something's wrong with that account (a stale
+account keeps its numbers, and its open card says why they are old):
 see the [Troubleshooting table](#troubleshooting) for what each one means and how to fix it.
 
 **Footer:** last-refresh time, **Refresh** (manual poll, ignores the interval, **⌘R**) and a **⋯**
-menu with **Settings…** (**⌘,**), **About**, **Support ☕** and **Quit** (**⌘Q**). When the rows grow taller than the screen allows
+menu with **Settings…** (**⌘,**), **About**, **Support ☕** and **Quit** (**⌘Q**). When the cards grow taller than the screen allows
 they scroll, so the footer stays on screen. With no accounts the popover shows an **Add Account…** button.
 
 **OpenRouter row:** when OpenRouter is set up (or an account is placed on the More page), a row at
@@ -107,7 +122,7 @@ A local account is any `CLAUDE_CONFIG_DIR` that's already logged in to Claude Co
   `~/.claude*/.claude.json`. If no label is found, it falls back to the directory name. Rename
   any account from Settings → Accounts (double-click it, or **Rename…**).
 - **Login email:** that same `oauthAccount.emailAddress` (for `~/.claude`, also looked up in
-  `~/.claude.json`) shows on the account's page in the popover and in
+  `~/.claude.json`) shows in its open card in the popover and in
   Settings → Accounts whenever the name is something else (after a rename).
 - **Order:** drag rows in Settings → Accounts (or right-click → **Move Up** / **Move Down**); the
   menu bar and popover follow that order.
@@ -197,7 +212,7 @@ Connect an Anthropic Admin API key in Settings → Anthropic API and the popover
 in your Claude Console organization with its last 30 days of spend and a total. Actual cost comes from the
 Admin API cost report for days that ended more than a day ago (it fills in late); yesterday and today are
 estimated from token counts at list prices (about 30 minutes behind). **Refresh** fetches it at once (at most once a minute);
-otherwise it updates every 15 minutes. The list starts collapsed; click the header to expand it. Details: the [Anthropic API wiki page](https://github.com/roypadina/AgentsMonitor/wiki/Anthropic-API).
+otherwise it updates every 15 minutes. Under the header a graph shows spend per day (UTC days) for the last 30 days, with today and the daily average in words. The key list starts collapsed; click the header to expand it. Details: the [Anthropic API wiki page](https://github.com/roypadina/AgentsMonitor/wiki/Anthropic-API).
 
 ## OpenRouter
 
@@ -401,7 +416,7 @@ and **Remove**.
   the reason a Codex account named `you@example.com` doesn't have to be read to be identified.
 - **Color-code by provider** — tints the badge in that agent's own accent color, and the
   account's mark in the popover. Deliberately *not* applied to the limit bars
-  or the usage dot: those show **severity** (bars monochrome below your warning level, then orange,
+  or the menu-bar marks: those show **severity** (bars grey below your warning level, then orange,
   then red), and a provider tint there would
   read as a health signal. Both controls have a live preview of the two providers side by side.
 - **Poll interval** — 30s / 1m / 3m / 5m / 10m. Changing it restarts the poll loop immediately
@@ -410,8 +425,30 @@ and **Remove**.
   (in the welcome window or here), and turning it off sticks. Once on it is self-healing: it
   re-registers automatically if the app bundle moves, and an **Allow in Login Items…** button
   appears if macOS requires your approval in System Settings.
-- **Show percent in menu bar**, **Toast notifications** (shown only for accounts with Mac alerts on), **Sound** — straightforward on/off
+- **Menu Bar and Popover Appearance…** opens the Appearance tab.
+- **Toast notifications** (shown only for accounts with Mac alerts on), **Sound** — straightforward on/off
   toggles.
+
+**Appearance:** how the menu bar and the popover look, for you. Every choice starts at the tuned
+default; **Restore Defaults** brings them all back.
+- **Menu bar** — a live preview; **Number for** (account with the most room, worst account, local
+  Claude account, or a named account); **Number shows** (session or week, whichever is higher;
+  session; week; highest of all limits); **Show the number** (always, from the warning level, never);
+  **Warning sign before the number**; **Also show extra usage spent**.
+- **Menu bar marks** — marks for every account, Claude accounts only, or none; style (bar that
+  fills, dot, ring that fills, rounded square); size and spacing; colour (green, orange, red steps;
+  smooth green to red; grey with colour from the warning level); which limit they show; how an
+  account at the limit looks; whether the number's account is marked; extra space between providers.
+- **Popover cards** — popover width, space between cards, card padding, corner radius, name column,
+  provider stripe and logo, order (as listed, most room first, blocked last), dim accounts at the limit.
+- **Bars** — thickness, style (outlined track, rounded, square ends, 10 segments), colour, the 5h/7d/F
+  labels, percent size.
+- **Reset times** — under each bar, after the percent, one line under the card, on hover, or only in
+  the details; format, prefix, text size and colour.
+- **Warning level** — warning from (75%) and at the limit from (100%) for colours only (when alerts go
+  out is set in Alerts), and warning signs in the popover.
+- **Card details** — the chevron (on hover, always, hidden), one open card at a time, and which parts
+  an open card shows (email, limits, full reset date, pace line, History, extra usage).
 
 <img src="screenshots/settings-accounts.png" alt="Agents Monitor Settings, Accounts tab" width="440">
 

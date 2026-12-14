@@ -1,5 +1,5 @@
-// Agents Monitor demo: the real PopoverView (All accounts, an account page, History span), ToastContent and UsageDot (AgentsMonitor/*.swift,
-// compiled unchanged) over fake data, filled through the app's own AppStore.shared. Status text = AppStore.menuBarSegments; the toast alert
+// Agents Monitor demo: the real PopoverView (account cards, an open card, History span), ToastContent and UsageMarks (AgentsMonitor/*.swift,
+// compiled unchanged) over fake data, filled through the app's own AppStore.shared. Status item = AppStore.menuBarModel; the toast alert
 // comes out of the real AlertEngine. Nothing reads a credential or the Keychain and the app is never launched: the views are only drawn into bitmaps.
 import AppKit
 import SwiftUI
@@ -94,7 +94,7 @@ private let keys = [
 @MainActor private func freshFixtures() {
     let store = AppStore.shared
     store.accounts = [work, personal, codex]
-    RenderHooks.tab = nil                                                  // the popover opens on All accounts
+    RenderHooks.expanded = []                                              // the popover opens with every card closed
     RenderHooks.span = .day
     store.states[work.id] = .ok(workSnap())
     store.states[personal.id] = .ok(personalSnap())
@@ -173,18 +173,13 @@ private func differences(_ a: CGImage, _ b: CGImage) -> [CGRect] {
     return runs.map { CGRect(x: $0.minX * s, y: $0.minY * s, width: $0.width * s, height: $0.height * s) }
 }
 
-// MARK: status item (MenuBarLabel.swift: usage dots, then the segments' text)
+// MARK: status item (MenuBarLabel.swift: the marks image, then the model's text)
 
 @MainActor private struct StatusLook {
     let dots: CGImage, dotsSize: CGSize, item: StatusItem
     init() {
-        let segments = AppStore.shared.menuBarSegments
-        let shown = segments.filter(\.showDot)
-        let text = segments.compactMap { s -> String? in                       // MenuBarLabel.swift:19-22
-            let parts = [s.tag, s.text.isEmpty ? nil : s.text].compactMap { $0 }
-            return parts.isEmpty ? nil : parts.joined(separator: " ")
-        }.joined(separator: " · ")
-        let image = UsageDot.composite(percents: shown.map(\.dotPercent), diameter: text.isEmpty ? 11 : 9)   // MenuBarLabel.swift:25
+        let model = AppStore.shared.menuBarModel
+        let image = UsageMarks.image(model, look: AppStore.shared.settings.look) ?? NSImage(size: NSSize(width: 1, height: 1))   // MenuBarLabel.swift
         dotsSize = image.size
         let c = context(Int((image.size.width * Demo.scale).rounded(.up)), Int((image.size.height * Demo.scale).rounded(.up)))
         NSGraphicsContext.saveGraphicsState()
@@ -192,9 +187,9 @@ private func differences(_ a: CGImage, _ b: CGImage) -> [CGRect] {
         image.draw(in: CGRect(x: 0, y: 0, width: c.width, height: c.height))
         NSGraphicsContext.restoreGraphicsState()
         dots = c.makeImage()!
-        // The kit's bar takes one symbol/text item: reserve a blank slot for the dots (+ the HStack's 4 pt gap) and draw the real dots in it.
+        // The kit's bar takes one symbol/text item: reserve a blank slot for the marks (+ the HStack's 4 pt gap) and draw the real marks in it.
         let space = NSAttributedString(string: " ", attributes: [.font: NSFont.systemFont(ofSize: 13)]).size().width
-        item = StatusItem(text: String(repeating: " ", count: Int(((image.size.width + 4) / space).rounded())) + text)
+        item = StatusItem(text: String(repeating: " ", count: Int(((image.size.width + 4) / space).rounded())) + model.text)
     }
 }
 
@@ -217,24 +212,24 @@ private func differences(_ a: CGImage, _ b: CGImage) -> [CGRect] {
     let atPoll = base.addingTimeInterval(5 * 60)                            // the next poll, 5 min on: the Meter prints the reset as a clock time
     let toast = capture(ToastContent(alert: alert), width: 360, at: atPoll)
 
-    // The popover's pages: All accounts, the Work account's page (a click on its row) with History on Day, then on Week.
+    // The popover: every card closed, the Work card open (a click on its header) with History on Day, then on Week.
     freshFixtures()
     RenderHooks.still = true                                               // pills, bars and graphs drawn filled, not caught mid-animation
-    let all = capture(PopoverView(), width: 400)
-    RenderHooks.tab = work.id
-    let page = capture(PopoverView(), width: 400)
+    let all = capture(PopoverView(), width: 500)
+    RenderHooks.expanded = [work.id]
+    let page = capture(PopoverView(), width: 500)
     RenderHooks.span = .week
-    let pageWeek = capture(PopoverView(), width: 400)
+    let pageWeek = capture(PopoverView(), width: 500)
     RenderHooks.span = .day
-    RenderHooks.tab = nil
-    // Targets: the Work row (its pills change when its numbers do), the History span picker (the first band where Day and Week differ).
+    RenderHooks.expanded = []
+    // Targets: the Work card (its bars change when its numbers do), the History span picker (the first band where Day and Week differ).
     store.states[work.id] = .ok(UsageSnapshot(limits: [limit("session", 5, resetsIn: 156 * 60), limit("weekly_all", 95, resetsIn: 96 * hr)],
                                               spend: workSnap().spend))
-    let allChanged = capture(PopoverView(), width: 400)
+    let allChanged = capture(PopoverView(), width: 500)
     store.states[work.id] = .ok(workSnap())
     let workBand = differences(all, allChanged).first!
     let spanBand = differences(page, pageWeek).first!
-    FileHandle.standardError.write("popover: all \(CGFloat(all.height) / Demo.scale) pt, page \(CGFloat(page.height) / Demo.scale) pt, week \(CGFloat(pageWeek.height) / Demo.scale) pt; work row \(workBand); span picker \(spanBand)\n".data(using: .utf8)!)
+    FileHandle.standardError.write("popover: all \(CGFloat(all.height) / Demo.scale) pt, page \(CGFloat(page.height) / Demo.scale) pt, week \(CGFloat(pageWeek.height) / Demo.scale) pt; work card \(workBand); span picker \(spanBand)\n".data(using: .utf8)!)
 
     func bar(_ look: StatusLook, clock: String, pressed: Bool = false) -> (Canvas, CGRect) {
         let c = Canvas()
@@ -247,31 +242,21 @@ private func differences(_ a: CGImage, _ b: CGImage) -> [CGRect] {
     let clockNow = clockFormat.string(from: base), clockPoll = clockFormat.string(from: atPoll)
     let item = bar(look74, clock: clockNow).1
     let itemCenter = CGPoint(x: item.midX, y: Demo.barHeight / 2)
-    let popOrigin = CGPoint(x: min(item.midX - 200, W - 400 - 8), y: Demo.barHeight + 6)
+    let popOrigin = CGPoint(x: min(item.midX - 250, W - 500 - 8), y: Demo.barHeight + 6)
     let panelRadius: CGFloat = 16
     func at(_ p: CGPoint) -> CGPoint { CGPoint(x: popOrigin.x + p.x, y: popOrigin.y + p.y) }
-    let workRow = at(CGPoint(x: 60, y: workBand.midY))                     // on the account's name: the whole row is its button (AccountPillRow)
+    let workRow = at(CGPoint(x: 70, y: workBand.midY))                     // on the account's name: the card's header row is its button (AccountCard)
     let weekSegment = at(CGPoint(x: spanBand.minX + spanBand.width * 0.75, y: spanBand.midY))  // Day | Week | Month: the band spans Day + Week
-    let title = at(CGPoint(x: 12 + 22, y: 8 + 10))                         // PopoverView.titleRow: the account menu's label, 12 pt inset, 8 pt top
-
-    // The title row's account menu, typed out: PopoverView.swift:86 "All accounts", a divider, PopoverView.swift:90 "<name> — <menuDetail>"
-    // (PopoverView.swift:139: the fullest limit), the open account checked.
-    let menuRows: [MenuMock.Row] = [.item("All accounts"), .separator, .item("Work — 64%", symbol: "checkmark"),
-                                    .item("Personal — 93%"), .item("Codex — 74%")]
-    let menuOrigin = at(CGPoint(x: 6, y: 30))
-    let menuImage = MenuMock.render(menuRows, highlight: nil)!
-    let menuHover = MenuMock.render(menuRows, highlight: 0)!
-    let allRow = CGPoint(x: menuOrigin.x + 50, y: menuOrigin.y + MenuMock.frames(menuRows)[0].midY)
     let toastOrigin = CGPoint(x: W - 12 - 360, y: Demo.barHeight + 12)                      // ToastPanel.frame(forIndex:): 12 pt margin, top right
 
-    // 1. the status item: one dot per account, then the numbers (MenuBarLabel)
+    // 1. the status item: one mark per account, then one number (MenuBarLabel)
     let s1 = Scene(name: "menu bar", duration: 1.6, caption: "Every account's usage sits in the menu bar") { _ in
         bar(look74, clock: clockNow).0.image
     }
 
-    // 2. a click opens the popover on All accounts: a row of fill pills per account, then the OpenRouter row and its pinned keys
+    // 2. a click opens the popover: a card per account with its bars and reset times, then the OpenRouter row and its pinned keys
     let path2 = CursorPath(start: CGPoint(x: W * 0.74, y: H * 0.44), moves: [.init(t0: 0.10, t1: 0.60, to: itemCenter)], clicks: [0.75])
-    let s2 = Scene(name: "popover", duration: 2.2, caption: "A row of pills per account") { t in
+    let s2 = Scene(name: "popover", duration: 2.2, caption: "A card per account, with when each limit resets") { t in
         let open = t >= 0.75
         let (c, _) = bar(look74, clock: clockNow, pressed: open)
         if open { c.panel(all, at: popOrigin, radius: panelRadius, alpha: CGFloat(ramp(t, 0.75, 0.87))) }
@@ -280,9 +265,9 @@ private func differences(_ a: CGImage, _ b: CGImage) -> [CGRect] {
         return c.image
     }
 
-    // 3. a click on the Work row opens its page: limits with reset times and pace, History, extra usage per day
+    // 3. a click on the Work card opens it in place: limits with reset dates and pace, History, extra usage per day
     let path3 = CursorPath(start: itemCenter, moves: [.init(t0: 0.10, t1: 0.70, to: workRow)], clicks: [0.85])
-    let s3 = Scene(name: "page", duration: 2.2, caption: "Click an account for its own page") { t in
+    let s3 = Scene(name: "page", duration: 2.2, caption: "Click a card for its details") { t in
         let (c, _) = bar(look74, clock: clockNow, pressed: true)
         c.panel(t >= 0.85 ? page : all, at: popOrigin, radius: panelRadius)
         let click = path3.click(t)
@@ -300,23 +285,18 @@ private func differences(_ a: CGImage, _ b: CGImage) -> [CGRect] {
         return c.image
     }
 
-    // 5. the account menu at the top: All accounts goes back to every account (the page keeps its span; All has no graphs)
-    let path5 = CursorPath(start: weekSegment, moves: [.init(t0: 0.05, t1: 0.40, to: title), .init(t0: 0.70, t1: 1.05, to: allRow)],
-                           clicks: [0.50, 1.20])
-    let s5 = Scene(name: "back", duration: 2.6, caption: "Pick any account, or all, at the top") { t in
+    // 5. a click on the Work card's header closes it again
+    let path5 = CursorPath(start: weekSegment, moves: [.init(t0: 0.05, t1: 0.55, to: workRow)], clicks: [0.70])
+    let s5 = Scene(name: "back", duration: 2.0, caption: "Click again to close it") { t in
         let (c, _) = bar(look74, clock: clockNow, pressed: true)
-        c.panel(t >= 1.20 ? all : pageWeek, at: popOrigin, radius: panelRadius)
-        if t >= 0.50 && t < 1.20 {                                         // NSMenu: opens on the click, the row under the pointer highlighted
-            let hover = t >= 1.05
-            c.panel(hover ? menuHover : menuImage, at: menuOrigin, radius: MenuMock.radius)
-        }
+        c.panel(t >= 0.70 ? all : pageWeek, at: popOrigin, radius: panelRadius)
         let click = path5.click(t)
-        c.cursor(at: path5.position(t), alpha: CGFloat(1 - ramp(t, 2.0, 2.3)), press: click.press, pulse: click.pulse)
+        c.cursor(at: path5.position(t), press: click.press, pulse: click.pulse)
         return c.image
     }
 
-    // 6. a click elsewhere closes the popover at once; the next poll sees Codex at 80 %: dot + number change, the toast slides in
-    let path6 = CursorPath(start: allRow, moves: [.init(t0: 0.05, t1: 0.40, to: CGPoint(x: W * 0.30, y: H * 0.62))], clicks: [0.50])
+    // 6. a click elsewhere closes the popover at once; the next poll sees Codex at 80 %: mark + number change, the toast slides in
+    let path6 = CursorPath(start: workRow, moves: [.init(t0: 0.05, t1: 0.40, to: CGPoint(x: W * 0.30, y: H * 0.62))], clicks: [0.50])
     let pollAt = 0.85, toastAt = 0.95
     let s6 = Scene(name: "toast", duration: 2.4, caption: "Warns near the limit: toast, notification, phone push") { t in
         let polled = t >= pollAt

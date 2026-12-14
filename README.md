@@ -23,7 +23,7 @@ or spend limit runs out from under you.
 
 <br>
 
-<img src="docs/demo.gif" alt="Agents Monitor in action: usage dots and numbers in the menu bar, a click opens All accounts with a row of fill pills per account, a row opens that account's page with its limits, History and extra usage, Week redraws the History graphs, the account menu at the top goes back to All accounts, and a toast warns when Codex crosses its limit." width="720">
+<img src="docs/demo.gif" alt="Agents Monitor in action: a usage mark per account and one number in the menu bar, a click opens the popover with a card per account, a card opens in place with its limits, History and extra usage, Week redraws the History graphs, and a toast warns when Codex crosses its limit." width="720">
 
 ```bash
 brew install --cask roypadina/tap/agents-monitor
@@ -31,7 +31,7 @@ brew install --cask roypadina/tap/agents-monitor
 
 <br>
 
-<img src="docs/screenshots/popover.png" alt="Agents Monitor popover: four Claude accounts and one Codex account as rows of fill pills under 5h, 7d and F, each with its reset time, two pills orange with a triangle, one red at 100% with a no-entry sign, one expired login, then the OpenRouter row with the balance and two pinned keys showing today, week and month spend." width="400">
+<img src="docs/screenshots/popover.png" alt="Agents Monitor popover: four Claude accounts and one Codex account as cards with small 5h, 7d and F bars and the reset time under each, bars orange from the warning level and red at 100%, one expired login, then the OpenRouter row with the balance and two pinned keys showing today, week and month spend." width="500">
 
 </div>
 
@@ -48,14 +48,15 @@ Claude Code and the status line in Codex:
 - **Extra-usage spend this month** (`$728.60 / $800.00 · 91%`) — Claude accounts only; the Codex
   payload reports a remaining credit balance rather than an amount spent, so there is nothing
   honest to show as spend
-- Severity at a glance — monochrome below your warning level, orange with a triangle from it, red
-  with a no-entry sign at 100%, never colour alone — a **pacing tick** on
-  each bar (where an even burn rate would put you right now), and a "resets in 2h 14m" countdown
-- **A page per account** — click an account (or pick it in the menu at the top, or step with ‹ ›)
-  for its limits with pace and reset times, **History** graphs over a day, week or month, and its
-  **extra usage** per day or per month. Every poll is kept in
-  `~/Library/Application Support/AgentsMonitor/history.jsonl` for 90 days
-  <br><img src="docs/screenshots/graphs.png" alt="An account's page: Session, Week and Week · Fable with bars, pace ticks and reset times, History graphs with Day, Week and Month, and extra usage as a bar per day with the Spend bar." width="400">
+- Severity at a glance — grey below your warning level (75% by default), orange from it, red at
+  the limit; VoiceOver always says the level, and warning signs can be turned on — a **pacing
+  tick** on each open limit (where an even burn rate would put you right now), and a "resets in
+  2h 14m" countdown
+- **Details in the card** — click an account's card to open it in place: its limits with pace and
+  reset dates, **History** graphs over a day, week or month, its **extra usage** per day or per
+  month, and any claude.ai limit resets left. Every open card closes when the popover closes.
+  Every poll is kept in `~/Library/Application Support/AgentsMonitor/history.jsonl` for 90 days
+  <br><img src="docs/screenshots/graphs.png" alt="An open card: Session, Week and Week · Fable with bars, pace ticks and reset dates, History graphs with Day, Week and Month, and extra usage as a bar per day with the Spend bar." width="500">
 - A **"full in ~7h at this pace"** warning under any limit that will run out before it resets at
   the current burn rate
 - A **provider badge** on every account — the agent's mark plus its name, in its own color (in
@@ -63,29 +64,31 @@ Claude Code and the status line in Codex:
   how much shows (icon and name, icon only, name only, hidden) and whether it's colored. The
   color stays on the badge and the account's mark: bars and dots mean *severity*, so tinting those by
   provider would read as a health signal
-- A **compact popover**: one row per account with three fill pills (`5h`, `7d`, `F`) and, under each,
+- **A card per account**: three small bars (`5h`, `7d`, `F`) with the percent and, under each,
   when that limit resets (a countdown for 5h, day and time for the week limits; red when you are
-  blocked), its status in place of the pills when it needs you, and a click to open its page
+  blocked), its status in place of the bars when it needs you, and a click to open it
 - **OpenRouter keys**: paste one management key and every key in your workspace appears with the
   credit balance, or paste single keys. Today / week / month spend (OpenRouter's UTC calendar),
   caps, a **More page** for long key lists, and **spend alerts** ("all keys over $20 this week",
   "each key over $5 in the last hour", "cap below 10% left", "balance below $10")
   <br><img src="docs/screenshots/popover-more.png" alt="The More page inside the popover: OpenRouter balance and spend today, a key filter, eleven keys with today, week and month spend, cap bars on four of them, one rejected key, and an account placed on the More page." width="400">
 - **Anthropic API spend**: connect an Admin API key (Settings → Anthropic API) and the popover lists
-  every active API key in your Claude Console organization with its last 30 days of spend: actual
+  a graph of spend per day and every active API key in your Claude Console organization with its last 30 days of spend: actual
   cost from the Admin API cost report for days that ended more than a day ago (it fills in late),
   plus an estimate for yesterday and today from token counts at list prices (about 30 minutes
   behind), and a total. The list starts collapsed; click the header to expand it. The keys you turn on in
   Settings → Anthropic API → Show when collapsed (or right-click a key) stay visible while it is collapsed
 - **Placement** for every account and key: menu bar and popover, popover only, More page, or hidden
-- Menu-bar label, fully configurable (Settings → General + the per-account **Show in**
-  pop-up): pick **which accounts** appear, **which value** each one shows (worst limit,
-  session, weekly, or per-model weekly), plus optional extras per account: the **per-model
-  window** shown separately (`F 100%`) and the **extra usage spent** (`$739`)
-- A **usage dot** per account that fades green → yellow → red with session/weekly usage, so the
-  color alone tells you where you stand. Turn off the percentages and you get a minimal
-  dots-only menu bar. Per-model windows never feed the dot or the headline number: with one
-  model maxed you can still work on another.
+- A **menu-bar item** with one **mark** per account (a small bar that fills with session or week
+  usage, whichever is higher: green, orange from your warning level, red at the limit) and **one
+  number**: by default the account with the most room. Per-model windows never feed the marks or
+  the number unless you ask: with one model maxed you can still work on another. The per-account
+  **Show in** pop-up picks which accounts appear; the extra usage spent (`$739`) can be added
+- **Settings → Appearance**: make it yours — which account the number follows (most room, worst,
+  the local Claude account or a chosen one), when it shows, the mark style, size and colour, card
+  width and spacing, bar style and colour, where and how reset times show, the warning level for
+  colours (alerts keep their own), and what an open card shows. Restore Defaults brings the
+  tuned look back
 
 ## Accounts
 
@@ -95,7 +98,7 @@ menu bar and popover use.
 - **Claude, local** — any `CLAUDE_CONFIG_DIR` already logged in on this Mac (`~/.claude`,
   `~/.claude-work`, …). Auto-discovered straight from the keychain, and labeled using the
   email/org in `~/.claude*/.claude.json`; that login email (for `~/.claude`, also `~/.claude.json`) shows next to the account name (unless the
-  name is the email) on the account's page in the popover and in Settings → Accounts. Tokens are read fresh from the keychain on every poll
+  name is the email) in its open card in the popover and in Settings → Accounts. Tokens are read fresh from the keychain on every poll
   and **never refreshed by this app** — refreshing would burn Claude Code's single-use refresh
   token and force that profile into `/login`.
 - **Codex, local** — any `CODEX_HOME` signed in with a ChatGPT account (`~/.codex`,

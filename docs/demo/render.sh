@@ -16,11 +16,11 @@ swiftc -swift-version 5 -O -emit-library -static -module-name AgentsMonitorKit -
 V="$APP/AgentsMonitor"
 swiftc -swift-version 5 -parse-as-library -O -suppress-warnings -I "$BUILD" -L "$BUILD" -lAgentsMonitorKit -o "$BUILD/demo" \
   "$KIT/DemoKit.swift" "$HERE/scene.swift" \
-  "$V/AccountRows.swift" "$V/HistoryViews.swift" "$V/MenuBarLabel.swift" "$V/Notifier.swift" "$V/OpenRouterSettings.swift" "$V/OpenRouterViews.swift" "$V/PopoverView.swift" "$V/ProviderBadge.swift" \
+  "$V/AccountRows.swift" "$V/AccountCards.swift" "$V/AppearanceSettings.swift" "$V/HistoryViews.swift" "$V/MenuBarLabel.swift" "$V/Notifier.swift" "$V/OpenRouterSettings.swift" "$V/OpenRouterViews.swift" "$V/PopoverView.swift" "$V/ProviderBadge.swift" \
   "$V/SettingsView.swift" "$V/SettingsWindow.swift" "$V/ToastPanel.swift" "$V/WelcomeWindow.swift" "$V/Theme.swift" "$V/PopupTheme.swift" "$V/PopupStyles.swift" "$V/PopupSourceTag.swift" "$V/AlertStyles.swift" "$V/AnthropicSpendViews.swift" "$V/SupportPrompt.swift" "$V/GuideContent.swift" "$V/GuideState.swift" "$V/GuideWindow.swift" "$V/UsageData.swift" "$V/UsageSettings.swift" "$V/FeedbackCard.swift" "$V/FeedbackKit.swift" \
-  "$APP/Scripts/render-screenshots/Sources/render/ProgressStandIn.swift" "$APP/Scripts/render-screenshots/Sources/render/UpdatesStandIn.swift"
+  "$APP/Scripts/render-screenshots/Sources/render/ProgressStandIn.swift" "$APP/Scripts/render-screenshots/Sources/render/UpdatesStandIn.swift" "$APP/Scripts/render-screenshots/Sources/render/StatusMenuStandIn.swift"
 rm -rf "$BUILD/frames"
 "$BUILD/demo" "$BUILD/frames" 30 -AppleLocale en_US -AppleLanguages "(en)"      # en_US: "9:41 AM"-style times
-POSTER=${POSTER:-168}  # popover open on the Work account's page (shows the app, never the empty desktop)
+POSTER=${POSTER:-168}  # popover with the Work card open (shows the app, never the empty desktop)
 "$KIT/encode.sh" "$BUILD/frames" "$GIF" "${MP4:-}" "${WEBP:-}" "${POSTER:-}"
 rm -rf "$BUILD/frames"                                                            # only after a successful encode (set -e)
