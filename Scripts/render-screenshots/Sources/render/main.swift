@@ -9,15 +9,17 @@ import AgentsMonitorKit
 // `render feedback`: the feedback card, the report form (bug, feature, sent, failed) and Settings › General with the Usage Data
 // switch, light and dark, into build/feedback (gitignored).
 // `render resets`: the All accounts popover with reset times, light and dark, into build/reset-times (gitignored).
+// `render redesign`: the 1.23 cards popover, menu bar, API graph and Settings › Appearance, into build/redesign (gitignored).
 // `render live`: real toasts on screen from a fixed script (Live.swift); runs until killed.
 if CommandLine.arguments.dropFirst().first == "live" { MainActor.assumeIsolated { runLive() } }
 let guideOnly = CommandLine.arguments.dropFirst().first == "guide"
 let stylesOnly = CommandLine.arguments.dropFirst().first == "styles"
 let feedbackOnly = CommandLine.arguments.dropFirst().first == "feedback"
 let resetsOnly = CommandLine.arguments.dropFirst().first == "resets"
+let redesignOnly = CommandLine.arguments.dropFirst().first == "redesign"
 let outDir = URL(fileURLWithPath: guideOnly
     ? ProcessInfo.processInfo.environment["RENDER_GUIDE"] ?? NSTemporaryDirectory() + "guide-renders/AgentsMonitor"
-    : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : resetsOnly ? "build/reset-times" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
+    : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : resetsOnly ? "build/reset-times" : redesignOnly ? "build/redesign" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
 try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
 _ = NSApplication.shared
 // A renderer has no app icon: the pop-up tag shows Agents Monitor's.
@@ -85,6 +87,11 @@ if stylesOnly {
 
 if resetsOnly {
     MainActor.assumeIsolated { renderResets() }
+    exit(0)
+}
+
+if redesignOnly {
+    MainActor.assumeIsolated { renderRedesign() }
     exit(0)
 }
 
@@ -176,12 +183,12 @@ MainActor.assumeIsolated {
     store.accountEmails[work.id] = "work@example.com"
     RenderHooks.still = true  // pills, bars and graphs drawn filled: an offscreen render would catch the fill-in
     // The Work account's page: limits with pace, History, extra usage per day.
-    RenderHooks.tab = work.id
-    render(PopoverView(), size: CGSize(width: 400, height: 0), name: "graphs")
-    render(PopoverView(), size: CGSize(width: 400, height: 0), name: "popover-account-light", dark: false)
-    RenderHooks.tab = codex.id
-    render(PopoverView(), size: CGSize(width: 400, height: 0), name: "popover-account-codex")
-    RenderHooks.tab = nil
+    RenderHooks.expanded = [work.id]
+    render(PopoverView(), size: CGSize(width: 500, height: 0), name: "graphs")
+    render(PopoverView(), size: CGSize(width: 500, height: 0), name: "popover-account-light", dark: false)
+    RenderHooks.expanded = [codex.id]
+    render(PopoverView(), size: CGSize(width: 500, height: 0), name: "popover-account-codex")
+    RenderHooks.expanded = []
     // One of each placement in the Show in pop-ups.
     store.accounts = zip(snaps.map(\.0), [Placement.menuBar, .popover, .more, .menuBar]).map { var a = $0; a.placement = $1; return a }
     render(AccountsTab().frame(width: 520, height: 500), size: CGSize(width: 520, height: 500), name: "settings-accounts")
@@ -192,16 +199,16 @@ MainActor.assumeIsolated {
     store.states[client.id] = .needsReauth
     store.states[side.id] = .ok(UsageSnapshot(limits: [limit("session", 0, resetsIn: 4.8 * h), limit("weekly_all", 100, resetsIn: 2.6 * h),
                                                        limit("weekly_scoped", 36, resetsIn: 2.6 * h, model: "Fable")], spend: nil))
-    render(PopoverView(), size: CGSize(width: 400, height: 0), name: "popover-compact")
-    render(PopoverView(), size: CGSize(width: 400, height: 0), name: "popover-compact-light", dark: false)
-    RenderHooks.tab = personal.id  // a page with a limit past the warning line
-    render(PopoverView(), size: CGSize(width: 400, height: 0), name: "popover-account-warning")
-    RenderHooks.tab = client.id
-    render(PopoverView(), size: CGSize(width: 400, height: 0), name: "popover-account-error", dark: false)
+    render(PopoverView(), size: CGSize(width: 500, height: 0), name: "popover-compact")
+    render(PopoverView(), size: CGSize(width: 500, height: 0), name: "popover-compact-light", dark: false)
+    RenderHooks.expanded = [personal.id]  // a page with a limit past the warning line
+    render(PopoverView(), size: CGSize(width: 500, height: 0), name: "popover-account-warning")
+    RenderHooks.expanded = [client.id]
+    render(PopoverView(), size: CGSize(width: 500, height: 0), name: "popover-account-error", dark: false)
     store.states[client.id] = .needsCredentialsRepaste
-    render(PopoverView(), size: CGSize(width: 400, height: 0), name: "popover-account-expired")
-    RenderHooks.tab = nil
-    render(PopoverView(), size: CGSize(width: 400, height: 0), name: "popover-compact-expired")
+    render(PopoverView(), size: CGSize(width: 500, height: 0), name: "popover-account-expired")
+    RenderHooks.expanded = []
+    render(PopoverView(), size: CGSize(width: 500, height: 0), name: "popover-compact-expired")
     store.states[client.id] = .needsReauth
 
     // OpenRouter: two keys pinned to the popover, the rest on the More page (one failing, two hidden).
@@ -232,22 +239,22 @@ MainActor.assumeIsolated {
     }
     store.settings.openRouter.managementKeyConfigured = true
     store.openRouterState = .ok(OpenRouterSnapshot(keys: usages, balance: OpenRouterBalance(totalCredits: 100, totalUsage: 57.83)))
-    render(PopoverView(), size: CGSize(width: 400, height: 0), name: "popover")
-    render(PopoverView(), size: CGSize(width: 400, height: 0), name: "popover-openrouter-light", dark: false)
+    render(PopoverView(), size: CGSize(width: 500, height: 0), name: "popover")
+    render(PopoverView(), size: CGSize(width: 500, height: 0), name: "popover-openrouter-light", dark: false)
     var archive = claude("Archive", "/Users/example/.claude-archive")
     archive.placement = .more
     store.accounts.append(archive)
     store.states[archive.id] = .ok(snaps[2].1)
-    render(MorePage(filter: .constant(""), onBack: {}, onRepaste: { _ in }), size: CGSize(width: 400, height: 0), name: "popover-more")
+    render(MorePage(filter: .constant(""), onBack: {}, onRepaste: { _ in }), size: CGSize(width: 500, height: 0), name: "popover-more")
     store.openRouterState = .stale(OpenRouterSnapshot(keys: usages, balance: OpenRouterBalance(totalCredits: 100, totalUsage: 57.83),
                                                       fetchedAt: now.addingTimeInterval(-720)),
                                    error: "Can't reach OpenRouter: timed out")
-    render(MorePage(filter: .constant(""), onBack: {}, onRepaste: { _ in }), size: CGSize(width: 400, height: 0), name: "more-page-stale", dark: false)
+    render(MorePage(filter: .constant(""), onBack: {}, onRepaste: { _ in }), size: CGSize(width: 500, height: 0), name: "more-page-stale", dark: false)
     store.openRouterState = .ok(OpenRouterSnapshot(keys: [], managementError: "Management key expired — paste a new one in Settings"))
     store.openRouterKeys = []
     store.accounts.removeLast()
-    render(PopoverView(), size: CGSize(width: 400, height: 0), name: "popover-openrouter-error")
-    render(MorePage(filter: .constant(""), onBack: {}, onRepaste: { _ in }), size: CGSize(width: 400, height: 0), name: "more-page-empty")
+    render(PopoverView(), size: CGSize(width: 500, height: 0), name: "popover-openrouter-error")
+    render(MorePage(filter: .constant(""), onBack: {}, onRepaste: { _ in }), size: CGSize(width: 500, height: 0), name: "more-page-empty")
 
     // Settings → OpenRouter (pane size as in SettingsWindow) with four keys (one pasted) so the four example rules fit, then the two sheets.
     let settingsKeys = [0, 1, 4, 10].map { usages[$0] }
