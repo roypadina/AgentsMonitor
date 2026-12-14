@@ -15,12 +15,12 @@ import AgentsMonitorKit
         return (Account(name: name, kind: .local(configDirPath: "/Users/example/.claude-\(name)"), provider: .claude), UsageSnapshot(limits: limits, spend: nil))
     }
     let rows = [
-        acct("royp", 0, 4.8, 100, 26, 100, 26),
-        acct("claudroy", 0, 3.1, 95, 53, 100, 53),
-        acct("royp-claude-1", 0, 2.2, 95, 78, 72, 78),
-        acct("internal-tools", 93, 1.4, 44, 101, 43, 101),
-        acct("claude-rnd", 0, 4.0, 92, 29, 82, 29),
-        acct("ricky", 15, 3.7, 60, 130, 46, 130),
+        acct("Work", 0, 4.8, 100, 26, 100, 26),
+        acct("Side project", 0, 3.1, 95, 53, 100, 53),
+        acct("Studio", 0, 2.2, 95, 78, 72, 78),
+        acct("Client", 93, 1.4, 44, 101, 43, 101),
+        acct("Research", 0, 4.0, 92, 29, 82, 29),
+        acct("Personal", 15, 3.7, 60, 130, 46, 130),
     ]
     let codex = Account(name: "Codex", kind: .local(configDirPath: "/Users/example/.codex"), provider: .codex)
     let codexSnap = UsageSnapshot(limits: [lim("session", 0, hours: 4.3), lim("weekly_all", 0, hours: 150)], spend: nil)

@@ -31,7 +31,7 @@ brew install --cask roypadina/tap/agents-monitor
 
 <br>
 
-<img src="docs/screenshots/popover.png" alt="Agents Monitor popover: four Claude accounts and one Codex account as rows of fill pills under 5h, 7d and F, two pills orange with a triangle, one red at 100% with a no-entry sign, one expired login, then the OpenRouter row with the balance and two pinned keys showing today, week and month spend." width="400">
+<img src="docs/screenshots/popover.png" alt="Agents Monitor popover: four Claude accounts and one Codex account as rows of fill pills under 5h, 7d and F, each with its reset time, two pills orange with a triangle, one red at 100% with a no-entry sign, one expired login, then the OpenRouter row with the balance and two pinned keys showing today, week and month spend." width="400">
 
 </div>
 

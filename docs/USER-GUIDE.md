@@ -40,7 +40,7 @@ Click the menu bar icon to open the popover on **All accounts**: one row per acc
 mark, its name, a laptop for a login on this Mac, and three **fill pills** under the heads `5h`
 (Session), `7d` (Week) and a model initial such as `F` (Week · Fable); `–` when the account has no
 such limit (Codex). Each pill fills to its percent: monochrome below your warning level, orange with
-a triangle from it, red with a no-entry sign at 100%. Point at a pill for its reset time. An account
+a triangle from it, red with a no-entry sign at 100%. Under each pill is when that limit resets: a countdown for `5h` ("2h 14m"), day and time for `7d` and the model week ("Thu 14:00"), in red when the limit is reached (100%). An account
 with no fresh numbers shows its status in place of the pills (`Last known · 2h 10m`, a login problem,
 **Paste credentials…** for expired remote credentials).
 
@@ -48,7 +48,7 @@ Click a row to open that **account's page** in place of the list. The title at t
 menu: All accounts, then every account (except hidden ones) with its fullest limit or its status,
 the open one checked. **‹ ›** step through the accounts (from All, ‹ is the last and › the first).
 
-<img src="screenshots/popover.png" alt="Agents Monitor popover: All accounts as rows of fill pills under 5h, 7d and F, two pills orange, one red at 100%, an expired login, then the OpenRouter row and two pinned keys" width="400">
+<img src="screenshots/popover.png" alt="Agents Monitor popover: All accounts as rows of fill pills under 5h, 7d and F, each with its reset time, two pills orange, one red at 100%, an expired login, then the OpenRouter row and two pinned keys" width="400">
 
 **An account's page** starts with its login email and where it shows (Settings › Accounts › Show in).
 

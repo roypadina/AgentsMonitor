@@ -260,7 +260,7 @@ struct AccountPillRow: View {
         let pills = (snapshot?.pillSlots.enumerated().compactMap { slot, limit -> String? in
             guard let limit else { return nil }
             return ["\(limit.label.replacingOccurrences(of: " · ", with: " ")) \(limit.percent)%", Heat(limit).spoken,
-                    resetCaption(limit, slot: slot).map { "resets \($0)" }].compactMap { $0 }.joined(separator: " ")
+                    resetCaption(limit, slot: slot).map { "resets \(slot == 0 ? "in " : "")\($0)" }].compactMap { $0 }.joined(separator: " ")
         } ?? [])
         return ([account.name, account.provider.displayName] + pills).joined(separator: ", ")
     }
@@ -280,7 +280,7 @@ struct ResetCaption: View {
             .foregroundStyle(heat == .blocked ? AnyShapeStyle(heat.ink) : AnyShapeStyle(.secondary))
             .lineLimit(1)
             .minimumScaleFactor(0.75)
-            .frame(width: pillWidth + 4)
+            .frame(width: pillWidth)
             .accessibilityHidden(true)  // the row's label already says it
     }
 }
