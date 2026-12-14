@@ -87,6 +87,14 @@ import AgentsMonitorKit
         render(view, size: CGSize(width: width, height: height), name: "\(name)-\(dark ? "dark" : "light")", dark: dark)
     }
     for dark in [true, false] {
+        // Collapsed: header, the pinned key (if any) and "N more" + total; no chart. Nothing pinned, then one pinned.
+        UserDefaults.standard.set(true, forKey: AnthropicKeyPins.collapsedKey)
+        store.anthropicSpend = .ok(snapshot)
+        UserDefaults.standard.set("", forKey: AnthropicKeyPins.storageKey)
+        shot("popover-collapsed", dark: dark, PopoverView())
+        UserDefaults.standard.set(prod.id, forKey: AnthropicKeyPins.storageKey)
+        shot("popover-collapsed-pinned", dark: dark, PopoverView())
+        UserDefaults.standard.set("", forKey: AnthropicKeyPins.storageKey)
         UserDefaults.standard.set(false, forKey: AnthropicKeyPins.collapsedKey)  // section expanded: every key listed
         store.anthropicSpend = .ok(snapshot)
         store.openRouterActivity[usages[0].id] = .ok(activity)

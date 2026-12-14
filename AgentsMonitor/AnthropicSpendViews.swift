@@ -2,8 +2,9 @@ import SwiftUI
 import Charts
 import AgentsMonitorKit
 
-/// Popover section: spend per day over the last 30 days as a bar graph, then (expanded, or pinned keys while collapsed)
-/// one row per Claude Console API key (actual cost + an estimate where the cost report lags).
+/// Popover section. Expanded: spend per day over the last 30 days as a bar graph, then one row per Claude Console API key
+/// (actual cost + an estimate where the cost report lags). Collapsed: the header, the pinned keys, "N more" and the total
+/// (no graph).
 struct AnthropicSpendSection: View {
     private let store = AppStore.shared
     @AppStorage(AnthropicKeyPins.collapsedKey) private var collapsed = true
@@ -28,10 +29,11 @@ struct AnthropicSpendSection: View {
     private func content(_ s: AnthropicSpendSnapshot, problem: String?) -> some View {
         header(detail: Self.asOf(s), problem: problem)
         if let problem { problemLine(problem) }
-        if !s.daily.isEmpty {
+        if !collapsed, !s.daily.isEmpty {
             AnthropicDailyChart(days: s.daily)
                 .padding(.horizontal, popoverInset)
-                .padding(.bottom, 4)
+                .padding(.top, 6)
+                .padding(.bottom, 8)
         }
         if s.keys.isEmpty {
             Text("No API keys in this organization.")
