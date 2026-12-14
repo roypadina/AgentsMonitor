@@ -13,7 +13,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Update windows opened from the popover (Check for Updates…) now close it right away, like every other window opened from it.
-- Update windows opened from the popover (Check for Updates…) now close it right away, like every other window opened from it.
 - The popover now closes itself on any click outside it, when Settings or another window opens, and when you switch apps. It reopens on the main page, with no account page, filter or graph range left expanded.
 
 ## [1.22.1] - 2026-12-14
