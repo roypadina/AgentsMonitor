@@ -73,10 +73,10 @@ Claude Code and the status line in Codex:
   "each key over $5 in the last hour", "cap below 10% left", "balance below $10")
   <br><img src="docs/screenshots/popover-more.png" alt="The More page inside the popover: OpenRouter balance and spend today, a key filter, eleven keys with today, week and month spend, cap bars on four of them, one rejected key, and an account placed on the More page." width="400">
 - **Anthropic API spend**: connect an Admin API key (Settings → Anthropic API) and the popover lists
-  a graph of spend per day and every active API key in your Claude Console organization with its last 30 days of spend: actual
+  every active API key in your Claude Console organization with its last 30 days of spend: actual
   cost from the Admin API cost report for days that ended more than a day ago (it fills in late),
   plus an estimate for yesterday and today from token counts at list prices (about 30 minutes
-  behind), and a total. The list starts collapsed; click the header to expand it. The keys you turn on in
+  behind), and a total. The section starts collapsed (header, pinned keys, total); click the header to expand it: a graph of spend per day, then every key. The keys you turn on in
   Settings → Anthropic API → Show when collapsed (or right-click a key) stay visible while it is collapsed. Click a key to open it in place into a card with its 30-day spend graph and model split (OpenRouter keys the same; a pasted key with no per-day data says what is missing); one key card is open at a time and it closes when the popover hides
 - **Placement** for every account and key: menu bar and popover, popover only, More page, or hidden
 - A **menu-bar item** with one **mark** per account (a small bar that fills with session or week

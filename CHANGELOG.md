@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.23.1] - 2026-12-14
+
 ### Fixed
 - The collapsed Anthropic API section in the popover no longer draws the 30-day graph flush under its header: collapsed shows the header, the keys you pinned, "N more" and the total; the graph opens with the key list, with space above and below it.
 
