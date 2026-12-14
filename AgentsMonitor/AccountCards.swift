@@ -165,11 +165,10 @@ struct AccountCard: View {
                             .padding(.trailing, popoverInset + 16)
                     }
                 }
-            if case .stale(let snapshot, let error) = state {
+            if case .stale(let snapshot, _) = state {
                 Label("Last known numbers · \(shortCountdown(to: Date(), now: snapshot.fetchedAt)) old", systemImage: "clock")
                     .font(.caption).foregroundStyle(.secondary)
                     .padding(.horizontal, popoverInset).padding(.top, 4)
-                    .accessibilityHint(error)
             }
             if look.resetPlacement == .oneLine, let line = oneLine(look) {
                 Text(line.text)
@@ -182,11 +181,12 @@ struct AccountCard: View {
                     .accessibilityHidden(true)
             }
             if expanded {
-                CardDetail(account: account, state: state, span: $span, extraMonth: $extraMonth, onRepaste: onRepaste)
+                CardDetail(account: account, state: state, span: $span, extraMonth: $extraMonth)
                     .transition(reduceMotion ? .identity : .opacity)
             }
         }
         .padding(.vertical, CGFloat(look.cardPadding))
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(scheme == .dark ? Color.white.opacity(0.065) : Color.black.opacity(0.045), in: shape)
         .overlay { if contrast == .increased { shape.strokeBorder(Color.primary.opacity(0.5)) } }
         .overlay(alignment: .leading) {
@@ -361,7 +361,6 @@ struct CardDetail: View {
     let state: AccountState
     @Binding var span: GraphSpan
     @Binding var extraMonth: Bool
-    var onRepaste: () -> Void
     private let store = AppStore.shared
 
     var body: some View {
@@ -373,7 +372,13 @@ struct CardDetail: View {
                     .padding(.horizontal, popoverInset).padding(.bottom, 4)
             }
             switch state {
-            case .ok(let snapshot), .stale(let snapshot, _):
+            case .ok(let snapshot):
+                numbers(snapshot, look: look)
+            case .stale(let snapshot, let error):
+                // Why the numbers are old, in words (the header only says how old).
+                Label(error, systemImage: "exclamationmark.triangle")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .padding(.horizontal, popoverInset).padding(.bottom, 4)
                 numbers(snapshot, look: look)
             default:
                 status
@@ -443,12 +448,7 @@ struct CardDetail: View {
                 } icon: {
                     Image(systemName: note.symbol ?? "info.circle").foregroundStyle(note.color)
                 }
-                .font(.callout)
-                if case .needsCredentialsRepaste = state {
-                    Button("Paste credentials…", action: onRepaste)
-                        .controlSize(.small)
-                        .padding(.leading, 22)
-                }
+                .font(.callout)  // Paste credentials… is on the header row already
             }
             .padding(.horizontal, popoverInset)
             .padding(.vertical, 6)

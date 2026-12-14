@@ -19,7 +19,7 @@ struct AnthropicSpendSection: View {
         case .ok(let snapshot):
             content(snapshot, problem: nil)
         case .failed(let message, let last):
-            if let last { content(last, problem: message) } else { header(detail: nil, problem: message) }
+            if let last { content(last, problem: message) } else { header(detail: nil, problem: message); problemLine(message) }
         }
     }
 
@@ -27,6 +27,7 @@ struct AnthropicSpendSection: View {
     @ViewBuilder
     private func content(_ s: AnthropicSpendSnapshot, problem: String?) -> some View {
         header(detail: Self.asOf(s), problem: problem)
+        if let problem { problemLine(problem) }
         if !s.daily.isEmpty {
             AnthropicDailyChart(days: s.daily)
                 .padding(.horizontal, popoverInset)
@@ -112,6 +113,14 @@ struct AnthropicSpendSection: View {
         .padding(.horizontal, popoverInset)
         .frame(minHeight: popoverRowHeight)
         .modifier(HoverTint())
+    }
+
+    /// The error in words under the header (the triangle alone would leave it to a tooltip).
+    private func problemLine(_ problem: String) -> some View {
+        Text(problem).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, popoverInset)
+            .padding(.bottom, 4)
     }
 
     /// Actual cost runs to `costThrough`; the estimate from there to the last hourly token bucket.

@@ -40,7 +40,7 @@ import AgentsMonitorKit
     var spent = 0
     store.history[work.id] = (0...Int(30 * 86400 / step)).map { i in
         let age = 30 * 86400 - Double(i) * step
-        if i % 24 == 9, i % 7 != 3 { spent += 150 + (i * 37) % 520 }
+        if i % 24 == 9, i % 7 != 3 { spent += 120 + (i * 37) % 160 }  // ~$2 a day: reaches today
         let week = Int(min(100, Double(i % 168) / 168 * 110))
         let limits = [LimitInfo(kind: "session", group: nil, percent: (i * 13) % 60, severity: .normal, resetsAt: nil, modelDisplayName: nil, isActive: true),
                       LimitInfo(kind: "weekly_all", group: nil, percent: week, severity: .normal, resetsAt: nil, modelDisplayName: nil, isActive: true),
