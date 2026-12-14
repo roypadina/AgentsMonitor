@@ -24,7 +24,7 @@ balance. Nothing reads a credential or the Keychain; the app is never launched, 
 | # | Scene | Start | Dur | What happens | Caption |
 |---|-------|-------|-----|--------------|---------|
 | 1 | menu bar | 0.0 | 1.6 | Menu bar only. Status item: three usage dots + "1 64% · 2 93% · 3 74%". | Every account's usage sits in the menu bar |
-| 2 | popover | 1.6 | 2.2 | Cursor glides to the item, click: item highlights, the real popover opens on All accounts: Work, Personal (two orange pills with a triangle) and Codex as pill rows under 5h / 7d / F, the OpenRouter row (balance, today, 4 keys) and the two pinned keys. | A row of pills per account |
+| 2 | popover | 1.6 | 2.2 | Cursor glides to the item, click: item highlights, the real popover opens on All accounts: Work, Personal (two orange pills with a triangle) and Codex as pill rows under 5h / 7d / F, each with its reset time under the pill, the OpenRouter row (balance, today, 4 keys) and the two pinned keys. | A row of pills per account |
 | 3 | page | 3.8 | 2.2 | Cursor glides to the Work row, click: the popover shows Work's page (title "Work" + Local capsule, Session and Week with reset times and pace, a "full in … at this pace" line, History on Day, extra usage per day with the Spend bar). | Click an account for its own page |
 | 4 | span | 6.0 | 2.0 | Cursor glides to Week in History's Day / Week / Month picker, click: the graphs redraw over seven days. | History over a day, week or month |
 | 5 | back | 8.0 | 2.6 | Cursor glides to the "Work" title, click: the account menu opens (All accounts, a divider, Work — 64 % checked, Personal — 93 %, Codex — 74 %); cursor moves to All accounts (highlighted), click: the popover is back on All accounts. | Pick any account, or all, at the top |

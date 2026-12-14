@@ -63,8 +63,9 @@ Claude Code and the status line in Codex:
   how much shows (icon and name, icon only, name only, hidden) and whether it's colored. The
   color stays on the badge and the account's mark: bars and dots mean *severity*, so tinting those by
   provider would read as a health signal
-- A **compact popover**: one row per account with three fill pills (`5h`, `7d`, `F`), its status
-  in place of the pills when it needs you, and a click to open its page
+- A **compact popover**: one row per account with three fill pills (`5h`, `7d`, `F`) and, under each,
+  when that limit resets (a countdown for 5h, day and time for the week limits; red when you are
+  blocked), its status in place of the pills when it needs you, and a click to open its page
 - **OpenRouter keys**: paste one management key and every key in your workspace appears with the
   credit balance, or paste single keys. Today / week / month spend (OpenRouter's UTC calendar),
   caps, a **More page** for long key lists, and **spend alerts** ("all keys over $20 this week",
