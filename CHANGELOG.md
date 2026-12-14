@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The All accounts popover shows when each limit resets, under every 5h, 7d and Fable pill: a countdown for 5h ("2h 14m"), day and time for the week limits ("Thu 14:00"). A blocked account shows its return time in red.
+
 ## [1.21.1] - 2026-12-13
 
 ### Added
