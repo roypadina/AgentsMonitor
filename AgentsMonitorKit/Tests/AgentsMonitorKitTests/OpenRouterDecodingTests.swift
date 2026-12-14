@@ -80,4 +80,28 @@ final class OpenRouterDecodingTests: XCTestCase {
         XCTAssertEqual(OpenRouter.pastedUUID(from: OpenRouter.pastedId(u)), u)
         XCTAssertNil(OpenRouter.pastedUUID(from: "abc"))
     }
+
+    func testActivitySumsRowsPerDayAndModelAndFillsThirtyDays() throws {
+        let json = """
+        {"data":[
+         {"date":"2026-12-13","model":"openai/gpt-4.1","usage":1.5,"byok_usage_inference":0.5,"requests":5,"prompt_tokens":100,"completion_tokens":50,"reasoning_tokens":10},
+         {"date":"2026-12-13","model":"anthropic/claude-sonnet","usage":3,"requests":2,"prompt_tokens":30,"completion_tokens":20,"reasoning_tokens":0},
+         {"date":"2026-12-13 00:00:00","model":"openai/gpt-4.1","usage":1,"requests":1,"prompt_tokens":1,"completion_tokens":1,"reasoning_tokens":0},
+         {"date":"2026-11-20","model":"openai/gpt-4.1","usage":2,"requests":4,"prompt_tokens":8,"completion_tokens":8,"reasoning_tokens":0},
+         {"date":"garbage","model":"x","usage":99}
+        ]}
+        """
+        let now = ISO8601DateFormatter().date(from: "2026-12-14T09:00:00Z")!
+        let a = try OpenRouterClient.decodeActivity(Data(json.utf8), now: now)
+        XCTAssertEqual(a.days.count, 30)
+        XCTAssertEqual(OpenRouter.utcCalendar.startOfDay(for: now).timeIntervalSince(a.days.last!.day), 86400, "yesterday is last: today is not in the report")
+        XCTAssertEqual(a.days.last?.usd ?? 0, 6, accuracy: 1e-9)
+        XCTAssertEqual(a.days.last?.requests, 8)
+        XCTAssertEqual(a.usd, 8, accuracy: 1e-9)
+        XCTAssertEqual(a.models.map(\.model), ["openai/gpt-4.1", "anthropic/claude-sonnet"], "largest spend first")
+        XCTAssertEqual(a.models.first { $0.model == "openai/gpt-4.1" }?.requests, 10)
+        XCTAssertEqual(a.models.first { $0.model == "openai/gpt-4.1" }?.reasoningTokens, 10)
+        XCTAssertEqual(a.requests, 12)
+        XCTAssertThrowsError(try OpenRouterClient.decodeActivity(Data(#"{"error":"x"}"#.utf8)))
+    }
 }

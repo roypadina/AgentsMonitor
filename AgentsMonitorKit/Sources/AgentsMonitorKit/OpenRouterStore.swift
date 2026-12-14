@@ -95,6 +95,33 @@ extension AppStore {
         }
     }
 
+    // MARK: - Per-key activity (card opened)
+
+    /// How long a key's activity stays as fetched: it moves once a day (UTC), so reopening a card costs no call.
+    static let activityTTL: TimeInterval = 10 * 60
+
+    /// Fetches `/activity` for one managed key (read-only, management key). A pasted key has no activity API.
+    public func loadOpenRouterActivity(keyId: String, now: Date = Date()) async {
+        guard settings.openRouter.managementKeyConfigured, openRouterKeys.contains(where: { $0.id == keyId && $0.source == .managed })
+        else { return }
+        switch openRouterActivity[keyId] {
+        case .loading?: return
+        case .ok(let activity)?: if now.timeIntervalSince(activity.fetchedAt) < Self.activityTTL { return }
+        default: break
+        }
+        let previous = openRouterActivity[keyId]
+        if case .ok? = previous {} else { openRouterActivity[keyId] = .loading }
+        do {
+            let key = try Self.openRouterSecret(OpenRouter.managementService)
+            openRouterActivity[keyId] = .ok(try await openRouterClient.activity(managementKey: key, keyHash: keyId, now: now))
+        } catch {
+            // Old numbers beat an error line.
+            if case .ok? = previous { openRouterActivity[keyId] = previous } else {
+                openRouterActivity[keyId] = .failed(Self.openRouterMessage(error, management: true))
+            }
+        }
+    }
+
     // MARK: - Apply (main actor)
 
     func applyOpenRouter(_ fetch: OpenRouterFetch?, now: Date) {

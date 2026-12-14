@@ -79,19 +79,26 @@ struct OpenRouterKeyRow: View {
 
     var body: some View {
         let usage = store.keyUsage(config.id)
-        HStack(spacing: 6) {
-            ProviderAccent(provider: .openrouter)
-            VStack(alignment: .leading, spacing: 3) {
-                line1(usage)
-                if let usage { line2(usage) }
+        KeyCard(id: config.id, spoken: "\(config.displayName), OpenRouter", canOpen: usage != nil && usage?.error == nil) {
+            HStack(spacing: 6) {
+                ProviderAccent(provider: .openrouter)
+                VStack(alignment: .leading, spacing: 3) {
+                    line1(usage)
+                    if let usage { line2(usage) }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(config.displayName), OpenRouter")
+                .accessibilityValue(accessibilityValue(usage))
+                if showsMenu { Color.clear.frame(width: 18, height: 1) }  // room for the placement menu laid over it
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(config.displayName), OpenRouter")
-            .accessibilityValue(accessibilityValue(usage))
-            if showsMenu { placementMenu }
+            .padding(.vertical, 4)
+        } detail: {
+            if let usage { OpenRouterKeyDetail(config: config, usage: usage) }
         }
-        .padding(.vertical, 4)
-        .padding(.horizontal, popoverInset)
+        .overlay(alignment: .topTrailing) {
+            // The placement menu sits beside the card's header, not inside its button.
+            if showsMenu { placementMenu.padding(.trailing, popoverInset).padding(.top, 9) }
+        }
     }
 
     private func line1(_ usage: OpenRouterKeyUsage?) -> some View {

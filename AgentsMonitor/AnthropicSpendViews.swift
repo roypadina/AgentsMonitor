@@ -43,23 +43,25 @@ struct AnthropicSpendSection: View {
         let pinned = AnthropicKeyPins.decode(pinnedRaw)
         let shown = collapsed ? s.keys.filter { pinned.contains($0.id) } : s.keys
         ForEach(shown) { key in
-            HStack(spacing: 6) {
-                Text(key.name).font(.subheadline).lineLimit(1).truncationMode(.middle)
-                Spacer(minLength: 8)
-                if key.estimatedUSD > 0 {
-                    Text("≈" + OpenRouter.formatUSD(key.estimatedUSD) + " recent")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+            KeyCard(id: key.id,
+                    spoken: "\(key.name), \(OpenRouter.formatUSD(key.totalUSD)) in 30 days, about \(OpenRouter.formatUSD(key.estimatedUSD)) of it estimated") {
+                HStack(spacing: 6) {
+                    Text(key.name).font(.subheadline).lineLimit(1).truncationMode(.middle)
+                    Spacer(minLength: 8)
+                    if key.estimatedUSD > 0 {
+                        Text("≈" + OpenRouter.formatUSD(key.estimatedUSD) + " recent")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                    Text(OpenRouter.formatUSD(key.totalUSD)).font(.subheadline.monospacedDigit())
+                        .frame(minWidth: 70, alignment: .trailing)
                 }
-                Text(OpenRouter.formatUSD(key.totalUSD)).font(.subheadline.monospacedDigit())
-                    .frame(minWidth: 70, alignment: .trailing)
+                .foregroundStyle(key.totalUSD > 0 ? .primary : .secondary)
+                .frame(minHeight: 22)
+            } detail: {
+                AnthropicKeyDetail(key: key)
             }
-            .foregroundStyle(key.totalUSD > 0 ? .primary : .secondary)
-            .padding(.horizontal, popoverInset)
-            .frame(minHeight: 22)
             .help(key.hint ?? key.id)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("\(key.name), \(OpenRouter.formatUSD(key.totalUSD)) in 30 days, about \(OpenRouter.formatUSD(key.estimatedUSD)) of it estimated")
             .contextMenu {
                 Toggle("Show When Collapsed", isOn: AnthropicKeyPins.binding(key.id, $pinnedRaw))
             }

@@ -10,6 +10,7 @@ import AgentsMonitorKit
 // switch, light and dark, into build/feedback (gitignored).
 // `render resets`: the All accounts popover with reset times, light and dark, into build/reset-times (gitignored).
 // `render redesign`: the 1.23 cards popover, menu bar, API graph and Settings › Appearance, into build/redesign (gitignored).
+// `render keys`: the API key cards (Anthropic API, OpenRouter), closed and open, into build/keys (gitignored).
 // `render live`: real toasts on screen from a fixed script (Live.swift); runs until killed.
 if CommandLine.arguments.dropFirst().first == "live" { MainActor.assumeIsolated { runLive() } }
 let guideOnly = CommandLine.arguments.dropFirst().first == "guide"
@@ -17,10 +18,11 @@ let stylesOnly = CommandLine.arguments.dropFirst().first == "styles"
 let feedbackOnly = CommandLine.arguments.dropFirst().first == "feedback"
 let resetsOnly = CommandLine.arguments.dropFirst().first == "resets"
 let redesignOnly = CommandLine.arguments.dropFirst().first == "redesign"
+let keysOnly = CommandLine.arguments.dropFirst().first == "keys"
 let emptyOnly = CommandLine.arguments.dropFirst().first == "emptypopover"
 let outDir = URL(fileURLWithPath: guideOnly
     ? ProcessInfo.processInfo.environment["RENDER_GUIDE"] ?? NSTemporaryDirectory() + "guide-renders/AgentsMonitor"
-    : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : resetsOnly ? "build/reset-times" : redesignOnly ? "build/redesign" : emptyOnly ? "build/empty-popover" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
+    : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : resetsOnly ? "build/reset-times" : redesignOnly ? "build/redesign" : keysOnly ? "build/keys" : emptyOnly ? "build/empty-popover" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
 try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
 _ = NSApplication.shared
 // A renderer has no app icon: the pop-up tag shows Agents Monitor's.
@@ -93,6 +95,11 @@ if resetsOnly {
 
 if emptyOnly {
     MainActor.assumeIsolated { renderEmptyPopover(tag: CommandLine.arguments.dropFirst(2).first ?? "main") }
+    exit(0)
+}
+
+if keysOnly {
+    MainActor.assumeIsolated { renderKeys() }
     exit(0)
 }
 

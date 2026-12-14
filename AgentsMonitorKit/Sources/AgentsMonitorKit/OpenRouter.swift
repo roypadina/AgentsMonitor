@@ -33,7 +33,7 @@ public enum OpenRouter {
     }
 
     /// OpenRouter's calendar is UTC with Monday weeks, whatever the user's locale says.
-    static let utcCalendar: Calendar = {
+    public static let utcCalendar: Calendar = {
         var c = Calendar(identifier: .iso8601)
         c.timeZone = TimeZone(identifier: "UTC")!
         return c
@@ -214,6 +214,49 @@ public struct OpenRouterSettings: Codable, Equatable, Sendable {
     }
 }
 
+/// One UTC day of a key's spend (the Activity API's rows summed over models and endpoints).
+public struct OpenRouterDaySpend: Hashable, Sendable {
+    public let day: Date               // UTC midnight
+    public let usd: Double
+    public let requests: Int
+    public init(day: Date, usd: Double, requests: Int) { self.day = day; self.usd = usd; self.requests = requests }
+}
+
+public struct OpenRouterModelUse: Hashable, Sendable {
+    public let model: String
+    public let usd: Double
+    public let requests: Int
+    public let promptTokens: Int
+    public let completionTokens: Int
+    public let reasoningTokens: Int
+    public init(model: String, usd: Double, requests: Int, promptTokens: Int, completionTokens: Int, reasoningTokens: Int) {
+        self.model = model; self.usd = usd; self.requests = requests
+        self.promptTokens = promptTokens; self.completionTokens = completionTokens; self.reasoningTokens = reasoningTokens
+    }
+}
+
+/// `GET /activity?api_key_hash=…` for one key: the last 30 completed UTC days (never today: the API leaves it out).
+public struct OpenRouterKeyActivity: Hashable, Sendable {
+    public let days: [OpenRouterDaySpend]      // oldest first, every one of the 30 days (zeros included)
+    public let models: [OpenRouterModelUse]    // largest spend first
+    public let fetchedAt: Date
+    public var requests: Int { days.reduce(0) { $0 + $1.requests } }
+    public var usd: Double { days.reduce(0) { $0 + $1.usd } }
+    public var promptTokens: Int { models.reduce(0) { $0 + $1.promptTokens } }
+    public var completionTokens: Int { models.reduce(0) { $0 + $1.completionTokens } }
+    public var reasoningTokens: Int { models.reduce(0) { $0 + $1.reasoningTokens } }
+
+    public init(days: [OpenRouterDaySpend], models: [OpenRouterModelUse], fetchedAt: Date) {
+        self.days = days; self.models = models; self.fetchedAt = fetchedAt
+    }
+}
+
+public enum OpenRouterActivityState: Sendable, Equatable {
+    case loading
+    case ok(OpenRouterKeyActivity)
+    case failed(String)
+}
+
 // MARK: - Client
 
 public struct OpenRouterClient: Sendable {
@@ -246,6 +289,11 @@ public struct OpenRouterClient: Sendable {
 
     public func key(apiKey: String, id: String) async throws -> OpenRouterKeyUsage {
         try Self.decodeKey(try await get("key", key: apiKey), id: id)
+    }
+
+    /// Management key only; one key's last 30 completed days by model.
+    public func activity(managementKey: String, keyHash: String, now: Date = Date()) async throws -> OpenRouterKeyActivity {
+        try Self.decodeActivity(try await get("activity", query: [URLQueryItem(name: "api_key_hash", value: keyHash)], key: managementKey), now: now)
     }
 
     private func get(_ path: String, query: [URLQueryItem] = [], key: String) async throws -> Data {
@@ -298,6 +346,41 @@ public struct OpenRouterClient: Sendable {
               let item = root["data"] as? [String: Any]
         else { throw UsageError.decode("key payload is not an object") }
         return parseKey(item, id: id, now: now)
+    }
+
+    /// Rows are per date, model and endpoint; summed per day and per model. Unparseable rows are skipped.
+    static func decodeActivity(_ data: Data, now: Date = Date()) throws -> OpenRouterKeyActivity {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let items = root["data"] as? [[String: Any]]
+        else { throw UsageError.decode("activity payload is not a list") }
+        let days = DateFormatter()
+        days.calendar = OpenRouter.utcCalendar
+        days.timeZone = OpenRouter.utcCalendar.timeZone
+        days.locale = Locale(identifier: "en_US_POSIX")
+        days.dateFormat = "yyyy-MM-dd"
+        var byDay: [Date: (usd: Double, requests: Int)] = [:]
+        var byModel: [String: OpenRouterModelUse] = [:]
+        for item in items {
+            guard let day = (item["date"] as? String).flatMap({ days.date(from: String($0.prefix(10))) }) else { continue }
+            let usd = (number(item["usage"]) ?? 0) + (number(item["byok_usage_inference"]) ?? 0)
+            let requests = Int(number(item["requests"]) ?? 0)
+            byDay[day, default: (0, 0)].usd += usd
+            byDay[day, default: (0, 0)].requests += requests
+            let model = item["model"] as? String ?? "unknown"
+            let old = byModel[model]
+            byModel[model] = OpenRouterModelUse(
+                model: model, usd: (old?.usd ?? 0) + usd, requests: (old?.requests ?? 0) + requests,
+                promptTokens: (old?.promptTokens ?? 0) + Int(number(item["prompt_tokens"]) ?? 0),
+                completionTokens: (old?.completionTokens ?? 0) + Int(number(item["completion_tokens"]) ?? 0),
+                reasoningTokens: (old?.reasoningTokens ?? 0) + Int(number(item["reasoning_tokens"]) ?? 0))
+        }
+        let today = OpenRouter.utcCalendar.startOfDay(for: now)
+        let series = (1...30).reversed().map { back -> OpenRouterDaySpend in
+            let day = today.addingTimeInterval(-Double(back) * 86400)
+            return OpenRouterDaySpend(day: day, usd: byDay[day]?.usd ?? 0, requests: byDay[day]?.requests ?? 0)
+        }
+        return OpenRouterKeyActivity(days: series, models: byModel.values.sorted { $0.usd != $1.usd ? $0.usd > $1.usd : $0.model < $1.model },
+                                     fetchedAt: now)
     }
 
     static func decodeCredits(_ data: Data) throws -> OpenRouterBalance {

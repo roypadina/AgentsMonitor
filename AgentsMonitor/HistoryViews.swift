@@ -9,6 +9,8 @@ import AgentsMonitorKit
 enum RenderHooks {
     /// Cards drawn expanded (renders only; the app starts with none).
     nonisolated(unsafe) static var expanded: Set<UUID> = []
+    /// API key cards drawn open (renders only).
+    nonisolated(unsafe) static var openKeys: Set<String> = []
     nonisolated(unsafe) static var span: GraphSpan = .day
     nonisolated(unsafe) static var still = false
 }

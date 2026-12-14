@@ -116,4 +116,48 @@ final class AnthropicSpendTests: XCTestCase {
         XCTAssertEqual(days.last?.totalUSD, 1.5)
         XCTAssertEqual(days.map(\.totalUSD).reduce(0, +), 13.5, accuracy: 1e-9)
     }
+
+    func testModelUsageKeepsKeyModelAndTokens() throws {
+        let json = """
+        {"data":[{"starting_at":"2026-12-01T00:00:00Z","ending_at":"2026-12-02T00:00:00Z","results":[
+           {"api_key_id":"apikey_A","model":"claude-opus-5-5","speed":"standard","uncached_input_tokens":1000000,"output_tokens":100000,
+            "cache_read_input_tokens":2000000,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0}},
+           {"api_key_id":null,"model":"claude-opus-5-5","uncached_input_tokens":5,"output_tokens":5}]}],
+         "has_more":true,"next_page":"page_Y"}
+        """
+        let page = try AnthropicSpendClient.decodeModelUsage(Data(json.utf8))
+        XCTAssertEqual(page.rows.count, 2)
+        XCTAssertEqual(page.rows[0].id, "apikey_A")
+        XCTAssertEqual(page.rows[0].model, "claude-opus-5-5")
+        XCTAssertEqual(page.rows[0].tokens.output, 100_000)
+        XCTAssertGreaterThan(page.rows[0].usd, 0)
+        XCTAssertNil(page.rows[1].id)
+        XCTAssertTrue(page.hasMore)
+        XCTAssertEqual(page.nextPage, "page_Y")
+        XCTAssertThrowsError(try AnthropicSpendClient.decodeModelUsage(Data("[]".utf8)))
+    }
+
+    func testPerKeyDailySeries() {
+        let cal = OpenRouter.utcCalendar
+        let now = ISO8601DateFormatter().date(from: "2026-12-14T12:00:00Z")!
+        let today = cal.startOfDay(for: now), start = today.addingTimeInterval(-30 * 86400)
+        let names = ["apikey_A": (name: "alpha", hint: String?.none, active: true), "apikey_B": (name: "beta", hint: String?.none, active: true)]
+        let snap = AnthropicSpendClient.snapshot(
+            actual: ["apikey_A": 7], estimated: ["apikey_A": 2], names: names, costThrough: today.addingTimeInterval(-86400), now: now,
+            keyActualByDay: ["apikey_A": [start: 3, today.addingTimeInterval(-2 * 86400): 4]],
+            keyEstimatedByDay: ["apikey_A": [today: 2]], windowStart: start,
+            models: ["apikey_A": [AnthropicModelUse(model: "m", usd: 9, inputTokens: 1, outputTokens: 2, cacheReadTokens: 3, cacheWriteTokens: 4)]])
+        let a = snap.keys.first { $0.id == "apikey_A" }!, b = snap.keys.first { $0.id == "apikey_B" }!
+        XCTAssertEqual(a.daily.count, 31)
+        XCTAssertEqual(a.daily.first?.actualUSD, 3)
+        XCTAssertEqual(a.daily.last?.day, today)
+        XCTAssertEqual(a.daily.last?.estimatedUSD, 2)
+        XCTAssertEqual(a.daily.reduce(0) { $0 + $1.totalUSD }, 9, accuracy: 1e-9)
+        XCTAssertEqual(a.models.first?.totalTokens, 10)
+        XCTAssertEqual(b.daily.count, 31, "a key with no spend still has an all-zero series")
+        XCTAssertEqual(b.daily.reduce(0) { $0 + $1.totalUSD }, 0)
+        // The cost report failed: no daily series at all, so the card says so rather than drawing zeros.
+        let failed = AnthropicSpendClient.snapshot(actual: [:], names: names, costThrough: today, now: now)
+        XCTAssertTrue(failed.keys.allSatisfy { $0.daily.isEmpty && $0.models.isEmpty })
+    }
 }

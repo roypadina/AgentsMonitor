@@ -42,6 +42,7 @@ struct PopoverView: View {
             // Hidden = back to the main page: expanded and detail state never survives a close.
             guard let w = note.object as? NSWindow, w === SupportPrompt.shared.popover, !w.occlusionState.contains(.visible) else { return }
             page = .main; filter = ""; expanded = []; span = RenderHooks.span; extraMonth = false
+            OpenKeys.shared.ids = []
         }
         .sheet(item: $repasteAccount) { account in
             RemoteCredentialsSheet(
@@ -153,7 +154,7 @@ struct CappedScroll<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        CappedHeight(maxHeight: maxHeight) { ScrollView { content } }
+        CappedHeight(maxHeight: maxHeight) { ScrollView { content.background(OverlayScroller()) } }
     }
 }
 
@@ -168,5 +169,41 @@ struct CappedHeight: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+    }
+}
+
+/// A thin scroller that floats over the content and shows only while scrolling, whatever the system setting. With a mouse
+/// attached (or "Show scroll bars: Always") macOS draws the wide legacy bar, which sits in the popover as a grey slab.
+/// Placed in a ScrollView's content: it finds the NSScrollView around it and switches that one to the overlay style.
+struct OverlayScroller: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { ScrollerFinder() }
+    func updateNSView(_ view: NSView, context: Context) { (view as? ScrollerFinder)?.apply() }
+
+    final class ScrollerFinder: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            apply()
+            // The system setting flips (mouse plugged in): AppKit puts the scroll view back to it.
+            NotificationCenter.default.removeObserver(self)
+            NotificationCenter.default.addObserver(self, selector: #selector(apply), name: NSScroller.preferredScrollerStyleDidChangeNotification, object: nil)
+        }
+
+        @objc func apply() {
+            // SwiftUI may not have wrapped the content in its NSScrollView yet: look again after this layout pass.
+            guard let scroll = enclosingScrollView else { DispatchQueue.main.async { [weak self] in self?.applyNow() }; return }
+            Self.style(scroll)
+        }
+
+        private func applyNow() { if let scroll = enclosingScrollView { Self.style(scroll) } }
+
+        static func style(_ scroll: NSScrollView) {
+            scroll.scrollerStyle = .overlay
+            scroll.autohidesScrollers = true
+            scroll.hasHorizontalScroller = false
+            scroll.verticalScroller?.controlSize = .small
+            // Light knob on the dark card; the default knob follows the appearance on light.
+            let dark = scroll.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            scroll.scrollerKnobStyle = dark ? .light : .default
+        }
     }
 }

@@ -109,6 +109,8 @@ public final class AppStore {
     public var accountEmails: [UUID: String] = [:]
     var openRouterSamples: [String: [OpenRouterSample]] = [:]   // last 3 days, per key, oldest first
     var lastOpenRouterSnapshot: OpenRouterSnapshot?
+    /// Per managed key, fetched when its card opens (OpenRouterStore.swift).
+    public var openRouterActivity: [String: OpenRouterActivityState] = [:]
     let openRouterClient = OpenRouterClient()
     let openRouterHistory = OpenRouterHistory()
     // Anthropic API spend (logic in AnthropicSpendStore.swift).
