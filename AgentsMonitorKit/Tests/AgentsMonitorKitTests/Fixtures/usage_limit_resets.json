@@ -1,0 +1,86 @@
+{
+  "five_hour": {
+    "utilization": 12.0,
+    "utilization_precise": 11.9,
+    "resets_at": "2026-12-14T11:50:00.477851+00:00",
+    "limit_dollars": null,
+    "used_dollars": null,
+    "remaining_dollars": null,
+    "locked_reason": null
+  },
+  "seven_day": {
+    "utilization": 53.0,
+    "utilization_precise": 52.1,
+    "resets_at": "2026-12-16T19:00:00.477871+00:00",
+    "limit_dollars": null,
+    "used_dollars": null,
+    "remaining_dollars": null,
+    "locked_reason": null
+  },
+  "cedar_ember": {
+    "eligible": true,
+    "ineligible_reason": null,
+    "at_limit": false,
+    "exhausted": [],
+    "grants": [
+      {
+        "id": "launch-2610-fable",
+        "label": "New model launch: one Fable reset for Max, Team Premium and Enterprise Premium",
+        "resets_total": 1,
+        "resets_left": 0,
+        "starts_at": "2026-11-09T18:00:00+00:00",
+        "ends_at": "2027-03-09T07:59:00+00:00",
+        "clears": [
+          "five_hour",
+          "seven_day_overage_included"
+        ],
+        "paused": false,
+        "usable_now": false,
+        "use_requires_limit": false,
+        "type": "full",
+        "unavailable_reason": "unavailable",
+        "gives_back_weekly": true
+      },
+      {
+        "id": "launch-2610-fable-12mo",
+        "label": "New model launch: one more Fable reset at 12 months' tenure",
+        "resets_total": 1,
+        "resets_left": 0,
+        "starts_at": "2026-11-09T18:00:00+00:00",
+        "ends_at": "2027-03-09T07:59:00+00:00",
+        "clears": [
+          "five_hour",
+          "seven_day_overage_included"
+        ],
+        "paused": false,
+        "usable_now": false,
+        "use_requires_limit": false,
+        "type": "full",
+        "unavailable_reason": "unavailable",
+        "gives_back_weekly": true
+      },
+      {
+        "id": "launch-2610-fable-6mo",
+        "label": "New model launch: one more Fable reset at 6 months' tenure",
+        "resets_total": 1,
+        "resets_left": 1,
+        "starts_at": "2026-11-09T18:00:00+00:00",
+        "ends_at": "2027-03-09T07:59:00+00:00",
+        "clears": [
+          "five_hour",
+          "seven_day_overage_included"
+        ],
+        "paused": false,
+        "usable_now": true,
+        "use_requires_limit": false,
+        "type": "full",
+        "unavailable_reason": null,
+        "gives_back_weekly": true
+      }
+    ],
+    "next_grant_id": "launch-2610-fable-6mo",
+    "weekly_resets_at": "2026-12-16T19:00:00+00:00",
+    "cooldown_until": null,
+    "paused_held": false
+  }
+}

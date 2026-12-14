@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - When several alerts are stacked in one pop-up, the header's button is now Dismiss All (it was Close All) and clears every alert, including those behind "+N more"; each row also has its own X, visible without opening the row. Dismissing the last one closes the pop-up.
+- Each Claude account's usage check now also reads its claude.ai limit resets (Settings › Usage, such as a free Fable reset): how many are left, when each expires, and whether it can be used now. Using one stays in Claude Code (`/limit-reset`).
 
 ### Fixed
 - Update windows opened from the popover (Check for Updates…) now close it right away, like every other window opened from it.

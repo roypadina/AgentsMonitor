@@ -331,6 +331,8 @@ public struct UsageSnapshot: Sendable, Hashable {
     public let fetchedAt: Date
     public var worstPercent: Int
     public var worstSeverity: Severity
+    /// claude.ai "Limit resets" still left on the account (Settings › Usage), soonest expiry first.
+    public var resets: [LimitReset] = []
 
     /// Convenience for callers (tests, AlertEngine fixtures) building a snapshot directly
     /// rather than through `decode`. Computes worst* the same way `decode` does.
@@ -352,7 +354,9 @@ public struct UsageSnapshot: Sendable, Hashable {
             limits = parseFallbackWindows(root, now: fetchedAt)
         }
         let spend = (root["spend"] as? [String: Any]).flatMap(parseSpend)
-        return UsageSnapshot(limits: limits, spend: spend, fetchedAt: fetchedAt)
+        var snapshot = UsageSnapshot(limits: limits, spend: spend, fetchedAt: fetchedAt)
+        snapshot.resets = parseResets(root["cedar_ember"])
+        return snapshot
     }
 
     /// Max of the windows that can actually stop you: session and weekly-all. Per-model windows
@@ -376,6 +380,32 @@ public struct UsageSnapshot: Sendable, Hashable {
         let worstSeverity = candidates.filter { $0.percent == worstPercent }.map(\.severity).max() ?? .normal
         return (worstPercent, worstSeverity)
     }
+}
+
+/// One claude.ai limit reset grant (`cedar_ember.grants[]` with `?cedar_ember=1`; field names are
+/// Anthropic's undocumented codenames, so anything unreadable is skipped, never an error).
+public struct LimitReset: Sendable, Hashable {
+    public let id: String
+    public let label: String
+    public let left: Int
+    public let expiresAt: Date?
+    public let usableNow: Bool
+
+    public init(id: String, label: String, left: Int, expiresAt: Date?, usableNow: Bool) {
+        self.id = id; self.label = label; self.left = left; self.expiresAt = expiresAt; self.usableNow = usableNow
+    }
+}
+
+/// Grants with resets left, soonest expiry first. Paused grants count as not usable now.
+func parseResets(_ any: Any?) -> [LimitReset] {
+    guard let grants = (any as? [String: Any])?["grants"] as? [[String: Any]] else { return [] }
+    return grants.compactMap { g -> LimitReset? in
+        guard let id = g["id"] as? String, let left = (g["resets_left"] as? NSNumber)?.intValue, left > 0 else { return nil }
+        return LimitReset(id: id, label: g["label"] as? String ?? "Limit reset", left: left,
+                          expiresAt: parseDate(g["ends_at"]),
+                          usableNow: g["usable_now"] as? Bool == true && g["paused"] as? Bool != true)
+    }
+    .sorted { ($0.expiresAt ?? .distantFuture) < ($1.expiresAt ?? .distantFuture) }
 }
 
 enum UsageDecodeError: Error, Equatable {

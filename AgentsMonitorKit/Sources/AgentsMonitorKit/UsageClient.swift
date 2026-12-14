@@ -6,7 +6,8 @@ import os
 /// and no `Retry-After`.
 public struct UsageClient: Sendable {
     public static let userAgent = "claude-cli/2.1.175 (external, cli)"
-    private static let endpoint = URL(string: "https://api.anthropic.com/api/oauth/usage")!
+    /// `cedar_ember=1` adds the account's claude.ai limit resets (`cedar_ember`), as Claude Code asks.
+    private static let endpoint = URL(string: "https://api.anthropic.com/api/oauth/usage?cedar_ember=1")!
     private static let log = Logger(subsystem: "com.roy.agentsmonitor", category: "http")
 
     private let session: URLSession
