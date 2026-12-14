@@ -36,4 +36,9 @@ import AgentsMonitorKit
     // The live window is shorter than the content wants (a MenuBarExtra window is sized once), so the rows get less than their ideal height.
     let ideal = render(PopoverView(), size: CGSize(width: 400, height: 0), name: "popover-ideal").size.height
     render(PopoverView(), size: CGSize(width: 400, height: ideal - 60), name: "popover-short-dark")
+    // More rows than the cap allows: the window fits to the cap and the list scrolls.
+    let many = (0..<3).flatMap { _ in all.map { (a, s) in (Account(name: a.name, kind: a.kind, provider: a.provider), s) } }
+    store.accounts = many.map(\.0)
+    for (a, s) in many { store.states[a.id] = .ok(s) }
+    render(PopoverView(), size: CGSize(width: 400, height: 0), name: "popover-many-dark")
 }
