@@ -115,6 +115,37 @@ final class ToastStyleTests: XCTestCase {
         XCTAssertEqual(PopupGroupLayout.frame(height: 5_000, in: NSRect(x: 0, y: 0, width: 800, height: 600), margin: 12).height, 576)
     }
 
+    /// "Dismiss All" runs every row's ✕ (also the rows behind "+N more") except a disabled one; each row's ✕ reports its id.
+    func test_dismissAllRunsEveryEnabledClose() {
+        var closed: [String] = []
+        func row(_ id: String, disabled: Bool = false) -> PopupGroupRow {
+            PopupGroupRow(id: id, content: PopupContent(title: id, meta: "", word: "w", symbol: "bell", level: .warning),
+                          close: PopupClose(disabled: disabled) { closed.append(id) })
+        }
+        PopupGroupView.dismissAll([row("a"), row("b", disabled: true), PopupGroupRow(id: "n", content: row("n").content), row("c")])
+        XCTAssertEqual(closed, ["a", "c"])
+        closed = []
+        let seven = (0..<7).map { alert(.warning, $0) }
+        let group = ToastGroup(alerts: seven, state: PopupGroupState(), onDismiss: { closed.append($0) })
+        PopupGroupView.dismissAll(group.rows)
+        XCTAssertEqual(closed, ["6", "5", "4", "3", "2", "1", "0"])
+    }
+
+    /// The ✕ and "Dismiss All" render offscreen (row heights are pinned by test_blockRowsCapAndOverflow); RENDER_DIR=<dir> also saves the PNGs.
+    func test_renderDismissControls() throws {
+        let alerts = [alert(.warning, 0), alert(.critical, 1), alert(.warning, 2, gauge: false)]
+        let group = ToastGroup(alerts: alerts, state: PopupGroupState())
+        for dark in [false, true] {
+            let renderer = ImageRenderer(content: group.padding(16).environment(\.colorScheme, dark ? .dark : .light))
+            let image = try XCTUnwrap(renderer.nsImage)
+            if let base = ProcessInfo.processInfo.environment["RENDER_DIR"],
+               let tiff = image.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
+                try FileManager.default.createDirectory(atPath: base, withIntermediateDirectories: true)
+                try png.write(to: URL(fileURLWithPath: base).appendingPathComponent("dismiss-controls-\(dark ? "dark" : "light").png"))
+            }
+        }
+    }
+
     /// A pop-up with actions: the panel grows by the action row; actions keep their names (VoiceOver action names) and run.
     func test_actionsGrowThePanel() {
         XCTAssertEqual(PopupStyle.capsule.panelSize(actions: true).height, 116 + PopupView.actionRowHeight)

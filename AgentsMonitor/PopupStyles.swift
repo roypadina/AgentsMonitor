@@ -446,10 +446,18 @@ private struct PopupBar: View {
 
 // MARK: - Group block
 
+/// A row's ✕: what its button and the header's "Dismiss All" run. `disabled`: it can't be dismissed right now.
+struct PopupClose {
+    var disabled = false
+    var run: () -> Void
+}
+
 /// One row of a group block.
 struct PopupGroupRow: Identifiable {
     let id: String
     var content: PopupContent
+    /// The ✕ on the row, open or closed.
+    var close: PopupClose?
     /// Starts open, outside the accordion (e.g. a critical alert); a click closes it.
     var urgent = false
 }
@@ -497,7 +505,7 @@ enum PopupGroupLayout {
     }
 }
 
-/// Several pop-ups as one card: a header (symbol + title, e.g. "3 alerts") with an optional button, one row per pop-up
+/// Several pop-ups as one card: a header (symbol + title, e.g. "3 alerts") with "Dismiss All", one row per pop-up
 /// under a hairline, then "+N more". A click opens a row in place (`PopupGroupState`); hover changes nothing. The card
 /// grows and shrinks downward from its top edge.
 struct PopupGroupView: View {
@@ -507,7 +515,6 @@ struct PopupGroupView: View {
     let rows: [PopupGroupRow]
     var shown = PopupGroupLayout.maxRows
     let state: PopupGroupState
-    var button: PopupAction? = nil
     var onHover: (Bool) -> Void = { _ in }
 
     @Environment(\.popupTheme) private var theme
@@ -524,7 +531,8 @@ struct PopupGroupView: View {
                 Image(systemName: symbol).font(theme.symbolFont).accessibilityHidden(true)
                 Text(title).font(theme.wordFont)
                 Spacer(minLength: 0)
-                if let button { PopupButton(action: button, ink: theme.ink, signal: theme.signal(level)) }
+                PopupButton(action: PopupAction(title: "Dismiss All", perform: { Self.dismissAll(rows) }),
+                            ink: theme.ink, signal: theme.signal(level))
             }
             .foregroundStyle(theme.signal(level))
             .padding(.horizontal, 16)
@@ -551,6 +559,11 @@ struct PopupGroupView: View {
         .onHover(perform: onHover)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(PopupSourceTag.name), \(title)")
+    }
+
+    /// "Dismiss All": every row's ✕, the rows that can't be dismissed right now (disabled) left alone.
+    static func dismissAll(_ rows: [PopupGroupRow]) {
+        for row in rows { if let close = row.close, !close.disabled { close.run() } }
     }
 
     private var divider: some View {
@@ -595,6 +608,7 @@ private struct PopupGroupRowView: View {
                     Image(systemName: open ? "chevron.up" : "chevron.down")
                         .font(theme.smallSymbolFont).foregroundStyle(theme.secondaryInk)
                 }
+                if row.close != nil { Color.clear.frame(width: 24, height: 24) }  // the ✕'s slot, drawn by the overlay below
             }
             .frame(height: PopupGroupLayout.row)
             if open {
@@ -630,5 +644,37 @@ private struct PopupGroupRowView: View {
         .accessibilityActions {
             ForEach(c.actions) { action in Button(action.title, action: action.perform) }
         }
+        // After the one-element modifiers above, so the ✕ stays its own VoiceOver button.
+        .overlay(alignment: .topTrailing) {
+            if let close = row.close {
+                PopupDismissButton(title: c.title, close: close).padding(.trailing, 16).frame(height: PopupGroupLayout.row)
+            }
+        }
+    }
+}
+
+/// A row's ✕: no outline, a hover fill, a 1.5 pt edge only under Increase Contrast. The tooltip is extra: VoiceOver
+/// gets "Dismiss <title>".
+private struct PopupDismissButton: View {
+    let title: String
+    let close: PopupClose
+    @State private var hovering = false
+    @Environment(\.popupTheme) private var theme
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: theme.buttonRadius, style: .continuous)
+        Button(action: close.run) {
+            Image(systemName: "xmark").font(theme.smallSymbolFont).foregroundStyle(theme.secondaryInk)
+                .frame(width: 24, height: 24)
+                .background(shape.fill(theme.ink.opacity(hovering ? theme.controlHoverFill : theme.controlFill)))
+                .overlay { if contrast == .increased { shape.strokeBorder(theme.ink, lineWidth: 1.5) } }
+                .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .disabled(close.disabled)
+        .accessibilityLabel("Dismiss \(title)")
+        .help("Dismiss")
+        .onHover { hovering = $0 }
     }
 }

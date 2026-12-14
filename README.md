@@ -165,8 +165,8 @@ so each account can have both, one, or none. Settings → Alerts adds an **Alert
   a toast to keep it on screen; click it to close it. Two or more alerts at once arrive as one
   group: "N alerts" and a row per alert, newest first (up to 5, then "+N more"), with the bar
   inline. Click a row to open it; critical rows start open, and **Alerts in a group** in
-  Settings → Alert Style can keep every row open. Point at the group to keep it; **Close All**
-  closes it. Nothing else on screen moves
+  Settings → Alert Style can keep every row open. Point at the group to keep it; **Dismiss All**
+  closes it, and each row has its own ✕. Nothing else on screen moves
 
 <div align="center">
 <img src="docs/screenshots/settings-accounts.png" alt="Settings, Accounts tab: a list of accounts (Work, Personal, Side project, Codex) with + and − below, and the selected account's options: Name with Rename…, Show in set to Menu Bar and Popover, Mac alerts and ntfy alerts switches and the ntfy topic." width="420">

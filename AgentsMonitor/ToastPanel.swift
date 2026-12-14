@@ -141,13 +141,6 @@ enum ToastPanel {
         apply()
     }
 
-    private static func closeAll() {
-        guard showing != nil else { return }  // a click on a panel already fading out
-        items = []
-        preview = nil
-        apply()
-    }
-
     private static func apply() {
         let shown = shownItems
         guard let screen = NSScreen.main, let target = target(shown.map(\.id), current: showing, held: hovered) else { return close() }
@@ -171,7 +164,9 @@ enum ToastPanel {
         case .block:
             let alerts = shown.map { (id: $0.id.uuidString, alert: $0.alert) }
             func view(_ n: Int) -> ToastGroup {
-                ToastGroup(alerts: alerts, state: group, shown: n, onClose: { closeAll() }, onHover: { hover($0) })
+                ToastGroup(alerts: alerts, state: group, shown: n, onDismiss: { id in
+                    if let item = items.first(where: { $0.id.uuidString == id }) { dismiss(item) }
+                }, onHover: { hover($0) })
             }
             let heights = (1...max(1, min(alerts.count, PopupGroupLayout.maxRows))).map {
                 NSHostingView(rootView: view($0)).fittingSize.height
