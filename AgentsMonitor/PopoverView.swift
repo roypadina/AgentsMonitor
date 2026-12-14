@@ -10,10 +10,10 @@ private let credentialStore = CredentialStore()
 struct PopoverView: View {
     private let store = AppStore.shared
     @State private var repasteAccount: Account?
-    // Kept across close and reopen of the popover; Back (⌘[) returns to Main.
+    // Reset when the popover hides (MBX-23); Back (⌘[) returns to Main.
     @State private var page: Page = .main
     @State private var filter = ""
-    /// The account page showing in place of All (nil = All); kept across close and reopen like `page`.
+    /// The account page showing in place of All (nil = All); reset like `page` when the popover hides.
     @State private var tab: UUID? = RenderHooks.tab
     @State private var span: GraphSpan = RenderHooks.span
     @State private var extraMonth = false
@@ -48,6 +48,11 @@ struct PopoverView: View {
         }
         .frame(width: 400)
         .background(PopoverWindowReader())  // the Ko-fi card's moment is this window closing (SupportPrompt.swift)
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification)) { note in
+            // Hidden = back to the main page: expanded and detail state never survives a close.
+            guard let w = note.object as? NSWindow, w === SupportPrompt.shared.popover, !w.occlusionState.contains(.visible) else { return }
+            page = .main; filter = ""; tab = RenderHooks.tab; span = RenderHooks.span; extraMonth = false
+        }
         .sheet(item: $repasteAccount) { account in
             RemoteCredentialsSheet(
                 mode: .repaste(accountId: account.id, accountName: account.name),

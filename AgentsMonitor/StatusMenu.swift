@@ -17,6 +17,34 @@ import AgentsMonitorKit
             NSMenu.popUpContextMenu(self?.menu() ?? NSMenu(), with: event, for: view)
             return nil
         }
+        // The popover closes itself on any click outside it (a click in another of our windows; a click in another app
+        // or switching apps is the resign-active below) and whenever a window of ours opens (AccessoryWindows.show).
+        NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { event in
+            if let w = event.window, w.canBecomeMain, w !== SupportPrompt.shared.popover { Self.closePopover() }
+            return event
+        }
+        NotificationCenter.default.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { Self.closePopover() }
+        }
+    }
+
+    /// Closes the popover if it is open. MenuBarExtra has no close API: on macOS 27 cancel the status item's expanded
+    /// interface session (AppKit SPI, every selector checked first); up to macOS 26 a click on the status button toggles it.
+    static func closePopover() {
+        guard SupportPrompt.shared.popover?.isVisible == true else { return }
+        let key = NSSelectorFromString("statusItem")
+        let item = NSApp.windows.lazy
+            .filter { String(describing: type(of: $0)).contains("NSStatusBarWindow") && $0.responds(to: key) }
+            .compactMap { $0.value(forKey: "statusItem") as? NSStatusItem }
+            .first { $0.isVisible }
+        let current = NSSelectorFromString("expandedInterfaceSession"), cancel = NSSelectorFromString("cancel")
+        if let item, item.responds(to: current), let session = item.perform(current)?.takeUnretainedValue() as? NSObject, session.responds(to: cancel) {
+            session.perform(cancel)
+        } else if let button = item?.button, button.action != nil {
+            button.performClick(nil)
+        } else {
+            SupportPrompt.shared.popover?.close()
+        }
     }
 
     /// Built fresh on every click so the update item is current.
