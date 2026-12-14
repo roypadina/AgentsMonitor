@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The menu bar shows one mark per account (a small bar that fills up, green, orange, red) and one number: by default the account with the most room. The per-account letters ("c 52% · c2 12%") and the per-model and "Show percent" switches are gone; the Number for picker and the other choices are in Settings › Appearance. Existing "Show percent" and "Usage dot" choices carry over.
 
 ### Fixed
+- Everything you opened in the popover now closes when it hides: the Anthropic API section stayed open from one visit to the next (and across relaunches); it and the API key cards now collapse together with the account cards.
 - The popover's scroll bar is a thin overlay scroller that shows only while you scroll, not the wide grey bar macOS draws when a mouse is connected.
 - The popover could open empty, with only its header and footer (1.22.1): the account list took whatever height the menu-bar window first offered it, which can be none. It now always takes its own height, up to the screen, and scrolls past that.
 - Update windows opened from the popover (Check for Updates…) now close it right away, like every other window opened from it.

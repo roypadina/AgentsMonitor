@@ -73,4 +73,57 @@ final class CappedScrollTests: XCTestCase {
         keys.toggle("a"); keys.toggle("b")
         XCTAssertEqual(keys.ids, ["a", "b"])
     }
+
+    /// Roy, 2026-12-14: the popover reopened with the Anthropic API section still open. Everything expandable collapses when
+    /// the popover hides: account cards, the Anthropic section, key cards. Measured by height: open = taller than closed.
+    func test_everythingCollapsesWhenThePopoverHides() throws {
+        let store = AppStore.shared, now = Date(), today = OpenRouter.utcCalendar.startOfDay(for: now)
+        let account = Account(name: "Work", kind: .local(configDirPath: "/tmp/hide-test"), provider: .claude)
+        store.accounts = [account]
+        store.states[account.id] = .ok(UsageSnapshot(limits: [
+            LimitInfo(kind: "session", group: nil, percent: 30, severity: .normal, resetsAt: now.addingTimeInterval(7200), modelDisplayName: nil, isActive: true),
+            LimitInfo(kind: "weekly_all", group: nil, percent: 40, severity: .normal, resetsAt: now.addingTimeInterval(90_000), modelDisplayName: nil, isActive: true)],
+            spend: nil))
+        let days = (0...30).map { AnthropicDaySpend(day: today.addingTimeInterval(Double($0 - 30) * 86400), actualUSD: Double($0), estimatedUSD: 0) }
+        let keys = ["a", "b"].map { AnthropicKeySpend(id: "apikey_\($0)", name: $0, hint: nil, actualUSD: 10, estimatedUSD: 0, active: true, daily: days) }
+        store.anthropicSpend = .ok(AnthropicSpendSnapshot(keys: keys, costThrough: today, usageThrough: nil, fetchedAt: now, daily: days))
+        let usage = OpenRouterKeyUsage(id: "hash-k", name: "k", label: "sk-or-v1-abc...abc", usage: 5, usageDaily: 1)
+        store.openRouterKeys = [OpenRouterKeyConfig(id: usage.id, source: .pasted, placement: .popover, lastName: "k", lastLabel: usage.label)]
+        store.openRouterState = .ok(OpenRouterSnapshot(keys: [usage]))
+        RenderHooks.still = true
+        defer { RenderHooks.expanded = []; OpenKeys.shared.ids = []; UserDefaults.standard.removeObject(forKey: AnthropicKeyPins.collapsedKey) }
+
+        func height(_ host: NSHostingView<PopoverView>) -> CGFloat {
+            for _ in 0..<3 { host.layoutSubtreeIfNeeded(); RunLoop.current.run(until: Date().addingTimeInterval(0.15)) }
+            return host.fittingSize.height
+        }
+        func make() -> (NSHostingView<PopoverView>, NSWindow) {
+            let host = NSHostingView(rootView: PopoverView())
+            let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 500, height: 800), styleMask: [.titled], backing: .buffered, defer: false)
+            window.contentView = host
+            host.frame = CGRect(x: 0, y: 0, width: 500, height: 800)
+            return (host, window)
+        }
+
+        RenderHooks.expanded = []
+        OpenKeys.shared.ids = []
+        UserDefaults.standard.set(true, forKey: AnthropicKeyPins.collapsedKey)
+        let (closedHost, closedWindow) = make()
+        let closed = height(closedHost)
+        withExtendedLifetime(closedWindow) {}
+
+        RenderHooks.expanded = [account.id]                                   // an account card open
+        UserDefaults.standard.set(false, forKey: AnthropicKeyPins.collapsedKey)  // the Anthropic section open
+        OpenKeys.shared.ids = ["apikey_a"]                                    // a key card open
+        let (host, window) = make()
+        SupportPrompt.shared.popover = window
+        let open = height(host)
+        XCTAssertGreaterThan(open, closed + 150, "everything open must be much taller than closed")
+
+        NotificationCenter.default.post(name: NSWindow.didChangeOcclusionStateNotification, object: window)
+        let after = height(host)
+        XCTAssertEqual(after, closed, accuracy: 1, "account cards, the Anthropic section and the key cards all collapse")
+        XCTAssertTrue(OpenKeys.shared.ids.isEmpty)
+        XCTAssertTrue(UserDefaults.standard.bool(forKey: AnthropicKeyPins.collapsedKey))
+    }
 }

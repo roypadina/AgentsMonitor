@@ -42,7 +42,7 @@ struct PopoverView: View {
             // Hidden = back to the main page: expanded and detail state never survives a close.
             guard let w = note.object as? NSWindow, w === SupportPrompt.shared.popover, !w.occlusionState.contains(.visible) else { return }
             page = .main; filter = ""; expanded = []; span = RenderHooks.span; extraMonth = false
-            OpenKeys.shared.ids = []
+            PopoverExpansion.collapseShared()
         }
         .sheet(item: $repasteAccount) { account in
             RemoteCredentialsSheet(
@@ -143,6 +143,18 @@ struct PopoverView: View {
     }
 
     private func refresh() { UsageData.count("refreshes"); Task { await store.refresh(); await store.refreshAnthropicSpendNow() } }
+}
+
+/// Expand/collapse state that lives outside PopoverView's own @State, put back to collapsed when the popover hides (one
+/// place with the handler above, rule: menu-bar popovers close themselves): the open API key cards and the Anthropic API
+/// section (kept in UserDefaults, so it would otherwise survive every close and even a relaunch). A new expandable part
+/// outside PopoverView must be reset here, and the hide test in CappedScrollTests must open it.
+@MainActor
+enum PopoverExpansion {
+    static func collapseShared() {
+        OpenKeys.shared.ids = []
+        UserDefaults.standard.set(true, forKey: AnthropicKeyPins.collapsedKey)
+    }
 }
 
 /// Content at its own height, up to `maxHeight`, then it scrolls — whatever height it is offered. The height must not
