@@ -17,9 +17,10 @@ let stylesOnly = CommandLine.arguments.dropFirst().first == "styles"
 let feedbackOnly = CommandLine.arguments.dropFirst().first == "feedback"
 let resetsOnly = CommandLine.arguments.dropFirst().first == "resets"
 let redesignOnly = CommandLine.arguments.dropFirst().first == "redesign"
+let emptyOnly = CommandLine.arguments.dropFirst().first == "emptypopover"
 let outDir = URL(fileURLWithPath: guideOnly
     ? ProcessInfo.processInfo.environment["RENDER_GUIDE"] ?? NSTemporaryDirectory() + "guide-renders/AgentsMonitor"
-    : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : resetsOnly ? "build/reset-times" : redesignOnly ? "build/redesign" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
+    : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : resetsOnly ? "build/reset-times" : redesignOnly ? "build/redesign" : emptyOnly ? "build/empty-popover" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
 try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
 _ = NSApplication.shared
 // A renderer has no app icon: the pop-up tag shows Agents Monitor's.
@@ -87,6 +88,11 @@ if stylesOnly {
 
 if resetsOnly {
     MainActor.assumeIsolated { renderResets() }
+    exit(0)
+}
+
+if emptyOnly {
+    MainActor.assumeIsolated { renderEmptyPopover(tag: CommandLine.arguments.dropFirst(2).first ?? "main") }
     exit(0)
 }
 

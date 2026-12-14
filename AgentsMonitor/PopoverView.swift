@@ -144,18 +144,29 @@ struct PopoverView: View {
     private func refresh() { UsageData.count("refreshes"); Task { await store.refresh(); await store.refreshAnthropicSpendNow() } }
 }
 
-/// Content at its own height up to `maxHeight`; when the window gives it less, it scrolls instead of squeezing its
-/// rows. Stateless on purpose: the first layout pass already sees the real content (a measured-height @State starts
-/// at 0 and a MenuBarExtra window may never grow back), and a bare ScrollView collapses to zero height in one.
+/// Content at its own height, up to `maxHeight`, then it scrolls — whatever height it is offered. The height must not
+/// follow the proposal: a MenuBarExtra window can lay the popover out with a zero (or stale, short) height on first open,
+/// and 1.22.1's ViewThatFits fell back to its ScrollView, which takes exactly what it is offered: 0 pt, an empty popover.
+/// Here the minimum size equals the ideal size, so the window has to fit the rows.
 struct CappedScroll<Content: View>: View {
     let maxHeight: CGFloat
     @ViewBuilder var content: Content
 
     var body: some View {
-        ViewThatFits(in: .vertical) {
-            content
-            ScrollView { content }
-        }
-        .frame(maxHeight: maxHeight)
+        CappedHeight(maxHeight: maxHeight) { ScrollView { content } }
+    }
+}
+
+/// One subview at its ideal height for the offered width (a ScrollView reports its content's), capped at `maxHeight`.
+struct CappedHeight: Layout {
+    let maxHeight: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+        return CGSize(width: proposal.width ?? ideal.width, height: min(ideal.height, maxHeight))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }

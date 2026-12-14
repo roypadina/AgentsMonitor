@@ -92,12 +92,6 @@ import AgentsMonitorKit
         store.settings.look = Look()
         render(AppearanceTab().frame(width: 520, height: 2330), size: CGSize(width: 520, height: 2330), name: "settings-appearance-\(mode)", dark: dark)
     }
-    // The live window can be shorter than the content (a MenuBarExtra window is sized once): open a card in a window
-    // sized for the collapsed list, and the cards scroll while the footer stays.
-    RenderHooks.expanded = []
-    let collapsed = render(PopoverView(), size: CGSize(width: width, height: 0), name: "popover-ideal").size.height
-    RenderHooks.expanded = [work.id]
-    render(PopoverView(), size: CGSize(width: width, height: collapsed), name: "popover-short-expanded-dark")
     // Other looks of the same data: 1.19 colours, segmented bars, one line per card, compact.
     var classic = Look(); classic.barColor = .traffic; classic.barThickness = 6; classic.cardRadius = 10; classic.resetPlacement = .oneLine
     classic.popoverGlyph = true; classic.chevron = .always
