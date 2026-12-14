@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The All accounts popover rows are no longer squeezed: when the window was shorter than its content, every row shrank to 26 pt and each reset time touched the next row's pill. Rows keep their full height with a clear gap, and a window that is too short scrolls instead.
+
 ## [1.22.0] - 2026-12-14
 
 ### Added

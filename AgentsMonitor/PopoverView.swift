@@ -250,20 +250,17 @@ struct AccountList: View {
     }
 }
 
-/// Content at its own height up to `maxHeight`, then a ScrollView of exactly `maxHeight`. A bare
-/// ScrollView collapses to zero height in a MenuBarExtra window, and a fixed one leaves blank space
-/// under short content, so the content is measured and scrolls only when it must.
+/// Content at its own height up to `maxHeight`, scrolling when the window gives it less. A bare ScrollView
+/// collapses to zero height in a MenuBarExtra window, so the content is measured and the scroll view's ideal
+/// height is that measure: a window shorter than the content makes it scroll instead of squeezing the rows.
 struct CappedScroll<Content: View>: View {
     let maxHeight: CGFloat
     @ViewBuilder var content: Content
     @State private var height: CGFloat = 0
 
     var body: some View {
-        let measured = content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
-        if height > maxHeight {
-            ScrollView { measured }.frame(height: maxHeight)
-        } else {
-            measured
-        }
+        let fit = min(height, maxHeight)
+        ScrollView { content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 } }
+            .frame(minHeight: 0, idealHeight: fit, maxHeight: fit)
     }
 }

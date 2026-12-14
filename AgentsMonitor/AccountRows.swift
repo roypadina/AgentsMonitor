@@ -196,7 +196,7 @@ struct AccountPillRow: View {
                 } else if let snapshot {
                     HStack(spacing: pillSpacing) {
                         ForEach(Array(snapshot.pillSlots.enumerated()), id: \.offset) { slot, limit in
-                            VStack(spacing: 1) {
+                            VStack(spacing: 2) {
                                 FillPill(limit: limit, delay: 0.06 + Double(index * 3 + slot) * 0.028,
                                          full: limit.flatMap { projectedFull(AppStore.shared.points(for: account.id, label: $0.label), limit: $0) })
                                 ResetCaption(limit: limit, slot: slot)
@@ -206,7 +206,8 @@ struct AccountPillRow: View {
                 }
             }
             .padding(.horizontal, popoverInset)
-            .padding(.vertical, 1)
+            .padding(.vertical, 5)  // a clear gap between a reset caption and the next row's pill
+            .fixedSize(horizontal: false, vertical: true)  // never squeezed below its content when the window is short
             .frame(minHeight: popoverRowHeight)
             .contentShape(Rectangle())
             .modifier(HoverTint())
