@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-14
+
 ### Added
 - Settings › Appearance: choose how the menu bar and the popover look — card sizes and spacing, bar style and colour, where and how reset times show, the warning level for colours (alerts keep their own), what an open card shows, the mark style, and which account the menu-bar number follows. Restore Defaults brings back the tuned look.
 - The Anthropic API section in the popover shows spend per day for the last 30 days as a graph, with today and the daily average; the per-key list opens when you expand the section.

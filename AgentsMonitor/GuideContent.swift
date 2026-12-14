@@ -20,20 +20,20 @@ enum GuideApp {
     static func present(_ window: NSWindow) { AccessoryWindows.shared.show(window) }
 
     /// A release with Added/Changed entries that deliberately gets no What's New page: set to that version.
-    static let reviewedFor = "1.22.1"
+    static let reviewedFor = "1.23.0"
 
     static let tour: [GuidePage] = [
-        GuidePage(tour: "menu-bar", introduced: "1.16.0", updated: "NEXT",
+        GuidePage(tour: "menu-bar", introduced: "1.16.0", updated: "1.23.0",
                   changed: "One mark per account, then one number.",
                   title: "Agents Monitor lives in the menu bar",
                   text: "One mark per account fills as you use its limits: green, orange from your warning level, red at the limit. The number is one account's, by default the one with the most room. Click to open the popover with all your accounts.",
                   picture: "The menu bar with three usage marks and one percent, and the popover open below it.", art: .menuBar),
-        GuidePage(tour: "popover", introduced: "1.16.0", updated: "NEXT",
+        GuidePage(tour: "popover", introduced: "1.16.0", updated: "1.23.0",
                   changed: "Accounts are cards again, with three small bars and their reset times.",
                   title: "Every limit at a glance",
                   text: "Each account is a card with small bars for its 5h, 7d and per-model limits and the reset time under each: orange from your warning level, red at the limit. An account that needs you shows why in place of its bars.",
                   picture: "Three account cards with 5h, 7d and F bars and reset times, one bar orange.", art: .rows),
-        GuidePage(tour: "graphs", introduced: "1.16.0", updated: "NEXT",
+        GuidePage(tour: "graphs", introduced: "1.16.0", updated: "1.23.0",
                   changed: "Details now open inside the account's card.",
                   title: "Details in the card",
                   text: "Click an account's card to open it in place: each limit with its reset date and pace, History over a day, week or month, and extra usage per day or month. Every card closes again when the popover closes.",
@@ -87,7 +87,7 @@ enum GuideApp {
                   text: "The popover is narrower and calmer: accounts are rows of pills, and a click opens that account's page with its limits, pace, History and extra usage. Pick an account in the menu at the top, or step with ‹ ›.",
                   picture: "An account page: the account menu at the top, then History with Day, Week and Month.",
                   art: .graphs, guide: "graphs"),
-        GuidePage(news: "cards", introduced: "NEXT",
+        GuidePage(news: "cards", introduced: "1.23.0",
                   title: "Cards, and a look of your own",
                   text: "Each account is a card again, with 5h, 7d and per-model bars and when each resets; click one to open it. The menu bar shows a mark per account and one number. Settings › Appearance lets you set how both look.",
                   picture: "Three account cards with bars and reset times.", art: .rows, guide: "popover")
