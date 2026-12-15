@@ -85,7 +85,11 @@ enum GuideApp {
         GuidePage(news: "cards", introduced: "1.23.0",
                   title: "Cards, and a look of your own",
                   text: "Each account is a card again, with 5h, 7d and per-model bars and when each resets; click one to open it. The menu bar shows a mark per account and one number. Settings › Appearance lets you set how both look.",
-                  picture: "Three account cards with bars and reset times.", art: .rows, guide: "popover")
+                  picture: "Three account cards with bars and reset times.", art: .rows, guide: "popover"),
+        GuidePage(news: "fixes", introduced: "NEXT",
+                  title: "Fixes in this update",
+                  text: "The collapsed Anthropic API section shows its header, your pinned keys and the total. The 30-day graph opens with the key list, with space above and below it.",
+                  picture: "OpenRouter balance and key spend, and the Anthropic API section collapsed to its total.", art: .apiSpend)
     ]
 }
 
