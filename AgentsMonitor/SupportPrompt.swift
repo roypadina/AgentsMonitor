@@ -213,7 +213,7 @@ final class SupportPrompt {
     }
 
     /// The default input device is recording for some app (a call, dictation). Reading it needs no mic permission.
-    private static func micInUse() -> Bool {
+    fileprivate static func micInUse() -> Bool {
         var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultInputDevice,
                                                  mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
         var device = AudioObjectID(kAudioObjectUnknown)
@@ -281,11 +281,11 @@ enum SupportPanel {
         AccessibilityNotification.Announcement(
             "Agents Monitor: \(SupportPromptView.headline(usageChecks: usageChecks, alertsSent: alertsSent, since: since)), every limit watched for you. Tip a coffee on Ko-fi? Options are in the Agents Monitor menu: right-click its icon."
         ).post()
-        Task {  // unanswered 5 min, or 2 min without input (walked off): fade away as "Ask me in 2 weeks"
+        Task {  // unanswered 5 min, 2 min without input (walked off), or a call started: fade away as "Ask me in 2 weeks"
             for _ in 0..<20 {
                 try? await Task.sleep(for: .seconds(15))
                 guard panel === p else { return }
-                if SupportPrompt.idleSeconds() > 120 { break }
+                if SupportPrompt.idleSeconds() > 120 || SupportPrompt.micInUse() { break }
             }
             respond(.snooze)
             close()
