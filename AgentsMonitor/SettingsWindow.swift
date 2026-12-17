@@ -65,7 +65,7 @@ final class SettingsWindow {
             tabs.tabStyle = .toolbar
             // Each pane gets its own height (SET-8): grouped forms have no intrinsic height. Measured offscreen:
             // Alerts needs ~850 (1.14.0 switches section +178), General ~560 since the menu-bar rows moved to Appearance (1.23; a long form that scrolls), OpenRouter ~800 with six keys showing and four rules (all fit below).
-            add(tabs, "Accounts", "person.2", AccountsTab(), height: 500)
+            add(tabs, "Accounts", "person.2", AccountsTab(), height: 540)
             add(tabs, "OpenRouter", "arrow.triangle.branch", OpenRouterTab(), height: 820)
             add(tabs, "Anthropic API", "dollarsign.circle", AnthropicTab(), height: 420)
             add(tabs, "Alerts", "bell", AlertsTab(), height: 860)

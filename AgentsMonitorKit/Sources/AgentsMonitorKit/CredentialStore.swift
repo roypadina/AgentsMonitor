@@ -58,7 +58,7 @@ public actor CredentialStore {
                     do { payloads.append(try KeychainService.readPayload(service: service)) }
                     catch CredentialError.notFound { continue }
                 }
-                guard let data = Self.freshest(payloads) else { throw CredentialError.notFound }
+                guard let data = Self.freshestLogin(payloads) else { throw CredentialError.notFound }
                 guard let token = Self.accessToken(from: data) else { throw CredentialError.badPayload }
                 // Never send a token we know is dead: the endpoint answers expired tokens with
                 // 429 (not 401), which reads as "throttled" forever instead of "log in again".
@@ -165,6 +165,21 @@ public actor CredentialStore {
     /// The payload that expires last — the one the CLI is actually keeping fresh.
     static func freshest(_ payloads: [Data]) -> Data? {
         payloads.max { (rawExpiresAt(from: $0) ?? 0) < (rawExpiresAt(from: $1) ?? 0) }
+    }
+
+    /// The freshest payload that has a `claudeAiOauth.accessToken` key. An item holding only MCP logins is no login (`.notFound`, not "can't read"). A blanked login (empty token) is kept: it reads as expired.
+    static func freshestLogin(_ payloads: [Data]) -> Data? {
+        freshest(payloads.filter { accessToken(from: $0) != nil })
+    }
+
+    /// A folder's `/login` state from its Keychain payloads (the item can also hold only MCP logins).
+    /// An expired access token means Claude Code isn't refreshing this login (a setup-token or API-key
+    /// profile, or one not opened in hours) — reading it as a local account would show "expired".
+    static func loginStatus(payloads: [Data], now: Date = Date()) -> ClaudeProfiles.LoginStatus {
+        let logins = payloads.filter { !(accessToken(from: $0) ?? "").isEmpty }
+        guard let data = freshest(logins) else { return .none }
+        guard let raw = rawExpiresAt(from: data) else { return .live }
+        return now.timeIntervalSince1970 < expiresAtSeconds(rawExpiresAt: raw) ? .live : .stale
     }
 
     /// Merges a refresh response into the existing `claudeAiOauth` payload, preserving every

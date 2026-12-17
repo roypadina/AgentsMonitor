@@ -605,8 +605,8 @@ final class AccountCodableTests: XCTestCase {
 
 @MainActor
 final class LegacyDefaultsMigrationTests: XCTestCase {
-    private let newDomain = "com.roy.agentsmonitor.tests.new"
-    private let oldDomain = "com.roy.agentsmonitor.tests.old"
+    private let newDomain = "com.roy.agentsmonitor.tests.new.\(UUID().uuidString)"
+    private let oldDomain = "com.roy.agentsmonitor.tests.old.\(UUID().uuidString)"
 
     private func freshDomains() -> (new: UserDefaults, old: UserDefaults) {
         let new = UserDefaults(suiteName: newDomain)!

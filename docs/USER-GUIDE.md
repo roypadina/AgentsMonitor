@@ -7,7 +7,7 @@
 - [Accounts](#accounts)
   - [Local accounts](#local-accounts)
   - [Codex accounts](#codex-accounts)
-  - [Remote accounts](#remote-accounts)
+  - [Own-login accounts](#own-login-accounts)
   - [Placement](#placement)
 - [Anthropic API](#anthropic-api)
 - [OpenRouter](#openrouter)
@@ -52,8 +52,8 @@ account has no such limit (Codex). Bars are grey below your warning level, orang
 at the limit. Under each bar is when that limit resets: a countdown for `5h` ("2h 14m"), day and
 time for `7d` and the model week ("Thu 14:00"), tinted when the limit is near or reached, and "not
 started" for a window that starts with your next message. An account that needs you shows its
-status in place of the bars (a login problem, an error, **Paste credentials…** for expired remote
-credentials); one with old numbers keeps them, with "Last known numbers · 2h 10m old" under them.
+status in place of the bars (a login problem, an error, **Sign in again…** for expired own-login
+credentials or a Claude Code login that ran out); one with old numbers keeps them, with "Last known numbers · 2h 10m old" under them.
 
 Click a card (or press Space on it) to **open it in place**; by default opening one closes the
 other. Every open card closes when the popover closes. Settings › Appearance changes all of this:
@@ -117,7 +117,7 @@ A local account is any `CLAUDE_CONFIG_DIR` that's already logged in to Claude Co
 
 - **Discovery is automatic on first launch:** Agents Monitor checks `~/.claude` and globs
   `~/.claude-*`, adding every directory that has a matching keychain entry. You can add more
-  later from Settings → Accounts → **+** → **Claude Code Account…** (folder picker).
+  later from Settings → Accounts → **+** → **Claude Account…**: it lists every `~/.claude*` profile folder, with **Add** for a folder whose login Claude Code keeps fresh and **Sign In…** for one it doesn't (see [Own-login accounts](#own-login-accounts)); **Other Folder…** picks a profile kept elsewhere.
 - **Naming:** taken from `oauthAccount.emailAddress` (or `organizationName`) in that profile's
   `~/.claude*/.claude.json`. If no label is found, it falls back to the directory name. Rename
   any account from Settings → Accounts (double-click it, or **Rename…**).
@@ -134,6 +134,9 @@ A local account is any `CLAUDE_CONFIG_DIR` that's already logged in to Claude Co
 - If a local account's token *does* go stale (you haven't used that profile in a while), the
   popover shows **"Login token expired"** — open a Claude Code session for that profile (running
   any command re-triggers its own refresh) rather than `/login`ing unless that doesn't fix it.
+  A Claude profile that runs on a setup-token or API key never refreshes that way: the card shows
+  **Sign in again…**, and signing in in the browser turns the account into an own login (same
+  account, same history).
 
 ### Codex accounts
 
@@ -157,15 +160,27 @@ default, or `~/.codex-<name>` for an additional profile.
   (orange, then red) is applied locally at the same cutoffs Anthropic returns — the two providers' rows mean the same
   thing side by side.
 
-### Remote accounts
+### Own-login accounts
 
-Remote accounts are Claude-only. A remote account is one that isn't logged in to Claude Code on
-this Mac at all — typically
-another machine, or a CI box. Agents Monitor owns its credentials entirely: it stores them in
-its own keychain item and refreshes the token itself when it expires.
+An own-login account is Claude-only. Agents Monitor owns its login entirely: it stores it in its own
+keychain item and refreshes the token itself when it expires. Use one when Claude Code doesn't keep a
+`/login` for that account on this Mac: a profile that runs on a `claude setup-token` or an API key
+(Claude Code there works, but the profile's `/login` goes stale and the usage endpoint refuses a
+setup-token), or an account that lives on another machine.
 
-**To add one:** Settings → Accounts → **+** → **Remote Claude Account…**, then paste the credentials JSON
-from the source machine:
+**To add one on this Mac:** Settings → Accounts → **+** → **Claude Account…** → **Sign In…** next to the
+profile (or **Sign In to Another Account…**). Your browser opens on claude.ai's sign-in page; sign in
+as that account. Agents Monitor runs Claude Code's own `claude auth login` in a throwaway folder,
+checks the signed-in email against the profile's, copies the login into its own keychain item and
+deletes the throwaway folder and its keychain item. If the browser was signed in to a different
+claude.ai account, nothing is saved: sign out there (or switch accounts) and try again.
+If you already have an own login whose email Agents Monitor doesn't know yet (or the email is the same one), a
+sign-in, and **Add** for a folder, ask whether this is a new account or that existing one; "A new account"
+is the default. Picking an existing account gives it the new login (Sign In) or just records the folder's email
+on it (Add), and no account is added.
+
+**To add one from another machine:** **+** → **Claude Account from Another Mac…**, then paste the
+credentials JSON from the source machine:
 
 ```bash
 # macOS (source machine)
@@ -185,8 +200,8 @@ never written to `UserDefaults` and never logged.
 **Rotation-race caveat:** if the source machine's own Claude Code *also* refreshes that same
 OAuth lineage — because you're still actively using Claude Code there too — one side's refresh
 token wins and the other's becomes stale. When that happens on Agents Monitor's side, the popover
-shows **"Credentials expired"** with a **Paste credentials…** button; just repeat the paste with
-a fresh copy from the source machine. Remote accounts work best for machines you're *not*
+shows **"Credentials expired"** with a **Sign in again…** button: sign in in the browser, or paste
+a fresh copy from the source machine. Pasted logins work best for machines you're *not*
 actively running Claude Code on concurrently — a spare laptop, a CI account, a profile you only
 touch occasionally.
 
@@ -334,7 +349,7 @@ window. Rules:
 
 Login problems never send an alert. `needsReauth` (local account, 401) and
 `needsCredentialsRepaste` (remote account, refresh grant failed) show only in the popover, on
-that account's row and page. In practice these alerts were false alarms (token rotation, a poll
+that account's row and page (a Claude account also gets **Sign in again…** there). In practice these alerts were false alarms (token rotation, a poll
 racing the CLI) while the CLI kept working, so they were removed.
 
 A single 401 on a local account usually isn't a real auth failure — it's Claude Code itself
@@ -369,14 +384,16 @@ Settings is its own window, with the panes **Accounts**, **OpenRouter**, **Alert
 sized to its content. It shows in the Dock and ⌘-Tab while open, reopens on the last pane, and opening
 Agents Monitor again from Applications or Raycast brings it up. All changes are persisted immediately.
 
-**Accounts** — the full account list (name, login email, Local/Remote, provider badge), with **+** /
-**−** under it: **+** is the **Add Account** menu (**Claude Code Account…** / **Codex Account…** —
-folder pickers validated against a real keychain entry — and **Remote Claude Account…**, a paste
-sheet), **−** removes the selected account. Below the list are the selected account's options: **Name**
+**Accounts** — the full account list (name, login email, **Claude Code login** / **Codex login** /
+**Own login**, provider badge), with **+** / **−** under it: **+** is the **Add Account** menu
+(**Claude Account…** — the profile-folder list with **Add** / **Sign In…** — **Codex Account…**, a
+folder picker, and **Claude Account from Another Mac…**, a paste sheet), **−** removes the selected account. Below the list are the selected account's options: **Name**
 with **Rename…**, the **Show in** pop-up ([placement](#placement)), **Mac alerts** (desktop + toast), **ntfy alerts**,
-the ntfy topic override and, for a remote account, **Credentials → Repaste…**. Rename opens a small
+the ntfy topic override and **Login**: the profile folder, or for an own login **Change** →
+**Sign In Again…** / **Use Claude Code's Login Instead…** (switches to a folder whose login Claude Code
+keeps fresh; same account, so history and settings stay). Rename opens a small
 sheet (double-click an account, or right-click → **Rename…**); Return saves, an empty name is ignored.
-Right-click an account for **Rename…**, **Repaste Credentials…** (remote), **Move Up** / **Move Down**
+Right-click an account for **Rename…**, **Sign In Again…** (any Claude account) / **Use Claude Code's Login Instead…** (own login), **Move Up** / **Move Down**
 and **Remove**.
 
 **OpenRouter** — see [OpenRouter](#openrouter):
@@ -483,11 +500,11 @@ switches, so a working test does not prove they are on.
 | The popover shows… | Meaning | Fix |
 |---|---|---|
 | **Waiting for first refresh…** | App just launched or account just added; no poll has completed yet. | Wait for the poll interval, or click **Refresh**. |
-| **Not logged in** | No matching keychain entry for this account's config dir. | Log in to Claude Code for that profile (`claude` then `/login`), or remove the account if it's stale. |
+| **Not logged in** | No Claude login in this account's config dir (no keychain entry, or one that holds only MCP logins, as on a profile that runs on a setup-token). | Click **Sign in again…** on the card: Agents Monitor signs in once in your browser and keeps that login itself (same account, history kept). If the profile uses `/login`, logging in there (`claude` then `/login`) works too. Remove the account if it's stale. |
 | **Keychain access denied** | A keychain read for this account hit a real consent failure, not the usual silent CLI fallback. Negative-cached for 30 minutes so it won't hammer the prompt. | Usually resolves on its own after the cache expires; if it persists, check Keychain Access for a "Claude Code-credentials…" item with a broken ACL. |
-| **Login token expired — open a Claude Code session for this profile** | Local Claude account, a 401 that a token re-read and retry did not clear (not the usual rotation blip). | Open a terminal, run `claude` for that `CLAUDE_CONFIG_DIR`, let it refresh normally. Only run `/login` if that alone doesn't clear it. |
+| **Login token expired — open a Claude Code session for this profile** | Local Claude account, a 401 that a token re-read and retry did not clear (not the usual rotation blip). | Open a terminal, run `claude` for that `CLAUDE_CONFIG_DIR`, let it refresh normally. Only run `/login` if that alone doesn't clear it. A profile that runs on a setup-token or API key never refreshes this way: click **Sign in again…** on the account (card or right-click) and sign in in the browser. The account keeps its history and becomes an own login. |
 | **Login token expired — run codex in this profile** | Codex account, a 401 that a token re-read and retry did not clear. | Run `codex` with that `CODEX_HOME`, which rewrites `auth.json` with a fresh token. Only run `codex login` if that alone doesn't clear it. |
-| **Credentials expired** (remote account, with a **Paste credentials…** button) | The refresh grant failed — most often the source machine rotated the same lineage first (the rotation race, see [Remote accounts](#remote-accounts)). | Click **Paste credentials…**, re-copy the JSON from the source machine, save. |
+| **Credentials expired** (own-login account, with a **Sign in again…** button) | The refresh grant failed — for a pasted login most often the source machine rotated the same lineage first (the rotation race, see [Own-login accounts](#own-login-accounts)). | Click **Sign in again…** and sign in in the browser, or paste a fresh copy from the source machine. |
 | **Rate limited until HH:MM** | The usage endpoint returned 429 for this account. Backoff walks 3 → 6 → 12 → 15 minutes and holds; any successful poll resets it. | Nothing to do — it recovers on its own. Persisting past ~15 minutes on every account suggests you're hitting a shared-bucket throttle; check you're not also running another heavy poller against the same token. |
 | **Can't reach Anthropic: timed out** (or OpenAI; also *no internet connection*, *server not found*, *connection lost*) | The usage endpoint could not be reached. | Check your network or VPN. The next poll retries by itself. |
 | **Anthropic's servers are having problems** / **didn't accept the usage check** | The endpoint answered with an error. | Nothing to do; it usually clears on a later poll. |

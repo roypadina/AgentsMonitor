@@ -47,9 +47,10 @@ enum GuideApp {
                   title: "Choose how alerts look",
                   text: "A limit alert is a Meter: the % used on a bar, the limit and when it resets. Settings › Alert Style picks the style of warnings and of critical alerts, with Preview and Restore Defaults. Point at a toast to keep it; click it to close it.",
                   picture: "A warning Meter and a critical Meter, next to Settings › Alert Style.", art: .ladderSettings),
-        GuidePage(tour: "accounts", introduced: "1.16.0",
+        GuidePage(tour: "accounts", introduced: "1.16.0", updated: "NEXT",
+                  changed: "+ › Claude Account… lists your Claude Code profiles, with Add or Sign In for each.",
                   title: "Your accounts are found for you",
-                  text: "Claude Code and Codex logins on this Mac are added by themselves. In Settings › Accounts, click + to add another, rename one, or choose where it shows with Show in.",
+                  text: "Claude Code and Codex logins on this Mac are added by themselves. In Settings › Accounts, + › Claude Account… lists your other Claude Code profiles. Rename an account, or choose where it shows with Show in.",
                   picture: "The accounts list in Settings with one account selected and its Show in setting.", art: .accounts),
         GuidePage(tour: "api-spend", introduced: "1.16.0", updated: "1.23.0",
                   changed: "Click an API key to open it into a card with its 30-day spend graph and model split.",
@@ -86,6 +87,11 @@ enum GuideApp {
                   title: "Cards, and a look of your own",
                   text: "Each account is a card again, with 5h, 7d and per-model bars and when each resets; click one to open it. The menu bar shows a mark per account and one number. Settings › Appearance lets you set how both look.",
                   picture: "Three account cards with bars and reset times.", art: .rows, guide: "popover"),
+        GuidePage(news: "claude-accounts", introduced: "NEXT",
+                  title: "Add any Claude profile in one click",
+                  text: "Settings › Accounts › + › Claude Account… lists every Claude Code profile on this Mac. Add reads a login Claude Code keeps fresh; Sign In… opens your browser for a profile on a setup-token or API key.",
+                  picture: "The Add Claude Account list: one profile added, one with Add, two with Sign In.",
+                  art: .addAccount, guide: "accounts"),
         GuidePage(news: "fixes", introduced: "1.23.2",
                   title: "Fixes in this update",
                   text: "The collapsed Anthropic API section shows its header, your pinned keys and the total. The 30-day graph opens with the key list, with space above and below it.",
@@ -94,7 +100,7 @@ enum GuideApp {
 }
 
 /// One picture per page; a What's New page adds its case here and its view in `GuidePicture`.
-enum GuideArt: CaseIterable { case menuBar, rows, graphs, alerts, accounts, apiSpend, menu, styles, ladderSettings, group }
+enum GuideArt: CaseIterable { case menuBar, rows, graphs, alerts, accounts, apiSpend, menu, styles, ladderSettings, group, addAccount }
 
 /// One page's picture: the app's own rows, chips, graphs and toasts fed made-up accounts and numbers (the live store's
 /// accounts never show), plus drawn mocks where the real view reads the store. Dates are offsets from now, built on
@@ -115,6 +121,7 @@ struct GuidePicture: View {
         case .styles: styles
         case .ladderSettings: ladderSettings
         case .group: group
+        case .addAccount: addAccount
         }
     }
 
@@ -323,12 +330,39 @@ struct GuidePicture: View {
         .background(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 5))
     }
 
+    /// Settings › Accounts › + › Claude Account…, drawn: made-up folders with the sheet's own labels.
+    private var addAccount: some View {
+        card(width: 440) {
+            VStack(spacing: 0) {
+                Text("Add Claude Account").font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 12).padding(.vertical, 10)
+                Divider()
+                ForEach(Array([("work@example.com", "~/.claude", "Added"), ("me@example.com", "~/.claude-personal", "Add"),
+                               ("team@example.com", "~/.claude-team", "Sign In…"), ("ci@example.com", "~/.claude-ci", "Sign In…")]
+                    .enumerated()), id: \.offset) { _, row in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(row.0).font(.callout)
+                            Text(row.1).font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        if row.2 == "Added" { Text("Added").font(.callout).foregroundStyle(.secondary) }
+                        else { Button(row.2) {}.controlSize(.small) }
+                    }
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                }
+            }
+            .padding(.bottom, 6)
+        }
+        .allowsHitTesting(false)
+    }
+
     private var accounts: some View {
         card(width: 440) {
             VStack(spacing: 2) {
-                accountLine(Sample.claude, "Local")
-                accountLine(Sample.claude2, "Remote", selected: true)
-                accountLine(Sample.codex, "Local")
+                accountLine(Sample.claude, "Claude Code login")
+                accountLine(Sample.claude2, "Own login", selected: true)
+                accountLine(Sample.codex, "Codex login")
                 HStack(spacing: 12) {
                     Image(systemName: "plus")
                     Image(systemName: "minus")
