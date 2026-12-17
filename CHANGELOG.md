@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Extra usage that is switched on but has run out of credit now shows **Off · out of credits** instead of a plain **Off**, so it no longer looks switched off.
+- After a limit resets, the next check comes about 15 seconds later (and at least 3 minutes after the last check) instead of up to a whole check interval later, so a reset 5-hour limit shows its new number within minutes rather than sitting at its old 100% with "not started" or "resets in 0m" for up to 10 minutes.
+
 ## [1.23.2] - 2026-12-15
 
 ### Changed
