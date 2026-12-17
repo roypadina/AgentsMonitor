@@ -7,9 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Settings › Accounts › **+** › **Claude Account…** lists every Claude Code profile folder on this Mac (`~/.claude`, `~/.claude-*`) with one button each: **Add** when Claude Code keeps that folder's login fresh, **Sign In…** when it doesn't (a profile that runs on a `setup-token` or API key). Sign In opens your browser, and Agents Monitor keeps that login fresh itself (it refuses a sign-in whose account it can't check, and signing in as an account that is already in the list updates it (from **Sign In to Another Account…** it asks first, "A new account" being the default), and a sign-in or **Add** for a folder asks whether it belongs to an own login whose email Agents Monitor doesn't know yet (picking one updates it instead of adding a twin); if a sign-in can't finish after its window closed or the browser is in front, Agents Monitor tells you in an alert). No more throwaway logins, Terminal commands or pasted JSON. **Other Folder…** covers profiles kept elsewhere.
+- An account whose login ran out (an own login, or a Claude Code login that Claude Code no longer refreshes, e.g. a `setup-token` profile) gets **Sign in again…** in the popover and in Settings; the account keeps its history and becomes an own login (for an own login, pasting a login from another machine still works there). Right-click **Sign In Again…** is on every Claude account.
+- Right-click an own-login account › **Use Claude Code's Login Instead…** switches it to a profile folder whose login Claude Code keeps fresh, but only after that folder's login has read usage once; otherwise the account keeps its own login. History and settings stay, and the own login stays in the Keychain until you remove the account.
+
+### Changed
+- Settings › Accounts says what each account reads: **Claude Code login** (read from the profile folder) or **Own login** (Agents Monitor's own sign-in), instead of Local / Remote. Pasting a login from another machine is now **+** › **Claude Account from Another Mac…**.
+
 ### Fixed
 - Extra usage that is switched on but has run out of credit now shows **Off · out of credits** instead of a plain **Off**, so it no longer looks switched off.
 - After a limit resets, the next check comes about 15 seconds later (and at least 3 minutes after the last check) instead of up to a whole check interval later, so a reset 5-hour limit shows its new number within minutes rather than sitting at its old 100% with "not started" or "resets in 0m" for up to 10 minutes.
+- An account entry Agents Monitor can't read no longer costs the whole account list, and an unreadable list is backed up before it is replaced at launch.
+- Removing a Claude account also deletes the login Agents Monitor kept for it in the Keychain.
+- A Claude Code login whose Keychain item holds only MCP logins now shows **Not logged in** with **Sign in again…**, instead of old numbers with no warning.
 
 ## [1.23.2] - 2026-12-15
 

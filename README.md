@@ -107,38 +107,43 @@ menu bar and popover use.
   consent prompt to work around. Same no-refresh rule and same reason: OpenAI rotates the
   refresh token on use, so spending it would force `codex login`. An api-key-only login has no
   plan usage behind it and is skipped.
-- **Remote** — an account that lives on a *different* machine. Settings → Accounts → **Add
-  Account → Remote Claude Account…**, then paste the credentials JSON from the source machine:
+- **Claude, own login** — for a profile Claude Code doesn't keep a `/login` for (it runs on a
+  `claude setup-token`, an API key or a gateway) or an account you don't use on this Mac. Settings →
+  Accounts → **+** → **Claude Account…** lists every `~/.claude*` profile folder: **Add** reads a
+  folder whose login Claude Code keeps fresh; **Sign In…** opens your browser instead (Agents Monitor
+  runs `claude auth login` in a throwaway folder, copies that login into its own keychain item and
+  deletes the throwaway). Agents Monitor is then the only user of that login and refreshes it itself.
+  When it runs out, the popover shows **Sign in again…**.
+- **From another Mac** — **+** → **Claude Account from Another Mac…**, then paste the credentials
+  JSON from the source machine:
   - macOS: `security find-generic-password -s "Claude Code-credentials" -w`
   - Linux: `cat ~/.claude/.credentials.json`
 
-  Remote accounts are Claude-only. Stored in a login-keychain item, device-only (no iCloud
-  sync). Agents Monitor refreshes
-  these tokens itself once they expire. One caveat: if the source machine's own Claude Code also
-  refreshes that lineage, one side loses the race and the popover falls back to
-  *Paste credentials…* — see [the User Guide](docs/USER-GUIDE.md#remote-accounts) for the details.
+  Own logins are Claude-only, stored in a login-keychain item, device-only (no iCloud sync).
+  One caveat for a pasted login: if the source machine's own Claude Code also refreshes that
+  lineage, one side loses the race and the popover shows **Sign in again…** — see
+  [the User Guide](docs/USER-GUIDE.md#own-login-accounts) for the details.
 
 ### Profiles that don't use `/login`
 
-A local account works only while Claude Code keeps that profile's `/login` login fresh. If a profile
-runs on a `claude setup-token` (`CLAUDE_CODE_OAUTH_TOKEN`, set by you, a wrapper, a launcher or an
-account switcher), an API key or a gateway, nothing refreshes that login: the account shows **Login
+A Claude Code login account works only while Claude Code keeps that profile's `/login` fresh. If a
+profile runs on a `claude setup-token` (`CLAUDE_CODE_OAUTH_TOKEN`, set by you, a wrapper, a launcher or
+an account switcher), an API key or a gateway, nothing refreshes that login: the account shows **Login
 token expired** although Claude Code works fine there. Agents Monitor can't use the token instead,
 because the usage endpoint needs the `user:profile` scope and a `setup-token` doesn't have it.
 
 - **API key or gateway profile:** remove the account. There are no plan limits to show.
-- **`setup-token` profile:** give Agents Monitor its own login for that account as a **remote**
-  account: run `claude auth login` once with `CLAUDE_CONFIG_DIR` set to a throwaway folder, paste
-  those credentials into **Remote Claude Account…**, then delete the throwaway login. Agents Monitor
-  is then the only user of that login and keeps it fresh. Step by step:
-  [wiki → Profiles that don't use /login](https://github.com/roypadina/AgentsMonitor/wiki/Accounts#profiles-that-dont-use-login).
+- **`setup-token` profile:** **+** → **Claude Account…** shows **Sign In…** for it. Already added as
+  a Claude Code login? Click **Sign in again…** on its card (or right-click it in Settings › **Sign In Again…**):
+  the same account becomes an own login and keeps its history.
+
 
 ## Alerts
 
 Fires when the **worse of** your warning/critical thresholds (default 80% / 95%) and the API's
 own severity is exceeded — de-duped per limit per reset window, and a drop below threshold
 re-arms it. The memory of what's already fired survives an app relaunch. Login problems (an
-expired token, a remote account that needs fresh credentials) never alert: the popover shows them
+expired token, an own login that needs a new sign-in) never alert: the popover shows them
 in the account's row.
 
 There's also a dedicated **extra-usage alert**: the moment paid usage starts being consumed
@@ -258,7 +263,7 @@ dialog. Agents Monitor suppresses that keychain UI and falls back to Apple-signe
 silently — so it works headless, survives rebuilds, and never interrupts you with a password
 prompt. Codex keeps its credentials in a file instead, so that path needs none of this.
 
-The items Agents Monitor saves itself (remote accounts, OpenRouter keys, the Anthropic Admin API key, ntfy access token and fallback URL) are
+The items Agents Monitor saves itself (own-login accounts, OpenRouter keys, the Anthropic Admin API key, ntfy access token and fallback URL) are
 created through the same tool, so every new version reads them without a prompt too. Like Claude
 Code's own credentials, they are then readable through `/usr/bin/security` by any process running
 as you.
@@ -328,15 +333,17 @@ every request (±1–2s observed) — exact comparison caused an alert on every 
   - a random ID made on your Mac (not tied to you, your Mac or your Apple ID), the day, the app version and build, the macOS major version (for example 27), Apple Silicon or Intel, and your language;
   - how long ago Agents Monitor was installed, in ranges (0, 1, 2–7, 8–30, 31–90, 91+ days);
   - which of my other apps are installed on this Mac: only their names, checked against a fixed list of my apps (for example MeetAlert or PullPing);
-  - which features are on: booleans, choices and count ranges (0, 1–2, 3–5, 6–10, 11+), such as how many Claude, Codex and remote accounts you have, the poll interval, which alert switches are on, whether Mac alerts and phone alerts are on (and whether phone alerts use your own ntfy server, not which one), the alert style per level, the menu-bar options, how many OpenRouter keys, whether an Anthropic Admin key is connected, and Open at Login ([the full list](AgentsMonitor/UsageSettings.swift), `usageSettings()`);
+  - which features are on: booleans, choices and count ranges (0, 1–2, 3–5, 6–10, 11+), such as how many Claude, Codex and own-login accounts you have, the poll interval, which alert switches are on, whether Mac alerts and phone alerts are on (and whether phone alerts use your own ntfy server, not which one), the alert style per level, the menu-bar options, how many OpenRouter keys, whether an Anthropic Admin key is connected, and Open at Login ([the full list](AgentsMonitor/UsageSettings.swift), `usageSettings()`);
   - counts since the last report: alerts sent, Mac and phone alerts, popover opens, manual refreshes, Settings opens, and how each feedback and Ko-fi card was answered (a button) or dismissed.
 
   The complete list of fields is one function: `UsageData.report` in [UsageData.swift](AgentsMonitor/UsageData.swift). The report goes through a small relay I run on Cloudflare, which keeps a copy of each report (random ID included, no IP address) and forwards it to [TelemetryDeck](https://telemetrydeck.com) (EU-hosted, built for privacy). Neither stores your IP address. The first report waits at least 24 hours after you install or update to a version that has the switch. **Turn it off:** Settings › General › Usage Data, or `defaults write com.roy.agentsmonitor usageDataEnabled -bool false`. Off deletes the random ID and any counts not yet sent, and nothing more is sent.
 - **Bug reports and feature requests** you send from the app (right-click the menu-bar icon, or ⋯ in the popover, then **Report a Bug…** or **Request a Feature…**) go through the same relay and become public GitHub issues. A report holds what you type and the app and Mac details shown under the checkbox (app version and build, macOS version, Apple Silicon or Intel, how many Claude and Codex accounts, alerts on or off; ticked by default, untick to leave them out). Source builds (without the release relay) open GitHub in your browser instead and send nothing.
-- **Remote accounts.** If you paste credentials for an account that lives on another machine, the
-  app stores them in its own device-only Keychain item (not iCloud, not UserDefaults, never
-  logged). Because it owns that login, it refreshes those tokens itself by calling Anthropic's
-  token endpoint (`platform.claude.com`) when they expire. Local accounts are never refreshed.
+- **Own-login accounts.** If you sign an account in from the app (**Sign In…**, which runs Claude
+  Code's own `claude auth login` in a throwaway folder that is deleted afterwards) or paste credentials
+  from another machine, the app stores that login in its own device-only Keychain item (not iCloud,
+  not UserDefaults, never logged). Because it owns that login, it refreshes those tokens itself by
+  calling Anthropic's token endpoint (`platform.claude.com`) when they expire. Claude Code login
+  accounts are never refreshed.
 - **Anthropic API spend.** An Admin API key you connect (Settings › Anthropic API) is stored in the
   app's own Keychain item and sent only to `api.anthropic.com`, every 15 minutes, to read the last
   30 days of cost per API key (`/v1/organizations/analytics/cost`), recent token counts per key

@@ -137,6 +137,7 @@ struct AboutTab: View {
 @MainActor
 struct AccountsTab: View {
     private let store = AppStore.shared
+    @State private var showAddClaude = false
     @State private var showAddRemote = false
     @State private var repasteAccount: Account?
     @State private var renameAccount: Account?
@@ -162,9 +163,9 @@ struct AccountsTab: View {
             }
             HStack(spacing: 0) {
                 Menu {
-                    Button("Claude Code Account…") { addClaudeAccount() }
+                    Button("Claude Account…") { showAddClaude = true }
                     Button("Codex Account…") { addCodexAccount() }
-                    Button("Remote Claude Account…") { showAddRemote = true }
+                    Button("Claude Account from Another Mac…") { showAddRemote = true }
                 } label: {
                     Image(systemName: "plus").frame(width: 20, height: 18)
                 }
@@ -195,6 +196,7 @@ struct AccountsTab: View {
         }
         .padding()
         .onAppear { if selection == nil { selection = store.accounts.first?.id } }
+        .sheet(isPresented: $showAddClaude) { AddClaudeAccountSheet() }
         .sheet(isPresented: $showAddRemote) {
             RemoteCredentialsSheet(mode: .add, credentialStore: credentialStore)
         }
@@ -217,7 +219,7 @@ struct AccountsTab: View {
                 }
             }
             Spacer()
-            Text(isLocal(account) ? "Local" : "Remote")
+            Text(Self.loginLabel(account))
                 .font(.caption).foregroundStyle(.secondary)
             ProviderBadge(provider: account.provider)
         }
@@ -230,9 +232,8 @@ struct AccountsTab: View {
     private func accountMenu(_ account: Account) -> some View {
         let i = store.accounts.firstIndex(where: { $0.id == account.id }) ?? 0
         Button("Rename…") { renameAccount = account }
-        if case .remote = account.kind {
-            Button("Repaste Credentials…") { repasteAccount = account }
-        }
+        if ClaudeSignInFlow.offersSignInAgainInMenu(account) { Button("Sign In Again…") { repasteAccount = account } }
+        if case .remote = account.kind { Button("Use Claude Code's Login Instead…") { useClaudeCodeLogin(account) } }
         Divider()
         Button("Move Up") { store.moveAccounts(fromOffsets: [i], toOffset: i - 1); store.save() }
             .disabled(i == 0)
@@ -259,9 +260,20 @@ struct AccountsTab: View {
                     .help("Desktop notification and toast for this account")
                 Toggle("ntfy alerts", isOn: binding(for: account, \.ntfyEnabled))
                 TextField("ntfy topic", text: bindingOptional(for: account, \.ntfyTopicOverride), prompt: Text("Default topic"))
-                if case .remote = account.kind {
-                    LabeledContent("Credentials") {
-                        Button("Repaste…") { repasteAccount = account }
+                LabeledContent("Login") {
+                    switch account.kind {
+                    case .local(let path):
+                        Text((path as NSString).abbreviatingWithTildeInPath).lineLimit(1).truncationMode(.middle)
+                            .help("Read from the login \(account.provider == .codex ? "Codex" : "Claude Code") keeps in this folder")
+                    case .remote:
+                        HStack {
+                            Text("Agents Monitor's own")
+                            Menu("Change") {
+                                Button("Sign In Again…") { repasteAccount = account }
+                                Button("Use Claude Code's Login Instead…") { useClaudeCodeLogin(account) }
+                            }
+                            .fixedSize()
+                        }
                     }
                 }
             } footer: {
@@ -269,6 +281,7 @@ struct AccountsTab: View {
                     if account.ntfyEnabled, store.settings.ntfyDefaultTopic.isEmpty, (account.ntfyTopicOverride ?? "").isEmpty {
                         Text("ntfy alerts need a topic: set one here, or a default topic in Alerts.")
                     }
+                    Text("Claude Code login: read from the profile folder, where Claude Code keeps it fresh. Own login: Agents Monitor signed in itself and keeps it fresh (setup-token or API-key profiles, other Macs).")
                     Text("Drag accounts, or right-click → Move Up / Move Down, to reorder; the menu bar and panel follow this order. Double-click an account to rename it.")
                 }
                 .formFooter()
@@ -280,9 +293,78 @@ struct AccountsTab: View {
         .padding(.horizontal, -20)  // the grouped form insets itself; line it up with the list above
     }
 
-    private func isLocal(_ account: Account) -> Bool {
-        if case .local = account.kind { return true }
+    nonisolated static func loginLabel(_ account: Account) -> String {
+        guard case .local = account.kind else { return "Own login" }
+        return account.provider == .codex ? "Codex login" : "Claude Code login"
+    }
+
+    /// What switching an own login to a folder's Claude Code login does, by that folder's login status.
+    enum ConvertPlan: Equatable {
+        case refuse
+        case confirm(staleWarning: Bool)
+    }
+
+    nonisolated static func convertPlan(status: ClaudeProfiles.LoginStatus, accountEmail: String? = nil, folderEmail: String? = nil) -> ConvertPlan {
+        status == .none ? .refuse : .confirm(staleWarning: status == .stale)
+    }
+
+    /// May the switch go ahead after one usage read through the folder's login? Only a good read says it works.
+    nonisolated static func convertAfterProbe(_ state: AccountState) -> Bool {
+        if case .ok = state { return true }
         return false
+    }
+
+    /// The account moved to the folder (same id and settings). Its own Keychain item stays until the account is removed.
+    nonisolated static func converted(_ account: Account, toFolder path: String) -> Account {
+        var moved = account
+        moved.kind = .local(configDirPath: path)
+        return moved
+    }
+
+    /// Own login → the login Claude Code keeps in a folder. Same account id, so history, alert memory
+    /// and settings stay. The switch happens only if one usage read through that folder's login works;
+    /// the account's own Keychain item is kept until the account is removed.
+    private func useClaudeCodeLogin(_ account: Account) {
+        guard let url = pickConfigDir() else { return }
+        let path = url.path
+        Task {
+            let status = await Task.detached { ClaudeProfiles.loginStatus(configDir: path) }.value
+            let tilde = (path as NSString).abbreviatingWithTildeInPath
+            let alert = NSAlert()
+            let email = KeychainService.claudeEmail(configDir: path)
+            guard case .confirm(let staleWarning) = Self.convertPlan(status: status, accountEmail: account.loginEmail, folderEmail: email) else {
+                alert.messageText = "No Claude Code Login in \(tilde)"
+                alert.informativeText = "That profile runs on a setup-token or API key, or isn't signed in. Keep Agents Monitor's own login for “\(account.name)”."
+                alert.runModal()
+                return
+            }
+            alert.messageText = "Use Claude Code's Login for “\(account.name)”?"
+            alert.informativeText = "Agents Monitor will read the login Claude Code keeps in \(tilde)\(email.map { " (\($0))" } ?? ""), and check it once. If the check fails, “\(account.name)” keeps its own login. History and settings stay."
+                + (staleWarning ? "\n\nClaude Code hasn't refreshed that login lately, so the check may fail." : "")
+            alert.addButton(withTitle: "Use Claude Code's Login")
+            alert.addButton(withTitle: "Cancel")
+            guard alert.runModal() == .alertFirstButtonReturn,
+                  let current = store.accounts.first(where: { $0.id == account.id }) else { return }
+            let state = await store.probe(Self.converted(current, toFolder: path))
+            guard Self.convertAfterProbe(state) else {
+                let failed = NSAlert()
+                failed.messageText = "Claude Code's Login in \(tilde) Didn't Work"
+                if case .rateLimited = state {
+                    failed.informativeText = "Usage is throttled right now, so the check couldn't finish. Try again in a few minutes. “\(account.name)” keeps its own login."
+                } else {
+                    let note = compactNote(account: current, state: state)?.text ?? "couldn't check usage right now"
+                    failed.informativeText = "\(note). “\(account.name)” keeps its own login."
+                }
+                failed.runModal()
+                return
+            }
+            // The probe took time: the account may have been removed or moved meanwhile.
+            guard let idx = store.accounts.firstIndex(where: { $0.id == account.id }) else { return }
+            store.accounts[idx] = Self.converted(store.accounts[idx], toFolder: path)
+            store.states[account.id] = .idle
+            store.save()
+            await store.refresh()
+        }
     }
 
     private func binding(for account: Account, _ keyPath: WritableKeyPath<Account, Bool>) -> Binding<Bool> {
@@ -314,26 +396,20 @@ struct AccountsTab: View {
         )
     }
 
+    /// The app's own Keychain items to delete when an account is removed: the login it stored for a Claude account
+    /// (own login, or one converted to a Claude Code login, which keeps that item). Never Claude Code's or Codex's.
+    nonisolated static func keychainItemsToDelete(onRemove account: Account) -> [String] {
+        account.provider == .claude ? [KeychainService.ownedServiceName(accountId: account.id)] : []
+    }
+
     private func remove(_ account: Account) {
         if selection == account.id { selection = nil }
         store.accounts.removeAll { $0.id == account.id }
         store.states[account.id] = nil
         store.save()
-    }
-
-    /// Config dirs are dot-directories (`~/.claude`, `~/.claude-personal`, `~/.codex`): without
-    /// `showsHiddenFiles` the panel hides them and there is nothing to select.
-    private func pickConfigDir() -> URL? {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.allowsMultipleSelection = false
-        panel.directoryURL = URL(fileURLWithPath: NSHomeDirectory())
-        panel.prompt = "Add"
-        panel.showsHiddenFiles = true
-        panel.canCreateDirectories = false
-        guard panel.runModal() == .OK else { return nil }
-        return panel.url
+        let services = Self.keychainItemsToDelete(onRemove: account)
+        // A `security` call (up to its 5 s watchdog): not on the main actor.
+        Task.detached { for service in services { KeychainService.deleteOwnedPayload(service: service) } }
     }
 
     private func add(_ account: Account) {
@@ -362,22 +438,22 @@ struct AccountsTab: View {
         return account.name
     }
 
-    private func addClaudeAccount() {
-        guard let url = pickConfigDir() else { return }
-        let path = url.path
-        let service = KeychainService.serviceName(forConfigDir: path)
-        guard KeychainService.discoverClaudeServices().contains(service) else {
-            let alert = NSAlert()
-            alert.messageText = "No Claude Code credentials found there"
-            alert.informativeText = "That folder doesn't have a matching keychain entry — pick the directory Claude Code uses as CLAUDE_CONFIG_DIR."
-            alert.runModal()
-            return
-        }
+}
 
-        let labels = KeychainService.discoverLabels()
-        let name = labels[service]?.email ?? url.lastPathComponent
-        add(Account(name: name, kind: .local(configDirPath: path)))
-    }
+/// Config dirs are dot-directories (`~/.claude`, `~/.claude-personal`, `~/.codex`): without
+/// `showsHiddenFiles` the panel hides them and there is nothing to select.
+@MainActor
+private func pickConfigDir() -> URL? {
+    let panel = NSOpenPanel()
+    panel.canChooseDirectories = true
+    panel.canChooseFiles = false
+    panel.allowsMultipleSelection = false
+    panel.directoryURL = URL(fileURLWithPath: NSHomeDirectory())
+    panel.prompt = "Choose"
+    panel.showsHiddenFiles = true
+    panel.canCreateDirectories = false
+    guard panel.runModal() == .OK else { return nil }
+    return panel.url
 }
 
 // MARK: - Rename Account sheet
@@ -730,9 +806,474 @@ struct GeneralTab: View {
     }
 }
 
-// MARK: - Remote credentials sheet (Add Remote Account + repaste-on-expiry)
+// MARK: - Claude sign-in (Add Claude Account + sign in again)
 
 private let credentialStore = CredentialStore()
+
+/// One in-app sign-in: `claude auth login` in a throwaway folder (`ClaudeSignIn`), then the login is
+/// stored as the account's own. Runs on even when the sheet that started it closes (the popover hides
+/// as soon as the browser comes forward), so the account still gets its login.
+@MainActor @Observable
+final class ClaudeSignInFlow {
+    private(set) var running = false
+    private(set) var url: URL?
+    var error: String?
+    /// How many `SignInStatus` views show this flow now (the visible status rows: 0 while a sheet is idle with no error).
+    var viewers = 0
+    private var runner: ClaudeSignIn?
+    private let env: Environment
+
+    /// Everything the flow touches outside itself. The default is the app (shared store, its Keychain, an alert);
+    /// tests pass an in-memory one.
+    struct Environment {
+        var findClaude: () -> String? = { ClaudeSignIn.findClaude() }
+        var workRoot = URL(fileURLWithPath: NSHomeDirectory())
+            .appendingPathComponent("Library/Caches/\(Bundle.main.bundleIdentifier ?? "com.roy.agentsmonitor")/sign-in", isDirectory: true)
+        var readItem: (String) throws -> Data = KeychainService.readPayload(service:)
+        var deleteItem: (String) -> Bool = KeychainService.deleteOwnedPayload(service:)
+        var storeLogin: (Data, UUID) async throws -> Void = { try await credentialStore.storeRemoteCredentials($0, accountId: $1) }
+        var accounts: @MainActor () -> [Account] = { AppStore.shared.accounts }
+        /// Saves the new list and marks the account idle.
+        var setAccounts: @MainActor ([Account], UUID) -> Void = { list, id in
+            let store = AppStore.shared
+            store.accounts = list
+            store.states[id] = .idle
+            store.save()
+        }
+        var refresh: @MainActor () async -> Void = { await AppStore.shared.refresh() }
+        /// Whether Agents Monitor is the app in front. A sign-in ends with the browser in front, so its sheet
+        /// (or the hidden popover's) can't be assumed visible.
+        var isFrontmost: @MainActor () -> Bool = { NSApp.isActive }
+        /// Tells the user why a sign-in nobody is watching failed.
+        var report: @MainActor (String) -> Void = { message in
+            let alert = NSAlert()
+            alert.messageText = "Sign-in didn't finish"
+            alert.informativeText = message
+            alert.addButton(withTitle: "OK")
+            _ = ClaudeSignInFlow.runInFront(alert)
+        }
+        /// "Signed In as <email>": use this login for <account name>?
+        var confirm: @MainActor (String?, String) -> Bool = { email, name in
+            let alert = NSAlert()
+            alert.messageText = "Signed In as \(email ?? "an unknown account")"
+            alert.informativeText = "Use this login for “\(name)”? If that's the wrong account, cancel, sign out of claude.ai in your browser, and try again."
+            alert.addButton(withTitle: "Use This Login")
+            alert.addButton(withTitle: "Cancel")
+            return ClaudeSignInFlow.runInFront(alert) == .alertFirstButtonReturn
+        }
+        /// "Signed In as <email>": a new account, or the login of one of these existing accounts?
+        var choose: @MainActor (String?, [Account]) -> Choice = { email, candidates in
+            ClaudeSignInFlow.chooseAccount(email: email, candidates: candidates)
+        }
+    }
+
+    /// The user's answer to the "which account" question.
+    enum Choice: Equatable {
+        case cancel
+        case newAccount
+        case existing(UUID)
+    }
+
+    /// The alert behind `Environment.choose`: a pop-up with "A new account" (selected) and each candidate by name.
+    @MainActor static func chooseAccount(email: String?, candidates: [Account], adding: Bool = false) -> Choice {
+        let alert = NSAlert()
+        alert.messageText = adding ? "Add \(email ?? "this folder")" : "Signed In as \(email ?? "an unknown account")"
+        alert.informativeText = "Is this a new account, or the login of an account Agents Monitor already has? "
+            + (adding ? "Picking an existing account records this email on it and adds nothing." : "Picking an existing account replaces its login.")
+        let popup = chooserPopup(candidates: candidates)
+        alert.accessoryView = popup
+        alert.addButton(withTitle: "Continue")
+        alert.addButton(withTitle: "Cancel")
+        guard runInFront(alert) == .alertFirstButtonReturn else { return .cancel }
+        return choice(forTag: popup.selectedTag(), candidates: candidates)
+    }
+
+    /// The pop-up: "A new account" (selected) then each candidate, tagged by position. Items are added to the menu, not by title: `addItem(withTitle:)` drops repeated titles and shifts every later pick.
+    @MainActor static func chooserPopup(candidates: [Account]) -> NSPopUpButton {
+        let popup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 260, height: 26), pullsDown: false)
+        for (i, title) in (["A new account"] + candidates.map(\.name)).enumerated() {
+            let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            item.tag = i
+            popup.menu?.addItem(item)
+        }
+        popup.selectItem(withTag: 0)
+        return popup
+    }
+
+    /// The tag of the picked item as the answer.
+    nonisolated static func choice(forTag i: Int, candidates: [Account]) -> Choice {
+        i > 0 && i <= candidates.count ? .existing(candidates[i - 1].id) : .newAccount
+    }
+
+    /// The answer turned into the plan that is stored. nil = Cancel: store nothing.
+    nonisolated static func resolve(_ plan: Plan, choice: Choice, resultEmail: String?) -> Plan? {
+        guard case .askWhich(let account, _) = plan else { return plan }
+        switch choice {
+        case .cancel: return nil
+        case .newAccount: return .append(account)
+        case .existing(let id): return .replace(id, loginEmail: resultEmail)
+        }
+    }
+
+    /// The user just finished a sign-in in the browser: bring the alert in front of it (same reason as `SettingsWindow`).
+    @MainActor static func runInFront(_ alert: NSAlert) -> NSApplication.ModalResponse {
+        NSApp.activate(ignoringOtherApps: true)
+        return alert.runModal()
+    }
+
+    /// The failure is shown in the sheet only while one is open and in front; otherwise it needs an alert.
+    nonisolated static func shouldReport(viewers: Int, frontmost: Bool) -> Bool { viewers <= 0 || !frontmost }
+
+    init(environment: Environment = Environment()) { env = environment }
+
+    /// `accountId` nil = add a new account; otherwise replace that account's own login.
+    func start(expectedEmail: String?, accountId: UUID?, fallbackName: String = "Claude Account",
+               onDone: @escaping @MainActor () -> Void = {}) {
+        guard !running else { return }
+        error = nil
+        url = nil
+        guard let claude = env.findClaude() else {
+            error = "Claude Code isn't installed where Agents Monitor can find it (~/.local/bin/claude). Install Claude Code, then try again."
+            return
+        }
+        let runner = ClaudeSignIn(claudePath: claude, workRoot: env.workRoot, readItem: env.readItem, deleteItem: env.deleteItem)
+        self.runner = runner
+        running = true
+        Task {
+            defer { running = false; self.runner = nil }
+            do {
+                let result = try await runner.run(expectedEmail: expectedEmail) { url in
+                    Task { @MainActor in self.url = url }
+                }
+                var plan = Self.plan(accountId: accountId, expectedEmail: expectedEmail, resultEmail: result.email,
+                                     fallbackName: fallbackName, accounts: env.accounts())
+                // Answered before the removal guards below, so they test the account that was picked.
+                if case .askWhich(_, let candidates) = plan {
+                    let choice = env.choose(result.email, env.accounts().filter { candidates.contains($0.id) })
+                    guard let resolved = Self.resolve(plan, choice: choice, resultEmail: result.email) else { return }
+                    plan = resolved
+                }
+                // No email to check against (an older own login): the user confirms who signed in.
+                if case .confirmThenReplace(_, let email, let name) = plan {
+                    guard env.confirm(email, name) else { return }
+                }
+                let id = plan.accountId
+                // A replaced account may have been removed while the browser step ran: store nothing for it.
+                var replacing = true
+                if case .append = plan { replacing = false }
+                let exists = { [env] in !replacing || env.accounts().contains { $0.id == id } }
+                guard exists() else { return }
+                try await env.storeLogin(result.payload, id)
+                guard exists() else {   // removed while the login was being stored
+                    _ = env.deleteItem(KeychainService.ownedServiceName(accountId: id))
+                    return
+                }
+                env.setAccounts(Self.apply(plan, to: env.accounts()), id)
+                onDone()
+                await env.refresh()
+            } catch {
+                if let message = Self.message(error, expected: expectedEmail) {
+                    self.error = message
+                    if Self.shouldReport(viewers: viewers, frontmost: env.isFrontmost()) { env.report(message) }
+                }
+            }
+        }
+    }
+
+    func cancel() { runner?.cancel() }
+
+    /// The sheet's own Cancel: stops a running sign-in too, so it can't finish (or raise an alert) after the sheet is gone. Closing the popover alone still lets it finish.
+    func cancelAndClose(_ close: () -> Void) {
+        if running { cancel() }
+        close()
+    }
+
+    /// What a finished sign-in does to the account list.
+    enum Plan: Equatable {
+        case append(Account)
+        case replace(UUID, loginEmail: String?)
+        case confirmThenReplace(UUID, loginEmail: String?, accountName: String)
+        /// Ask whether the login is the new account or one of the candidates'; resolved in `start` before anything is stored.
+        case askWhich(Account, candidates: [UUID])
+
+        var accountId: UUID {
+            switch self {
+            case .append(let account), .askWhich(let account, _): account.id
+            case .replace(let id, _), .confirmThenReplace(let id, _, _): id
+            }
+        }
+    }
+
+    /// `accountId` nil = a new own login; else that account's login is replaced, after a question when no
+    /// email was expected (the browser may have signed in as anyone).
+    nonisolated static func plan(accountId: UUID?, expectedEmail: String?, resultEmail: String?, fallbackName: String,
+                                 accounts: [Account]) -> Plan {
+        guard let accountId else {
+            var account = Account(name: resultEmail ?? fallbackName, kind: .remote)
+            account.loginEmail = resultEmail
+            // An own login that already has this email gets the new login instead of a duplicate account.
+            // When the user did not name the account (nothing expected), they decide: it may be a second organization.
+            guard let resultEmail else { return .append(account) }
+            let match = accounts.first { (a: Account) -> Bool in
+                guard a.provider == .claude, a.kind == .remote, let email = Self.expectedEmail(for: a) else { return false }
+                return email.caseInsensitiveCompare(resultEmail) == .orderedSame
+            }
+            if let match, expectedEmail != nil { return .replace(match.id, loginEmail: resultEmail) }
+            // Own logins whose email nobody knows may be this very login: ask instead of adding a twin.
+            let candidates = ((match.map { [$0] } ?? []) + Self.unclaimedOwnLogins(accounts)).map(\.id)
+            return candidates.isEmpty ? .append(account) : .askWhich(account, candidates: candidates)
+        }
+        if expectedEmail == nil, let name = accounts.first(where: { $0.id == accountId })?.name {
+            return .confirmThenReplace(accountId, loginEmail: resultEmail, accountName: name)
+        }
+        return .replace(accountId, loginEmail: resultEmail)
+    }
+
+    nonisolated static func apply(_ plan: Plan, to accounts: [Account]) -> [Account] {
+        var list = accounts
+        switch plan {
+        case .append(let account), .askWhich(let account, _):   // askWhich is resolved before apply; append is the safe fallback
+            list.append(account)
+        case .replace(let id, let email), .confirmThenReplace(let id, let email, _):
+            if let idx = list.firstIndex(where: { $0.id == id }) {
+                list[idx].loginEmail = email ?? list[idx].loginEmail
+                list[idx].kind = .remote   // a Claude Code login that signs in becomes an own login: only those read the stored login
+            }
+        }
+        return list
+    }
+
+    /// Own Claude logins whose email is not known (no `loginEmail`, name not an email): any of them may be a given login.
+    nonisolated static func unclaimedOwnLogins(_ accounts: [Account]) -> [Account] {
+        accounts.filter { $0.provider == .claude && $0.kind == .remote && expectedEmail(for: $0) == nil }
+    }
+
+    /// The right-click "Sign In Again…": every Claude account, own login or Claude Code login (Codex has no browser sign-in here).
+    nonisolated static func offersSignInAgainInMenu(_ account: Account) -> Bool { account.provider == .claude }
+
+    /// Who "Sign In Again…" expects: the email the app knows for the account (an own login's, or a Claude Code login's folder email), else as `expectedEmail(for:)`.
+    nonisolated static func signInAgainExpectedEmail(for account: Account, accountEmails: [UUID: String]) -> String? {
+        var probe = account
+        probe.loginEmail = accountEmails[account.id] ?? account.loginEmail
+        return expectedEmail(for: probe)
+    }
+
+    /// Sign in again checks the remembered email, else a name that is an email, else nobody.
+    nonisolated static func expectedEmail(for account: Account) -> String? {
+        account.loginEmail ?? (account.name.contains("@") ? account.name : nil)
+    }
+
+    nonisolated static func message(_ error: Error, expected: String?) -> String? {
+        switch error as? ClaudeSignIn.Failure {
+        case .cancelled: return nil
+        case .claudeNotFound: return "Couldn't start Claude Code for the sign-in."
+        case .timedOut: return "The sign-in took longer than 10 minutes, so it was stopped. Try again."
+        case .exited, .noLogin: return "The sign-in didn't finish, so nothing was saved. Try again."
+        case .wrongAccount(let got):
+            return "You signed in as \(got), not \(expected ?? "the expected account"). Nothing was saved. Sign out of claude.ai in your browser first (or switch accounts there), then try again."
+        case .unknownAccount: return "Couldn't tell which account you signed in as, so nothing was saved. Try again."
+        case nil: return "Couldn't save the login: \(error.localizedDescription)"
+        }
+    }
+}
+
+/// "Finish in your browser" line with the page link and Cancel, or the last error.
+private struct SignInStatus: View {
+    let flow: ClaudeSignInFlow
+
+    var body: some View {
+        Group {
+            if flow.running {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Finish signing in in your browser…")
+                    if let url = flow.url { Link("Open the page again", destination: url) }
+                    Spacer()
+                    Button("Cancel") { flow.cancel() }
+                }
+                .font(.callout)
+            } else if let error = flow.error {
+                Text(error).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .onAppear { flow.viewers += 1 }
+        .onDisappear { flow.viewers -= 1 }
+    }
+}
+
+/// Settings › Accounts › + › Claude Account…: every Claude Code profile folder on this Mac, one click each.
+/// A folder whose login Claude Code keeps fresh is added as is; any other needs one browser sign-in.
+@MainActor
+struct AddClaudeAccountSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var profiles: [ClaudeProfiles.Profile] = []
+    @State private var status: [String: ClaudeProfiles.LoginStatus] = [:]
+    @State private var flow = ClaudeSignInFlow()
+    private let store = AppStore.shared
+    private let preset: Bool
+    private let addedPaths: Set<String>
+
+    /// `preset` = fixed folders and states instead of scanning this Mac, `addedPaths` = rows drawn as Added
+    /// (Guide pictures and screenshot renders).
+    init(preset: [(ClaudeProfiles.Profile, ClaudeProfiles.LoginStatus)]? = nil, addedPaths: Set<String> = []) {
+        self.preset = preset != nil
+        self.addedPaths = addedPaths
+        _profiles = State(initialValue: preset?.map(\.0) ?? [])
+        _status = State(initialValue: Dictionary(preset?.map { ($0.0.path, $0.1) } ?? [], uniquingKeysWith: { a, _ in a }))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Add Claude Account").font(.headline)
+            Text("Claude Code profile folders on this Mac. Add reads the login Claude Code keeps in that folder. A profile that runs on a setup-token or API key needs Sign In instead: one sign-in in your browser, then Agents Monitor keeps that login fresh itself.")
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            List {
+                ForEach(profiles) { row($0) }
+            }
+            .listStyle(.bordered(alternatesRowBackgrounds: false))
+            .frame(height: 200)
+            .overlay { if profiles.isEmpty { Text("No Claude Code profile folders found").foregroundStyle(.secondary) } }
+            SignInStatus(flow: flow)
+            HStack {
+                Button("Other Folder…") { chooseFolder() }
+                Button("Sign In to Another Account…") { flow.start(expectedEmail: nil, accountId: nil) }
+                Spacer()
+                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+            }
+            .disabled(flow.running)
+        }
+        .padding(20)
+        .frame(width: 520)
+        .onExitCommand { if !flow.running { dismiss() } }
+        .task { if !preset { await load(ClaudeProfiles.discover()) } }
+    }
+
+    private func row(_ profile: ClaudeProfiles.Profile) -> some View {
+        let tilde = (profile.path as NSString).abbreviatingWithTildeInPath
+        return HStack {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(profile.email ?? tilde).lineLimit(1).truncationMode(.middle)
+                if profile.email != nil { Text(tilde).font(.caption).foregroundStyle(.secondary) }
+            }
+            Spacer()
+            ForEach(Self.rowActions(status: status[profile.path], added: isAdded(profile)), id: \.self) { action in
+                switch action {
+                case .added:
+                    Text("Added").foregroundStyle(.secondary)
+                case .spinner:
+                    ProgressView().controlSize(.small)
+                case .add where status[profile.path] == .stale:
+                    // An idle /login profile and a setup-token profile look the same here: offer both.
+                    Button("Add") { addLocal(profile) }
+                        .help("Claude Code hasn't refreshed the login in \(tilde) lately. Add reads it anyway: right if you still use /login there, it refreshes when Claude Code next runs")
+                case .add:
+                    Button("Add") { addLocal(profile) }
+                        .help("Claude Code keeps this login fresh: Agents Monitor reads it from \(tilde)")
+                case .signIn:
+                    signInButton(profile, tilde)
+                }
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    private func signInButton(_ profile: ClaudeProfiles.Profile, _ tilde: String) -> some View {
+        Button("Sign In…") {
+            flow.start(expectedEmail: profile.email, accountId: nil,
+                       fallbackName: profile.email ?? (profile.path as NSString).lastPathComponent)
+        }
+        .disabled(flow.running)
+        .help("For a profile that runs on a setup-token or API key: sign in once in your browser, and Agents Monitor keeps that login fresh itself")
+    }
+
+    enum RowAction: Hashable { case added, spinner, add, signIn }
+
+    /// What a folder row shows, left to right: Added, a spinner while its login is read, Add and/or Sign In…
+    nonisolated static func rowActions(status: ClaudeProfiles.LoginStatus?, added: Bool) -> [RowAction] {
+        if added { return [.added] }
+        switch status {
+        case nil: return [.spinner]
+        case .live?: return [.add]
+        case .stale?: return [.add, .signIn]  // an idle /login profile and a setup-token profile look the same
+        case ClaudeProfiles.LoginStatus.none?: return [.signIn]
+        }
+    }
+
+    private func isAdded(_ profile: ClaudeProfiles.Profile) -> Bool {
+        addedPaths.contains(profile.path)
+            || !preset && Self.isAdded(profile: profile, accounts: store.accounts, accountEmails: store.accountEmails)
+    }
+
+    /// Already monitored: same folder, or a Claude account under the same login email.
+    nonisolated static func isAdded(profile: ClaudeProfiles.Profile, accounts: [Account], accountEmails: [UUID: String]) -> Bool {
+        accounts.contains { account in
+            guard account.provider == .claude else { return false }
+            if case .local(let path) = account.kind, path == profile.path { return true }
+            guard let email = profile.email else { return false }
+            return [account.name, account.loginEmail, accountEmails[account.id]]
+                .contains { $0?.caseInsensitiveCompare(email) == .orderedSame }
+        }
+    }
+
+    private func load(_ found: [ClaudeProfiles.Profile]) async {
+        for profile in found where !profiles.contains(profile) { profiles.append(profile) }
+        for profile in found where !isAdded(profile) {
+            let path = profile.path
+            status[path] = await Task.detached { ClaudeProfiles.loginStatus(configDir: path) }.value
+        }
+    }
+
+    nonisolated static func newLocalAccount(for profile: ClaudeProfiles.Profile) -> Account {
+        Account(name: profile.email ?? (profile.path as NSString).lastPathComponent, kind: .local(configDirPath: profile.path))
+    }
+
+    /// What a row's Add does.
+    enum AddPlan {
+        case add(Account)
+        case askWhich(Account, candidates: [UUID])
+    }
+
+    /// A plain add, unless own logins with an unknown email exist and the folder has an email to name in the question.
+    nonisolated static func addPlan(profile: ClaudeProfiles.Profile, accounts: [Account]) -> AddPlan {
+        let account = newLocalAccount(for: profile)
+        let unclaimed = ClaudeSignInFlow.unclaimedOwnLogins(accounts)
+        return profile.email == nil || unclaimed.isEmpty ? .add(account) : .askWhich(account, candidates: unclaimed.map(\.id))
+    }
+
+    /// The list after the answer; nil = Cancel. An existing own login keeps its login and only learns the folder's email.
+    nonisolated static func applyAdd(_ plan: AddPlan, choice: ClaudeSignInFlow.Choice, accounts: [Account], email: String?) -> [Account]? {
+        var list = accounts
+        switch (plan, choice) {
+        case (_, .cancel): return nil
+        case (.add(let a), _), (.askWhich(let a, _), .newAccount): list.append(a)
+        case (.askWhich, .existing(let id)): if let i = list.firstIndex(where: { $0.id == id }) { list[i].loginEmail = email }
+        }
+        return list
+    }
+
+    private func addLocal(_ profile: ClaudeProfiles.Profile) {
+        let plan = Self.addPlan(profile: profile, accounts: store.accounts)
+        var choice = ClaudeSignInFlow.Choice.newAccount
+        if case .askWhich(_, let ids) = plan {
+            choice = ClaudeSignInFlow.chooseAccount(email: profile.email, candidates: store.accounts.filter { ids.contains($0.id) }, adding: true)
+        }
+        guard let list = Self.applyAdd(plan, choice: choice, accounts: store.accounts, email: profile.email) else { return }
+        if list.count > store.accounts.count, let added = list.last { store.states[added.id] = .idle }
+        store.accounts = list
+        store.save()
+        Task { await store.refresh() }
+    }
+
+    /// A profile folder outside `~/.claude*` (any CLAUDE_CONFIG_DIR): it joins the list above.
+    private func chooseFolder() {
+        guard let url = pickConfigDir() else { return }
+        let path = url.path
+        Task { await load([ClaudeProfiles.Profile(path: path, email: KeychainService.claudeEmail(configDir: path))]) }
+    }
+}
+
+// MARK: - Pasted login (an account on another Mac) + sign in again
 
 @MainActor
 struct RemoteCredentialsSheet: View {
@@ -746,45 +1287,94 @@ struct RemoteCredentialsSheet: View {
     let credentialStore: CredentialStore
     @State private var pasted = ""
     @State private var errorMessage: String?
+    @State private var flow = ClaudeSignInFlow()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title).font(.headline)
-            Text(hint)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
-            TextEditor(text: $pasted)
-                .font(.system(.body, design: .monospaced))
-                .frame(height: 140)
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
-            if let errorMessage {
-                Text(errorMessage).font(.caption).foregroundStyle(.red)
+            if case .repaste(let id, let name) = mode {
+                Text(Self.repasteIntro(local: AppStore.shared.accounts.contains { a in a.id == id && a.kind != .remote }))
+                    .font(.callout)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Button("Sign In…") {
+                        let known = AppStore.shared.accounts.first { $0.id == id } ?? Account(id: id, name: name, kind: .remote)
+                        flow.start(expectedEmail: ClaudeSignInFlow.signInAgainExpectedEmail(for: known, accountEmails: AppStore.shared.accountEmails),
+                                   accountId: id) { dismiss() }
+                    }
+                    .disabled(flow.running)
+                    Spacer()
+                }
+                SignInStatus(flow: flow)
+                if pasteOffered { Divider() }
+            }
+            if pasteOffered {
+                Text(hint)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+                TextEditor(text: $pasted)
+                    .font(.system(.body, design: .monospaced))
+                    .frame(height: 140)
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
+                if let errorMessage {
+                    Text(errorMessage).font(.caption).foregroundStyle(.red)
+                }
             }
             HStack {
                 Spacer()
-                Button("Cancel") { dismiss() }
-                Button("Save") { save() }
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(pasted.isEmpty)
+                Button("Cancel") { flow.cancelAndClose { dismiss() } }
+                    .keyboardShortcut(.cancelAction)  // Esc stops a running sign-in too
+                if pasteOffered {
+                    Button("Save") { save() }
+                        .keyboardShortcut(.defaultAction)
+                        .disabled(pasted.isEmpty)
+                }
             }
         }
         .padding(20)
         .frame(width: 440)
     }
 
+    nonisolated static func repasteIntro(local: Bool) -> String {
+        local
+            ? "Sign in in your browser. Agents Monitor then keeps its own login for this account and stops reading this profile's folder:"
+            : "Agents Monitor's own login for this account has run out. Sign in again in your browser:"
+    }
+
+    /// The list after a pasted login is saved: "other Mac" appends an own login; "sign in again" turns that account into an own login (its stored login is the one read).
+    nonisolated static func savedList(mode: Mode, accountId: UUID, accounts: [Account]) -> [Account] {
+        var list = accounts
+        switch mode {
+        case .add: list.append(Account(id: accountId, name: "Claude Account (other Mac)", kind: .remote))
+        case .repaste: if let i = list.firstIndex(where: { $0.id == accountId }) { list[i].kind = .remote }
+        }
+        return list
+    }
+
     private var title: String {
         switch mode {
-        case .add: return "Add Remote Account"
-        case .repaste(_, let name): return "Paste fresh credentials — \(name)"
+        case .add: return "Add Claude Account from Another Mac"
+        case .repaste(_, let name): return "Sign in again — \(name)"
         }
     }
 
     private var hint: String {
-        "Paste the credentials JSON from the source machine.\n"
+        (isAdd ? "Paste the credentials JSON from the source machine:\n" : "Or paste the credentials JSON from another machine:\n")
         + "macOS: security find-generic-password -s \"Claude Code-credentials\" -w\n"
         + "Linux: cat ~/.claude/.credentials.json"
+    }
+
+    /// The paste box. Not for a Claude Code login: pasting this Mac's own folder login would make two refreshers share one login (that sheet offers Sign In only).
+    private var pasteOffered: Bool {
+        guard case .repaste(let id, _) = mode else { return true }
+        return !AppStore.shared.accounts.contains { $0.id == id && $0.kind != .remote }
+    }
+
+    private var isAdd: Bool {
+        if case .add = mode { return true }
+        return false
     }
 
     private func save() {
@@ -815,11 +1405,8 @@ struct RemoteCredentialsSheet: View {
     @MainActor
     private func applySaved(accountId: UUID) async {
         let store = AppStore.shared
-        if case .add = mode {
-            let account = Account(id: accountId, name: "Remote Account", kind: .remote)
-            store.accounts.append(account)
-            store.states[account.id] = .idle
-        }
+        store.accounts = Self.savedList(mode: mode, accountId: accountId, accounts: store.accounts)
+        if case .add = mode { store.states[accountId] = .idle }
         store.save()
         pasted = ""
         dismiss()

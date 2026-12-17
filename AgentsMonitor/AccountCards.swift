@@ -159,7 +159,7 @@ struct AccountCard: View {
                 .accessibilityHint(expanded ? "Hides the details" : "Shows the details")
                 .overlay(alignment: .trailing) {
                     if isExpired {
-                        Button("Paste credentials…", action: onRepaste)
+                        Button("Sign in again…", action: onRepaste)
                             .buttonStyle(.link)
                             .font(.caption)
                             .padding(.trailing, popoverInset + 16)
@@ -249,8 +249,15 @@ struct AccountCard: View {
         }
     }
 
-    private var isExpired: Bool {
+    private var isExpired: Bool { Self.offersSignInAgain(account: account, state: state) }
+
+    /// The "Sign in again…" link: an own login that ran out, or a Claude Code login that ran out or has no login
+    /// (a setup-token profile; a sign-in turns it into an own login).
+    nonisolated static func offersSignInAgain(account: Account, state: AccountState) -> Bool {
         if case .needsCredentialsRepaste = state { return true }
+        guard account.provider == .claude, case .local = account.kind else { return false }
+        if case .needsReauth = state { return true }
+        if case .notLoggedIn = state { return true }
         return false
     }
 

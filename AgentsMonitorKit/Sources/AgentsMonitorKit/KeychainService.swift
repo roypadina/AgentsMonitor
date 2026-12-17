@@ -170,9 +170,16 @@ public enum KeychainService {
     }
 
     /// Via the CLI: this build's `SecItemDelete` can't remove a CLI-made item (`errSecInvalidOwnerEdit`).
-    /// One match per call, so loop until none is left (exit 44).
-    public static func deleteOwnedPayload(service: String) {
-        while case .success? = try? runSecurityCLI(["delete-generic-password", "-s", service]) {}
+    /// One match per call, so loop until none is left (exit 44). True only when the item is gone.
+    @discardableResult
+    public static func deleteOwnedPayload(service: String) -> Bool {
+        while true {
+            switch try? runSecurityCLI(["delete-generic-password", "-s", service]) {
+            case .success?: continue
+            case .exit(44)?: return true
+            default: return false
+            }
+        }
     }
 
     private enum CLIResult {

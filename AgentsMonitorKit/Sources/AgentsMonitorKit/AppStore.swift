@@ -168,12 +168,13 @@ public final class AppStore {
             spendRules = decoded
         }
 
-        if let data = UserDefaults.standard.data(forKey: Self.accountsKey),
-           let decoded = try? JSONDecoder().decode([Account].self, from: data) {
-            accounts = decoded
-        } else {
-            accounts = Self.discoverLocalAccounts()
+        let savedAccounts = UserDefaults.standard.data(forKey: Self.accountsKey)
+        // Before the save() below, which writes the loaded list over the saved one.
+        if let backup = Self.unreadableBackup(saved: savedAccounts) {
+            UserDefaults.standard.set(backup, forKey: Self.accountsKey + ".unreadable")
+            Self.log.error("account list: kept a copy this version can't fully read under \(Self.accountsKey, privacy: .public).unreadable")
         }
+        accounts = Self.accountsToLoad(saved: savedAccounts, discover: Self.discoverLocalAccounts)
         adoptUnscannedProviders()
         for account in accounts where states[account.id] == nil {
             states[account.id] = .idle
@@ -328,11 +329,7 @@ public final class AppStore {
         isRefreshing = true
         defer { isRefreshing = false; lastRefresh = Date() }
 
-        var emails: [UUID: String] = [:]
-        for case let account in accounts where account.provider == .claude {
-            if case .local(let path) = account.kind { emails[account.id] = KeychainService.claudeEmail(configDir: path) }
-        }
-        accountEmails = emails
+        accountEmails = Self.accountEmails(for: accounts, readFolderEmail: { KeychainService.claudeEmail(configDir: $0) })
 
         let now = Date()
         var toFetch: [Account] = []
@@ -625,6 +622,15 @@ public final class AppStore {
     /// Plain-text menu bar (no marks): tests, logging and the status item's accessibility label.
     public var menuBarText: String { menuBarModel.text }
 
+    /// One usage read for `account` as it would be polled (Settings checks a login with it before switching to it).
+    public func probe(_ account: Account) async -> AccountState {
+        let state = await Self.fetch(account: account, credentialStore: credentialStore,
+                                     usageClient: usageClient, codexClient: codexClient)
+        // A denied read must not block a retry for 30 minutes once the user has fixed the Keychain.
+        await credentialStore.clearNegativeCache(accountId: account.id)
+        return state
+    }
+
     // MARK: - Off-main fetch (nonisolated: runs inside TaskGroup child tasks)
 
     nonisolated private static func fetch(account: Account, credentialStore: CredentialStore,
@@ -670,6 +676,48 @@ public final class AppStore {
                 fetchLog.info("401 for \(account.name, privacy: .public) — token rotated, retrying once")
                 return .ok(try await fetchUsage(token))
             }
+        } catch {
+            return state(forError: error, account: account)
+        }
+    }
+
+    // MARK: - Pure pieces of bootstrap / poll / fetch (QA harness H-4: moved as they were)
+
+    nonisolated static func decodeAccounts(_ data: Data) -> [Account]? {
+        // Per entry: one entry this version can't read must not cost the others.
+        struct Entry: Decodable {
+            let account: Account?
+            init(from decoder: Decoder) throws { account = try? Account(from: decoder) }
+        }
+        return (try? JSONDecoder().decode([Entry].self, from: data))?.compactMap(\.account)
+    }
+
+    /// The saved bytes when loading them loses anything (a dropped entry or an unreadable blob), so a copy
+    /// can be kept before `save()` writes the loaded list over them. Nil when nothing was lost.
+    nonisolated static func unreadableBackup(saved: Data?) -> Data? {
+        guard let saved else { return nil }
+        guard let raw = (try? JSONSerialization.jsonObject(with: saved) as? [Any])?.count,
+              decodeAccounts(saved)?.count == raw else { return saved }
+        return nil
+    }
+
+    nonisolated static func accountsToLoad(saved: Data?, discover: () -> [Account]) -> [Account] {
+        if let saved, let decoded = decodeAccounts(saved) { return decoded }
+        return discover()
+    }
+
+    nonisolated static func accountEmails(for accounts: [Account], readFolderEmail: (String) -> String?) -> [UUID: String] {
+        var emails: [UUID: String] = [:]
+        for case let account in accounts where account.provider == .claude {
+            if case .local(let path) = account.kind { emails[account.id] = readFolderEmail(path) }
+            else if let email = account.loginEmail { emails[account.id] = email }
+        }
+        return emails
+    }
+
+    nonisolated static func state(forError error: Error, account: Account) -> AccountState {
+        do {
+            throw error
         } catch CredentialError.notFound {
             return .notLoggedIn
         } catch CredentialError.denied {

@@ -10,6 +10,7 @@ import AgentsMonitorKit
 // switch, light and dark, into build/feedback (gitignored).
 // `render resets`: the All accounts popover with reset times, light and dark, into build/reset-times (gitignored).
 // `render redesign`: the 1.23 cards popover, menu bar, API graph and Settings › Appearance, into build/redesign (gitignored).
+// `render accounts`: Settings › Accounts (both login kinds), Add Claude Account and Sign in again, into build/accounts (gitignored).
 // `render keys`: the API key cards (Anthropic API, OpenRouter), closed and open, into build/keys (gitignored).
 // `render live`: real toasts on screen from a fixed script (Live.swift); runs until killed.
 if CommandLine.arguments.dropFirst().first == "live" { MainActor.assumeIsolated { runLive() } }
@@ -20,9 +21,10 @@ let resetsOnly = CommandLine.arguments.dropFirst().first == "resets"
 let redesignOnly = CommandLine.arguments.dropFirst().first == "redesign"
 let keysOnly = CommandLine.arguments.dropFirst().first == "keys"
 let emptyOnly = CommandLine.arguments.dropFirst().first == "emptypopover"
+let accountsOnly = CommandLine.arguments.dropFirst().first == "accounts"
 let outDir = URL(fileURLWithPath: guideOnly
     ? ProcessInfo.processInfo.environment["RENDER_GUIDE"] ?? NSTemporaryDirectory() + "guide-renders/AgentsMonitor"
-    : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : resetsOnly ? "build/reset-times" : redesignOnly ? "build/redesign" : keysOnly ? "build/keys" : emptyOnly ? "build/empty-popover" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
+    : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : resetsOnly ? "build/reset-times" : redesignOnly ? "build/redesign" : keysOnly ? "build/keys" : emptyOnly ? "build/empty-popover" : accountsOnly ? "build/accounts" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
 try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
 _ = NSApplication.shared
 // A renderer has no app icon: the pop-up tag shows Agents Monitor's.
@@ -100,6 +102,11 @@ if emptyOnly {
 
 if keysOnly {
     MainActor.assumeIsolated { renderKeys() }
+    exit(0)
+}
+
+if accountsOnly {
+    MainActor.assumeIsolated { renderAccounts() }
     exit(0)
 }
 
@@ -204,7 +211,7 @@ MainActor.assumeIsolated {
     RenderHooks.expanded = []
     // One of each placement in the Show in pop-ups.
     store.accounts = zip(snaps.map(\.0), [Placement.menuBar, .popover, .more, .menuBar]).map { var a = $0; a.placement = $1; return a }
-    render(AccountsTab().frame(width: 520, height: 500), size: CGSize(width: 520, height: 500), name: "settings-accounts")
+    render(AccountsTab().frame(width: 520, height: 540), size: CGSize(width: 520, height: 540), name: "settings-accounts")
 
     // Compact popover: four Claude accounts (one with an expired login) and Codex, collapsed, then one expanded.
     let client = claude("Client", "/Users/example/.claude-client")

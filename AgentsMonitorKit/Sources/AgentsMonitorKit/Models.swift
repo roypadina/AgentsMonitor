@@ -132,6 +132,8 @@ public struct Account: Codable, Identifiable, Hashable, Sendable {
         set { placement = newValue ? .menuBar : .popover }
     }
     public var provider: Provider = .claude
+    /// The email an own login was signed in as (set by Sign In), so Sign in again can check it. Not a secret.
+    public var loginEmail: String?
     // NEVER holds a token. UserDefaults is a plaintext plist.
 
     public init(id: UUID = UUID(), name: String, kind: AccountKind, provider: Provider = .claude,
@@ -150,7 +152,7 @@ public struct Account: Codable, Identifiable, Hashable, Sendable {
 
     // `showInMenuBar` is still written so an older app version reading these settings keeps menu-bar items right.
     private enum CodingKeys: String, CodingKey {
-        case id, name, kind, desktopAlerts, ntfyEnabled, ntfyTopicOverride, showInMenuBar, placement, provider
+        case id, name, kind, desktopAlerts, ntfyEnabled, ntfyTopicOverride, showInMenuBar, placement, provider, loginEmail
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -164,6 +166,7 @@ public struct Account: Codable, Identifiable, Hashable, Sendable {
         try c.encode(placement, forKey: .placement)
         try c.encode(showInMenuBar, forKey: .showInMenuBar)
         try c.encode(provider, forKey: .provider)
+        try c.encodeIfPresent(loginEmail, forKey: .loginEmail)
     }
 
     /// Lenient like `Settings`: an accounts blob written by an older version lacks newly added
@@ -181,6 +184,7 @@ public struct Account: Codable, Identifiable, Hashable, Sendable {
         placement = try c.decodeIfPresent(Placement.self, forKey: .placement) ?? (legacyShow ? .menuBar : .popover)
         // Blobs written before Codex support existed have no provider — they are all Claude.
         provider = try c.decodeIfPresent(Provider.self, forKey: .provider) ?? .claude
+        loginEmail = try c.decodeIfPresent(String.self, forKey: .loginEmail)
     }
 }
 
