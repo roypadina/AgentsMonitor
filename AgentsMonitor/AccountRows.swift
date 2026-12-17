@@ -280,7 +280,7 @@ struct LimitBlock: View {
 // MARK: - Extra usage (expanded card)
 
 /// "Extra usage · Dec  [Day|Month]  $61.20 of $100.00 · 61%" over a bar per day (last 30) or per month, from the
-/// spend recorded in the usage history; then the Spend bar when there is a budget. "Off" when the account has none.
+/// spend recorded in the usage history; then the Spend bar when there is a budget. "Off" (and why, when the server says) when it is off.
 @MainActor
 struct ExtraUsageSection: View {
     let spend: SpendInfo?
@@ -324,7 +324,7 @@ struct ExtraUsageSection: View {
             HStack {
                 Text("Extra usage").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Spacer()
-                Text(spend?.enabled == true ? spend?.usedFormatted ?? "" : "Off").font(.caption).foregroundStyle(.secondary)
+                Text(spend?.statusLabel ?? "Off").font(.caption).foregroundStyle(.secondary)
             }
             .padding(.horizontal, popoverInset)
             .frame(minHeight: popoverRowHeight)

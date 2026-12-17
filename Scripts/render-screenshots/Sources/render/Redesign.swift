@@ -76,6 +76,10 @@ import AgentsMonitorKit
         render(PopoverView(), size: CGSize(width: width, height: 0), name: "popover-expanded-\(mode)", dark: dark)
         render(ExtraUsageSection(spend: spend, samples: store.history[work.id] ?? [], month: .constant(false)).padding(.vertical, 8),
                size: CGSize(width: width, height: 0), name: "extra-usage-\(mode)", dark: dark)
+        let outOfCredits = SpendInfo(usedMinor: 0, limitMinor: nil, exponent: 2, currency: "USD", percent: 0, severity: .normal,
+                                     enabled: false, disabledReason: "out_of_credits")
+        render(ExtraUsageSection(spend: outOfCredits, samples: [], month: .constant(false)).padding(.vertical, 8),
+               size: CGSize(width: width, height: 0), name: "extra-usage-out-of-credits-\(mode)", dark: dark)
         render(VStack(spacing: 0) { AnthropicSpendSection() }.padding(.vertical, 8), size: CGSize(width: width, height: 0), name: "api-daily-\(mode)", dark: dark)
         UserDefaults.standard.set(false, forKey: AnthropicKeyPins.collapsedKey)
         render(VStack(spacing: 0) { AnthropicSpendSection() }.padding(.vertical, 8), size: CGSize(width: width, height: 0), name: "api-daily-open-\(mode)", dark: dark)

@@ -274,13 +274,15 @@ public struct SpendInfo: Codable, Hashable, Sendable {
     public let percent: Int
     public let severity: Severity
     public let enabled: Bool
+    /// Server's `disabled_reason` when extra usage is off ("out_of_credits": the user's switch is on but no credit is left).
+    public let disabledReason: String?
     public var isAlertable: Bool { enabled && limitMinor != nil }
     public var usedFormatted: String     // "$728.60"
     public var limitFormatted: String?   // "$800.00" or nil
     public var asLimitInfo: LimitInfo?   // kind "spend"; nil when !isAlertable
 
     public init(usedMinor: Int, limitMinor: Int?, exponent: Int, currency: String,
-                percent: Int, severity: Severity, enabled: Bool) {
+                percent: Int, severity: Severity, enabled: Bool, disabledReason: String? = nil) {
         self.usedMinor = usedMinor
         self.limitMinor = limitMinor
         self.exponent = exponent
@@ -288,12 +290,23 @@ public struct SpendInfo: Codable, Hashable, Sendable {
         self.percent = min(max(percent, 0), 100)
         self.severity = severity
         self.enabled = enabled
+        self.disabledReason = enabled ? nil : disabledReason
         self.usedFormatted = SpendInfo.formatMoney(minor: usedMinor, exponent: exponent, currency: currency)
         self.limitFormatted = limitMinor.map { SpendInfo.formatMoney(minor: $0, exponent: exponent, currency: currency) }
         self.asLimitInfo = (enabled && limitMinor != nil)
             ? LimitInfo(kind: "spend", group: nil, percent: self.percent, severity: severity,
                         resetsAt: nil, modelDisplayName: nil, isActive: true)
             : nil
+    }
+
+    /// The one-line extra-usage state: the amount spent when on; "Off", plus why when the server says
+    /// ("Off · out of credits"), so an account whose switch is on but has no credit left doesn't read as switched off.
+    public var statusLabel: String {
+        if enabled { return usedFormatted }
+        switch disabledReason {
+        case "out_of_credits": return "Off · out of credits"
+        default: return "Off"
+        }
     }
 
     // Decimal, not Double — money. NumberFormatter currency code comes from the payload, never the user's locale.
@@ -502,7 +515,8 @@ private func parseSpend(_ dict: [String: Any]) -> SpendInfo? {
                       currency: currency,
                       percent: Int((numeric(dict["percent"]) ?? 0).rounded()),
                       severity: severity,
-                      enabled: dict["enabled"] as? Bool ?? false)
+                      enabled: dict["enabled"] as? Bool ?? false,
+                      disabledReason: dict["disabled_reason"] as? String)
 }
 
 // MARK: - Compact popover helpers

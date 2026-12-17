@@ -462,10 +462,21 @@ public final class AppStore {
         pollTask = Task {
             while !Task.isCancelled {
                 await refresh()
-                let seconds = max(settings.pollSeconds, 1)
+                let seconds = Self.nextPollDelay(pollSeconds: settings.pollSeconds,
+                                                 resets: lastSnapshot.values.flatMap { $0.limits.compactMap(\.resetsAt) })
                 try? await Task.sleep(nanoseconds: UInt64(seconds) * 1_000_000_000)
             }
         }
+    }
+
+    /// Seconds until the next poll: the poll interval, or sooner when a window resets before then, so a reset
+    /// 5h limit doesn't sit at its old 100% for most of an interval. Never under the shared cache's age floor
+    /// (a sooner read would just get the same cached body back).
+    nonisolated static func nextPollDelay(pollSeconds: Int, resets: [Date], now: Date = Date()) -> Int {
+        let interval = max(pollSeconds, 1)
+        guard let next = resets.filter({ $0 > now }).min() else { return interval }
+        let afterReset = Int(next.timeIntervalSince(now).rounded(.up)) + 15
+        return min(interval, max(afterReset, Int(SharedUsageCache.minAge) + 5))
     }
 
     public func stopPolling() {
