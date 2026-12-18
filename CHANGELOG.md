@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Usage data (when on) also says how the app was installed (Homebrew or download), Sparkle's update settings, launches and whether the last run quit normally, how often the Guide and What's New are opened, and every Look and placement choice (sizes only as default or changed; never account names, keys or usage). README › Privacy lists every field.
+
 ### Added
 - Settings › Accounts › **+** › **Claude Account…** lists every Claude Code profile folder on this Mac (`~/.claude`, `~/.claude-*`) with one button each: **Add** when Claude Code keeps that folder's login fresh, **Sign In…** when it doesn't (a profile that runs on a `setup-token` or API key). Sign In opens your browser, and Agents Monitor keeps that login fresh itself (it refuses a sign-in whose account it can't check, and signing in as an account that is already in the list updates it (from **Sign In to Another Account…** it asks first, "A new account" being the default), and a sign-in or **Add** for a folder asks whether it belongs to an own login whose email Agents Monitor doesn't know yet (picking one updates it instead of adding a twin); if a sign-in can't finish after its window closed or the browser is in front, Agents Monitor tells you in an alert). No more throwaway logins, Terminal commands or pasted JSON. **Other Folder…** covers profiles kept elsewhere.
 - An account whose login ran out (an own login, or a Claude Code login that Claude Code no longer refreshes, e.g. a `setup-token` profile) gets **Sign in again…** in the popover and in Settings; the account keeps its history and becomes an own login (for an own login, pasting a login from another machine still works there). Right-click **Sign In Again…** is on every Claude account.

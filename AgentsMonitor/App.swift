@@ -81,6 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             onBugSent: { SupportPrompt.shared.recordBugSent() })
         UsageData.slug = "agentsmonitor"
         UsageData.endpoint = { FeedbackWindow.app.endpoint }
+        UsageData.start()
         let send = { UsageData.sendIfDue(installDate: SupportPrompt.installDate, settings: UsageData.usageSettings()) }
         send()
         Timer.scheduledTimer(withTimeInterval: 15 * 60, repeats: true) { _ in MainActor.assumeIsolated { send() } }

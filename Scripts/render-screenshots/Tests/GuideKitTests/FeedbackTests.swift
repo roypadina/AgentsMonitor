@@ -99,7 +99,17 @@ final class UsageDataTests: XCTestCase {
                                             "criticalAlerts", "extraUsageAlerts", "defaultThresholds", "toast", "sound", "macAlerts",
                                             "phoneAlerts", "phoneSelfHosted", "styleWarning", "styleCritical", "groupAlwaysExpanded",
                                             "numberFollows", "numberSource", "numberVisible", "marks", "menuBarSpend", "defaultLook", "providerBadge",
-                                            "providerColors", "openRouterKeys", "openRouterManagement", "anthropicApi", "launchAtLogin"])
+                                            "providerColors", "openRouterKeys", "openRouterManagement", "anthropicApi", "launchAtLogin",
+                                            "cardOrder", "barStyle", "barColor", "resetPlacement", "resetFormat", "resetPrefix",
+                                            "captionColor", "chevron", "markStyle", "markColor", "markSource", "markBlocked",
+                                            "markFollowed", "numberGlyph", "markProviderGap", "providerStripe", "providerLogo",
+                                            "dimBlocked", "barLabels", "popoverGlyph", "expandOne", "detailEmail", "detailLimits",
+                                            "detailResetDate", "detailPace", "detailSparklines", "detailExtraUsage", "popoverWidth",
+                                            "cardGap", "cardPadding", "cardRadius", "nameWidth", "barThickness", "percentSize",
+                                            "captionSize", "markSize", "markGap", "warnFrom", "blockedAt", "placeMenuBar",
+                                            "placePopover", "placeMore", "placeHidden", "macAlertsOff", "phoneAlertsOn", "orBalance",
+                                            "orDesktopAlerts", "orPhoneAlerts", "orKeysInMenu", "orKeysInPopover", "spendRules",
+                                            "spendRulesOn", "anthropicCollapsed", "anthropicPins"])
         XCTAssertEqual(settings["claudeAccounts"], "1-2")
         XCTAssertEqual(settings["remoteAccounts"], "1-2")
         XCTAssertEqual(settings["phoneAlerts"], "true")

@@ -772,7 +772,7 @@ struct GeneralTab: View {
                 } header: {
                     Text("Usage Data")
                 } footer: {
-                    Text("Once a day: app version, macOS version, which features are on and counts such as alerts sent, with a random ID that isn't tied to you or your Mac. Never account names, emails, topics, keys or how much you use. Turning this off deletes the ID.").formFooter()
+                    Text("Once a day: app version, macOS version, how the app was installed, its update settings, which features are on and counts such as alerts sent, launches and Settings opened, with a random ID that isn't tied to you or your Mac. Never account names, emails, topics, keys or how much you use. Turning this off deletes the ID.").formFooter()
                 }
             }
         }

@@ -14,7 +14,47 @@ extension UsageData {
             let raw = s.alertStyles[c.rawValue] ?? "default"
             return (["default"] + PopupStyle.allCases.map(\.rawValue)).contains(raw) ? raw : "other"
         }
-        return [
+        let look = s.look, d = Look()
+        let lookChoices: [String: String] = [
+            "cardOrder": look.order.rawValue, "barStyle": look.barStyle.rawValue, "barColor": look.barColor.rawValue,
+            "resetPlacement": look.resetPlacement.rawValue, "resetFormat": look.resetFormat.rawValue,
+            "resetPrefix": look.resetPrefix.rawValue, "captionColor": look.captionColor.rawValue, "chevron": look.chevron.rawValue,
+            "markStyle": look.markStyle.rawValue, "markColor": look.markColor.rawValue, "markSource": look.markSource.rawValue,
+            "markBlocked": look.markBlocked.rawValue, "markFollowed": look.markFollowed.rawValue,
+            "numberGlyph": String(look.numberGlyph), "markProviderGap": String(look.markProviderGap),
+            "providerStripe": String(look.providerStripe), "providerLogo": String(look.providerLogo),
+            "dimBlocked": String(look.dimBlocked), "barLabels": String(look.barLabels), "popoverGlyph": String(look.popoverGlyph),
+            "expandOne": String(look.expandOne), "detailEmail": String(look.detailEmail), "detailLimits": String(look.detailLimits),
+            "detailResetDate": String(look.detailResetDate), "detailPace": String(look.detailPace),
+            "detailSparklines": String(look.detailSparklines), "detailExtraUsage": String(look.detailExtraUsage),
+        ]
+        func changed<T: Equatable>(_ a: T, _ b: T) -> String { a == b ? "default" : "custom" }
+        let lookSizes: [String: String] = [  // sizes only as default or changed
+            "popoverWidth": changed(look.popoverWidth, d.popoverWidth), "cardGap": changed(look.cardGap, d.cardGap),
+            "cardPadding": changed(look.cardPadding, d.cardPadding), "cardRadius": changed(look.cardRadius, d.cardRadius),
+            "nameWidth": changed(look.nameWidth, d.nameWidth), "barThickness": changed(look.barThickness, d.barThickness),
+            "percentSize": changed(look.percentSize, d.percentSize), "captionSize": changed(look.captionSize, d.captionSize),
+            "markSize": changed(look.markSize, d.markSize), "markGap": changed(look.markGap, d.markGap),
+            "warnFrom": changed(look.warnFrom, d.warnFrom), "blockedAt": changed(look.blockedAt, d.blockedAt),
+        ]
+        let others: [String: String] = [
+            "placeMenuBar": bucket(accounts.filter { $0.placement == .menuBar }.count),
+            "placePopover": bucket(accounts.filter { $0.placement == .popover }.count),
+            "placeMore": bucket(accounts.filter { $0.placement == .more }.count),
+            "placeHidden": bucket(accounts.filter { $0.placement == .hidden }.count),
+            "macAlertsOff": bucket(accounts.filter { !$0.desktopAlerts }.count),
+            "phoneAlertsOn": bucket(accounts.filter(\.ntfyEnabled).count),
+            "orBalance": s.openRouter.balancePlacement.rawValue,
+            "orDesktopAlerts": String(s.openRouter.desktopAlerts),
+            "orPhoneAlerts": String(s.openRouter.ntfyEnabled),
+            "orKeysInMenu": bucket(store.openRouterKeys.filter { $0.placement == .menuBar }.count),
+            "orKeysInPopover": bucket(store.openRouterKeys.filter { $0.placement == .popover }.count),
+            "spendRules": bucket(store.spendRules.count),
+            "spendRulesOn": bucket(store.spendRules.filter(\.enabled).count),
+            "anthropicCollapsed": String(UserDefaults.standard.object(forKey: AnthropicKeyPins.collapsedKey) as? Bool ?? true),
+            "anthropicPins": bucket(AnthropicKeyPins.decode(UserDefaults.standard.string(forKey: AnthropicKeyPins.storageKey) ?? "").count),
+        ]
+        return lookChoices.merging(lookSizes) { a, _ in a }.merging(others) { a, _ in a }.merging([
             "claudeAccounts": bucket(accounts.filter { $0.provider == .claude }.count),
             "codexAccounts": bucket(accounts.filter { $0.provider == .codex }.count),
             "remoteAccounts": bucket(accounts.filter { $0.kind == .remote }.count),
@@ -46,6 +86,6 @@ extension UsageData {
             "openRouterManagement": String(s.openRouter.managementKeyConfigured),
             "anthropicApi": String(store.anthropicSpend != .off),
             "launchAtLogin": String(SMAppService.mainApp.status == .enabled),
-        ]
+        ]) { a, _ in a }
     }
 }
