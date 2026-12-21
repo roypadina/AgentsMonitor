@@ -65,7 +65,7 @@ import AgentsMonitorKit
     store.anthropicSpend = .ok(AnthropicSpendSnapshot(keys: keys, costThrough: today.addingTimeInterval(-86400), usageThrough: now.addingTimeInterval(-1800),
                                                       fetchedAt: now, daily: daily))
     RenderHooks.still = true
-    UserDefaults.standard.set(true, forKey: AnthropicKeyPins.collapsedKey)
+    UserDefaults.standard.set(true, forKey: KeySectionKeys.anthropic)
 
     let width = CGFloat(Look().popoverWidth)
     for dark in [true, false] {
@@ -81,9 +81,9 @@ import AgentsMonitorKit
         render(ExtraUsageSection(spend: outOfCredits, samples: [], month: .constant(false)).padding(.vertical, 8),
                size: CGSize(width: width, height: 0), name: "extra-usage-out-of-credits-\(mode)", dark: dark)
         render(VStack(spacing: 0) { AnthropicSpendSection() }.padding(.vertical, 8), size: CGSize(width: width, height: 0), name: "api-daily-\(mode)", dark: dark)
-        UserDefaults.standard.set(false, forKey: AnthropicKeyPins.collapsedKey)
+        UserDefaults.standard.set(false, forKey: KeySectionKeys.anthropic)
         render(VStack(spacing: 0) { AnthropicSpendSection() }.padding(.vertical, 8), size: CGSize(width: width, height: 0), name: "api-daily-open-\(mode)", dark: dark)
-        UserDefaults.standard.set(true, forKey: AnthropicKeyPins.collapsedKey)
+        UserDefaults.standard.set(true, forKey: KeySectionKeys.anthropic)
         // Menu bar: the default look, then three other looks (rings with the warning sign, dots, segmented popover is below).
         var looks: [(String, Look)] = [("default", Look())]
         var ring = Look(); ring.markStyle = .ring; ring.numberGlyph = true; ring.numberFollows = NumberFollow.worst; ring.markFollowed = .outline

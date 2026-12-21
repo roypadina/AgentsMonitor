@@ -2,129 +2,119 @@ import SwiftUI
 import Charts
 import AgentsMonitorKit
 
-/// Popover section. Expanded: spend per day over the last 30 days as a bar graph, then one row per Claude Console API key
-/// (actual cost + an estimate where the cost report lags). Collapsed: the header, the pinned keys, "N more" and the total
-/// (no graph).
+/// Popover section. Expanded: spend per day over the last 30 days as a bar graph (counted keys), then one row per visible
+/// Claude Console API key. Collapsed: the header, the keys shown when collapsed, "N more" and the Total (no graph).
+/// Rows read "last 30 days" (actual cost + an estimate where the cost report lags) or, with Settings' calendar period,
+/// Today · Week · Month on the UTC calendar.
+@MainActor
 struct AnthropicSpendSection: View {
     private let store = AppStore.shared
-    @AppStorage(AnthropicKeyPins.collapsedKey) private var collapsed = true
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @AppStorage(AnthropicKeyPins.storageKey) private var pinnedRaw = ""
+    @AppStorage(KeySectionKeys.anthropic) private var collapsed = true
 
     var body: some View {
         switch store.anthropicSpend {
         case .off:
             EmptyView()
         case .loading:
-            header(detail: "loading…", problem: nil)
+            section(nil, detail: "loading…", problem: nil)
         case .ok(let snapshot):
-            content(snapshot, problem: nil)
+            section(snapshot, detail: Self.asOf(snapshot), problem: nil)
         case .failed(let message, let last):
-            if let last { content(last, problem: message) } else { header(detail: nil, problem: message); problemLine(message) }
+            section(last, detail: last.flatMap(Self.asOf), problem: message)
         }
     }
 
-    /// Every active key in the organization plus any other key that spent, largest first, then the total.
-    @ViewBuilder
-    private func content(_ s: AnthropicSpendSnapshot, problem: String?) -> some View {
-        header(detail: Self.asOf(s), problem: problem)
-        if let problem { problemLine(problem) }
-        if !collapsed, !s.daily.isEmpty {
-            AnthropicDailyChart(days: s.daily)
-                .padding(.horizontal, popoverInset)
-                .padding(.top, 6)
-                .padding(.bottom, 8)
-        }
-        if s.keys.isEmpty {
-            Text("No API keys in this organization.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, popoverInset)
-        }
-        let pinned = AnthropicKeyPins.decode(pinnedRaw)
-        let shown = collapsed ? s.keys.filter { pinned.contains($0.id) } : s.keys
-        ForEach(shown) { key in
-            KeyCard(id: key.id,
-                    spoken: "\(key.name), \(OpenRouter.formatUSD(key.totalUSD)) in 30 days, about \(OpenRouter.formatUSD(key.estimatedUSD)) of it estimated") {
-                HStack(spacing: 6) {
-                    Text(key.name).font(.subheadline).lineLimit(1).truncationMode(.middle)
-                    Spacer(minLength: 8)
-                    if key.estimatedUSD > 0 {
-                        Text("≈" + OpenRouter.formatUSD(key.estimatedUSD) + " recent")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                    }
-                    Text(OpenRouter.formatUSD(key.totalUSD)).font(.subheadline.monospacedDigit())
-                        .frame(minWidth: 70, alignment: .trailing)
-                }
-                .foregroundStyle(key.totalUSD > 0 ? .primary : .secondary)
-                .frame(minHeight: 22)
-            } detail: {
-                AnthropicKeyDetail(key: key)
-            }
-            .help(key.hint ?? key.id)
-            .contextMenu {
-                Toggle("Show When Collapsed", isOn: AnthropicKeyPins.binding(key.id, $pinnedRaw))
+    /// Every active key in the organization plus any other key that spent, largest first, then the Total of counted keys.
+    private func section(_ s: AnthropicSpendSnapshot?, detail: String?, problem: String?) -> some View {
+        let keys = s?.keys ?? [], prefs = store.anthropicKeyPrefs, calendar = store.anthropicPeriod == .calendar
+        let visible = keys.filter { store.anthropicPrefs($0.id).placement.showsOnMore }
+        let shown = collapsed ? visible.filter { store.anthropicPrefs($0.id).placement.showsInPopover } : visible
+        let counted = keys.filter { store.anthropicPrefs($0.id).counted }
+        let label = totalLabel(counted: counted.count, of: keys.count)
+        var total: String?, spoken: String?, partial: String?
+        if s != nil, keys.count > 1 || shown.count < visible.count {
+            if calendar {
+                // Provider-only total: the other provider counts as not connected.
+                let t = SpendTotals.main(store.keyLines.filter { $0.ref.provider == .anthropic },
+                                         sources: SpendSources(openRouter: .off, anthropic: store.spendSources.anthropic))
+                let amounts: [Double?] = t.keys > 0 ? [t.today, t.week, t.month] : [nil, nil, nil]
+                total = label + " " + spendAmounts(today: amounts[0], week: amounts[1], month: amounts[2])
+                spoken = label + ", " + spendSpoken(today: amounts[0], week: amounts[1], month: amounts[2])
+                partial = TotalRow.partialWords(t)  // keys without per-day cost are left out, never filled in
+            } else {
+                total = label + " " + OpenRouter.formatUSD(counted.reduce(0) { $0 + $1.totalUSD })
             }
         }
-        if s.keys.count > 1 || shown.count < s.keys.count {
-            HStack {
-                if shown.count < s.keys.count {
-                    Button("\(s.keys.count - shown.count) more") { collapsed = false }
-                        .buttonStyle(.plain)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .accessibilityLabel("Show \(s.keys.count - shown.count) more Anthropic API keys")
-                }
+        // Every key counted: the organization-wide series (no per-key series needed); otherwise the counted keys' own.
+        let days = counted.count == keys.count ? (s?.daily ?? []) : SpendTotals.countedDaily(keys, prefs: prefs)
+        return KeySection(title: "Anthropic API", words: calendar ? "UTC day · week · month" : "last 30 days", detail: detail,
+                          problem: problem.map { SectionProblem(text: $0) }, collapsed: $collapsed,
+                          more: visible.count - shown.count, total: total, totalSpoken: spoken, partial: partial,
+                          hidden: !collapsed || visible.isEmpty ? keys.count - visible.count : 0,
+                          settingsTab: "Anthropic API", spokenItems: "Anthropic API keys") {
+            if !collapsed, !days.isEmpty {
+                AnthropicDailyChart(days: days)
+                    .padding(.horizontal, popoverInset)
+                    .padding(.top, 6)
+                    .padding(.bottom, 8)
+            }
+            if s != nil, keys.isEmpty {
+                Text("No API keys in this organization.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, popoverInset)
+            }
+            ForEach(shown) { key in
+                if calendar, let s { calendarRow(key, now: s.fetchedAt) } else { row(key) }
+            }
+        }
+    }
+
+    private func row(_ key: AnthropicKeySpend) -> some View {
+        card(key, spoken: "\(key.name), \(OpenRouter.formatUSD(key.totalUSD)) in 30 days, about \(OpenRouter.formatUSD(key.estimatedUSD)) of it estimated") {
+            HStack(spacing: 6) {
+                Text(key.name).font(.subheadline).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 8)
-                Text("Total " + OpenRouter.formatUSD(s.keys.reduce(0) { $0 + $1.totalUSD }))
-                    .font(.caption.weight(.semibold).monospacedDigit())
-            }
-            .padding(.horizontal, popoverInset)
-            .frame(minHeight: 24)
-        }
-    }
-
-    private func header(detail: String?, problem: String?) -> some View {
-        HStack(spacing: 6) {
-            Button { collapsed.toggle() } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
-                        .rotationEffect(.degrees(collapsed ? 0 : 90))
-                        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: collapsed)
+                if key.estimatedUSD > 0 {
+                    Text("≈" + OpenRouter.formatUSD(key.estimatedUSD) + " recent")
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
-                    Text("Anthropic API").font(.subheadline.weight(.semibold))
                 }
-                .contentShape(Rectangle())
+                Text(OpenRouter.formatUSD(key.totalUSD)).font(.subheadline.monospacedDigit())
+                    .frame(minWidth: 70, alignment: .trailing)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(collapsed ? "Expand Anthropic API keys" : "Collapse Anthropic API keys")
-            Text("last 30 days").font(.caption).foregroundStyle(.secondary)
-            if let problem {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.caption2)
-                    .foregroundStyle(.orange)
-                    .help(problem)
-                    .accessibilityLabel(problem)
-            }
-            Spacer(minLength: 0)
-            if let detail {
-                Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
-            }
+            .foregroundStyle(key.totalUSD > 0 ? .primary : .secondary)
+            .frame(minHeight: 22)
         }
-        .padding(.horizontal, popoverInset)
-        .frame(minHeight: popoverRowHeight)
-        .modifier(HoverTint())
     }
 
-    /// The error in words under the header (the triangle alone would leave it to a tooltip).
-    private func problemLine(_ problem: String) -> some View {
-        Text(problem).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, popoverInset)
-            .padding(.bottom, 4)
+    /// Today · Week · Month from the key's per-day cost; without it (that call failed) the row dims with "—", never the
+    /// 30-day figure (a different period).
+    private func calendarRow(_ key: AnthropicKeySpend, now: Date) -> some View {
+        let today = key.spend(in: .utcDay, now: now), week = key.spend(in: .utcWeek, now: now), month = key.spend(in: .utcMonth, now: now)
+        return card(key, spoken: "\(key.name), " + (month == nil ? "no per-day cost this time" : spendSpoken(today: today, week: week, month: month))) {
+            HStack(spacing: 6) {
+                Text(key.name).font(.subheadline).lineLimit(1).truncationMode(.middle)
+                    .frame(minWidth: 48, maxWidth: 120, alignment: .leading)  // gives way before the money does
+                Spacer(minLength: 0)
+                Text(spendAmounts(today: today, week: week, month: month))
+                    .font(.caption.monospacedDigit())
+                    .lineLimit(1)
+                    .layoutPriority(1)
+            }
+            .foregroundStyle(month == nil ? .secondary : .primary)
+            .frame(minHeight: 22)
+        }
+    }
+
+    private func card(_ key: AnthropicKeySpend, spoken: String, @ViewBuilder header: () -> some View) -> some View {
+        let prefs = store.anthropicPrefs(key.id)
+        return KeyCard(id: key.id, spoken: spoken, header: header) {
+            AnthropicKeyDetail(key: key)
+        }
+        .help(key.hint ?? key.id)
+        .contextMenu { KeyRowMenu(ref: KeyRef(.anthropic, key.id), placement: prefs.placement, counted: prefs.counted) }
     }
 
     /// Actual cost runs to `costThrough`; the estimate from there to the last hourly token bucket.
@@ -186,25 +176,8 @@ struct AnthropicDailyChart: View {
     }
 }
 
-/// Which keys stay visible while the popover's Anthropic API section is collapsed (UserDefaults, space-separated key ids).
-enum AnthropicKeyPins {
-    static let collapsedKey = "anthropicSpendCollapsed"
-    static let storageKey = "anthropicSpendPinnedKeys"
-    static func decode(_ raw: String) -> Set<String> { Set(raw.split(separator: " ").map(String.init)) }
-    static func binding(_ id: String, _ raw: Binding<String>) -> Binding<Bool> {
-        Binding(
-            get: { decode(raw.wrappedValue).contains(id) },
-            set: { on in
-                var set = decode(raw.wrappedValue)
-                if on { set.insert(id) } else { set.remove(id) }
-                raw.wrappedValue = set.sorted().joined(separator: " ")
-            })
-    }
-}
-
 /// Settings › Anthropic API: connect or disconnect the Admin API key.
 struct AnthropicTab: View {
-    @AppStorage(AnthropicKeyPins.storageKey) private var pinnedRaw = ""
     @State private var key = ""
     @State private var busy = false
     @State private var error: String?
@@ -239,29 +212,8 @@ struct AnthropicTab: View {
                     }
                 }
             }
-            if let keys = Self.keys(store.anthropicSpend), !keys.isEmpty {
-                Section {
-                    ForEach(keys) { k in
-                        Toggle(k.name, isOn: AnthropicKeyPins.binding(k.id, $pinnedRaw))
-                    }
-                } header: {
-                    Text("Show when collapsed")
-                } footer: {
-                    Text("Click the Anthropic API header in the popover to collapse or expand the list. The keys turned on here stay visible while it is collapsed.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                }
-            }
         }
         .formStyle(.grouped)
-    }
-
-    private static func keys(_ state: AnthropicSpendState) -> [AnthropicKeySpend]? {
-        switch state {
-        case .ok(let s): s.keys
-        case .failed(_, let last): last?.keys
-        default: nil
-        }
     }
 
     private func connect() {

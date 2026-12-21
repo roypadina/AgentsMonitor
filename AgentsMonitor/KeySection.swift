@@ -1,0 +1,345 @@
+import SwiftUI
+import AgentsMonitorKit
+
+// The popover's key sections (Totals, OpenRouter, Anthropic API) share one look: a header that collapses and expands the
+// section in place, the rows, then "N more" on the left and the Total on the right. Collapsed shows the rows placed to show
+// when collapsed; expanded shows every row that is not hidden. Hidden keys are never in "N more".
+
+/// Where each section keeps its collapsed state. All three go back to collapsed when the popover hides (PopoverExpansion).
+enum KeySectionKeys {
+    static let totals = "totalsCollapsed"
+    static let openRouter = "openRouterCollapsed"
+    static let anthropic = "anthropicSpendCollapsed"
+    static let all = [totals, openRouter, anthropic]
+}
+
+/// A section-wide problem: a glyph in the header and the words in a line under it, never a tooltip only.
+struct SectionProblem {
+    var symbol = "exclamationmark.triangle.fill"
+    var color = Color.orange
+    let text: String
+    /// Old numbers after a failed poll: the line offers Try Again.
+    var retry = false
+}
+
+struct KeySection<Rows: View>: View {
+    let title: String
+    /// After the title: the period or the provider summary.
+    var words: String?
+    /// Right side of the header.
+    var detail: String?
+    var problem: SectionProblem?
+    @Binding var collapsed: Bool
+    /// Visible rows not shown while collapsed.
+    var more = 0
+    /// The footer's right side ("Total …"); nil = no Total line.
+    var total: String?
+    var totalSpoken: String?
+    var waiting = false
+    /// Why the Total leaves something out (a triangle before it and these words under it); nil = complete.
+    var partial: String?
+    /// Expanded caption, before the hidden-key line.
+    var note: String?
+    /// Hidden keys to mention ("N hidden keys — see Settings"); 0 = none.
+    var hidden = 0
+    var settingsTab = "OpenRouter"
+    /// "OpenRouter keys" in "Show 3 more OpenRouter keys".
+    var spokenItems: String
+    @ViewBuilder var rows: Rows
+    private let store = AppStore.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        header
+        if let problem { problemLine(problem) }
+        rows
+        if more > 0 || total != nil {
+            HStack {
+                if more > 0 {
+                    Button("\(more) more") { collapsed = false }
+                        .buttonStyle(.plain)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel("Show \(more) more \(spokenItems)")
+                }
+                Spacer(minLength: 8)
+                if let total {
+                    if partial != nil && !waiting {
+                        Image(systemName: "exclamationmark.triangle.fill").font(.caption2).foregroundStyle(.orange)
+                    }
+                    Text(total)
+                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .lineLimit(1)
+                        .redacted(reason: waiting ? .placeholder : [])
+                        .accessibilityLabel(waiting ? "Total, checking" : (totalSpoken ?? total) + (partial == nil ? "" : ", partial"))
+                }
+            }
+            .padding(.horizontal, popoverInset)
+            .frame(minHeight: 24)
+            if total != nil, !waiting, let partial { caption(Text(partial)) }
+        }
+        if !collapsed, let note {
+            caption(Text(note))
+        }
+        if hidden > 0 {
+            Button {
+                SettingsWindow.shared.show(tab: settingsTab)  // part 3: select API Keys pane
+            } label: {
+                caption(Text("\(keyCount(hidden, "hidden key")) — see Settings"))
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens Settings")
+        }
+    }
+
+    private var header: some View {
+        HStack(spacing: 6) {
+            Button { collapsed.toggle() } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.semibold))
+                        .rotationEffect(.degrees(collapsed ? 0 : 90))
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: collapsed)
+                        .foregroundStyle(.secondary)
+                    Text(title).font(.subheadline.weight(.semibold))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(collapsed ? "Expand \(spokenItems)" : "Collapse \(spokenItems)")
+            if let words {
+                Text(words).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+            }
+            if let problem {
+                Image(systemName: problem.symbol)
+                    .font(.caption2)
+                    .foregroundStyle(problem.color)
+                    .accessibilityHidden(true)  // the problem line under the header says it in words
+            }
+            Spacer(minLength: 0)
+            if let detail {
+                Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+            }
+        }
+        .padding(.horizontal, popoverInset)
+        .frame(minHeight: popoverRowHeight)
+        .modifier(HoverTint())
+    }
+
+    private func problemLine(_ problem: SectionProblem) -> some View {
+        HStack(spacing: 4) {
+            Text(problem.text).foregroundStyle(.secondary).lineLimit(2)
+            if problem.retry {
+                Button("Try Again") { Task { await store.refresh() } }
+                    .controlSize(.small)
+                    .disabled(store.isRefreshing)
+            }
+            Spacer(minLength: 0)
+        }
+        .font(.caption)
+        .padding(.horizontal, popoverInset)
+        .padding(.bottom, 4)
+    }
+
+    private func caption(_ text: Text) -> some View {
+        text.font(.caption2)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, popoverInset)
+            .padding(.bottom, 4)
+            .contentShape(Rectangle())
+    }
+}
+
+/// "1 key", "3 hidden keys".
+func keyCount(_ n: Int, _ noun: String = "key") -> String { n == 1 ? "1 \(noun)" : "\(n) \(noun)s" }
+
+/// "Today $1.10 · Week $6.40 · Month $31.20", compact so three amounts fit at the narrowest popover.
+func spendAmounts(today: Double?, week: Double?, month: Double?) -> String {
+    func c(_ usd: Double?) -> String { usd.map(OpenRouter.formatUSDCompact) ?? "—" }
+    return "Today \(c(today)) · Week \(c(week)) · Month \(c(month))"
+}
+
+func spendSpoken(today: Double?, week: Double?, month: Double?) -> String {
+    func c(_ usd: Double?) -> String { usd.map(OpenRouter.formatUSD) ?? "unknown" }
+    return "\(c(today)) today, \(c(week)) this week, \(c(month)) this month"
+}
+
+/// "Total" or "Total (48 of 52 keys)" when some keys are left out of it.
+func totalLabel(counted: Int, of all: Int) -> String { counted == all ? "Total" : "Total (\(counted) of \(keyCount(all)))" }
+
+/// A key row's context menu, both providers: Show When Collapsed, (OpenRouter) Show in Menu Bar, Count in Total, Hide.
+@MainActor
+struct KeyRowMenu: View {
+    let ref: KeyRef
+    let placement: Placement
+    let counted: Bool
+    private let store = AppStore.shared
+
+    var body: some View {
+        Toggle("Show When Collapsed", isOn: placementBinding(\.showsInPopover))
+        if ref.provider == .openRouter { Toggle("Show in Menu Bar", isOn: placementBinding(\.showsInMenuBar)) }
+        Toggle("Count in Total", isOn: Binding(get: { counted }, set: { store.setCounted($0, for: [ref]) }))
+        Divider()
+        Button("Hide") { placementBinding(\.showsOnMore).wrappedValue = false }
+    }
+
+    private func placementBinding(_ box: WritableKeyPath<Placement, Bool>) -> Binding<Bool> {
+        Binding(get: { placement[keyPath: box] },
+                set: { var p = placement; p[keyPath: box] = $0; store.setPlacement(p, for: [ref]) })
+    }
+}
+
+// MARK: - Totals
+
+/// The main Total of every counted key, then the custom totals. Always Today · Week · Month on the UTC calendar.
+@MainActor
+struct TotalsSection: View {
+    @AppStorage(KeySectionKeys.totals) private var collapsed = true
+    private let store = AppStore.shared
+
+    /// Mixed totals belong to no provider: shown with both providers connected or once a custom total exists.
+    static func isShown(_ store: AppStore) -> Bool {
+        (store.openRouterConfigured && store.anthropicSpend != .off) || !store.spendGroups.isEmpty
+    }
+
+    var body: some View {
+        let lines = store.keyLines, sources = store.spendSources, groups = store.spendGroups
+        let shown = collapsed ? groups.filter(\.showsWhenCollapsed) : groups
+        let all = SpendGroup(name: "Total", members: lines.filter(\.counted).map(\.ref))
+        let since = staleSince
+        KeySection(title: "Totals", words: "UTC day, week, month", collapsed: $collapsed, more: groups.count - shown.count,
+                   note: "Day, week and month follow the UTC calendar."
+                       + (sources.anthropic == .off ? "" : " Anthropic's last day or two are estimates."),
+                   spokenItems: "totals") {
+            TotalRow(id: "total:main", group: all, total: SpendTotals.main(lines, sources: sources), lines: lines, staleSince: since)
+            ForEach(shown) { group in
+                TotalRow(id: "total:\(group.id.uuidString)", group: group,
+                         total: SpendTotals.group(group, lines: lines, sources: sources), lines: lines, staleSince: since)
+                    .contextMenu {
+                        Toggle("Show When Collapsed", isOn: Binding(get: { group.showsWhenCollapsed },
+                                                                    set: { store.setShowsWhenCollapsed($0, forGroup: group.id) }))
+                    }
+            }
+        }
+    }
+
+    /// The oldest poll whose numbers are shown after a failed one.
+    private var staleSince: Date? {
+        var dates: [Date] = []
+        if case .stale(let s, _) = store.openRouterState { dates.append(s.fetchedAt) }
+        if case .failed(_, let last?) = store.anthropicSpend { dates.append(last.fetchedAt) }
+        return dates.min()
+    }
+}
+
+/// One total: name and Today · Week · Month (the OpenRouter row layout); opens into its members, largest month first.
+@MainActor
+struct TotalRow: View {
+    let id: String
+    let group: SpendGroup
+    let total: SpendTotal
+    let lines: [KeyLine]
+    var staleSince: Date?
+
+    var body: some View {
+        let empty = group.members.isEmpty && !total.isWaiting  // the main Total has no lines before the first poll
+        KeyCard(id: id, spoken: group.name, canOpen: !empty && !total.isWaiting, spokenValue: spoken(empty: empty)) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(group.name)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                        .frame(minWidth: 48, maxWidth: 84, alignment: .leading)  // gives way before the money does
+                    Spacer(minLength: 0)
+                    if empty {
+                        Text("No keys").font(.caption).foregroundStyle(.secondary)
+                    } else {
+                        if total.isPartial && !total.isWaiting {
+                            Image(systemName: "exclamationmark.triangle.fill").font(.caption2).foregroundStyle(.orange)
+                        }
+                        Text(spendAmounts(today: total.today, week: total.week, month: total.month))
+                            .font(.caption.monospacedDigit())
+                            .lineLimit(1)
+                            .layoutPriority(1)
+                            .redacted(reason: total.isWaiting ? .placeholder : [])  // first poll: a placeholder, not "$0.00"
+                    }
+                }
+                if !empty, !total.isWaiting, let why = Self.partialWords(total, staleSince: staleSince) {
+                    Text(why).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            .padding(.vertical, 4)
+        } detail: {
+            TotalBreakdown(group: group, total: total, lines: lines)
+        }
+    }
+
+    /// Why the amounts are not the whole story, in one line. Also the provider Total lines'.
+    static func partialWords(_ total: SpendTotal, staleSince: Date? = nil) -> String? {
+        var parts: [String] = []
+        if total.unread > 0 { parts.append("Without \(keyCount(total.unread)) that couldn't be read.") }
+        if total.stale, let staleSince {
+            parts.append("Includes numbers from \(staleSince.formatted(date: .omitted, time: .shortened)).")
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+
+    private func spoken(empty: Bool) -> String {
+        if empty { return "No keys" }
+        if total.isWaiting { return "checking" }
+        let amounts = spendSpoken(today: total.today, week: total.week, month: total.month)
+        return total.isPartial ? amounts + ", partial" : amounts
+    }
+}
+
+/// A total's open card: visible members by this month's spend, hidden ones folded without names, then what is missing.
+@MainActor
+struct TotalBreakdown: View {
+    let group: SpendGroup
+    let total: SpendTotal
+    let lines: [KeyLine]
+    /// Members named in the card; the smaller rest folds into one "N more" line (the main Total can hold 50+ keys).
+    static let listed = 8
+
+    var body: some View {
+        let b = SpendTotals.breakdown(group, lines: lines)
+        VStack(alignment: .leading, spacing: 3) {
+            Text("This month by key").font(.caption2).foregroundStyle(.secondary)
+            ForEach(b.rows.prefix(Self.listed)) { line in
+                row(line.name, provider: line.ref.provider == .openRouter ? "OpenRouter" : "Anthropic",
+                    amount: line.month.map(OpenRouter.formatUSD) ?? "—")
+            }
+            if b.rows.count > Self.listed {
+                let rest = b.rows.dropFirst(Self.listed)
+                row("\(rest.count) more", provider: nil, amount: OpenRouter.formatUSD(rest.reduce(0) { $0 + ($1.month ?? 0) }))
+            }
+            if b.hiddenCount > 0 {
+                row(keyCount(b.hiddenCount, "hidden key"), provider: nil, amount: OpenRouter.formatUSD(b.hiddenMonth))
+            }
+            if total.missing > 0 {
+                note(total.missing == 1 ? "1 key is no longer in its provider's list."
+                                        : "\(total.missing) keys are no longer in their provider's list.")
+            }
+            if total.off > 0 {
+                note(total.off == 1 ? "1 key belongs to a provider that is not connected."
+                                    : "\(total.off) keys belong to a provider that is not connected.")
+            }
+        }
+    }
+
+    private func row(_ name: String, provider: String?, amount: String) -> some View {
+        HStack(spacing: 6) {
+            Text(name).lineLimit(1).truncationMode(.middle)
+            if let provider { Text(provider).foregroundStyle(.secondary) }
+            Spacer(minLength: 8)
+            Text(amount).monospacedDigit()
+        }
+        .font(.caption)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text).font(.caption2).foregroundStyle(.secondary).padding(.top, 2)
+    }
+}

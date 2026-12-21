@@ -2,8 +2,9 @@ import AppKit
 import SwiftUI
 import AgentsMonitorKit
 
-/// `render keys`: the API key cards (Anthropic API section, OpenRouter keys on the popover and the More page) closed and
-/// open, with data, loading, failed and "this API can't say" states, light and dark, into build/keys (gitignored).
+/// `render keys`: the popover's key sections (Totals, OpenRouter, Anthropic API) collapsed and expanded, a custom total
+/// open, the Anthropic calendar period, and the API key cards closed and open with data, loading, failed and "this API
+/// can't say" states, light and dark, into build/keys (gitignored).
 /// Fake data; no network and no Keychain.
 @MainActor func renderKeys() {
     let now = Date()
@@ -57,7 +58,7 @@ import AgentsMonitorKit
     let blind = AnthropicSpendSnapshot(keys: [key("prod-agents", "sk-ant-api03-Zk4...x9QA", prodDays, models: [], daily: false), eval, ci],
                                        costThrough: snapshot.costThrough, usageThrough: snapshot.usageThrough, fetchedAt: now)
 
-    // OpenRouter: two managed keys on the popover, more on the More page, one pasted.
+    // OpenRouter: one managed key shown when collapsed, one only when expanded, one pasted.
     func orKey(_ name: String, _ tail: String, day: Double, week: Double, month: Double, all: Double,
                limit: Double? = nil, left: Double? = nil, reset: String? = nil) -> OpenRouterKeyUsage {
         OpenRouterKeyUsage(id: "hash-\(name)", name: name, label: "sk-or-v1-\(tail)...\(tail)", limit: limit, limitRemaining: left, limitReset: reset,
@@ -86,39 +87,82 @@ import AgentsMonitorKit
     func shot(_ name: String, dark: Bool, height: CGFloat = 0, _ view: some View) {
         render(view, size: CGSize(width: width, height: height), name: "\(name)-\(dark ? "dark" : "light")", dark: dark)
     }
+    // Custom totals: one shown when collapsed, one only when expanded (with a key no longer in its provider's list).
+    let developers = SpendGroup(name: "Developers", members: [KeyRef(.anthropic, eval.id), KeyRef(.anthropic, prod.id), KeyRef(.openRouter, usages[1].id)])
+    let bots = SpendGroup(name: "CI and bots", members: [KeyRef(.anthropic, ci.id), KeyRef(.openRouter, "hash-deleted")], showsWhenCollapsed: false)
+    store.spendGroups = [developers, bots]
+    let defaults = UserDefaults.standard
+    func sections(collapsed: Bool) { for key in KeySectionKeys.all { defaults.set(collapsed, forKey: key) } }
+    let popover = { PopoverView() }
     for dark in [true, false] {
-        // Collapsed: header, the pinned key (if any) and "N more" + total; no chart. Nothing pinned, then one pinned.
-        UserDefaults.standard.set(true, forKey: AnthropicKeyPins.collapsedKey)
+        // Collapsed: headers, the keys and totals shown when collapsed, "N more" + Total; no chart. Nothing pinned, then one.
+        sections(collapsed: true)
         store.anthropicSpend = .ok(snapshot)
-        UserDefaults.standard.set("", forKey: AnthropicKeyPins.storageKey)
-        shot("popover-collapsed", dark: dark, PopoverView())
-        UserDefaults.standard.set(prod.id, forKey: AnthropicKeyPins.storageKey)
-        shot("popover-collapsed-pinned", dark: dark, PopoverView())
-        UserDefaults.standard.set("", forKey: AnthropicKeyPins.storageKey)
-        UserDefaults.standard.set(false, forKey: AnthropicKeyPins.collapsedKey)  // section expanded: every key listed
-        store.anthropicSpend = .ok(snapshot)
-        store.openRouterActivity[usages[0].id] = .ok(activity)
+        store.anthropicKeyPrefs = [:]
         open.ids = []
-        shot("popover-keys-closed", dark: dark, PopoverView())
+        shot("popover-collapsed", dark: dark, popover())
+        store.anthropicKeyPrefs = [prod.id: KeyPrefs(placement: .popover)]
+        shot("popover-collapsed-pinned", dark: dark, popover())
+        // Expanded: every visible key; one Anthropic key hidden and left out of the Total.
+        sections(collapsed: false)
+        store.anthropicKeyPrefs = [ci.id: KeyPrefs(placement: .hidden, counted: false)]
+        shot("popover-expanded", dark: dark, popover())
+        open.ids = ["total:\(developers.id.uuidString)"]
+        shot("total-open", dark: dark, popover())
+        // A key whose per-day cost could not be read: the total is partial, its calendar row dims.
+        store.anthropicSpend = .ok(blind)
+        shot("total-partial", dark: dark, popover())
+        store.anthropicKeyPrefs = [:]
+        store.anthropicPeriod = .calendar
+        defaults.set(true, forKey: KeySectionKeys.totals)
+        open.ids = []
+        shot("anthropic-calendar-blind", dark: dark, popover())
+        store.anthropicSpend = .ok(snapshot)
+        shot("anthropic-calendar", dark: dark, popover())
+        store.anthropicPeriod = .last30Days
+        store.openRouterActivity[usages[0].id] = .ok(activity)
+        shot("popover-keys-closed", dark: dark, popover())
         open.ids = [prod.id]
-        shot("anthropic-key-open", dark: dark, PopoverView())
+        shot("anthropic-key-open", dark: dark, popover())
         open.ids = [ci.id]
-        shot("anthropic-key-open-no-models", dark: dark, PopoverView())
+        shot("anthropic-key-open-no-models", dark: dark, popover())
         store.anthropicSpend = .ok(blind)
         open.ids = [prod.id]
-        shot("anthropic-key-open-unavailable", dark: dark, PopoverView())
+        shot("anthropic-key-open-unavailable", dark: dark, popover())
         store.anthropicSpend = .ok(snapshot)
+        defaults.set(true, forKey: KeySectionKeys.anthropic)
         open.ids = [usages[0].id]
-        shot("openrouter-key-open", dark: dark, PopoverView())
-        // The More page: all keys listed; a managed key open, then a pasted one, then a managed key still loading, then failed.
+        shot("openrouter-key-open", dark: dark, popover())
+        // OpenRouter expanded: a managed key open, then a pasted one, then a managed key still loading, then failed.
         open.ids = [usages[1].id]
         store.openRouterActivity[usages[1].id] = .loading
-        shot("openrouter-key-loading", dark: dark, height: 640, MorePage(filter: .constant(""), onBack: {}, onRepaste: { _ in }))
+        shot("openrouter-key-loading", dark: dark, popover())
         store.openRouterActivity[usages[1].id] = .failed("Can't reach OpenRouter: timed out")
-        shot("openrouter-key-failed", dark: dark, height: 640, MorePage(filter: .constant(""), onBack: {}, onRepaste: { _ in }))
+        shot("openrouter-key-failed", dark: dark, popover())
         open.ids = [usages[2].id]
-        shot("openrouter-key-pasted", dark: dark, height: 640, MorePage(filter: .constant(""), onBack: {}, onRepaste: { _ in }))
+        shot("openrouter-key-pasted", dark: dark, popover())
         store.openRouterActivity[usages[1].id] = nil
     }
+    // OpenRouter states inside its section (light only): first poll of a launch (the Totals wait too), a failed poll with
+    // old numbers, a management-key error with no keys, then no keys at all.
+    open.ids = []
+    sections(collapsed: false)
+    let liveOR = store.openRouterState, savedKeys = store.openRouterKeys
+    store.openRouterState = .idle
+    store.anthropicSpend = .loading
+    shot("first-poll", dark: false, popover())
+    store.anthropicSpend = .ok(snapshot)
+    store.openRouterState = .stale(OpenRouterSnapshot(keys: usages, balance: OpenRouterBalance(totalCredits: 300, totalUsage: 29.81),
+                                                      fetchedAt: now.addingTimeInterval(-720)), error: "Can't reach OpenRouter: timed out")
+    shot("openrouter-stale", dark: false, popover())
+    store.openRouterKeys = []
+    store.openRouterState = .ok(OpenRouterSnapshot(keys: [], managementError: "Management key expired — paste a new one in Settings"))
+    shot("openrouter-error-no-keys", dark: false, popover())
+    store.openRouterState = .ok(OpenRouterSnapshot(keys: []))
+    shot("openrouter-no-keys", dark: false, popover())
+    store.openRouterKeys = savedKeys
+    store.openRouterState = liveOR
+    sections(collapsed: true)
+    store.spendGroups = []
     open.ids = []
 }

@@ -51,8 +51,8 @@ extension UsageData {
             "orKeysInPopover": bucket(store.openRouterKeys.filter { $0.placement == .popover }.count),
             "spendRules": bucket(store.spendRules.count),
             "spendRulesOn": bucket(store.spendRules.filter(\.enabled).count),
-            "anthropicCollapsed": String(UserDefaults.standard.object(forKey: AnthropicKeyPins.collapsedKey) as? Bool ?? true),
-            "anthropicPins": bucket(AnthropicKeyPins.decode(UserDefaults.standard.string(forKey: AnthropicKeyPins.storageKey) ?? "").count),
+            "anthropicCollapsed": String(UserDefaults.standard.object(forKey: KeySectionKeys.anthropic) as? Bool ?? true),
+            "anthropicPins": bucket(store.anthropicKeyPrefs.values.filter { $0.placement.showsInPopover }.count),
         ]
         return lookChoices.merging(lookSizes) { a, _ in a }.merging(others) { a, _ in a }.merging([
             "claudeAccounts": bucket(accounts.filter { $0.provider == .claude }.count),

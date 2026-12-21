@@ -265,16 +265,16 @@ MainActor.assumeIsolated {
     archive.placement = .more
     store.accounts.append(archive)
     store.states[archive.id] = .ok(snaps[2].1)
-    render(MorePage(filter: .constant(""), onBack: {}, onRepaste: { _ in }), size: CGSize(width: 500, height: 0), name: "popover-more")
+    render(MorePage(onBack: {}, onRepaste: { _ in }), size: CGSize(width: 500, height: 0), name: "popover-more")
     store.openRouterState = .stale(OpenRouterSnapshot(keys: usages, balance: OpenRouterBalance(totalCredits: 100, totalUsage: 57.83),
                                                       fetchedAt: now.addingTimeInterval(-720)),
                                    error: "Can't reach OpenRouter: timed out")
-    render(MorePage(filter: .constant(""), onBack: {}, onRepaste: { _ in }), size: CGSize(width: 500, height: 0), name: "more-page-stale", dark: false)
+    render(MorePage(onBack: {}, onRepaste: { _ in }), size: CGSize(width: 500, height: 0), name: "more-page-stale", dark: false)
     store.openRouterState = .ok(OpenRouterSnapshot(keys: [], managementError: "Management key expired — paste a new one in Settings"))
     store.openRouterKeys = []
     store.accounts.removeLast()
     render(PopoverView(), size: CGSize(width: 500, height: 0), name: "popover-openrouter-error")
-    render(MorePage(filter: .constant(""), onBack: {}, onRepaste: { _ in }), size: CGSize(width: 500, height: 0), name: "more-page-empty")
+    render(MorePage(onBack: {}, onRepaste: { _ in }), size: CGSize(width: 500, height: 0), name: "more-page-empty")
 
     // Settings → OpenRouter (pane size as in SettingsWindow) with four keys (one pasted) so the four example rules fit, then the two sheets.
     let settingsKeys = [0, 1, 4, 10].map { usages[$0] }

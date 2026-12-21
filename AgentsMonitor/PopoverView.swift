@@ -12,7 +12,6 @@ struct PopoverView: View {
     @State private var repasteAccount: Account?
     // Reset when the popover hides (MBX-23); Back (⌘[) returns to Main.
     @State private var page: Page = .main
-    @State private var filter = ""
     /// Expanded cards; every one collapses when the popover hides.
     @State private var expanded: Set<UUID> = RenderHooks.expanded
     @State private var span: GraphSpan = RenderHooks.span
@@ -24,7 +23,7 @@ struct PopoverView: View {
     var body: some View {
         VStack(spacing: 0) {
             if page == .more {
-                MorePage(filter: $filter, onBack: { page = .main }, onRepaste: { repasteAccount = $0 })
+                MorePage(onBack: { page = .main }, onRepaste: { repasteAccount = $0 })
             } else if store.accounts.isEmpty && !store.showsMoreEntry {
                 emptyState
             } else {
@@ -41,7 +40,7 @@ struct PopoverView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification)) { note in
             // Hidden = back to the main page: expanded and detail state never survives a close.
             guard let w = note.object as? NSWindow, w === SupportPrompt.shared.popover, !w.occlusionState.contains(.visible) else { return }
-            page = .main; filter = ""; expanded = []; span = RenderHooks.span; extraMonth = false
+            page = .main; expanded = []; span = RenderHooks.span; extraMonth = false
             PopoverExpansion.collapseShared()
         }
         .sheet(item: $repasteAccount) { account in
@@ -54,21 +53,33 @@ struct PopoverView: View {
 
     // MARK: All page
 
+    /// Accounts, then Totals, OpenRouter, Anthropic API and the More entry, a divider between the parts shown.
     private var allPage: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if !store.popoverAccounts.isEmpty {
+        let accounts = !store.popoverAccounts.isEmpty, totals = TotalsSection.isShown(store)
+        let openRouter = store.openRouterConfigured, anthropic = store.anthropicSpend != .off, more = !store.moreAccounts.isEmpty
+        return VStack(alignment: .leading, spacing: 0) {
+            if accounts {
                 AccountList(accounts: store.popoverAccounts, expanded: $expanded, span: $span, extraMonth: $extraMonth) { repasteAccount = $0 }
                     .padding(.horizontal, 10)
                     .padding(.top, 10)
                     .padding(.bottom, 4)
-                if store.showsMoreEntry || store.anthropicSpend != .off { PopoverDivider() }
             }
-            if store.showsMoreEntry {
-                OpenRouterHeaderRow { page = .more }
-                ForEach(store.popoverKeys) { OpenRouterKeyRow(config: $0) }
-                if store.anthropicSpend != .off { PopoverDivider() }
+            if totals {
+                if accounts { PopoverDivider() }
+                TotalsSection()
             }
-            AnthropicSpendSection()
+            if openRouter {
+                if accounts || totals { PopoverDivider() }
+                OpenRouterSection()
+            }
+            if anthropic {
+                if accounts || totals || openRouter { PopoverDivider() }
+                AnthropicSpendSection()
+            }
+            if more {
+                if accounts || totals || openRouter || anthropic { PopoverDivider() }
+                MoreEntryRow { page = .more }
+            }
         }
         .padding(.bottom, 6)
     }
@@ -146,14 +157,15 @@ struct PopoverView: View {
 }
 
 /// Expand/collapse state that lives outside PopoverView's own @State, put back to collapsed when the popover hides (one
-/// place with the handler above, rule: menu-bar popovers close themselves): the open API key cards and the Anthropic API
-/// section (kept in UserDefaults, so it would otherwise survive every close and even a relaunch). A new expandable part
+/// place with the handler above, rule: menu-bar popovers close themselves): the open API key and total cards and the
+/// Totals, OpenRouter and Anthropic API sections (kept in UserDefaults, so they would otherwise survive every close and
+/// even a relaunch). A new expandable part
 /// outside PopoverView must be reset here, and the hide test in CappedScrollTests must open it.
 @MainActor
 enum PopoverExpansion {
     static func collapseShared() {
-        OpenKeys.shared.ids = []
-        UserDefaults.standard.set(true, forKey: AnthropicKeyPins.collapsedKey)
+        OpenKeys.shared.ids = []  // key cards and "total:" cards
+        for key in KeySectionKeys.all { UserDefaults.standard.set(true, forKey: key) }
     }
 }
 

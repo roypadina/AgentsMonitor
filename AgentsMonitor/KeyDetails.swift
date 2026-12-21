@@ -26,6 +26,8 @@ struct KeyCard<Header: View, Detail: View>: View {
     let id: String
     let spoken: String
     var canOpen = true
+    /// Read after the open state (a total's amounts, ending "partial" when they are).
+    var spokenValue: String?
     @ViewBuilder var header: Header
     @ViewBuilder var detail: Detail
     @Environment(\.colorScheme) private var scheme
@@ -44,7 +46,7 @@ struct KeyCard<Header: View, Detail: View>: View {
             .buttonStyle(.plain)
             .disabled(!canOpen)
             .accessibilityLabel(spoken)
-            .accessibilityValue(canOpen ? (open ? "expanded" : "collapsed") : "")
+            .accessibilityValue([canOpen ? (open ? "expanded" : "collapsed") : nil, spokenValue].compactMap { $0 }.joined(separator: ", "))
             .accessibilityHint(canOpen ? (open ? "Hides the details" : "Shows the details") : "")
             if open {
                 detail
