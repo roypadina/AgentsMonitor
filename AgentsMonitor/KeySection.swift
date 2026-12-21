@@ -42,7 +42,6 @@ struct KeySection<Rows: View>: View {
     var note: String?
     /// Hidden keys to mention ("N hidden keys — see Settings"); 0 = none.
     var hidden = 0
-    var settingsTab = "OpenRouter"
     /// "OpenRouter keys" in "Show 3 more OpenRouter keys".
     var spokenItems: String
     @ViewBuilder var rows: Rows
@@ -83,7 +82,7 @@ struct KeySection<Rows: View>: View {
         }
         if hidden > 0 {
             Button {
-                SettingsWindow.shared.show(tab: settingsTab)  // part 3: select API Keys pane
+                SettingsWindow.shared.show(tab: "API Keys")
             } label: {
                 caption(Text("\(keyCount(hidden, "hidden key")) — see Settings"))
             }

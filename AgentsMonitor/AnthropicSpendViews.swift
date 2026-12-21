@@ -51,7 +51,7 @@ struct AnthropicSpendSection: View {
                           problem: problem.map { SectionProblem(text: $0) }, collapsed: $collapsed,
                           more: visible.count - shown.count, total: total, totalSpoken: spoken, partial: partial,
                           hidden: !collapsed || visible.isEmpty ? keys.count - visible.count : 0,
-                          settingsTab: "Anthropic API", spokenItems: "Anthropic API keys") {
+                          spokenItems: "Anthropic API keys") {
             if !collapsed, !days.isEmpty {
                 AnthropicDailyChart(days: days)
                     .padding(.horizontal, popoverInset)

@@ -31,7 +31,7 @@ brew install --cask roypadina/tap/agents-monitor
 
 <br>
 
-<img src="docs/screenshots/popover.png" alt="Agents Monitor popover: four Claude accounts and one Codex account as cards with small 5h, 7d and F bars and the reset time under each, bars orange from the warning level and red at 100%, one expired login, then the OpenRouter row with the balance and two pinned keys showing today, week and month spend." width="500">
+<img src="docs/screenshots/popover.png" alt="Agents Monitor popover: four Claude accounts and one Codex account as cards with small 5h, 7d and F bars and the reset time under each, bars orange from the warning level and red at 100%, one expired login, then the collapsed OpenRouter section with the balance, two keys showing today, week and month spend, "9 more" and the Total." width="500">
 
 </div>
 
@@ -69,16 +69,16 @@ Claude Code and the status line in Codex:
   blocked), its status in place of the bars when it needs you, and a click to open it
 - **OpenRouter keys**: paste one management key and every key in your workspace appears with the
   credit balance, or paste single keys. Today / week / month spend (OpenRouter's UTC calendar),
-  caps, a **More page** for long key lists, and **spend alerts** ("all keys over $20 this week",
+  caps, a section that collapses and expands in place, and **spend alerts** ("all keys over $20 this week",
   "each key over $5 in the last hour", "cap below 10% left", "balance below $10")
-  <br><img src="docs/screenshots/popover-more.png" alt="The More page inside the popover: OpenRouter balance and spend today, a key filter, eleven keys with today, week and month spend, cap bars on four of them, one rejected key, and an account placed on the More page." width="400">
 - **Anthropic API spend**: connect an Admin API key (Settings → Anthropic API) and the popover lists
   every active API key in your Claude Console organization with its last 30 days of spend: actual
   cost from the Admin API cost report for days that ended more than a day ago (it fills in late),
   plus an estimate for yesterday and today from token counts at list prices (about 30 minutes
-  behind), and a total. The section starts collapsed (header, pinned keys, total); click the header to expand it: a graph of spend per day, then every key. The keys you turn on in
-  Settings → Anthropic API → Show when collapsed (or right-click a key) stay visible while it is collapsed. Click a key to open it in place into a card with its 30-day spend graph and model split (OpenRouter keys the same; a pasted key with no per-day data says what is missing); one key card is open at a time and it closes when the popover hides
-- **Placement** for every account and key: menu bar and popover, popover only, More page, or hidden
+  behind), and a total. The section starts collapsed (header, pinned keys, total); click the header to expand it: a graph of spend per day, then every key. The keys you mark
+  Show when collapsed in Settings → API Keys (or right-click a key) stay visible while it is collapsed. Click a key to open it in place into a card with its 30-day spend graph and model split (OpenRouter keys the same; a pasted key with no per-day data says what is missing); one key card is open at a time and it closes when the popover hides
+- **Placement** for every account: menu bar and popover, popover only, More page, or hidden
+- **Key switches and custom totals** (Settings → API Keys): per OpenRouter or Anthropic key Show, In Total and Show when collapsed; custom totals add up keys from both providers, for today, this week and this month
 - A **menu-bar item** with one **mark** per account (a small bar that fills with session or week
   usage, whichever is higher: green, orange from your warning level, red at the limit) and **one
   number**: by default the account with the most room. Per-model windows never feed the marks or
@@ -333,7 +333,7 @@ every request (±1–2s observed) — exact comparison caused an alert on every 
   - a random ID made on your Mac (not tied to you, your Mac or your Apple ID), the day, the app version and build, the macOS major version (for example 27), Apple Silicon or Intel, and your language;
   - how long ago Agents Monitor was installed, in ranges (0, 1, 2–7, 8–30, 31–90, 91+ days);
   - which of my other apps are installed on this Mac: only their names, checked against a fixed list of my apps (for example MeetAlert or PullPing);
-  - which features are on: booleans, choices and count ranges (0, 1–2, 3–5, 6–10, 11+), such as how many Claude, Codex and own-login accounts you have, the poll interval, which alert switches are on, whether Mac alerts and phone alerts are on (and whether phone alerts use your own ntfy server, not which one), the alert style per level, the menu-bar options, how many OpenRouter keys, whether an Anthropic Admin key is connected, and Open at Login; also every Look choice (card order, bar, reset, caption, chevron and mark styles, the on/off detail switches) and whether each Look size is the default or changed, how many accounts sit in each place (menu bar, popover, More, hidden) or have Mac alerts off or phone alerts on, the OpenRouter balance place and alert switches, how many keys are shown where, how many spend rules (and how many are on), and how many Anthropic keys are pinned ([the full list](AgentsMonitor/UsageSettings.swift), `usageSettings()`);
+  - which features are on: booleans, choices and count ranges (0, 1–2, 3–5, 6–10, 11+), such as how many Claude, Codex and own-login accounts you have, the poll interval, which alert switches are on, whether Mac alerts and phone alerts are on (and whether phone alerts use your own ntfy server, not which one), the alert style per level, the menu-bar options, how many OpenRouter keys, whether an Anthropic Admin key is connected, and Open at Login; also every Look choice (card order, bar, reset, caption, chevron and mark styles, the on/off detail switches) and whether each Look size is the default or changed, how many accounts sit in each place (menu bar, popover, More, hidden) or have Mac alerts off or phone alerts on, the OpenRouter balance place and alert switches, how many keys are shown where, hidden or left out of the Total, how many spend rules (and how many are on), how many Anthropic keys are pinned, how many custom totals (shown when collapsed, mixing both providers), the Anthropic period setting and which key sections start collapsed ([the full list](AgentsMonitor/UsageSettings.swift), `usageSettings()`);
   - how Agents Monitor was installed (Homebrew, downloaded into Applications, or elsewhere; found from Homebrew's folder names and links, no file is read) and its update settings (automatic checks on, off or not asked yet, automatic install on/off, whether you skipped a version);
   - counts since the last report: launches, launches after a run that did not quit normally (a crash, force quit or power loss), alerts sent, Mac and phone alerts, popover opens, manual refreshes, Settings opens, the Guide and What's New opened by you, and how each feedback and Ko-fi card was answered (a button) or dismissed.
 

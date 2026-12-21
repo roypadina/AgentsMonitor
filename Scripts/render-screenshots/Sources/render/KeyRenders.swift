@@ -3,7 +3,7 @@ import SwiftUI
 import AgentsMonitorKit
 
 /// `render keys`: the popover's key sections (Totals, OpenRouter, Anthropic API) collapsed and expanded, a custom total
-/// open, the Anthropic calendar period, and the API key cards closed and open with data, loading, failed and "this API
+/// open, the Anthropic calendar period, Settings › API Keys with a custom total's Edit sheet, and the API key cards closed and open with data, loading, failed and "this API
 /// can't say" states, light and dark, into build/keys (gitignored).
 /// Fake data; no network and no Keychain.
 @MainActor func renderKeys() {
@@ -162,6 +162,16 @@ import AgentsMonitorKit
     shot("openrouter-no-keys", dark: false, popover())
     store.openRouterKeys = savedKeys
     store.openRouterState = liveOR
+    // Settings › API Keys (one key hidden, one left out of the Total) and a custom total's Edit sheet.
+    store.anthropicKeyPrefs = [ci.id: KeyPrefs(placement: .hidden, counted: false)]
+    store.openRouterKeys[2].counted = false
+    for dark in [true, false] {
+        let mode = dark ? "dark" : "light"
+        render(APIKeysTab().frame(width: 520, height: 660), size: CGSize(width: 520, height: 660), name: "settings-api-keys-\(mode)", dark: dark)
+        render(TotalEditSheet(group: bots), size: CGSize(width: 440, height: 460), name: "total-edit-\(mode)", dark: dark)
+    }
+    store.anthropicKeyPrefs = [:]
+    store.openRouterKeys = savedKeys
     sections(collapsed: true)
     store.spendGroups = []
     open.ids = []

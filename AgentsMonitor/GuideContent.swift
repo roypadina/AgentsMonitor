@@ -52,10 +52,10 @@ enum GuideApp {
                   title: "Your accounts are found for you",
                   text: "Claude Code and Codex logins on this Mac are added by themselves. In Settings › Accounts, + › Claude Account… lists your other Claude Code profiles. Rename an account, or choose where it shows with Show in.",
                   picture: "The accounts list in Settings with one account selected and its Show in setting.", art: .accounts),
-        GuidePage(tour: "api-spend", introduced: "1.16.0", updated: "1.23.0",
-                  changed: "Click an API key to open it into a card with its 30-day spend graph and model split.",
+        GuidePage(tour: "api-spend", introduced: "1.16.0", updated: "NEXT",
+                  changed: "Settings › API Keys picks which keys show and count, and adds custom totals.",
                   title: "Watch API spend too",
-                  text: "Settings › OpenRouter tracks your OpenRouter keys and credit balance, with spend alerts. Connect an Admin API key in Settings › Anthropic API, then open Anthropic API in the popover and click a key for its graph.",
+                  text: "Settings › OpenRouter tracks your OpenRouter keys and balance, with spend alerts; Settings › Anthropic API your Console keys. Click a section header to expand it and a key for its graph. Settings › API Keys picks which keys show.",
                   picture: "OpenRouter balance and key spend, and the Anthropic API section collapsed to its total.", art: .apiSpend),
         GuidePage(tour: "menu", introduced: "1.16.0",
                   title: "Right-click for the rest",
@@ -92,6 +92,10 @@ enum GuideApp {
                   text: "Settings › Accounts › + › Claude Account… lists every Claude Code profile on this Mac. Add reads a login Claude Code keeps fresh; Sign In… opens your browser for a profile on a setup-token or API key.",
                   picture: "The Add Claude Account list: one profile added, one with Add, two with Sign In.",
                   art: .addAccount, guide: "accounts"),
+        GuidePage(news: "key-totals", introduced: "NEXT",
+                  title: "Your keys, your totals",
+                  text: "Settings › API Keys lists every OpenRouter and Anthropic key: hide a key, leave it out of the Total, or keep it shown when collapsed. Custom totals add up the keys you pick from both providers, in the new Totals section.",
+                  picture: "OpenRouter key spend, and the Anthropic API section collapsed to its total.", art: .apiSpend, guide: "api-spend"),
         GuidePage(news: "fixes", introduced: "1.23.2",
                   title: "Fixes in this update",
                   text: "The collapsed Anthropic API section shows its header, your pinned keys and the total. The 30-day graph opens with the key list, with space above and below it.",
@@ -403,11 +407,10 @@ struct GuidePicture: View {
         VStack(spacing: 10) {
             card(width: 420) {
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack {
+                    HStack {  // expanded in place, like the Anthropic API section (KeySection.swift header)
+                        Image(systemName: "chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                         Text("OpenRouter").font(.subheadline.weight(.semibold))
-                        Text("balance $42.00 · $3.20 today · 6 keys").font(.caption).foregroundStyle(.secondary)
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                        Text("balance $42.00 · 6 keys").font(.caption).foregroundStyle(.secondary)
                     }
                     spendLine("example-agent", "$3.20 · $18.40 · $61.10")
                 }

@@ -14,6 +14,7 @@ extension UsageData {
             let raw = s.alertStyles[c.rawValue] ?? "default"
             return (["default"] + PopupStyle.allCases.map(\.rawValue)).contains(raw) ? raw : "other"
         }
+        let anthropicKeys = store.anthropicSpend.snapshot?.keys ?? []  // keys in the current snapshot; none without one
         let look = s.look, d = Look()
         let lookChoices: [String: String] = [
             "cardOrder": look.order.rawValue, "barStyle": look.barStyle.rawValue, "barColor": look.barColor.rawValue,
@@ -53,6 +54,16 @@ extension UsageData {
             "spendRulesOn": bucket(store.spendRules.filter(\.enabled).count),
             "anthropicCollapsed": String(UserDefaults.standard.object(forKey: KeySectionKeys.anthropic) as? Bool ?? true),
             "anthropicPins": bucket(store.anthropicKeyPrefs.values.filter { $0.placement.showsInPopover }.count),
+            "orKeysHidden": bucket(store.openRouterKeys.filter { $0.placement == .hidden }.count),
+            "orKeysUncounted": bucket(store.openRouterKeys.filter { !$0.counted }.count),
+            "anthropicKeysHidden": bucket(anthropicKeys.filter { store.anthropicPrefs($0.id).placement == .hidden }.count),
+            "anthropicKeysUncounted": bucket(anthropicKeys.filter { !store.anthropicPrefs($0.id).counted }.count),
+            "customTotals": bucket(store.spendGroups.count),
+            "customTotalsPinned": bucket(store.spendGroups.filter(\.showsWhenCollapsed).count),
+            "customTotalsMixed": String(store.spendGroups.contains { Set($0.members.map(\.provider)).count > 1 }),
+            "anthropicPeriod": store.anthropicPeriod.rawValue,
+            "openRouterCollapsed": String(UserDefaults.standard.object(forKey: KeySectionKeys.openRouter) as? Bool ?? true),
+            "totalsCollapsed": String(UserDefaults.standard.object(forKey: KeySectionKeys.totals) as? Bool ?? true),
         ]
         return lookChoices.merging(lookSizes) { a, _ in a }.merging(others) { a, _ in a }.merging([
             "claudeAccounts": bucket(accounts.filter { $0.provider == .claude }.count),

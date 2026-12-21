@@ -90,6 +90,7 @@ final class UsageDataTests: XCTestCase {
         ]
         store.settings.ntfyServer = "https://ntfy.example.org"
         store.settings.alertStyles = ["warning": "secret-style"]
+        store.spendGroups = [SpendGroup(name: "secret-total", members: [KeyRef(.openRouter, "secret-hash"), KeyRef(.anthropic, "apikey_secret")])]
         let settings = UsageData.usageSettings(store)
         let report = UsageData.report(installDate: Date(timeIntervalSinceNow: -10 * 86400), settings: settings,
                                       counts: ["alerts": 3], now: Date())
@@ -109,15 +110,20 @@ final class UsageDataTests: XCTestCase {
                                             "captionSize", "markSize", "markGap", "warnFrom", "blockedAt", "placeMenuBar",
                                             "placePopover", "placeMore", "placeHidden", "macAlertsOff", "phoneAlertsOn", "orBalance",
                                             "orDesktopAlerts", "orPhoneAlerts", "orKeysInMenu", "orKeysInPopover", "spendRules",
-                                            "spendRulesOn", "anthropicCollapsed", "anthropicPins"])
+                                            "spendRulesOn", "anthropicCollapsed", "anthropicPins", "orKeysHidden", "orKeysUncounted",
+                                            "anthropicKeysHidden", "anthropicKeysUncounted", "customTotals", "customTotalsPinned",
+                                            "customTotalsMixed", "anthropicPeriod", "openRouterCollapsed", "totalsCollapsed"])
         XCTAssertEqual(settings["claudeAccounts"], "1-2")
         XCTAssertEqual(settings["remoteAccounts"], "1-2")
         XCTAssertEqual(settings["phoneAlerts"], "true")
         XCTAssertEqual(settings["phoneSelfHosted"], "true")
         XCTAssertEqual(settings["styleWarning"], "other")  // an unknown style name never leaves the Mac
         XCTAssertEqual(report["installAge"] as? String, "8-30")
+        XCTAssertEqual(settings["customTotals"], "1-2")
+        XCTAssertEqual(settings["customTotalsMixed"], "true")
+        XCTAssertEqual(settings["anthropicPeriod"], "last30Days")
         let text = String(data: try JSONSerialization.data(withJSONObject: report), encoding: .utf8)!
-        for secret in ["secret-name", "secret-topic", "secret-style", "example.org", "someone", "Codex private"] {
+        for secret in ["secret-name", "secret-topic", "secret-style", "example.org", "someone", "Codex private", "secret-total", "secret-hash", "apikey_secret"] {
             XCTAssertFalse(text.contains(secret), secret)
         }
         // The relay accepts only [A-Za-z0-9+.-]{1,16} as a value.

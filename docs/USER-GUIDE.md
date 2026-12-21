@@ -13,6 +13,7 @@
 - [OpenRouter](#openrouter)
   - [Management key and pasted keys](#management-key-and-pasted-keys)
   - [The More page](#the-more-page)
+  - [Key switches and custom totals](#key-switches-and-custom-totals)
   - [Spend alerts](#spend-alerts)
 - [Alerts](#alerts)
   - [How a level is decided](#how-a-level-is-decided)
@@ -59,7 +60,7 @@ Click a card (or press Space on it) to **open it in place**; by default opening 
 other. Every open card closes when the popover closes. Settings › Appearance changes all of this:
 sizes, bar style and colour, reset-time format, warning level and what an open card shows.
 
-<img src="screenshots/popover.png" alt="Agents Monitor popover: account cards with small 5h, 7d and F bars and the reset time under each, bars orange from the warning level, one red at 100%, an expired login, then the OpenRouter row and two pinned keys" width="500">
+<img src="screenshots/popover.png" alt="Agents Monitor popover: account cards with small 5h, 7d and F bars and the reset time under each, bars orange from the warning level, one red at 100%, an expired login, then the collapsed OpenRouter section with two keys and the Total" width="500">
 
 **An open card** starts with the account's login email, then:
 
@@ -104,9 +105,10 @@ see the [Troubleshooting table](#troubleshooting) for what each one means and ho
 menu with **Settings…** (**⌘,**), **About**, **Support ☕** and **Quit** (**⌘Q**). When the cards grow taller than the screen allows
 they scroll, so the footer stays on screen. With no accounts the popover shows an **Add Account…** button.
 
-**OpenRouter row:** when OpenRouter is set up (or an account is placed on the More page), a row at
-the bottom reads **OpenRouter · balance $42.17 · $3.20 today · 14 keys ›**, with the keys you pinned
-to the popover below it. Click it to open the [More page](#the-more-page).
+**API key sections:** OpenRouter and Anthropic API each get a section, plus a **Totals** section when
+both are connected or you added a custom total. A section starts collapsed: the keys marked Show when
+collapsed, then the Total. Click its header to expand it to every key that is not hidden. Accounts
+placed on More Page sit on the [More page](#the-more-page).
 
 ## Accounts
 
@@ -207,7 +209,7 @@ touch occasionally.
 
 ### Placement
 
-Every account, every OpenRouter key and the OpenRouter balance has a placement. Each level includes
+Every account and the OpenRouter balance has a placement. Each level includes
 the ones below it:
 
 | Placement | Menu bar | Popover | More page |
@@ -218,8 +220,8 @@ the ones below it:
 | **Hidden** | no | no | no (counted in the More page footer) |
 
 Hidden items are still polled and still alert. Set an account's placement with **Show in** in
-Settings → Accounts, and a key's in Settings → OpenRouter or from its ⋯ menu on the More page.
-Accounts start in the menu bar; OpenRouter keys found through a management key start on the More page.
+Settings → Accounts. Accounts start in the menu bar. API keys have their own switches: see
+[Key switches and custom totals](#key-switches-and-custom-totals).
 
 ## Anthropic API
 
@@ -227,7 +229,7 @@ Connect an Anthropic Admin API key in Settings → Anthropic API and the popover
 in your Claude Console organization with its last 30 days of spend and a total. Actual cost comes from the
 Admin API cost report for days that ended more than a day ago (it fills in late); yesterday and today are
 estimated from token counts at list prices (about 30 minutes behind). **Refresh** fetches it at once (at most once a minute);
-otherwise it updates every 15 minutes. The section starts collapsed (header, pinned keys, total); click the header to expand it. Expanded, a graph under the header shows spend per day (UTC days) for the last 30 days, with today and the daily average in words, then every key. Click an API key (in the Anthropic API section, or an OpenRouter key on the popover or the More page) to open it in place into a card: its spend per day for the last 30 days as a graph and the model split. For a pasted OpenRouter key that has no per-day data, the card says what is missing. One key card is open at a time, and it closes when the popover hides. Details: the [Anthropic API wiki page](https://github.com/roypadina/AgentsMonitor/wiki/Anthropic-API).
+otherwise it updates every 15 minutes. The section starts collapsed (header, keys marked Show when collapsed, total); click the header to expand it. Expanded, a graph under the header shows spend per day (UTC days) for the last 30 days, with today and the daily average in words, then every key. Click an API key (in the Anthropic API or OpenRouter section) to open it in place into a card: its spend per day for the last 30 days as a graph and the model split. For a pasted OpenRouter key that has no per-day data, the card says what is missing. One key card is open at a time, and it closes when the popover hides. Settings → API Keys → **Anthropic key spend** switches the key rows from the last 30 days to today, this week and this month (UTC calendar). Details: the [Anthropic API wiki page](https://github.com/roypadina/AgentsMonitor/wiki/Anthropic-API).
 
 ## OpenRouter
 
@@ -241,13 +243,13 @@ There are two ways to add keys, and you can use both:
 
 - **Management key** (Settings → OpenRouter → **Connect**). Create one on openrouter.ai under Keys →
   Management keys. Agents Monitor checks it once, then lists every key in your workspace and the
-  credit balance. New keys appear on their own (on the More page); a key you delete or disable on
+  credit balance. New keys appear on their own (in the expanded OpenRouter section); a key you delete or disable on
   OpenRouter leaves the app. A regular API key pasted here is refused with "That's a regular API
   key, not a management key."
 - **Pasted keys** (Settings → OpenRouter → **Add Key…**). Paste one regular API key and an optional
   nickname. Agents Monitor checks it once and then reads that key's own usage. Use this for keys
   outside your workspace, or without a management key. A pasted key can be removed (the trash
-  button asks once); a managed key cannot, so set it to **Hidden** instead.
+  button asks once); a managed key cannot, so uncheck **Show** in Settings → API Keys instead.
 
 Rename a key by clicking its name in the Settings list (an empty name goes back to OpenRouter's
 name). Drag keys to reorder them: that is their order in the popover. Keys are never shown in
@@ -269,18 +271,30 @@ each pasted key in `AgentsMonitor-openrouter-key-<UUID>`. Keys are sent only to 
 Disconnecting the management key (**Remove…**, asks once) deletes it from the Keychain and drops the
 keys it listed; pasted keys stay.
 
-<img src="screenshots/settings-openrouter.png" alt="Agents Monitor Settings, OpenRouter tab: management key, keys with placement pop-ups, spend alerts" width="440">
+<img src="screenshots/settings-openrouter.png" alt="Agents Monitor Settings, OpenRouter tab: management key, keys, spend alerts" width="440">
 
 ### The More page
 
-Click the OpenRouter row at the bottom of the popover to open the More page, in the same popover.
-It shows the balance and today's total, every key that is not hidden, and the accounts placed on
-More Page. Each key's ⋯ menu changes its placement on the spot. With more than eight keys a filter
-field appears. **Back** (**⌘[**) returns to the main page; **Settings…** opens Settings →
-OpenRouter. Click an API key (in the Anthropic API section, or an OpenRouter key on the popover or the More page) to open it in place into a card: its spend per day for the last 30 days as a graph and the model split. For a pasted OpenRouter key that has no per-day data, the card says what is missing. One key card is open at a time, and it closes when the popover hides. When OpenRouter cannot be reached, the summary line keeps the last numbers, says how old
-they are, and offers **Try Again**.
+Accounts placed on **More Page** sit on the More page, in the same popover. While there are any, a
+**More** row at the bottom of the popover opens it. **Back** (**⌘[**) returns to the main page.
+API keys are not on the More page: they collapse and expand in their own sections.
 
-<img src="screenshots/popover-more.png" alt="The More page: OpenRouter balance, a key filter, keys with today, week and month spend and cap bars, and an account placed there" width="420">
+<img src="screenshots/popover-more.png" alt="The More page: an account placed there" width="420">
+
+### Key switches and custom totals
+
+Settings → **API Keys** lists every OpenRouter key and every Anthropic key of the last poll, with
+three switches each (OpenRouter keys also have **Menu Bar**):
+
+- **Show** — off hides the key everywhere in the popover. Hidden keys still alert, still count where In Total is on, and stay listed here.
+- **In Total** — off leaves the key out of its section's Total and the main Total.
+- **Collapsed** — the key stays visible while its section is collapsed.
+
+Select several keys to change them together, or right-click the selection. Right-click a key in the
+popover to change it there. **Custom totals** add up the keys you pick from both providers, for today,
+this week and this month (UTC calendar); they show in the popover's **Totals** section. **+** adds one,
+double-click edits it, **−** removes it (with **Undo**). A key that no longer exists stays in a total,
+marked missing, until you remove it.
 
 ### Spend alerts
 
@@ -401,9 +415,9 @@ and **Remove**.
   checked; a problem shows in plain words under the field ("OpenRouter rejected this key.", "Can't
   reach OpenRouter: timed out."). **Status** reads **Connected · 14 keys · balance $42.17**, or the
   management key's current problem. **Remove…** disconnects it.
-- **Keys** — every key with its masked form, Managed or Pasted, and a placement pop-up. Click a name
+- **Keys** — every key with its masked form, Managed or Pasted. Where a key shows is in Settings → API Keys. Click a name
   to rename, drag to reorder, trash a pasted key. **Add Key…** opens the paste sheet. **Balance** sets
-  where the balance shows: Popover and More Page both put it in the OpenRouter summary; Menu Bar and
+  where the balance shows: Popover and More Page both put it in the OpenRouter section header; Menu Bar and
   Popover also adds it to the menu bar. It needs a management key.
 - **Spend Alerts** — the rules, each with a checkbox (on/off), edit and delete; **Add Rule…** opens the
   rule sheet. **Delivery**: Desktop, ntfy and a topic override for OpenRouter alerts.

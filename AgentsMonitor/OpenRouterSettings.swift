@@ -3,7 +3,7 @@ import AgentsMonitorKit
 
 // MARK: - OpenRouter tab (design §4.3)
 
-/// Management key, keys (rename, placement, order, remove), spend alert rules, delivery. Changes apply at once (SET-4).
+/// Management key, keys (rename, order, remove), spend alert rules, delivery. Changes apply at once (SET-4).
 @MainActor
 struct OpenRouterTab: View {
     private let store = AppStore.shared
@@ -155,7 +155,7 @@ struct OpenRouterTab: View {
         } header: {
             Text("Keys")
         } footer: {
-            Text("Drag or right-click a key to reorder; this is the popover order. A key in the popover is also on the More page. Balance in Popover or More Page shows in the OpenRouter summary on both pages; Menu Bar and Popover adds the menu bar. The balance needs a management key.")
+            Text("Drag or right-click a key to reorder; this is the popover order. Where a key shows: Settings › API Keys. Balance in Popover or More Page shows in the OpenRouter section header; Menu Bar and Popover adds the menu bar. The balance needs a management key.")
                 .formFooter()
         }
     }
@@ -185,14 +185,6 @@ struct OpenRouterTab: View {
                     .font(.caption2).foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
-            Picker("Placement for \(config.displayName)", selection: Binding(
-                get: { store.openRouterKeys.first { $0.id == config.id }?.placement ?? config.placement },
-                set: { store.setPlacement($0, forKey: config.id) })) {
-                ForEach(Placement.allCases, id: \.self) { Text($0.label).tag($0) }
-            }
-            .pickerStyle(.menu)
-            .labelsHidden()
-            .fixedSize()
             if config.source == .pasted {
                 Button("Remove \(config.displayName)", systemImage: "trash") { removingKey = config }
                     .labelStyle(.iconOnly)

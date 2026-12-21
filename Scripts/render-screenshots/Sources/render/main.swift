@@ -290,8 +290,8 @@ MainActor.assumeIsolated {
         SpendRule(kind: .capRemaining, scope: .key("hash-prod-agent"), unit: .percent, threshold: 10, level: .critical),
         SpendRule(kind: .balance, threshold: 10),
     ]
-    render(OpenRouterTab().frame(width: 520, height: 820), size: CGSize(width: 520, height: 820), name: "settings-openrouter")
-    render(OpenRouterTab().frame(width: 520, height: 820), size: CGSize(width: 520, height: 820), name: "settings-openrouter-light", dark: false)
+    render(OpenRouterTab().frame(width: 520, height: 860), size: CGSize(width: 520, height: 860), name: "settings-openrouter")
+    render(OpenRouterTab().frame(width: 520, height: 860), size: CGSize(width: 520, height: 860), name: "settings-openrouter-light", dark: false)
     render(AddOpenRouterKeySheet(), size: CGSize(width: 400, height: 0), name: "add-key-sheet")
     render(SpendRuleSheet(rule: SpendRule(scope: .allKeys, window: .utcWeek, threshold: 20), isNew: true),
            size: CGSize(width: 440, height: 0), name: "spend-rule")
@@ -300,7 +300,7 @@ MainActor.assumeIsolated {
     store.spendRules = []
     store.settings.openRouter.managementKeyConfigured = false
     store.openRouterState = .idle
-    render(OpenRouterTab().frame(width: 520, height: 820), size: CGSize(width: 520, height: 820), name: "settings-openrouter-empty")
+    render(OpenRouterTab().frame(width: 520, height: 860), size: CGSize(width: 520, height: 860), name: "settings-openrouter-empty")
 
     let alerts = [
         Alert(accountId: personal.id, accountName: "Personal", key: "weekly_all", title: "Personal — Week", body: "96% used", level: .critical,

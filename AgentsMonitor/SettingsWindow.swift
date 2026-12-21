@@ -64,10 +64,11 @@ final class SettingsWindow {
             let tabs = SettingsTabs()
             tabs.tabStyle = .toolbar
             // Each pane gets its own height (SET-8): grouped forms have no intrinsic height. Measured offscreen:
-            // Alerts needs ~850 (1.14.0 switches section +178), General ~560 since the menu-bar rows moved to Appearance (1.23; a long form that scrolls), OpenRouter ~800 with six keys showing and four rules (all fit below).
+            // Alerts needs ~850 (1.14.0 switches section +178), General ~560 since the menu-bar rows moved to Appearance (1.23; a long form that scrolls), OpenRouter ~890 with six keys and four rules (2026-12 re-measure; 860 keeps the window on a small screen, the form scrolls), Anthropic API ~300, API Keys ~640 (its table scrolls).
             add(tabs, "Accounts", "person.2", AccountsTab(), height: 540)
-            add(tabs, "OpenRouter", "arrow.triangle.branch", OpenRouterTab(), height: 820)
-            add(tabs, "Anthropic API", "dollarsign.circle", AnthropicTab(), height: 420)
+            add(tabs, "OpenRouter", "arrow.triangle.branch", OpenRouterTab(), height: 860)
+            add(tabs, "Anthropic API", "dollarsign.circle", AnthropicTab(), height: 320)
+            add(tabs, "API Keys", "key", APIKeysTab(), height: 660)  // the key table scrolls on its own
             add(tabs, "Alerts", "bell", AlertsTab(), height: 860)
             add(tabs, "Alert Style", "rectangle.stack", AlertStyleTab(), height: 320)
             add(tabs, "Appearance", "paintbrush", AppearanceTab(), height: 860)  // a grouped form: scrolls past this
