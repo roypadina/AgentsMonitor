@@ -55,6 +55,9 @@ final class AccessoryWindows: NSObject, NSWindowDelegate {
 @MainActor
 final class SettingsWindow {
     static let shared = SettingsWindow()
+    /// One width for every pane: all nine toolbar icons show from 610 pt (measured offscreen, 2026-12; fewer spill into the
+    /// » menu) and the API Keys table fits its columns. Adding a pane → measure again.
+    static let paneWidth: CGFloat = 660
     private var window: NSWindow?
 
     /// `tab`: the pane to open on, by label (the More page's Settings… opens "OpenRouter").
@@ -68,7 +71,7 @@ final class SettingsWindow {
             add(tabs, "Accounts", "person.2", AccountsTab(), height: 540)
             add(tabs, "OpenRouter", "arrow.triangle.branch", OpenRouterTab(), height: 860)
             add(tabs, "Anthropic API", "dollarsign.circle", AnthropicTab(), height: 360)
-            add(tabs, "API Keys", "key", APIKeysTab(), width: 620, height: 690)  // the key table scrolls on its own; the width fits all its columns
+            add(tabs, "API Keys", "key", APIKeysTab(), height: 690)  // the key table scrolls on its own
             add(tabs, "Alerts", "bell", AlertsTab(), height: 860)
             add(tabs, "Alert Style", "rectangle.stack", AlertStyleTab(), height: 320)
             add(tabs, "Appearance", "paintbrush", AppearanceTab(), height: 860)  // a grouped form: scrolls past this
@@ -101,8 +104,8 @@ final class SettingsWindow {
         if let window { AccessoryWindows.shared.show(window) }
     }
 
-    private func add(_ tabs: NSTabViewController, _ label: String, _ symbol: String, _ pane: some View, width: CGFloat = 520, height: CGFloat) {
-        let host = NSHostingController(rootView: pane.frame(width: width, height: height))
+    private func add(_ tabs: NSTabViewController, _ label: String, _ symbol: String, _ pane: some View, height: CGFloat) {
+        let host = NSHostingController(rootView: pane.frame(width: Self.paneWidth, height: height))
         host.sizingOptions = .preferredContentSize  // the window follows the selected pane
         host.title = label
         let item = NSTabViewItem(viewController: host)

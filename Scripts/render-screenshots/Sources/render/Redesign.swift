@@ -94,7 +94,7 @@ import AgentsMonitorKit
             render(menuBarStrip(dark: dark), size: CGSize(width: 420, height: 0), name: "menubar-\(name)-\(mode)", dark: dark)
         }
         store.settings.look = Look()
-        render(AppearanceTab().frame(width: 520, height: 2330), size: CGSize(width: 520, height: 2330), name: "settings-appearance-\(mode)", dark: dark)
+        render(AppearanceTab().frame(width: SettingsWindow.paneWidth, height: 2330), size: CGSize(width: SettingsWindow.paneWidth, height: 2330), name: "settings-appearance-\(mode)", dark: dark)
     }
     // Other looks of the same data: 1.19 colours, segmented bars, one line per card, compact.
     var classic = Look(); classic.barColor = .traffic; classic.barThickness = 6; classic.cardRadius = 10; classic.resetPlacement = .oneLine
@@ -107,7 +107,7 @@ import AgentsMonitorKit
         render(PopoverView(), size: CGSize(width: CGFloat(look.popoverWidth), height: 0), name: "popover-look-\(name)-dark")
     }
     store.settings.look = Look()
-    render(GeneralTab().frame(width: 520, height: 700), size: CGSize(width: 520, height: 700), name: "settings-general-dark")
+    render(GeneralTab().frame(width: SettingsWindow.paneWidth, height: 700), size: CGSize(width: SettingsWindow.paneWidth, height: 700), name: "settings-general-dark")
 }
 
 /// The status item on a menu-bar strip (the real label view, offscreen).

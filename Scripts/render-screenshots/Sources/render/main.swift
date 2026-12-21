@@ -136,7 +136,7 @@ if feedbackOnly {
             let failed = FeedbackFormModel(app: app, kind: .bug)
             failed.title = "Crash on wake"; failed.details = "x"; failed.phase = .failed(.offline)
             render(FeedbackForm(model: failed), size: CGSize(width: 500, height: 480), name: "form-failed-\(mode)", dark: dark)
-            render(GeneralTab().frame(width: 520, height: 960), size: CGSize(width: 520, height: 960), name: "settings-general-\(mode)", dark: dark)
+            render(GeneralTab().frame(width: SettingsWindow.paneWidth, height: 960), size: CGSize(width: SettingsWindow.paneWidth, height: 960), name: "settings-general-\(mode)", dark: dark)
         }
     }
     exit(0)
@@ -211,7 +211,7 @@ MainActor.assumeIsolated {
     RenderHooks.expanded = []
     // One of each placement in the Show in pop-ups.
     store.accounts = zip(snaps.map(\.0), [Placement.menuBar, .popover, .more, .menuBar]).map { var a = $0; a.placement = $1; return a }
-    render(AccountsTab().frame(width: 520, height: 540), size: CGSize(width: 520, height: 540), name: "settings-accounts")
+    render(AccountsTab().frame(width: SettingsWindow.paneWidth, height: 540), size: CGSize(width: SettingsWindow.paneWidth, height: 540), name: "settings-accounts")
 
     // Compact popover: four Claude accounts (one with an expired login) and Codex, collapsed, then one expanded.
     let client = claude("Client", "/Users/example/.claude-client")
@@ -290,8 +290,8 @@ MainActor.assumeIsolated {
         SpendRule(kind: .capRemaining, scope: .key("hash-prod-agent"), unit: .percent, threshold: 10, level: .critical),
         SpendRule(kind: .balance, threshold: 10),
     ]
-    render(OpenRouterTab().frame(width: 520, height: 860), size: CGSize(width: 520, height: 860), name: "settings-openrouter")
-    render(OpenRouterTab().frame(width: 520, height: 860), size: CGSize(width: 520, height: 860), name: "settings-openrouter-light", dark: false)
+    render(OpenRouterTab().frame(width: SettingsWindow.paneWidth, height: 860), size: CGSize(width: SettingsWindow.paneWidth, height: 860), name: "settings-openrouter")
+    render(OpenRouterTab().frame(width: SettingsWindow.paneWidth, height: 860), size: CGSize(width: SettingsWindow.paneWidth, height: 860), name: "settings-openrouter-light", dark: false)
     render(AddOpenRouterKeySheet(), size: CGSize(width: 400, height: 0), name: "add-key-sheet")
     render(SpendRuleSheet(rule: SpendRule(scope: .allKeys, window: .utcWeek, threshold: 20), isNew: true),
            size: CGSize(width: 440, height: 0), name: "spend-rule")
@@ -300,7 +300,7 @@ MainActor.assumeIsolated {
     store.spendRules = []
     store.settings.openRouter.managementKeyConfigured = false
     store.openRouterState = .idle
-    render(OpenRouterTab().frame(width: 520, height: 860), size: CGSize(width: 520, height: 860), name: "settings-openrouter-empty")
+    render(OpenRouterTab().frame(width: SettingsWindow.paneWidth, height: 860), size: CGSize(width: SettingsWindow.paneWidth, height: 860), name: "settings-openrouter-empty")
 
     let alerts = [
         Alert(accountId: personal.id, accountName: "Personal", key: "weekly_all", title: "Personal — Week", body: "96% used", level: .critical,

@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Right-click an own-login account › **Use Claude Code's Login Instead…** switches it to a profile folder whose login Claude Code keeps fresh, but only after that folder's login has read usage once; otherwise the account keeps its own login. History and settings stay, and the own login stays in the Keychain until you remove the account.
 
 ### Changed
+- The Settings window is wider, so every pane's icon shows in its toolbar instead of the last ones hiding behind ».
 - OpenRouter keys now collapse and expand in place, like the Anthropic API section. Keys you had placed on the More page appear in the expanded OpenRouter section; the More page now holds accounts only. Where a key shows is set in Settings › API Keys instead of Settings › OpenRouter.
 - Settings › Accounts says what each account reads: **Claude Code login** (read from the profile folder) or **Own login** (Agents Monitor's own sign-in), instead of Local / Remote. Pasting a login from another machine is now **+** › **Claude Account from Another Mac…**.
 

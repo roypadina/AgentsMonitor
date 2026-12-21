@@ -167,7 +167,7 @@ import AgentsMonitorKit
     store.openRouterKeys[2].counted = false
     for dark in [true, false] {
         let mode = dark ? "dark" : "light"
-        render(APIKeysTab().frame(width: 620, height: 690), size: CGSize(width: 620, height: 690), name: "settings-api-keys-\(mode)", dark: dark)
+        render(APIKeysTab().frame(width: SettingsWindow.paneWidth, height: 690), size: CGSize(width: SettingsWindow.paneWidth, height: 690), name: "settings-api-keys-\(mode)", dark: dark)
         render(TotalEditSheet(group: bots), size: CGSize(width: 440, height: 460), name: "total-edit-\(mode)", dark: dark)
     }
     store.anthropicKeyPrefs = [:]

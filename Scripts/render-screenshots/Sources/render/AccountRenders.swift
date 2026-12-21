@@ -12,10 +12,10 @@ import AgentsMonitorKit
     let codex = Account(name: "Codex", kind: .local(configDirPath: "/Users/example/.codex"), provider: .codex)
 
     store.accounts = [local, own, codex]
-    render(AccountsTab().frame(width: 520, height: 540), size: CGSize(width: 520, height: 540), name: "settings-accounts-claude-code")
+    render(AccountsTab().frame(width: SettingsWindow.paneWidth, height: 540), size: CGSize(width: SettingsWindow.paneWidth, height: 540), name: "settings-accounts-claude-code")
     store.accounts = [own, local, codex]
-    render(AccountsTab().frame(width: 520, height: 540), size: CGSize(width: 520, height: 540), name: "settings-accounts-own-login")
-    render(AccountsTab().frame(width: 520, height: 540), size: CGSize(width: 520, height: 540), name: "settings-accounts-own-login-light", dark: false)
+    render(AccountsTab().frame(width: SettingsWindow.paneWidth, height: 540), size: CGSize(width: SettingsWindow.paneWidth, height: 540), name: "settings-accounts-own-login")
+    render(AccountsTab().frame(width: SettingsWindow.paneWidth, height: 540), size: CGSize(width: SettingsWindow.paneWidth, height: 540), name: "settings-accounts-own-login-light", dark: false)
 
     let preset: [(ClaudeProfiles.Profile, ClaudeProfiles.LoginStatus)] = [
         (ClaudeProfiles.Profile(path: "/Users/example/.claude", email: "work@example.com"), .live),

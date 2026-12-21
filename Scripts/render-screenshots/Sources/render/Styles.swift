@@ -152,9 +152,9 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
                                    ("settings-alert-style-dark", AgentsMonitorKit.Settings(), true),
                                    ("settings-alert-style-custom", custom, false),
                                    ("settings-alert-style-off", off, false)] {
-        render(AlertStyleForm(settings: .constant(settings), preview: { _, _, _ in }).frame(width: 520, height: 320),
-               size: CGSize(width: 520, height: 320), name: name, dark: dark)
-        figures.append(figure(name, dark: dark, width: 520))
+        render(AlertStyleForm(settings: .constant(settings), preview: { _, _, _ in }).frame(width: SettingsWindow.paneWidth, height: 320),
+               size: CGSize(width: SettingsWindow.paneWidth, height: 320), name: name, dark: dark)
+        figures.append(figure(name, dark: dark, width: SettingsWindow.paneWidth))
     }
     section("Settings › Alert Style", figures)
 

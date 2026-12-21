@@ -70,7 +70,7 @@ final class APIKeysTests: XCTestCase {
         store.openRouterKeys = (0..<40).map {
             OpenRouterKeyConfig(id: "k\($0)", source: .pasted, placement: .more, lastName: "a rather long key name \($0)", lastLabel: "sk-or-v1-abc...\($0)ab")
         }
-        let (view, window) = host(APIKeysTab().frame(width: 620, height: 690), CGSize(width: 620, height: 690))
+        let (view, window) = host(APIKeysTab().frame(width: SettingsWindow.paneWidth, height: 690), CGSize(width: SettingsWindow.paneWidth, height: 690))
         let table = try XCTUnwrap(views(NSTableView.self, in: view).first { $0.numberOfColumns == 6 })
         let scroll = try XCTUnwrap(table.enclosingScrollView)
         // Always-visible scroll bars take their width from the rows.
