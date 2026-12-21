@@ -290,7 +290,9 @@ three switches each (OpenRouter keys also have **Menu Bar**):
 - **In Total** — off leaves the key out of its section's Total and the main Total.
 - **Collapsed** — the key stays visible while its section is collapsed.
 
-Select several keys to change them together, or right-click the selection. Right-click a key in the
+Select several keys to change them together, or right-click the selection. The **Show**, **In Total** and
+**Collapsed** boxes above the table switch every listed key at once (a dash = only some are on), so keys left
+out by the provider tab or the filter don't change; right-click › **All … Listed Keys** does the same. Right-click a key in the
 popover to change it there. **Custom totals** add up the keys you pick from both providers, for today,
 this week and this month (UTC calendar); they show in the popover's **Totals** section. **+** adds one,
 double-click edits it, **−** removes it (with **Undo**). A key that no longer exists stays in a total,

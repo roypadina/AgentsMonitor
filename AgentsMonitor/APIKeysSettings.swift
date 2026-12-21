@@ -28,6 +28,15 @@ struct APIKeyRow: Identifiable, Hashable {
         return or.sorted(by: byName) + an.sorted(by: byName)
     }
 
+    /// The rows the provider tab and the filter field leave listed.
+    static func listed(_ all: [APIKeyRow], scope: KeyProvider?, filter: String) -> [APIKeyRow] {
+        let query = filter.trimmingCharacters(in: .whitespaces)
+        return all.filter { row in
+            (scope == nil || row.id.provider == scope)
+                && (query.isEmpty || row.name.localizedCaseInsensitiveContains(query) || row.tail.localizedCaseInsensitiveContains(query))
+        }
+    }
+
     /// "sk-or-v1-abc...123" → "…123"; a label without "..." as is.
     static func keyTail(_ label: String?) -> String {
         guard let label, !label.isEmpty else { return "" }
@@ -43,6 +52,61 @@ extension AnthropicSpendState {
         case .ok(let s): return s
         case .failed(_, let last): return last
         case .off, .loading: return nil
+        }
+    }
+}
+
+extension AppStore {
+    /// One placement box for many keys: each key keeps its other boxes, so keys are grouped by their new placement (one save
+    /// per group). The menu-bar box is OpenRouter's only.
+    func setBox(_ path: WritableKeyPath<Placement, Bool>, _ on: Bool, for rows: [APIKeyRow]) {
+        var groups: [Placement: [KeyRef]] = [:]
+        for row in rows where path != \Placement.showsInMenuBar || row.id.provider == .openRouter {
+            var p = row.placement
+            p[keyPath: path] = on
+            groups[p, default: []].append(row.id)
+        }
+        for (placement, refs) in groups { setPlacement(placement, for: refs) }
+    }
+}
+
+/// Select all / none per checkbox column, for the listed rows only. Above the table: a SwiftUI `Table` header takes text only.
+struct AllKeysBar: View {
+    let rows: [APIKeyRow]
+    var store = AppStore.shared
+
+    struct Box: Identifiable {
+        let id: String
+        let count: Int
+        let on: Int
+        let set: (Bool) -> Void
+        /// Two sources are enough for on / off / mixed. Only the first writes, so a click is one change, not one per key;
+        /// mixed turns all on.
+        var sources: [Binding<Bool>] {
+            let all = on == count && on > 0
+            return [Binding(get: { all }, set: { _ in set(!all) }), Binding(get: { on > 0 }, set: { _ in })]
+        }
+    }
+
+    var boxes: [Box] {
+        // A hidden key has no Collapsed box to tick (disabled in its row).
+        let visible = rows.filter { $0.placement != .hidden }
+        return [
+            Box(id: "Show", count: rows.count, on: visible.count) { store.setBox(\.showsOnMore, $0, for: rows) },
+            Box(id: "In Total", count: rows.count, on: rows.filter(\.counted).count) { store.setCounted($0, for: rows.map(\.id)) },
+            Box(id: "Collapsed", count: visible.count, on: visible.filter(\.placement.showsInPopover).count) { store.setBox(\.showsInPopover, $0, for: visible) },
+        ]
+    }
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Text("All \(rows.count) listed:").foregroundStyle(.secondary).monospacedDigit()
+            ForEach(boxes) { box in
+                Toggle(sources: box.sources, isOn: \.self) { Text(box.id) }
+                    .toggleStyle(.checkbox)
+                    .disabled(box.count == 0)
+                    .accessibilityLabel("\(box.id), all \(box.count) listed keys")
+            }
         }
     }
 }
@@ -83,6 +147,7 @@ struct APIKeysTab: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 160)
             }
+            AllKeysBar(rows: APIKeyRow.listed(all, scope: scope, filter: filter))
             keyTable(all)
             Text("\(keyCount(all.count)) · \(all.filter { $0.placement == .hidden }.count) hidden · \(all.filter { !$0.counted }.count) not in the Total")
                 .font(.caption)
@@ -102,11 +167,7 @@ struct APIKeysTab: View {
     // MARK: Keys
 
     private func keyTable(_ all: [APIKeyRow]) -> some View {
-        let query = filter.trimmingCharacters(in: .whitespaces)
-        var rows = all.filter { row in
-            (scope == nil || row.id.provider == scope)
-                && (query.isEmpty || row.name.localizedCaseInsensitiveContains(query) || row.tail.localizedCaseInsensitiveContains(query))
-        }
+        var rows = APIKeyRow.listed(all, scope: scope, filter: filter)
         if !sortOrder.isEmpty { rows.sort(using: sortOrder) }
         return Table(rows, selection: $selection, sortOrder: $sortOrder) {
             TableColumn("Name", value: \.name) { row in
@@ -117,6 +178,7 @@ struct APIKeysTab: View {
                 }
                 .help("\(row.name) · \(row.providerName)")
             }
+            .width(min: 120, ideal: 170)
             TableColumn("Key") { row in Text(row.tail).foregroundStyle(.secondary).lineLimit(1).monospacedDigit() }
                 .width(min: 44, ideal: 56, max: 80)
             TableColumn("Show") { row in box(row, "Show", \.showsOnMore, rows: rows) }
@@ -124,7 +186,7 @@ struct APIKeysTab: View {
             TableColumn("In Total") { row in
                 Toggle("Count \(row.name) in Total", isOn: Binding(
                     get: { row.counted },
-                    set: { on in store.setCounted(on, for: targets(row, rows: rows)) }))
+                    set: { on in store.setCounted(on, for: targets(row, rows: rows).map(\.id)) }))
                     .toggleStyle(.checkbox)
                     .labelsHidden()
             }
@@ -140,8 +202,12 @@ struct APIKeysTab: View {
         }
         .contextMenu(forSelectionType: KeyRef.self) { refs in
             // Only rows on screen: a selected key the filter hides never changes unseen.
-            let shown = rows.map(\.id).filter(refs.contains)
-            if !shown.isEmpty { selectionMenu(shown, rows: rows) }
+            let picked = rows.filter { refs.contains($0.id) }
+            if !picked.isEmpty {
+                keyActions(picked)
+                Divider()
+            }
+            if !rows.isEmpty { Menu("All \(rows.count) Listed Keys") { keyActions(rows) } }
         }
         .overlay {
             if all.isEmpty {
@@ -156,39 +222,28 @@ struct APIKeysTab: View {
     private func box(_ row: APIKeyRow, _ spoken: String, _ path: WritableKeyPath<Placement, Bool>, rows: [APIKeyRow]) -> some View {
         Toggle("\(spoken) \(row.name)", isOn: Binding(
             get: { row.placement[keyPath: path] },
-            set: { on in setBox(path, on, for: targets(row, rows: rows), rows: rows) }))
+            set: { on in store.setBox(path, on, for: targets(row, rows: rows)) }))
             .toggleStyle(.checkbox)
             .labelsHidden()
     }
 
     /// A click on a selected row applies to the whole selection; elsewhere to that row only.
-    private func targets(_ row: APIKeyRow, rows: [APIKeyRow]) -> [KeyRef] {
-        selection.contains(row.id) ? rows.map(\.id).filter(selection.contains) : [row.id]
-    }
-
-    /// One box for many keys: each key keeps its other boxes, so keys are grouped by their new placement (one save per group).
-    /// The menu-bar box is OpenRouter's only.
-    private func setBox(_ path: WritableKeyPath<Placement, Bool>, _ on: Bool, for refs: [KeyRef], rows: [APIKeyRow]) {
-        let byRef = Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        var groups: [Placement: [KeyRef]] = [:]
-        for ref in refs {
-            guard let row = byRef[ref], path != \Placement.showsInMenuBar || ref.provider == .openRouter else { continue }
-            var p = row.placement
-            p[keyPath: path] = on
-            groups[p, default: []].append(ref)
-        }
-        for (placement, refs) in groups { store.setPlacement(placement, for: refs) }
+    private func targets(_ row: APIKeyRow, rows: [APIKeyRow]) -> [APIKeyRow] {
+        selection.contains(row.id) ? rows.filter { selection.contains($0.id) } : [row]
     }
 
     @ViewBuilder
-    private func selectionMenu(_ refs: [KeyRef], rows: [APIKeyRow]) -> some View {
-        Button("Show") { setBox(\.showsOnMore, true, for: refs, rows: rows) }
-        Button("Hide") { setBox(\.showsOnMore, false, for: refs, rows: rows) }
+    private func keyActions(_ rows: [APIKeyRow]) -> some View {
+        let refs = rows.map(\.id)
+        Button("Show") { store.setBox(\.showsOnMore, true, for: rows) }
+        Button("Hide") { store.setBox(\.showsOnMore, false, for: rows) }
         Divider()
         Button("Count in Total") { store.setCounted(true, for: refs) }
         Button("Don't Count") { store.setCounted(false, for: refs) }
         Divider()
-        Button("Show When Collapsed") { setBox(\.showsInPopover, true, for: refs, rows: rows) }
+        Button("Show When Collapsed") { store.setBox(\.showsInPopover, true, for: rows) }
+        Button("Don't Show When Collapsed") { store.setBox(\.showsInPopover, false, for: rows) }
+        Divider()
         Menu("Add to Total") {
             ForEach(store.spendGroups) { group in
                 Button(group.name) { store.setSpendGroupMembers(group.id, group.members + refs) }
