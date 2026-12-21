@@ -89,7 +89,7 @@ the popover reads the last 30), so the graphs fill in as the app runs.
 (the last 30 days, today's bar the strongest) or per **Month**, worked out from the spend recorded in the
 history (a month's bar is the highest total seen in it, so Month shows only the months the history
 reaches). Below it the **Spend** bar when there is a budget. An account with no extra usage shows
-"Extra usage" on the left and "Off" on the right.
+"Extra usage" on the left and "Off" on the right ("Off · out of credits" when it is on but its credit is used up).
 
 **Limit resets** (Claude accounts): any claude.ai limit resets left on the account (Settings ›
 Usage on claude.ai, such as a free Fable reset), how many and when each expires. While one can be
@@ -217,7 +217,7 @@ the ones below it:
 | **Menu Bar and Popover** | yes | yes | yes |
 | **Popover** | no | yes | yes |
 | **More Page** | no | no | yes |
-| **Hidden** | no | no | no (counted in the More page footer) |
+| **Hidden** | no | no | no |
 
 Hidden items are still polled and still alert. Set an account's placement with **Show in** in
 Settings → Accounts. Accounts start in the menu bar. API keys have their own switches: see

@@ -35,7 +35,7 @@ open /Applications/AgentsMonitor.app
 Run the unit tests first if you want to sanity-check your toolchain before building the app:
 
 ```bash
-swift test --package-path AgentsMonitorKit    # 19 tests, no network/keychain access needed
+swift test --package-path AgentsMonitorKit    # 233 tests, no network/keychain access needed
 ```
 
 ## Gatekeeper (ad-hoc signing)
