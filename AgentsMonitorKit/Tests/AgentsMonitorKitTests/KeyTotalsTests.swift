@@ -180,6 +180,11 @@ final class KeyTotalsTests: XCTestCase {
         let waiting = SpendTotals.group(SpendGroup(name: "w", members: [KeyRef(.anthropic, "x")]), lines: [],
                                         sources: SpendSources(openRouter: .off, anthropic: .notLoaded))
         XCTAssertTrue(waiting.isWaiting)
+        let broken = KeyRef(.openRouter, "revoked")
+        let failed = SpendTotals.group(SpendGroup(name: "f", members: [broken]), lines: [line(.openRouter, "revoked", nil)], sources: bothOK)
+        XCTAssertFalse(failed.isWaiting, "a key that errors in a good poll is not 'checking' forever")
+        XCTAssertTrue(failed.isPartial)
+        XCTAssertFalse(SpendTotals.main([line(.openRouter, "revoked", nil)], sources: bothOK).isWaiting)
     }
 
     // MARK: breakdown

@@ -139,7 +139,9 @@ struct APIKeysTab: View {
             .width(60)
         }
         .contextMenu(forSelectionType: KeyRef.self) { refs in
-            if !refs.isEmpty { selectionMenu(Array(refs), rows: rows) }
+            // Only rows on screen: a selected key the filter hides never changes unseen.
+            let shown = rows.map(\.id).filter(refs.contains)
+            if !shown.isEmpty { selectionMenu(shown, rows: rows) }
         }
         .overlay {
             if all.isEmpty {

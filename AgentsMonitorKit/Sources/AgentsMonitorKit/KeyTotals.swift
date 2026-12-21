@@ -138,12 +138,13 @@ public struct SpendTotal: Hashable, Sendable {
     public var today = 0.0, week = 0.0, month = 0.0
     public var keys = 0                         // members that resolved and were summed
     public var unread = 0                       // no amounts: key error, per-day cost missing, or provider .notLoaded
+    public var loading = 0                      // the part of `unread` whose provider has no numbers yet
     public var missing = 0                      // provider .ok, but the id is not in its list (deleted key)
     public var off = 0                          // refs of a provider that is not connected
     public var hidden = 0                       // summed members whose placement is .hidden
     public var stale = false
     public var isPartial: Bool { unread > 0 || stale }
-    public var isWaiting: Bool { keys == 0 && unread > 0 }   // nothing to show yet: placeholder, not "$0.00"
+    public var isWaiting: Bool { keys == 0 && unread > 0 && unread == loading }   // first poll only: placeholder, not "$0.00"
 
     public init() {}
 
@@ -223,7 +224,7 @@ public enum SpendTotals {
     public static func main(_ lines: [KeyLine], sources: SpendSources) -> SpendTotal {
         var total = SpendTotal()
         for line in lines where line.counted { total.add(line) }
-        for provider in KeyProvider.allCases where sources[provider] == .notLoaded { total.unread += 1 }
+        for provider in KeyProvider.allCases where sources[provider] == .notLoaded { total.unread += 1; total.loading += 1 }
         return total
     }
 
@@ -236,7 +237,7 @@ public enum SpendTotals {
             switch sources[ref.provider] {
             case .ok: total.missing += 1
             case .off: total.off += 1
-            case .notLoaded: total.unread += 1
+            case .notLoaded: total.unread += 1; total.loading += 1
             }
         }
         return total
