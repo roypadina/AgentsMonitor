@@ -317,6 +317,7 @@ private func differences(_ a: CGImage, _ b: CGImage) -> [CGRect] {
 @main struct AgentsMonitorDemo {
     @MainActor static func main() {
         _ = NSApplication.shared
+        PopupSourceTag.iconOverride = NSImage(contentsOf: URL(fileURLWithPath: #filePath).appendingPathComponent("../../../AgentsMonitor/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png").standardizedFileURL)  // a renderer has no app icon
         Demo.run(scenes: agentsMonitorScenes())
     }
 }

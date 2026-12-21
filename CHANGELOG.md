@@ -7,8 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-- Usage data (when on) also says how the app was installed (Homebrew or download), Sparkle's update settings, launches and whether the last run quit normally, how often the Guide and What's New are opened, and every Look and placement choice (sizes only as default or changed; never account names, keys or usage). README › Privacy lists every field.
+## [1.24.0] - 2026-12-22
 
 ### Added
 - Every OpenRouter and Anthropic API key now has three switches: **Show** (hide a key you don't want to see), **In Total** (leave a key out of the totals) and **Show when collapsed** (keep it visible while its section is collapsed). Right-click a key in the popover to change them on the spot.
@@ -24,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Settings window is wider, so every pane's icon shows in its toolbar instead of the last ones hiding behind ».
 - OpenRouter keys now collapse and expand in place, like the Anthropic API section. Keys you had placed on the More page appear in the expanded OpenRouter section; the More page now holds accounts only. Where a key shows is set in Settings › API Keys instead of Settings › OpenRouter.
 - Settings › Accounts says what each account reads: **Claude Code login** (read from the profile folder) or **Own login** (Agents Monitor's own sign-in), instead of Local / Remote. Pasting a login from another machine is now **+** › **Claude Account from Another Mac…**.
+- Usage data (when on) also says how the app was installed (Homebrew or download), Sparkle's update settings, launches and whether the last run quit normally, how often the Guide and What's New are opened, and every Look and placement choice (sizes only as default or changed; never account names, keys or usage). README › Privacy lists every field.
 
 ### Fixed
 - Extra usage that is switched on but has run out of credit now shows **Off · out of credits** instead of a plain **Off**, so it no longer looks switched off.

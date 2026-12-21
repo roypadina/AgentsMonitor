@@ -10,8 +10,8 @@ cp /tmp/am-screens/{popover,popover-more,graphs,settings-accounts,settings-openr
 ```
 
 - `popover.png`: All accounts with fill-pill rows: four Claude accounts (one with an expired login), Codex,
-  the OpenRouter row and two pinned keys.
-- `popover-more.png`: the More page with the OpenRouter keys, the balance and an account placed there.
+  the collapsed OpenRouter section with two keys and the Total.
+- `popover-more.png`: the More page with an account placed there.
 - `graphs.png`: an account's page: limits, History, extra usage.
 - `settings-accounts.png`: Settings > Accounts: the account list and the selected account's options.
 - `settings-openrouter.png`: Settings > OpenRouter with a management key, four keys and spend alerts.

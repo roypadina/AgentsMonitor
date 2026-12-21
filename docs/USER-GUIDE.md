@@ -261,10 +261,8 @@ key with a cap gets a second line: a bar and **$12.00 of $20.00 · resets daily 
 whose check failed shows the error on its second line instead.
 
 **Menu bar:** a key placed in the menu bar shows as `o` plus the digits in its name (`o1`, `o2`, …
-when two would clash). Its text is a percent when the key has a cap or a spend rule (and **Show
-percent** is on), otherwise today's spend (`$3.20`). Its dot is the cap used, else the highest
-spend rule's progress (spent ÷ threshold), else no dot. The balance shows as plain text (`$42`),
-never with a dot.
+when two would clash). Its text is a percent when the key has a cap or a spend rule, otherwise
+today's spend (`$3.20`). Keys have no mark. The balance shows as plain text (`$42`).
 
 **Secrets:** the management key is stored in the Keychain item `AgentsMonitor-openrouter-management`,
 each pasted key in `AgentsMonitor-openrouter-key-<UUID>`. Keys are sent only to `openrouter.ai`.
@@ -364,7 +362,7 @@ window. Rules:
 ### Login problems
 
 Login problems never send an alert. `needsReauth` (local account, 401) and
-`needsCredentialsRepaste` (remote account, refresh grant failed) show only in the popover, on
+`needsCredentialsRepaste` (own-login account, refresh grant failed) show only in the popover, on
 that account's row and page (a Claude account also gets **Sign in again…** there). In practice these alerts were false alarms (token rotation, a poll
 racing the CLI) while the CLI kept working, so they were removed.
 
@@ -396,8 +394,8 @@ account can have both, only one, or none. Settings → Alerts adds a master **Al
 
 ## Settings
 
-Settings is its own window, with the panes **Accounts**, **OpenRouter**, **Alerts**, **General** and **About** as toolbar tabs, each
-sized to its content. It shows in the Dock and ⌘-Tab while open, reopens on the last pane, and opening
+Settings is its own window, with the panes **Accounts**, **OpenRouter**, **Anthropic API**, **API Keys**, **Alerts**, **Alert Style**,
+**Appearance**, **General** and **About** as toolbar tabs, each as tall as its content. It shows in the Dock and ⌘-Tab while open, reopens on the last pane, and opening
 Agents Monitor again from Applications or Raycast brings it up. All changes are persisted immediately.
 
 **Accounts** — the full account list (name, login email, **Claude Code login** / **Codex login** /
@@ -423,6 +421,11 @@ and **Remove**.
   Popover also adds it to the menu bar. It needs a management key.
 - **Spend Alerts** — the rules, each with a checkbox (on/off), edit and delete; **Add Rule…** opens the
   rule sheet. **Delivery**: Desktop, ntfy and a topic override for OpenRouter alerts.
+
+**Anthropic API** — paste an Admin API key and **Connect** (see [Anthropic API](#anthropic-api)).
+
+**API Keys** — which keys show and count, the Anthropic spend period and custom totals: see
+[Key switches and custom totals](#key-switches-and-custom-totals).
 
 **Alerts:**
 - **Alerts** — master switch; off silences every channel for every account.
@@ -558,7 +561,7 @@ published.
 
 - **Open source (MIT).** Every line is in this repo.
 - **No network calls beyond the providers' usage endpoints** (`api.anthropic.com`,
-  `chatgpt.com`), OpenRouter's API (`openrouter.ai`) for the keys you add, Anthropic's token endpoint for *remote* accounts only, and your own ntfy
+  `chatgpt.com`), OpenRouter's API (`openrouter.ai`) for the keys you add, Anthropic's token endpoint for *own-login* accounts only, and your own ntfy
   server (if configured), plus a daily update check that downloads the release feed from github.com.
   Release builds also send one anonymous usage report a day (switch in Settings › General › Usage Data) and the bug
   reports and feature requests you send. The usage report never holds your usage numbers or account names.
@@ -566,7 +569,7 @@ published.
 - **Never refreshes a local account's token.** The one thing that could damage something
   *outside* this app — burning Claude Code's own refresh token — is explicitly guarded against
   in `CredentialStore`.
-- **Remote credentials are stored in the app's own device-only keychain item, never in
+- **Own logins are stored in the app's own device-only keychain item, never in
   UserDefaults, never logged.**
 - **Ad-hoc signed, not notarized** — the one rough edge. See
   [Gatekeeper](INSTALL.md#gatekeeper-ad-hoc-signing) for what that means and how to get past it.

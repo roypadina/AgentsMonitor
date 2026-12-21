@@ -132,8 +132,8 @@ defaults delete com.roy.agentsmonitor
 rm -rf ~/Library/Application\ Support/AgentsMonitor    # usage history behind the graphs, OpenRouter spend history
 ```
 
-If you added any **remote accounts** or **OpenRouter keys**, Agents Monitor stored them in its own
-keychain items: `AgentsMonitor-account-<uuid>` per remote account,
+If you added any **own-login accounts** or **OpenRouter keys**, Agents Monitor stored them in its own
+keychain items: `AgentsMonitor-account-<uuid>` per own-login account,
 `AgentsMonitor-openrouter-management` for the management key and `AgentsMonitor-openrouter-key-<uuid>`
 per pasted key. `defaults delete` above does not remove these — list and delete them explicitly if
 you want them gone:

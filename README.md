@@ -31,7 +31,7 @@ brew install --cask roypadina/tap/agents-monitor
 
 <br>
 
-<img src="docs/screenshots/popover.png" alt="Agents Monitor popover: four Claude accounts and one Codex account as cards with small 5h, 7d and F bars and the reset time under each, bars orange from the warning level and red at 100%, one expired login, then the collapsed OpenRouter section with the balance, two keys showing today, week and month spend, "9 more" and the Total." width="500">
+<img src="docs/screenshots/popover.png" alt="Agents Monitor popover: four Claude accounts and one Codex account as cards with small 5h, 7d and F bars and the reset time under each, bars orange from the warning level and red at 100%, one expired login, then the collapsed OpenRouter section with the balance, two keys showing today, week and month spend, a count of the other keys and the Total." width="500">
 
 </div>
 
@@ -278,7 +278,7 @@ as you.
 ## Build & test
 
 ```bash
-swift test --package-path AgentsMonitorKit          # 154 unit tests (parsing for both providers, OpenRouter and the Anthropic Admin API, derivation, alert engine, spend rules, placement, credentials, settings, menu bar, defaults migration, usage history)
+swift test --package-path AgentsMonitorKit          # 233 unit tests (parsing for both providers, OpenRouter and the Anthropic Admin API, derivation, alert engine, spend rules, placement, credentials, settings, menu bar, defaults migration, usage history)
 xcodebuild -workspace AgentsMonitor.xcworkspace -scheme AgentsMonitor \
   -configuration Release -derivedDataPath build build
 cp -R build/Build/Products/Release/AgentsMonitor.app /Applications/
