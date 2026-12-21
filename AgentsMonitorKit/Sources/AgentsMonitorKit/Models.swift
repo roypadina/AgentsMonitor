@@ -107,9 +107,27 @@ public enum Placement: String, Codable, CaseIterable, Sendable {
         }
     }
 
-    public var showsInMenuBar: Bool { self == .menuBar }
-    public var showsInPopover: Bool { self == .menuBar || self == .popover }
-    public var showsOnMore: Bool { self != .hidden }
+    /// Settings checkboxes to the ladder: Show off = hidden; Collapsed off = more (drops the menu bar too);
+    /// Menu Bar needs Collapsed, so the Menu Bar box sets both (its setter below does).
+    public init(show: Bool, collapsed: Bool, menuBar: Bool) {
+        self = !show ? .hidden : !collapsed ? .more : menuBar ? .menuBar : .popover
+    }
+
+    // Setters are the checkboxes: each changes one box and keeps the others (Settings › API Keys).
+    public var showsInMenuBar: Bool {
+        get { self == .menuBar }
+        set { self = Placement(show: showsOnMore, collapsed: showsInPopover || newValue, menuBar: newValue) }
+    }
+    /// Shown while its popover section is collapsed.
+    public var showsInPopover: Bool {
+        get { self == .menuBar || self == .popover }
+        set { self = Placement(show: showsOnMore, collapsed: newValue, menuBar: showsInMenuBar) }
+    }
+    /// Visible at all (the expanded list; the More page for accounts).
+    public var showsOnMore: Bool {
+        get { self != .hidden }
+        set { self = Placement(show: newValue, collapsed: showsInPopover, menuBar: showsInMenuBar) }
+    }
 }
 
 // MARK: - Account

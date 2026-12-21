@@ -24,6 +24,35 @@ final class PlacementTests: XCTestCase {
         XCTAssertEqual(try decode(json).placement, .more)
     }
 
+    func testCheckboxesToLadder() {
+        // (show, collapsed, menuBar) -> placement, all 8 combinations.
+        let cases: [(Bool, Bool, Bool, Placement)] = [
+            (false, false, false, .hidden), (false, true, false, .hidden), (false, false, true, .hidden), (false, true, true, .hidden),
+            (true, false, false, .more), (true, true, false, .popover), (true, true, true, .menuBar),
+            (true, false, true, .more),   // Collapsed off with Menu Bar on = more
+        ]
+        for (show, collapsed, menuBar, expected) in cases {
+            XCTAssertEqual(Placement(show: show, collapsed: collapsed, menuBar: menuBar), expected, "\(show) \(collapsed) \(menuBar)")
+        }
+        for p in Placement.allCases {
+            XCTAssertEqual(Placement(show: p.showsOnMore, collapsed: p.showsInPopover, menuBar: p.showsInMenuBar), p)
+            XCTAssertTrue(!p.showsInMenuBar || p.showsInPopover, "menu bar implies collapsed")
+            XCTAssertTrue(!p.showsInPopover || p.showsOnMore, "collapsed implies shown")
+        }
+    }
+
+    func testCheckboxSetters() {
+        func set(_ p: Placement, _ change: (inout Placement) -> Void) -> Placement { var p = p; change(&p); return p }
+        XCTAssertEqual(set(.more) { $0.showsInMenuBar = true }, .menuBar, "Menu Bar on turns Collapsed on")
+        XCTAssertEqual(set(.menuBar) { $0.showsInMenuBar = false }, .popover)
+        XCTAssertEqual(set(.menuBar) { $0.showsInPopover = false }, .more)
+        XCTAssertEqual(set(.more) { $0.showsInPopover = true }, .popover)
+        XCTAssertEqual(set(.menuBar) { $0.showsOnMore = false }, .hidden)
+        XCTAssertEqual(set(.hidden) { $0.showsOnMore = true }, .more)
+        XCTAssertEqual(set(.hidden) { $0.showsInPopover = true }, .hidden, "boxes are disabled while hidden")
+        XCTAssertEqual(set(.hidden) { $0.showsInMenuBar = true }, .hidden)
+    }
+
     @MainActor func testProviderOpenRouter() {
         XCTAssertEqual(Provider.allCases.count, 3)
         XCTAssertTrue(AppStore.profileDirs(for: .openrouter).isEmpty)

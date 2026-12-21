@@ -140,6 +140,24 @@ final class OpenRouterStoreTests: XCTestCase {
         XCTAssertEqual(merged[2].lastLabel, "sk-or-v1-ccc...333")
     }
 
+    func testMergedConfigsKeepsCounted() {
+        let existing = [OpenRouterKeyConfig(id: "h1", source: .managed, counted: false)]
+        let merged = AppStore.mergedConfigs(existing, listing: [OpenRouterKeyUsage(id: "h1", name: "n", label: "l"),
+                                                                OpenRouterKeyUsage(id: "h2", label: "l2")])
+        XCTAssertEqual(merged.map(\.counted), [false, true])
+    }
+
+    func testConfigDecodeCounted() throws {
+        let old = try JSONDecoder().decode(OpenRouterKeyConfig.self, from: Data(#"{"id":"h1","source":"managed","placement":"popover"}"#.utf8))
+        XCTAssertTrue(old.counted, "data from before the flag counts")
+        XCTAssertEqual(old.placement, .popover)
+        var config = old
+        config.counted = false
+        XCTAssertFalse(try JSONDecoder().decode(OpenRouterKeyConfig.self, from: JSONEncoder().encode(config)).counted)
+        let junk = try JSONDecoder().decode(OpenRouterKeyConfig.self, from: Data(#"{"id":"h1","source":"pasted","counted":"yes"}"#.utf8))
+        XCTAssertTrue(junk.counted)
+    }
+
     func testShouldSample() {
         let last = OpenRouterSample(t: 1000, id: "k", u: 5)
         let at = { (seconds: Double) in Date(timeIntervalSince1970: 1000 + seconds) }

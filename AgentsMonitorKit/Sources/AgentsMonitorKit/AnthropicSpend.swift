@@ -32,6 +32,14 @@ public struct AnthropicKeySpend: Hashable, Sendable, Identifiable {
         self.id = id; self.name = name; self.hint = hint; self.actualUSD = actualUSD; self.estimatedUSD = estimatedUSD; self.active = active
         self.daily = daily; self.models = models
     }
+
+    /// UTC day / Monday week / month to date from `daily`, as of `now` (pass the snapshot's `fetchedAt`).
+    /// nil when the per-day cost is missing or the window is rolling. `daily` holds 31 days, so month to date always fits.
+    public func spend(in window: SpendWindow, now: Date) -> Double? {
+        guard !window.isRolling, !daily.isEmpty else { return nil }
+        let start = window.start(now: now)
+        return daily.filter { $0.day >= start && $0.day <= now }.reduce(0) { $0 + $1.totalUSD }
+    }
 }
 
 /// One model's share of a key's last 30 days: token counts from the usage report, `usd` = those tokens at list price.

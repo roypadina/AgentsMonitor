@@ -117,6 +117,11 @@ public final class AppStore {
     public var anthropicSpend: AnthropicSpendState = .off
     var anthropicSpendFetchedAt: Date?
     let anthropicSpendClient = AnthropicSpendClient()
+    // API key visibility and custom totals (logic in KeyTotals.swift).
+    /// Anthropic per-key settings by key id; only non-default entries.
+    public var anthropicKeyPrefs: [String: KeyPrefs] = [:]
+    public var spendGroups: [SpendGroup] = []
+    public var anthropicPeriod: AnthropicPeriod = .last30Days
 
     private let credentialStore = CredentialStore()
     private let usageClient = UsageClient()
@@ -158,7 +163,7 @@ public final class AppStore {
         if let data = UserDefaults.standard.data(forKey: Self.alertMemoryKey) {
             alertEngine.restoreMemory(from: data)
         }
-        // Before the save() below, which writes these two back.
+        // Before the save() below, which writes these back.
         if let data = UserDefaults.standard.data(forKey: Self.openRouterKeysKey),
            let decoded = try? JSONDecoder().decode([OpenRouterKeyConfig].self, from: data) {
             openRouterKeys = decoded
@@ -167,6 +172,9 @@ public final class AppStore {
            let decoded = try? JSONDecoder().decode([SpendRule].self, from: data) {
             spendRules = decoded
         }
+        anthropicKeyPrefs = Self.loadAnthropicKeyPrefs()
+        spendGroups = Self.loadSpendGroups()
+        anthropicPeriod = Self.loadAnthropicPeriod()
 
         let savedAccounts = UserDefaults.standard.data(forKey: Self.accountsKey)
         // Before the save() below, which writes the loaded list over the saved one.
@@ -305,6 +313,7 @@ public final class AppStore {
         if let data = try? JSONEncoder().encode(spendRules) {
             UserDefaults.standard.set(data, forKey: Self.spendRulesKey)
         }
+        saveKeyTotals()
     }
 
     /// Concurrent per-account; keychain read + network fetch happen off-main inside `fetch`.

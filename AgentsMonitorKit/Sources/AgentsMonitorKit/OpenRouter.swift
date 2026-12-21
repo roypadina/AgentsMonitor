@@ -168,16 +168,19 @@ public struct OpenRouterKeyConfig: Codable, Identifiable, Hashable, Sendable {
     public var placement: Placement = .more
     public var lastName: String?     // cached from the last poll (shown before the first poll of a launch)
     public var lastLabel: String?
+    /// In the main Total and the OpenRouter Total line; independent of placement (KeyTotals.swift).
+    public var counted = true
     public var displayName: String { nickname ?? lastName ?? lastLabel ?? "OpenRouter key" }
 
     public init(id: String, source: Source, nickname: String? = nil, placement: Placement = .more,
-                lastName: String? = nil, lastLabel: String? = nil) {
+                lastName: String? = nil, lastLabel: String? = nil, counted: Bool = true) {
         self.id = id
         self.source = source
         self.nickname = nickname
         self.placement = placement
         self.lastName = lastName
         self.lastLabel = lastLabel
+        self.counted = counted
     }
 
     /// Lenient: a strict throw would drop the user's whole key list.
@@ -189,6 +192,7 @@ public struct OpenRouterKeyConfig: Codable, Identifiable, Hashable, Sendable {
         placement = try c.decodeIfPresent(Placement.self, forKey: .placement) ?? .more
         lastName = try c.decodeIfPresent(String.self, forKey: .lastName)
         lastLabel = try c.decodeIfPresent(String.self, forKey: .lastLabel)
+        counted = (try? c.decodeIfPresent(Bool.self, forKey: .counted)) ?? true
     }
 }
 
