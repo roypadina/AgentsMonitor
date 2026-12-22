@@ -45,6 +45,13 @@ final class SupportPromptTests: XCTestCase {
         XCTAssertTrue(mayAsk(s, day: 376), "the first ask has rolled out of the window")
     }
 
+    func testShownButNeverAnsweredCountsAsASnooze() {
+        var s = SupportPromptState()
+        s.recordShown(install.addingTimeInterval(10 * day))
+        XCTAssertFalse(mayAsk(s, day: 10.1), "cut off by a quit")
+        XCTAssertTrue(mayAsk(s, day: 24))
+    }
+
     func testOldOrPartialStateDecodes() throws {
         XCTAssertEqual(try JSONDecoder().decode(SupportPromptState.self, from: Data("{}".utf8)), SupportPromptState())
         let snoozed = try JSONDecoder().decode(SupportPromptState.self, from: Data(#"{"snoozedUntil":0}"#.utf8))

@@ -42,6 +42,7 @@ public struct SupportPromptState: Codable, Equatable, Sendable {
 
     public mutating func recordShown(_ now: Date) {
         shownAt = shownAt.filter { $0 > now.addingTimeInterval(-365 * Self.day) } + [now]
+        snoozedUntil = now.addingTimeInterval(14 * Self.day)  // a quit or shutdown with the card open saves no answer: count it as a snooze
     }
 
     public mutating func record(_ answer: Answer, now: Date, appVersion: String) {
