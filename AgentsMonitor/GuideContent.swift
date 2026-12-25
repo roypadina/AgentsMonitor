@@ -96,9 +96,9 @@ enum GuideApp {
                   title: "Your keys, your totals",
                   text: "Settings › API Keys lists every OpenRouter and Anthropic key: hide a key, leave it out of the Total, or keep it shown when collapsed. Custom totals add up the keys you pick from both providers, in the new Totals section.",
                   picture: "OpenRouter key spend, and the Anthropic API section collapsed to its total.", art: .apiSpend, guide: "api-spend"),
-        GuidePage(news: "fixes", introduced: "1.23.2", updated: "1.24.0", changed: "Lists the fixes in this update",
+        GuidePage(news: "fixes", introduced: "1.23.2", updated: "1.24.1", changed: "Lists the fixes in this update",
                   title: "Fixes in this update",
-                  text: "Extra usage with no credit left says Off · out of credits. A reset limit updates within minutes. An unreadable account no longer loses the list. Removing an account deletes its saved login. A missing login shows Not logged in.",
+                  text: "If Agents Monitor quits or your Mac shuts down while the Ko-fi card is open, the card now waits two weeks before it comes back.",
                   picture: "Three account cards with bars and reset times.", art: .rows)
     ]
 }
