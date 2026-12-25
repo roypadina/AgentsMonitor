@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.24.1] - 2026-12-25
 
 ### Fixed
-- If Agents Monitor quits or your Mac shuts down while the Ko-fi card is open, the card waits two weeks before it can come back. It could return the next time you checked your usage.
+- Maintenance release: small internal fixes, nothing changes in how you use the app.
 
 ## [1.24.0] - 2026-12-22
 

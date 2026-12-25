@@ -98,7 +98,7 @@ enum GuideApp {
                   picture: "OpenRouter key spend, and the Anthropic API section collapsed to its total.", art: .apiSpend, guide: "api-spend"),
         GuidePage(news: "fixes", introduced: "1.23.2", updated: "1.24.1", changed: "Lists the fixes in this update",
                   title: "Fixes in this update",
-                  text: "If Agents Monitor quits or your Mac shuts down while the Ko-fi card is open, the card now waits two weeks before it comes back.",
+                  text: "Maintenance release: small internal fixes, nothing changes in how you use the app.",
                   picture: "Three account cards with bars and reset times.", art: .rows)
     ]
 }
