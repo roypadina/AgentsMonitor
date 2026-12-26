@@ -471,6 +471,15 @@ final class LimitReadingQATests: QACase {
         XCTAssertEqual(w.week, [37])
         XCTAssertEqual(s.rows.map(\.label), ["Session"])
         XCTAssertEqual(s.session, [44])
+
+        // A month saved as "Session": also its last sample, taken under a day before the reset.
+        let reset = t + 20 * 86400
+        try """
+        {"t":\(t),"id":"\(weekly.uuidString)","p":{"Session":10},"r":{"Session":\(reset)}}
+        {"t":\(reset - 3600),"id":"\(weekly.uuidString)","p":{"Session":90},"r":{"Session":\(reset)}}
+
+        """.write(to: url, atomically: true, encoding: .utf8)
+        XCTAssertEqual(UsageHistory(url: url).load(since: .distantPast).map(\.p), [["Month": 10], ["Month": 90]])
     }
 
     // MARK: LR-09
@@ -523,5 +532,8 @@ final class LimitReadingQATests: QACase {
         XCTAssertEqual(Set(snapshot.limits.map(\.label)).count, 2)
         XCTAssertTrue(snapshot.limits.last?.label.contains("Claude and GPT") == true)
         XCTAssertEqual(sample.p.values.sorted(), [50, 80])
+        // After a relaunch the rows come from the history: same labels, so the graphs still find their lines.
+        let restored = try XCTUnwrap(AppStore.lastKnownSnapshot(cache: nil, latest: sample, now: now))
+        XCTAssertEqual(Set(restored.limits.map(\.label)), Set(snapshot.limits.map(\.label)))
     }
 }
