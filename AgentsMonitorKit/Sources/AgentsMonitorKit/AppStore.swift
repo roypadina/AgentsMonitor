@@ -125,7 +125,7 @@ public final class AppStore {
 
     private let credentialStore = CredentialStore()
     private let usageClient = UsageClient()
-    private let codexClient = CodexUsageClient()
+    var codexClient = CodexUsageClient()
     var geminiClient = GeminiUsageClient()
     private var geminiPoll: Task<Void, Never>?
     var alertEngine = AlertEngine()
@@ -134,7 +134,9 @@ public final class AppStore {
     /// Last good snapshot per account, kept so a transient failure never blanks the rows.
     private var lastSnapshot: [UUID: UsageSnapshot] = [:]
     private var pollTask: Task<Void, Never>?
-    private let usageHistory = UsageHistory()
+    var usageHistory = UsageHistory()
+    /// Where the usage-check count and the alert memory live (a test passes a suite of its own).
+    var defaults: UserDefaults = .standard
 
     private static let accountsKey = "AgentsMonitor.accounts"
     private static let settingsKey = "AgentsMonitor.settings"
@@ -448,7 +450,7 @@ public final class AppStore {
         }
 
         if results.contains(where: { if case .ok = $0.1 { return true } else { return false } }) {
-            UserDefaults.standard.set(usageChecks + 1, forKey: Self.usageChecksKey)
+            defaults.set(usageChecks + 1, forKey: Self.usageChecksKey)
         }
         usageHistory.append(newSamples)
     }
@@ -456,7 +458,7 @@ public final class AppStore {
     private func saveAlertMemory() {
         // Persist the de-dupe memory (cheap: a few hundred bytes once per poll).
         if let snapshot = alertEngine.memorySnapshot {
-            UserDefaults.standard.set(snapshot, forKey: Self.alertMemoryKey)
+            defaults.set(snapshot, forKey: Self.alertMemoryKey)
         }
     }
 
@@ -521,7 +523,7 @@ public final class AppStore {
         pollTask = nil
     }
 
-    public var usageChecks: Int { UserDefaults.standard.integer(forKey: Self.usageChecksKey) }
+    public var usageChecks: Int { defaults.integer(forKey: Self.usageChecksKey) }
 
     /// Some account spent extra usage today (the usage history's rise since midnight): no Ko-fi card on a day that already cost money.
     public func spentExtraUsageToday(now: Date = Date(), calendar: Calendar = .current) -> Bool {
