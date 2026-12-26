@@ -68,6 +68,7 @@ extension UsageData {
         return lookChoices.merging(lookSizes) { a, _ in a }.merging(others) { a, _ in a }.merging([
             "claudeAccounts": bucket(accounts.filter { $0.provider == .claude }.count),
             "codexAccounts": bucket(accounts.filter { $0.provider == .codex }.count),
+            "geminiAccounts": bucket(accounts.filter { $0.provider == .gemini }.count),
             "remoteAccounts": bucket(accounts.filter { $0.kind == .remote }.count),
             "pollSeconds": String(s.pollSeconds),
             "alertsOn": String(s.alertsEnabled),

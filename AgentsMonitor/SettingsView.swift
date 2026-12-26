@@ -140,6 +140,7 @@ struct AccountsTab: View {
     private let store = AppStore.shared
     @State private var showAddClaude = false
     @State private var showAddRemote = false
+    @State private var showAddGemini = false
     @State private var repasteAccount: Account?
     @State private var renameAccount: Account?
     @State private var selection: UUID?
@@ -166,6 +167,8 @@ struct AccountsTab: View {
                 Menu {
                     Button("Claude Account…") { showAddClaude = true }
                     Button("OpenAI Account…") { addCodexAccount() }
+                    Button("Gemini Account…") { showAddGemini = true }
+                        .disabled(store.accounts.contains { $0.provider == .gemini })  // Google's tool has one sign-in
                     Button("Claude Account from Another Mac…") { showAddRemote = true }
                 } label: {
                     Image(systemName: "plus").frame(width: 20, height: 18)
@@ -198,6 +201,7 @@ struct AccountsTab: View {
         .padding()
         .onAppear { if selection == nil { selection = store.accounts.first?.id } }
         .sheet(isPresented: $showAddClaude) { AddClaudeAccountSheet() }
+        .sheet(isPresented: $showAddGemini) { AddGeminiAccountSheet() }
         .sheet(isPresented: $showAddRemote) {
             RemoteCredentialsSheet(mode: .add, credentialStore: credentialStore)
         }
@@ -263,6 +267,8 @@ struct AccountsTab: View {
                 TextField("ntfy topic", text: bindingOptional(for: account, \.ntfyTopicOverride), prompt: Text("Default topic"))
                 LabeledContent("Login") {
                     switch account.kind {
+                    case .local where account.provider == .gemini:
+                        Text("Google's Antigravity tool").help("Agents Monitor runs only agy usage --json, at most every 10 minutes. The tool keeps its own sign-in")
                     case .local(let path):
                         Text((path as NSString).abbreviatingWithTildeInPath).lineLimit(1).truncationMode(.middle)
                             .help("Read from the login \(account.provider == .codex ? "Codex" : "Claude Code") keeps in this folder")
@@ -296,6 +302,7 @@ struct AccountsTab: View {
 
     nonisolated static func loginLabel(_ account: Account) -> String {
         guard case .local = account.kind else { return "Own login" }
+        if account.provider == .gemini { return "Antigravity tool" }
         return account.provider == .codex ? "Codex login" : "Claude Code login"
     }
 
@@ -497,6 +504,80 @@ struct RenameAccountSheet: View {
         guard canSave else { return }
         AppStore.shared.renameAccount(account.id, to: name)
         dismiss()
+    }
+}
+
+// MARK: - Add Gemini Account sheet
+
+/// Google's limits come from Google's own command-line tool, which the user installs and signs in to. One check here,
+/// then the account is added; a check that fails says what to do and adds nothing.
+@MainActor
+struct AddGeminiAccountSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var checking = false
+    @State private var problem: String?
+
+    init(problem: String? = nil) { _problem = State(initialValue: problem) }
+
+    var body: some View {
+        PDSheet("Add Gemini Account", text: "Agents Monitor asks Google's Antigravity tool for your limits. It runs only agy usage --json, at most every 10 minutes, and never sees your Google sign-in. Chats in the Gemini app have their own limit, shown only in that app.",
+                icon: "sparkle") {
+            VStack(alignment: .leading, spacing: 10) {
+                step("1. Install the tool", "brew install --cask antigravity-cli")
+                step("2. Sign in once, in Terminal", "agy login")
+                if let problem {
+                    Label(problem, systemImage: "exclamationmark.triangle").font(PDType.small).foregroundStyle(AppLook.theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        } buttons: {
+            if checking { ProgressView().controlSize(.small) }
+            Button("Cancel") { dismiss() }
+                .keyboardShortcut(.cancelAction).pdButton(tip: "Close without adding (Esc)")
+            Button("Check and Add") { check() }
+                .keyboardShortcut(.defaultAction).pdButton(.filled, tip: "Ask the tool once, then add the account (↩)")
+                .disabled(checking)
+        }
+        .frame(width: 440)
+        .windowLook()
+    }
+
+    private func step(_ title: String, _ command: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(PDType.rowTitle)
+            HStack {
+                Text(command).font(.system(size: 12, design: .monospaced)).textSelection(.enabled)
+                Spacer()
+                Button("Copy") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(command, forType: .string)
+                }
+                .pdButton(small: true, tip: "Copy this line for Terminal")
+                .accessibilityLabel("Copy \(command)")
+            }
+        }
+    }
+
+    private func check() {
+        checking = true
+        problem = nil
+        let store = AppStore.shared
+        let account = AppStore.geminiAccount()
+        Task {
+            let state = await store.probe(account)
+            checking = false
+            guard case .ok = state else {
+                problem = compactNote(account: account, state: state)?.text ?? "Not available right now. Try again in a moment"
+                return
+            }
+            if !store.accounts.contains(where: { $0.provider == .gemini }) {
+                store.accounts.append(account)
+                store.states[account.id] = state
+                store.save()
+                Task { await store.refresh() }
+            }
+            dismiss()
+        }
     }
 }
 

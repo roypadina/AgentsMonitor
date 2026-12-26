@@ -21,13 +21,14 @@ public enum Severity: String, Codable, Comparable, Sendable {
 /// Which agent CLI an account belongs to. Decides where the credentials live and which usage
 /// endpoint answers for it; everything downstream works off the same `UsageSnapshot`.
 public enum Provider: String, Codable, CaseIterable, Hashable, Sendable {
-    case claude, codex, openrouter
+    case claude, codex, openrouter, gemini
 
     public var displayName: String {
         switch self {
         case .claude: return "Claude"
         case .codex: return "OpenAI"
         case .openrouter: return "OpenRouter"
+        case .gemini: return "Gemini"
         }
     }
 
@@ -37,6 +38,7 @@ public enum Provider: String, Codable, CaseIterable, Hashable, Sendable {
         case .claude: return "Anthropic"
         case .codex: return "OpenAI"
         case .openrouter: return "OpenRouter"
+        case .gemini: return "Google"
         }
     }
 
@@ -45,7 +47,7 @@ public enum Provider: String, Codable, CaseIterable, Hashable, Sendable {
         switch self {
         case .claude: return ".claude"
         case .codex: return ".codex"
-        case .openrouter: return nil
+        case .openrouter, .gemini: return nil
         }
     }
 
@@ -56,6 +58,7 @@ public enum Provider: String, Codable, CaseIterable, Hashable, Sendable {
         case .claude: return "asterisk"
         case .codex: return "curlybraces"
         case .openrouter: return "arrow.triangle.branch"
+        case .gemini: return "sparkle"
         }
     }
 
@@ -68,6 +71,7 @@ public enum Provider: String, Codable, CaseIterable, Hashable, Sendable {
         case .claude: return (0.851, 0.467, 0.341)   // #D97757
         case .codex: return (0.063, 0.639, 0.498)    // #10A37F
         case .openrouter: return (0.388, 0.400, 0.945) // #6366F1
+        case .gemini: return (0.0, 0.620, 0.902)       // #009EE6
         }
     }
 
@@ -79,6 +83,7 @@ public enum Provider: String, Codable, CaseIterable, Hashable, Sendable {
         case .claude: return "open a Claude Code session for this profile (only /login if that doesn't fix it)"
         case .codex: return "run codex in this profile (only codex login if that doesn't fix it)"
         case .openrouter: return "paste a new key in Settings › OpenRouter"
+        case .gemini: return "sign in with agy login in Terminal"
         }
     }
 
@@ -87,7 +92,7 @@ public enum Provider: String, Codable, CaseIterable, Hashable, Sendable {
         switch self {
         case .claude: return "open Claude Code in this profile"
         case .codex: return "run codex in this profile"
-        case .openrouter: return reauthHint
+        case .openrouter, .gemini: return reauthHint
         }
     }
 }
@@ -504,7 +509,7 @@ private let isoPlain: ISO8601DateFormatter = {
     return f
 }()
 
-private func parseDate(_ string: Any?) -> Date? {
+func parseDate(_ string: Any?) -> Date? {
     guard let string = string as? String else { return nil }
     return isoWithFraction.date(from: string) ?? isoPlain.date(from: string)
 }

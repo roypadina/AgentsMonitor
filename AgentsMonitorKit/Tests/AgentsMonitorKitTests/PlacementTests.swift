@@ -54,7 +54,7 @@ final class PlacementTests: XCTestCase {
     }
 
     @MainActor func testProviderOpenRouter() {
-        XCTAssertEqual(Provider.allCases.count, 3)
+        XCTAssertEqual(Provider.allCases.count, 4)
         XCTAssertTrue(AppStore.profileDirs(for: .openrouter).isEmpty)
     }
 

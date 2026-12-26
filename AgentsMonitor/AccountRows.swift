@@ -141,6 +141,8 @@ func compactNote(account: Account, state: AccountState) -> CompactNote? {
     switch state {
     case .idle:
         return ("clock", AppLook.theme.secondaryInk, "Waiting for first refresh…", nil)
+    case .notLoggedIn where account.provider == .gemini:
+        return ("person.crop.circle.badge.questionmark", AppLook.theme.secondaryInk, "Not available: \(account.provider.reauthHint)", nil)
     case .notLoggedIn:
         return ("person.crop.circle.badge.questionmark", AppLook.theme.secondaryInk, "Not logged in", nil)
     case .keychainDenied:

@@ -255,7 +255,13 @@ struct AccountCard: View {
     }
 
     /// What the numbers cover, under the name: one shared pool shows once and says who shares it.
-    private var coverage: String? { account.provider == .codex ? snapshot?.openAICoverage : nil }
+    private var coverage: String? {
+        switch account.provider {
+        case .codex: snapshot?.openAICoverage
+        case .gemini: snapshot == nil ? nil : "Antigravity"
+        case .claude, .openrouter: nil
+        }
+    }
 
     private var isExpired: Bool { Self.offersSignInAgain(account: account, state: state) }
 
@@ -435,7 +441,7 @@ struct CardDetail: View {
             PopoverDivider()
             LimitResetsBlock(resets: snapshot.resets, provider: account.provider)
         }
-        let notes = snapshot.notes + (account.provider == .codex ? snapshot.openAINotes() : [])
+        let notes = snapshot.notes + (account.provider == .codex ? snapshot.openAINotes() : account.provider == .gemini ? UsageSnapshot.geminiNotes : [])
         if !notes.isEmpty {
             PopoverDivider()
             VStack(alignment: .leading, spacing: 4) {

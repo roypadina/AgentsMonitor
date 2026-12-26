@@ -96,7 +96,7 @@ final class UsageDataTests: XCTestCase {
                                       counts: ["alerts": 3], now: Date())
         XCTAssertEqual(Set(report.keys), ["app", "install", "day", "version", "build", "os", "arch", "lang",
                                           "installAge", "settings", "counts", "otherApps"])
-        XCTAssertEqual(Set(settings.keys), ["claudeAccounts", "codexAccounts", "remoteAccounts", "pollSeconds", "alertsOn", "warningAlerts",
+        XCTAssertEqual(Set(settings.keys), ["claudeAccounts", "codexAccounts", "geminiAccounts", "remoteAccounts", "pollSeconds", "alertsOn", "warningAlerts",
                                             "criticalAlerts", "extraUsageAlerts", "defaultThresholds", "toast", "sound", "macAlerts",
                                             "phoneAlerts", "phoneSelfHosted", "styleWarning", "styleCritical", "groupAlwaysExpanded",
                                             "numberFollows", "numberSource", "numberVisible", "marks", "menuBarSpend", "defaultLook", "providerBadge",

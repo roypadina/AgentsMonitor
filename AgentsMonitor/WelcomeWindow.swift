@@ -50,7 +50,7 @@ struct WelcomeView: View {
             row("bell.badge", "It warns you before a limit runs out.",
                 "At 80% and again at 95% (change both in Settings > Alerts): a notification, an on-screen toast with sound, or an ntfy push to your phone.")
             row("person.2", "Your accounts are found for you.",
-                "Claude Code and Codex logins on this Mac are added automatically and read only to ask each provider for your usage. Add more in Settings > Accounts.")
+                "Claude Code and Codex logins on this Mac are added automatically and read only to ask each provider for your usage. Add more, and Gemini, in Settings > Accounts.")
             row("questionmark.circle", "Icon missing?",
                 "Open Agents Monitor again from Applications to get Settings, or check System Settings > Menu Bar.")
             LaunchAtLoginToggle()

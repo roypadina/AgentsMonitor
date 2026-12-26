@@ -8,7 +8,7 @@
 
 A tiny native macOS menu-bar app that polls the usage endpoints **Claude Code** and **Codex**
 use themselves, for **any number of accounts of either** on this Mac (or pasted in from another
-machine), plus the spend of your **OpenRouter** and **Anthropic API** keys, and alerts you — desktop notification,
+machine), plus your **Gemini** (Antigravity) limits and the spend of your **OpenRouter** and **Anthropic API** keys, and alerts you — desktop notification,
 in-app toast with sound, and [ntfy](https://ntfy.sh) push to your phone — before a session, weekly,
 or spend limit runs out from under you.
 
@@ -46,7 +46,9 @@ Claude Code and the status line in Codex:
   rendering is generic, so new buckets show up automatically, no update needed). OpenAI accounts
   show the windows their plan has (5 hours, week or month) and limits for one model, a workspace limit,
   credits left and saved limit resets when OpenAI sends them. **ChatGPT chat, Codex and Skydive** share one
-  allowance on some plans: it shows once, with what it covers under the account's name.
+  allowance on some plans: it shows once, with what it covers under the account's name. A **Gemini**
+  account shows Google's Antigravity limits, for Gemini models and for Claude and GPT models. The Gemini
+  app's own chat limit is shown only in that app.
 - **Extra-usage spend this month** (`$728.60 / $800.00 · 91%`) — Claude accounts only; OpenAI
   reports a remaining credit balance rather than an amount spent, so there is nothing
   honest to show as spend
@@ -109,6 +111,11 @@ menu bar and popover use.
   consent prompt to work around. Same no-refresh rule and same reason: OpenAI rotates the
   refresh token on use, so spending it would force `codex login`. An api-key-only login has no
   plan usage behind it and is skipped.
+- **Gemini** — added by hand (Settings → Accounts → **+** → **Gemini Account…**), never discovered.
+  Google's own command-line tool answers: install it with `brew install --cask antigravity-cli`, sign in
+  once with `agy login`, and Agents Monitor runs `agy usage --json` at most every 10 minutes, for up to 30
+  seconds, with the tool's self-update off for that run. It runs no other command of the tool, never the
+  copy inside Gemini.app, and never sees the Google sign-in. Without the tool, only this card says "Not available".
 - **Claude, own login** — for a profile Claude Code doesn't keep a `/login` for (it runs on a
   `claude setup-token`, an API key or a gateway) or an account you don't use on this Mac. Settings →
   Accounts → **+** → **Claude Account…** lists every `~/.claude*` profile folder: **Add** reads a
@@ -326,7 +333,7 @@ every request (±1–2s observed) — exact comparison caused an alert on every 
   profile's `.claude.json` (`~/.claude.json` for `~/.claude`) to show it next to the account name;
   it is shown in the app only and never sent anywhere.
 - **What leaves your Mac.** Only those usage requests: `api.anthropic.com` (Claude) and
-  `chatgpt.com` (Codex), each carrying that account's own access token, and `openrouter.ai` for the OpenRouter keys you add. With an Anthropic Admin API key connected, also `api.anthropic.com`'s Admin API (cost report, token counts and API key names). If you turn on **ntfy**,
+  `chatgpt.com` (Codex), each carrying that account's own access token, and `openrouter.ai` for the OpenRouter keys you add. With a Gemini account added, Google's `agy` tool asks Google itself, with its own sign-in. With an Anthropic Admin API key connected, also `api.anthropic.com`'s Admin API (cost report, token counts and API key names). If you turn on **ntfy**,
   alert text (account name, limit, percentage) goes to the ntfy server and topic you configure.
   Plus an update check: once a day the app downloads `appcast.xml` from github.com (the latest release), which sends nothing about you or your accounts.
   To turn the check off: `defaults write com.roy.agentsmonitor SUEnableAutomaticChecks -bool NO`.
@@ -335,7 +342,7 @@ every request (±1–2s observed) — exact comparison caused an alert on every 
   - a random ID made on your Mac (not tied to you, your Mac or your Apple ID), the day, the app version and build, the macOS major version (for example 27), Apple Silicon or Intel, and your language;
   - how long ago Agents Monitor was installed, in ranges (0, 1, 2–7, 8–30, 31–90, 91+ days);
   - which of my other apps are installed on this Mac: only their names, checked against a fixed list of my apps (for example MeetAlert or PullPing);
-  - which features are on: booleans, choices and count ranges (0, 1–2, 3–5, 6–10, 11+), such as how many Claude, Codex and own-login accounts you have, the poll interval, which alert switches are on, whether Mac alerts and phone alerts are on (and whether phone alerts use your own ntfy server, not which one), the alert style per level, whether toasts and sound are on, whether the alert thresholds are the defaults, whether grouped alerts always show expanded, the provider badge style and whether it is coloured, the menu-bar options, how many OpenRouter keys, whether an Anthropic Admin key is connected, and Open at Login; also every Look choice (card order, bar, reset, caption, chevron and mark styles, the on/off detail switches) and whether each Look size is the default or changed, how many accounts sit in each place (menu bar, popover, More, hidden) or have Mac alerts off or phone alerts on, the OpenRouter balance place and alert switches, how many keys are shown where, hidden or left out of the Total, how many spend rules (and how many are on), how many Anthropic keys are pinned, how many custom totals (shown when collapsed, mixing both providers), the Anthropic period setting and which key sections start collapsed ([the full list](AgentsMonitor/UsageSettings.swift), `usageSettings()`);
+  - which features are on: booleans, choices and count ranges (0, 1–2, 3–5, 6–10, 11+), such as how many Claude, OpenAI, Gemini and own-login accounts you have, the poll interval, which alert switches are on, whether Mac alerts and phone alerts are on (and whether phone alerts use your own ntfy server, not which one), the alert style per level, whether toasts and sound are on, whether the alert thresholds are the defaults, whether grouped alerts always show expanded, the provider badge style and whether it is coloured, the menu-bar options, how many OpenRouter keys, whether an Anthropic Admin key is connected, and Open at Login; also every Look choice (card order, bar, reset, caption, chevron and mark styles, the on/off detail switches) and whether each Look size is the default or changed, how many accounts sit in each place (menu bar, popover, More, hidden) or have Mac alerts off or phone alerts on, the OpenRouter balance place and alert switches, how many keys are shown where, hidden or left out of the Total, how many spend rules (and how many are on), how many Anthropic keys are pinned, how many custom totals (shown when collapsed, mixing both providers), the Anthropic period setting and which key sections start collapsed ([the full list](AgentsMonitor/UsageSettings.swift), `usageSettings()`);
   - how Agents Monitor was installed (Homebrew, downloaded into Applications, or elsewhere; found from Homebrew's folder names and links, no file is read) and its update settings (automatic checks on, off or not asked yet, automatic install on/off, whether you skipped a version);
   - counts since the last report: launches, launches after a run that did not quit normally (a crash, force quit or power loss), alerts sent, Mac and phone alerts, popover opens, manual refreshes, Settings opens, the Guide and What's New opened by you, and how each feedback and Ko-fi card was answered (a button) or dismissed.
 
@@ -363,7 +370,7 @@ every request (±1–2s observed) — exact comparison caused an alert on every 
   history in `~/Library/Application Support/AgentsMonitor/history.jsonl` (percentages, reset times and spend
   per account, 90 days), and a short-lived response cache in `~/Library/Caches/`.
 - **Not affiliated.** Agents Monitor is an independent project, not affiliated with, endorsed by
-  or sponsored by Anthropic, OpenAI or OpenRouter. "Claude" and "Codex" are their products' names. The usage
+  or sponsored by Anthropic, OpenAI, Google or OpenRouter. "Claude", "Codex", "Gemini" and the other product names are theirs. The usage
   endpoints it calls are undocumented and may change or stop working.
 
 ## Caveats

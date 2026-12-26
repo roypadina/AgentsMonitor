@@ -126,6 +126,8 @@ public final class AppStore {
     private let credentialStore = CredentialStore()
     private let usageClient = UsageClient()
     private let codexClient = CodexUsageClient()
+    var geminiClient = GeminiUsageClient()
+    private var geminiPoll: Task<Void, Never>?
     var alertEngine = AlertEngine()
     private var backoffState: [UUID: BackoffLadder] = [:]
     private var rateLimitedUntil: [UUID: Date] = [:]
@@ -346,6 +348,8 @@ public final class AppStore {
             if let until = rateLimitedUntil[account.id], until > now {
                 states[account.id] = Self.preservingSnapshot(.rateLimited(until: until),
                                                              last: lastSnapshot[account.id])
+            } else if account.provider == .gemini {
+                pollGemini(account)
             } else {
                 toFetch.append(account)
             }
@@ -372,6 +376,33 @@ public final class AppStore {
             return collected
         }
 
+        apply(results, now: now)
+        applyOpenRouter(await openRouter, now: now)
+        await refreshAnthropicSpend(now: now)
+        saveAlertMemory()
+    }
+
+    /// Google's tool is a program that may take up to half a minute, so it runs beside the poll: the other accounts never wait for it.
+    private func pollGemini(_ account: Account) {
+        guard geminiPoll == nil else { return }
+        geminiPoll = Task {
+            let state = Self.geminiState(await geminiClient.usage())
+            geminiPoll = nil
+            apply([(account.id, state)], now: Date())
+            saveAlertMemory()
+        }
+    }
+
+    nonisolated static func geminiState(_ result: Result<UsageSnapshot, GeminiError>) -> AccountState {
+        switch result {
+        case .success(let snapshot): return .ok(snapshot)
+        case .failure(.signedOut): return .notLoggedIn
+        case .failure(let error): return .failed(error.message)
+        }
+    }
+
+    /// New states into the store: snapshots, history, alerts.
+    private func apply(_ results: [(UUID, AccountState)], now: Date) {
         var newSamples: [UsageSample] = []
         for (id, fetchedState) in results {
             guard let account = accounts.first(where: { $0.id == id }) else { continue }
@@ -419,10 +450,10 @@ public final class AppStore {
         if results.contains(where: { if case .ok = $0.1 { return true } else { return false } }) {
             UserDefaults.standard.set(usageChecks + 1, forKey: Self.usageChecksKey)
         }
-        applyOpenRouter(await openRouter, now: now)
-        await refreshAnthropicSpend(now: now)
         usageHistory.append(newSamples)
+    }
 
+    private func saveAlertMemory() {
         // Persist the de-dupe memory (cheap: a few hundred bytes once per poll).
         if let snapshot = alertEngine.memorySnapshot {
             UserDefaults.standard.set(snapshot, forKey: Self.alertMemoryKey)
@@ -589,7 +620,7 @@ public final class AppStore {
         var model = MenuBarModel()
         // An OpenAI or Google plan may have only one window (a week or a month): asked for the other one, show the one it has.
         func percent(_ source: LimitSource, _ account: Account, _ snapshot: UsageSnapshot) -> Int? {
-            source.percent(snapshot) ?? (account.provider == .claude ? nil : snapshot.blockingPercent)
+            source.percent(snapshot) ?? (account.provider == .claude ? nil : snapshot.blockingPercent ?? snapshot.limits.map(\.percent).max())
         }
         // The number's account: most room / worst by the number's limit, the local Claude account, or a chosen one.
         let valued = live.compactMap { pair in percent(look.numberSource, pair.0, pair.1).map { (pair.0, $0) } }
@@ -637,6 +668,7 @@ public final class AppStore {
 
     /// One usage read for `account` as it would be polled (Settings checks a login with it before switching to it).
     public func probe(_ account: Account) async -> AccountState {
+        if account.provider == .gemini { return Self.geminiState(await geminiClient.usage(fresh: true)) }
         let state = await Self.fetch(account: account, credentialStore: credentialStore,
                                      usageClient: usageClient, codexClient: codexClient)
         // A denied read must not block a retry for 30 minutes once the user has fixed the Keychain.
@@ -664,8 +696,8 @@ public final class AppStore {
                 }
                 return try await codexClient.fetch(accessToken: token,
                                                    accountId: CodexAuthFile.accountId(configDir: configDirPath))
-            case .openrouter:
-                throw CredentialError.notFound   // OpenRouter keys are polled by the OpenRouter store, not as accounts
+            case .openrouter, .gemini:
+                throw CredentialError.notFound   // polled by the OpenRouter store and by `pollGemini`, not here
             }
         }
         var usedToken: String?
@@ -782,6 +814,11 @@ public final class AppStore {
     /// address from the token claims, falling back to the directory basename.
     private static func discoverCodexAccounts(home: String = NSHomeDirectory()) -> [Account] {
         profileDirs(for: .codex, home: home).compactMap(codexAccount(configDir:))
+    }
+
+    /// The one Gemini account: Google's tool has one sign-in per Mac user. Only added by hand, because reading it runs that tool.
+    public static func geminiAccount(home: String = NSHomeDirectory()) -> Account {
+        Account(name: "Gemini", kind: .local(configDirPath: "\(home)/.gemini/antigravity-cli"), provider: .gemini)
     }
 
     /// nil when the directory holds no readable ChatGPT login — also what the Settings

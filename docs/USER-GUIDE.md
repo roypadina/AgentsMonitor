@@ -7,6 +7,7 @@
 - [Accounts](#accounts)
   - [Local accounts](#local-accounts)
   - [OpenAI accounts](#openai-accounts)
+  - [Gemini accounts](#gemini-accounts)
   - [Own-login accounts](#own-login-accounts)
   - [Placement](#placement)
 - [Anthropic API](#anthropic-api)
@@ -171,6 +172,29 @@ default, or `~/.codex-<name>` for an additional profile.
 - There's no spend row: OpenAI reports a remaining credit balance rather than an amount spent. OpenAI also sends no severity per window, so the warning and critical grading
   (orange, then red) is applied locally at the same cutoffs Anthropic returns — the two providers' rows mean the same
   thing side by side.
+
+### Gemini accounts
+
+A Gemini account shows Google's plan limits for its Antigravity tools. Google gives them out only through
+its own command-line tool, `agy`, so that tool does the asking:
+
+1. Install it: `brew install --cask antigravity-cli`.
+2. Sign in once in Terminal: `agy login`.
+3. Settings → Accounts → **+** → **Gemini Account…** → **Check and Add**. The check runs the tool once; if
+   something is missing it says what, and adds nothing. There is one Gemini account, because the tool has one sign-in.
+
+- **What's shown:** the Gemini models' windows as **Session** (5 hours) and **Week**, and the separate
+  windows of the other models as **Session · Claude and GPT** and **Week · Claude and GPT** (the `C` bar). Google
+  sends what is left; the card shows what is used, like every other card. A limit for which Google sends
+  no share is a line of text, never a guessed percent.
+- **Not included:** chats in the Gemini app. They have a limit of their own that only the app shows, in
+  its Settings › Usage limits. Gemini API usage is not included either.
+- **What Agents Monitor runs:** only `agy usage --json`, at most every 10 minutes, stopped after 30 seconds,
+  with the tool's self-update off for that run. It looks for `agy` in `~/.local/bin`, `/opt/homebrew/bin` and
+  `/usr/local/bin`, never inside Gemini.app. The tool keeps its own sign-in and writes a small log per run in
+  `~/.gemini/antigravity-cli/log`.
+- **If it can't answer** (not installed, signed out, too slow, or an answer this version can't read), the card says
+  **Not available** and what to do. No other account waits for it.
 
 ### Own-login accounts
 
@@ -408,10 +432,10 @@ Settings is its own window, with the panes **Accounts**, **OpenRouter**, **Anthr
 **Appearance**, **General** and **About** as toolbar tabs, each as tall as its content. It shows in the Dock and ⌘-Tab while open, reopens on the last pane, and opening
 Agents Monitor again from Applications or Raycast brings it up. All changes are persisted immediately.
 
-**Accounts** — the full account list (name, login email, **Claude Code login** / **Codex login** /
+**Accounts** — the full account list (name, login email, **Claude Code login** / **Codex login** / **Antigravity tool** /
 **Own login**, provider badge), with **+** / **−** under it: **+** is the **Add Account** menu
 (**Claude Account…** — the profile-folder list with **Add** / **Sign In…** — **OpenAI Account…**, a
-folder picker, and **Claude Account from Another Mac…**, a paste sheet), **−** removes the selected account. Below the list are the selected account's options: **Name**
+folder picker, **Gemini Account…**, and **Claude Account from Another Mac…**, a paste sheet), **−** removes the selected account. Below the list are the selected account's options: **Name**
 with **Rename…**, the **Show in** pop-up ([placement](#placement)), **Mac alerts** (desktop + toast), **ntfy alerts**,
 the ntfy topic override and **Login**: the profile folder, or for an own login **Change** →
 **Sign In Again…** / **Use Claude Code's Login Instead…** (switches to a folder whose login Claude Code
@@ -532,6 +556,7 @@ switches, so a working test does not prove they are on.
 | **Not logged in** | No Claude login in this account's config dir (no keychain entry, or one that holds only MCP logins, as on a profile that runs on a setup-token). | Click **Sign in again…** on the card: Agents Monitor signs in once in your browser and keeps that login itself (same account, history kept). If the profile uses `/login`, logging in there (`claude` then `/login`) works too. Remove the account if it's stale. |
 | **Keychain access denied** | A keychain read for this account hit a real consent failure, not the usual silent CLI fallback. Negative-cached for 30 minutes so it won't hammer the prompt. | Usually resolves on its own after the cache expires; if it persists, check Keychain Access for a "Claude Code-credentials…" item with a broken ACL. |
 | **Login token expired — open a Claude Code session for this profile** | Local Claude account, a 401 that a token re-read and retry did not clear (not the usual rotation blip). | Open a terminal, run `claude` for that `CLAUDE_CONFIG_DIR`, let it refresh normally. Only run `/login` if that alone doesn't clear it. A profile that runs on a setup-token or API key never refreshes this way: click **Sign in again…** on the account (card or right-click) and sign in in the browser. The account keeps its history and becomes an own login. |
+| **Not available: …** (Gemini account) | Google's `agy` tool is missing, signed out, uses an API key, took too long, or sent an answer this version can't read. | Do what the line says, then click **Refresh** after two minutes, or wait for the next poll. |
 | **Login token expired — run codex in this profile** | Codex account, a 401 that a token re-read and retry did not clear. | Run `codex` with that `CODEX_HOME`, which rewrites `auth.json` with a fresh token. Only run `codex login` if that alone doesn't clear it. |
 | **Credentials expired** (own-login account, with a **Sign in again…** button) | The refresh grant failed — for a pasted login most often the source machine rotated the same lineage first (the rotation race, see [Own-login accounts](#own-login-accounts)). | Click **Sign in again…** and sign in in the browser, or paste a fresh copy from the source machine. |
 | **Rate limited until HH:MM** | The usage endpoint returned 429 for this account. Backoff walks 3 → 6 → 12 → 15 minutes and holds; any successful poll resets it. | Nothing to do — it recovers on its own. Persisting past ~15 minutes on every account suggests you're hitting a shared-bucket throttle; check you're not also running another heavy poller against the same token. |

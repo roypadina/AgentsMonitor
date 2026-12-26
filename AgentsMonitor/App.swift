@@ -73,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             name: "Agents Monitor", slug: "agentsmonitor", repo: "roypadina/AgentsMonitor",
             diagnostics: {
                 let accounts = AppStore.shared.accounts
-                return ["Accounts: \(accounts.filter { $0.provider == .claude }.count) Claude, \(accounts.filter { $0.provider == .codex }.count) Codex",
+                return ["Accounts: \(accounts.filter { $0.provider == .claude }.count) Claude, \(accounts.filter { $0.provider == .codex }.count) OpenAI, \(accounts.filter { $0.provider == .gemini }.count) Gemini",
                         "Alerts: \(AppStore.shared.settings.alertsEnabled ? "on" : "off")"]
             },
             present: { AccessoryWindows.shared.show($0) },
