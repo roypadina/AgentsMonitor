@@ -139,9 +139,9 @@ public struct AlertEngine {
 
     private mutating func evaluateLimit(account: Account, limit: LimitInfo) -> Alert? {
         let key = "\(account.id)|\(limit.id)"
-        // Codex rows are graded locally for display only (Codex.swift); their alerts follow the
-        // user's thresholds alone. Anthropic's server grade still raises a Claude alert.
-        let graded = account.provider == .codex ? AlertLevel.none : Self.severityLevel(limit.severity)
+        // Only Anthropic grades its windows. The other providers' rows are graded here for display
+        // (Codex.swift), so their alerts follow the user's thresholds alone.
+        let graded = account.provider == .claude ? Self.severityLevel(limit.severity) : .none
         let newLevel = max(graded, Self.thresholdLevel(percent: limit.percent, thresholds: thresholds))
         let stored = memory[key]
         let sameWindow = Self.isSameWindow(stored?.window, limit.resetsAt)

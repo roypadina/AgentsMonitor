@@ -26,7 +26,7 @@ public enum Provider: String, Codable, CaseIterable, Hashable, Sendable {
     public var displayName: String {
         switch self {
         case .claude: return "Claude"
-        case .codex: return "Codex"
+        case .codex: return "OpenAI"
         case .openrouter: return "OpenRouter"
         }
     }
@@ -277,6 +277,10 @@ public struct LimitInfo: Codable, Hashable, Sendable, Identifiable {
         case "weekly_scoped":
             if let name = modelDisplayName { return ("Week · \(name)", 7 * 86400) }
             return ("Week", 7 * 86400)
+        case "session_scoped":
+            return ("Session · \(modelDisplayName ?? "other")", 5 * 3600)
+        case "monthly_scoped":
+            return ("Month · \(modelDisplayName ?? "other")", 30 * 86400)
         case "monthly":
             return ("Month", 30 * 86400)
         case "spend":
@@ -370,6 +374,12 @@ public struct UsageSnapshot: Sendable, Hashable {
     public var worstSeverity: Severity
     /// claude.ai "Limit resets" still left on the account (Settings › Usage), soonest expiry first.
     public var resets: [LimitReset] = []
+    /// OpenAI's `plan_type` as sent ("pro", "plus"…); nil when the answer has none or the numbers come from the history.
+    public var plan: String?
+    /// Paid credits left, in words ("12.5", "Unlimited"); nil when the account has none.
+    public var creditsLeft: String?
+    /// Plain lines under the limits for what has no window (a workspace's spending limit).
+    public var notes: [String] = []
 
     /// Convenience for callers (tests, AlertEngine fixtures) building a snapshot directly
     /// rather than through `decode`. Computes worst* the same way `decode` does.
@@ -556,6 +566,8 @@ public extension LimitInfo {
         case "weekly_all", "seven_day": return "7d"
         case "monthly": return "30d"
         case "weekly_scoped": return modelDisplayName.flatMap { $0.first.map(String.init) } ?? "7d"
+        case "session_scoped": return "5h " + (modelDisplayName?.prefix(1) ?? "")
+        case "monthly_scoped": return "30d " + (modelDisplayName?.prefix(1) ?? "")
         default:
             return String(kind.split(separator: "_").compactMap(\.first).prefix(2)).uppercased()
         }

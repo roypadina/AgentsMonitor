@@ -201,16 +201,22 @@ struct AccountCard: View {
 
     private func header(_ look: Look) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            HStack(spacing: 5) {
-                if look.providerLogo { ProviderGlyph(provider: account.provider, size: 12) }
-                Text(account.name).font(PDType.rowTitle).lineLimit(1).truncationMode(.tail)
-                if account.isLocal {
-                    Image(systemName: "laptopcomputer").font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
-                        .accessibilityLabel("Local account")
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 5) {
+                    if look.providerLogo { ProviderGlyph(provider: account.provider, size: 12) }
+                    Text(account.name).font(PDType.rowTitle).lineLimit(1).truncationMode(.tail)
+                    if account.isLocal {
+                        Image(systemName: "laptopcomputer").font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
+                            .accessibilityLabel("Local account")
+                    }
+                }
+                .frame(minHeight: 16)
+                if let coverage {
+                    Text(coverage).font(PDType.font(CGFloat(look.captionSize), .medium)).foregroundStyle(captionStyle(.calm, look: look, contrast: contrast))
+                        .lineLimit(1).minimumScaleFactor(0.8)
                 }
             }
             .frame(width: CGFloat(look.nameWidth), alignment: .leading)
-            .frame(minHeight: 16)
             if let note = statusNote {
                 HStack(spacing: 5) {
                     if let symbol = note.symbol { Image(systemName: symbol).foregroundStyle(note.color) }
@@ -223,7 +229,7 @@ struct AccountCard: View {
                 let slots = snapshot.cardSlots
                 ForEach(0..<3, id: \.self) { slot in
                     LimitChip(limit: slots[slot], slot: slot, tag: slots[slot]?.shortTag ?? ["5h", "7d", "F"][slot],
-                              hovering: hovering)
+                              hovering: hovering, dash: account.provider == .claude)
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -247,6 +253,9 @@ struct AccountCard: View {
         default: nil
         }
     }
+
+    /// What the numbers cover, under the name: one shared pool shows once and says who shares it.
+    private var coverage: String? { account.provider == .codex ? snapshot?.openAICoverage : nil }
 
     private var isExpired: Bool { Self.offersSignInAgain(account: account, state: state) }
 
@@ -276,6 +285,7 @@ struct AccountCard: View {
     private var spokenLabel: String {
         var parts = [account.name, account.provider.displayName]
         if account.isLocal { parts.append("local") }
+        if let coverage { parts.append("covers " + coverage) }
         if let note = statusNote {
             parts.append(note.tooltip ?? note.text)
         } else if let snapshot {
@@ -301,13 +311,14 @@ func captionStyle(_ heat: Heat, look: Look, contrast: ColorSchemeContrast = .sta
 // MARK: - Limit chip
 
 /// "5h ▬▬▭ 16%" with "1h 39m" under the bar (or inline, on hover, or not at all). nil limit = this account has no
-/// such limit (Codex has no Fable): "—".
+/// such limit: "—" on a Claude account, nothing on the others, whose plans come with different windows.
 @MainActor
 struct LimitChip: View {
     let limit: LimitInfo?
     let slot: Int
     let tag: String
     var hovering = false
+    var dash = true
     @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
@@ -315,7 +326,7 @@ struct LimitChip: View {
         let labelWidth: CGFloat = look.barLabels ? 14 : 0
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 5) {
-                if look.barLabels {
+                if look.barLabels, limit != nil || dash {
                     Text(tag).font(.system(size: 11)).foregroundStyle(AppLook.theme.secondaryInk).fixedSize().frame(minWidth: labelWidth, alignment: .leading)
                 }
                 if let limit {
@@ -334,7 +345,7 @@ struct LimitChip: View {
                     }
                 } else {
                     Spacer(minLength: 0)
-                    Text("—").font(.system(size: CGFloat(look.percentSize))).foregroundStyle(AppLook.theme.secondaryInk)
+                    Text(dash ? "—" : " ").font(.system(size: CGFloat(look.percentSize))).foregroundStyle(AppLook.theme.secondaryInk)
                 }
             }
             .frame(minHeight: 16)
@@ -405,13 +416,35 @@ struct CardDetail: View {
             if look.detailLimits { PopoverDivider() }
             history(snapshot)
         }
-        if look.detailExtraUsage && account.provider != .codex {
+        if account.provider == .codex, let credits = snapshot.creditsLeft {
+            PopoverDivider()
+            HStack {
+                Text("Credits left").font(PDType.font(11, .bold)).foregroundStyle(AppLook.theme.secondaryInk)
+                Spacer()
+                Text(credits).font(PDType.small.monospacedDigit()).foregroundStyle(AppLook.theme.secondaryInk)
+            }
+            .padding(.horizontal, popoverInset)
+            .frame(minHeight: popoverRowHeight)
+            .accessibilityElement(children: .combine)
+        }
+        if look.detailExtraUsage && account.provider == .claude {
             PopoverDivider()
             ExtraUsageSection(spend: snapshot.spend, samples: store.history[account.id] ?? [], month: $extraMonth)
         }
         if !snapshot.resets.isEmpty {
             PopoverDivider()
-            LimitResetsBlock(resets: snapshot.resets)
+            LimitResetsBlock(resets: snapshot.resets, provider: account.provider)
+        }
+        let notes = snapshot.notes + (account.provider == .codex ? snapshot.openAINotes() : [])
+        if !notes.isEmpty {
+            PopoverDivider()
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(notes, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) }
+            }
+            .font(PDType.small)
+            .foregroundStyle(AppLook.theme.secondaryInk)
+            .padding(.horizontal, popoverInset)
+            .padding(.vertical, 4)
         }
     }
 
@@ -433,9 +466,10 @@ struct CardDetail: View {
         }
         .padding(.horizontal, popoverInset)
         .frame(minHeight: popoverRowHeight)
+        let tagWidth: CGFloat = snapshot.limits.contains { $0.shortTag.count > 3 } ? 32 : 18
         ForEach(Array(snapshot.limits.enumerated()), id: \.element.id) { index, limit in
             let heat = Heat(limit)
-            LimitGraphRow(label: limit.shortTag, value: "\(limit.percent)%",
+            LimitGraphRow(label: limit.shortTag, labelWidth: tagWidth, value: "\(limit.percent)%",
                           color: heat == .calm ? .secondary : heat.ink,
                           points: samples.compactMap { s in s.p[limit.label].map { (s.date, Double($0)) } },
                           since: since, index: index)
@@ -462,10 +496,11 @@ struct CardDetail: View {
     }
 }
 
-/// claude.ai "Limit resets" still left on the account ("1 left · use by Mar 9, 2027" over Anthropic's label). Using one
-/// stays in Claude Code (no button, no redeem call): the hint shows only while one is usable now.
+/// Limit resets still left on the account ("1 left · use by Mar 9, 2027" over the provider's label). Using one stays in
+/// Claude Code or ChatGPT (no button, no redeem call): the hint shows only while one is usable now.
 struct LimitResetsBlock: View {
     let resets: [LimitReset]
+    var provider: Provider = .claude
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -480,7 +515,7 @@ struct LimitResetsBlock: View {
             }
             // Roy, 2026-12-14: a hint only (same text as ASH), and only while a reset can be used now and has not expired.
             if resets.contains(where: { $0.usableNow && ($0.expiresAt.map { $0 > Date() } ?? true) }) {
-                Text("Run /limit-reset in Claude Code on this profile").font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
+                Text(provider == .claude ? "Run /limit-reset in Claude Code on this profile" : "Use one in ChatGPT: Settings › Usage").font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
             }
         }
         .padding(.horizontal, popoverInset)
@@ -490,7 +525,7 @@ struct LimitResetsBlock: View {
     private func line(_ reset: LimitReset) -> String {
         var parts = ["\(reset.left) left"]
         if let at = reset.expiresAt { parts.append("use by " + at.formatted(date: .abbreviated, time: .omitted)) }
-        if !reset.usableNow { parts.append("paused") }
+        if !reset.usableNow { parts.append(provider == .claude ? "paused" : "not usable now") }
         return parts.joined(separator: " · ")
     }
 }

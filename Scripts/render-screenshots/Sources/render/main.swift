@@ -22,10 +22,11 @@ let resetsOnly = CommandLine.arguments.dropFirst().first == "resets"
 let redesignOnly = CommandLine.arguments.dropFirst().first == "redesign"
 let keysOnly = CommandLine.arguments.dropFirst().first == "keys"
 let emptyOnly = CommandLine.arguments.dropFirst().first == "emptypopover"
+let providersOnly = CommandLine.arguments.dropFirst().first == "providers"
 let accountsOnly = CommandLine.arguments.dropFirst().first == "accounts"
 let outDir = URL(fileURLWithPath: guideOnly
     ? ProcessInfo.processInfo.environment["RENDER_GUIDE"] ?? NSTemporaryDirectory() + "guide-renders/AgentsMonitor"
-    : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : resetsOnly ? "build/reset-times" : redesignOnly ? "build/redesign" : keysOnly ? "build/keys" : emptyOnly ? "build/empty-popover" : accountsOnly ? "build/accounts" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
+    : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : resetsOnly ? "build/reset-times" : redesignOnly ? "build/redesign" : keysOnly ? "build/keys" : emptyOnly ? "build/empty-popover" : accountsOnly ? "build/accounts" : providersOnly ? "build/providers" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
 try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
 _ = NSApplication.shared
 // A renderer has no app icon: the pop-up tag shows Agents Monitor's.
@@ -118,6 +119,10 @@ if accountsOnly {
 
 if redesignOnly {
     MainActor.assumeIsolated { renderRedesign() }
+    exit(0)
+}
+if providersOnly {
+    MainActor.assumeIsolated { renderProviders() }
     exit(0)
 }
 

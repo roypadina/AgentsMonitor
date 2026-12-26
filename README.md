@@ -43,10 +43,12 @@ Per account, straight from the provider's own usage endpoint — the same data b
 Claude Code and the status line in Codex:
 
 - **Session** (5-hour window), **Week**, **Week · Fable** (and any future limit bucket —
-  rendering is generic, so new buckets show up automatically, no update needed). Codex accounts
-  report the same two headline windows, plus its code-review cap when the plan has one.
-- **Extra-usage spend this month** (`$728.60 / $800.00 · 91%`) — Claude accounts only; the Codex
-  payload reports a remaining credit balance rather than an amount spent, so there is nothing
+  rendering is generic, so new buckets show up automatically, no update needed). OpenAI accounts
+  show the windows their plan has (5 hours, week or month) and limits for one model, a workspace limit,
+  credits left and saved limit resets when OpenAI sends them. **ChatGPT chat, Codex and Skydive** share one
+  allowance on some plans: it shows once, with what it covers under the account's name.
+- **Extra-usage spend this month** (`$728.60 / $800.00 · 91%`) — Claude accounts only; OpenAI
+  reports a remaining credit balance rather than an amount spent, so there is nothing
   honest to show as spend
 - Severity at a glance — grey below your warning level (75% by default), orange from it, red at
   the limit; VoiceOver always says the level, and warning signs can be turned on — a **pacing
@@ -101,7 +103,7 @@ menu bar and popover use.
   name is the email) in its open card in the popover and in Settings → Accounts. Tokens are read fresh from the keychain on every poll
   and **never refreshed by this app** — refreshing would burn Claude Code's single-use refresh
   token and force that profile into `/login`.
-- **Codex, local** — any `CODEX_HOME` signed in with a ChatGPT account (`~/.codex`,
+- **OpenAI, local** — any `CODEX_HOME` signed in with a ChatGPT account (`~/.codex`,
   `~/.codex-work`, …), discovered the same way and labeled with the address in the stored token
   claims. Credentials come from `<CODEX_HOME>/auth.json`, not the keychain, so there is no
   consent prompt to work around. Same no-refresh rule and same reason: OpenAI rotates the

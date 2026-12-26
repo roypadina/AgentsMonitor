@@ -165,7 +165,7 @@ struct AccountsTab: View {
             HStack(spacing: 0) {
                 Menu {
                     Button("Claude Account…") { showAddClaude = true }
-                    Button("Codex Account…") { addCodexAccount() }
+                    Button("OpenAI Account…") { addCodexAccount() }
                     Button("Claude Account from Another Mac…") { showAddRemote = true }
                 } label: {
                     Image(systemName: "plus").frame(width: 20, height: 18)

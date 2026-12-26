@@ -6,7 +6,7 @@
 - [Popover](#popover)
 - [Accounts](#accounts)
   - [Local accounts](#local-accounts)
-  - [Codex accounts](#codex-accounts)
+  - [OpenAI accounts](#openai-accounts)
   - [Own-login accounts](#own-login-accounts)
   - [Placement](#placement)
 - [Anthropic API](#anthropic-api)
@@ -48,8 +48,9 @@ one **mark** per account, then **one number**, updated after every poll:
 
 Click the menu bar item to open the popover: one **card** per account with a provider stripe, its
 mark and name, a laptop for a login on this Mac, and three small **bars** labelled `5h` (Session),
-`7d` (Week) and a model initial such as `F` (Week · Fable), each with its percent; `—` when the
-account has no such limit (Codex). Bars are grey below your warning level, orange from it and red
+`7d` (Week) and a model initial such as `F` (Week · Fable), each with its percent; `—` when a
+Claude account has no such limit. An OpenAI account shows only the windows its plan has, and a line under its
+name says what they cover ([OpenAI accounts](#openai-accounts)). Bars are grey below your warning level, orange from it and red
 at the limit. Under each bar is when that limit resets: a countdown for `5h` ("2h 14m"), day and
 time for `7d` and the model week ("Thu 14:00"), tinted when the limit is near or reached, and "not
 started" for a window that starts with your next message. An account that needs you shows its
@@ -141,14 +142,14 @@ A local account is any `CLAUDE_CONFIG_DIR` that's already logged in to Claude Co
   **Sign in again…**, and signing in in the browser turns the account into an own login (same
   account, same history).
 
-### Codex accounts
+### OpenAI accounts
 
-A Codex account is any `CODEX_HOME` signed in to Codex with a ChatGPT account — `~/.codex` by
+An OpenAI account is any `CODEX_HOME` signed in to Codex with a ChatGPT account — `~/.codex` by
 default, or `~/.codex-<name>` for an additional profile.
 
 - **Discovery is automatic:** every `~/.codex*` directory holding an `auth.json` with a readable
   ChatGPT token becomes an account. Add a non-standard location later from Settings → Accounts →
-  **+** → **Codex Account…** (folder picker). A login that only has an API key in it (`auth_mode:
+  **+** → **OpenAI Account…** (folder picker). A login that only has an API key in it (`auth_mode:
   apikey`) is skipped — there's no plan usage behind it to report.
 - **Naming:** the signed-in address, read from the claims of the stored `id_token`. Falls back to
   the directory name, and renameable like any other account.
@@ -156,10 +157,18 @@ default, or `~/.codex-<name>` for an additional profile.
   every poll, and **the token is never refreshed by this app** — same rule as a local Claude
   account, same reason: OpenAI rotates the refresh token on use, so spending it would force
   `codex login`. Running `codex` in that profile occasionally keeps it fresh on its own.
-- **What's shown:** the rolling 5-hour window as **Session** and the weekly one as **Week**,
-  plus the code-review cap if your plan reports one. There's no spend row: the Codex payload
-  reports a remaining credit balance rather than an amount spent, so there is nothing honest to
-  put there. OpenAI also sends no severity per window, so the warning and critical grading
+- **What's shown:** each window by the length OpenAI sends: **Session** (5 hours), **Week** or
+  **Month**, plus a code-review cap, limits for one model or feature (**Week · name**) and a
+  **Workspace Limit** an admin set for you, each only when OpenAI sends it.
+- **One allowance, shown once:** on several plans ChatGPT chat and Codex draw from the same windows, and
+  on some Skydive does too. The line under the account's name says what the numbers cover: **Chat, Codex,
+  Skydive** on Pro and Business Premium, **Chat, Codex** on Business Standard, and **Codex** on a plan
+  where OpenAI documents no more than that. OpenAI sends one total, so there is no split between them.
+- **Skydive on Plus and Business Standard** has no number: OpenAI sends none, and the open card says so. Its
+  free weekly hour there is an offer that ends on January 2, 2027.
+- **In the open card:** **Credits left** when the account has paid credits, and **Limit resets** when
+  some are saved. Using one is done in ChatGPT, Settings › Usage.
+- There's no spend row: OpenAI reports a remaining credit balance rather than an amount spent. OpenAI also sends no severity per window, so the warning and critical grading
   (orange, then red) is applied locally at the same cutoffs Anthropic returns — the two providers' rows mean the same
   thing side by side.
 
@@ -401,7 +410,7 @@ Agents Monitor again from Applications or Raycast brings it up. All changes are 
 
 **Accounts** — the full account list (name, login email, **Claude Code login** / **Codex login** /
 **Own login**, provider badge), with **+** / **−** under it: **+** is the **Add Account** menu
-(**Claude Account…** — the profile-folder list with **Add** / **Sign In…** — **Codex Account…**, a
+(**Claude Account…** — the profile-folder list with **Add** / **Sign In…** — **OpenAI Account…**, a
 folder picker, and **Claude Account from Another Mac…**, a paste sheet), **−** removes the selected account. Below the list are the selected account's options: **Name**
 with **Rename…**, the **Show in** pop-up ([placement](#placement)), **Mac alerts** (desktop + toast), **ntfy alerts**,
 the ntfy topic override and **Login**: the profile folder, or for an own login **Change** →

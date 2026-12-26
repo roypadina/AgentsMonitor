@@ -587,9 +587,9 @@ public final class AppStore {
         let look = settings.look
         let live = menuBarAccounts.compactMap { account in snapshot(for: account.id).map { (account, $0) } }
         var model = MenuBarModel()
-        // A Codex plan may have only one window (a week or a month): asked for the other one, show the one it has.
+        // An OpenAI or Google plan may have only one window (a week or a month): asked for the other one, show the one it has.
         func percent(_ source: LimitSource, _ account: Account, _ snapshot: UsageSnapshot) -> Int? {
-            source.percent(snapshot) ?? (account.provider == .codex ? snapshot.blockingPercent : nil)
+            source.percent(snapshot) ?? (account.provider == .claude ? nil : snapshot.blockingPercent)
         }
         // The number's account: most room / worst by the number's limit, the local Claude account, or a chosen one.
         let valued = live.compactMap { pair in percent(look.numberSource, pair.0, pair.1).map { (pair.0, $0) } }

@@ -34,6 +34,8 @@ extension UsageSnapshot {
             case "Week": return ("weekly_all", nil)
             case "Month": return ("monthly", nil)
             case let l where l.hasPrefix("Week · "): return ("weekly_scoped", String(l.dropFirst("Week · ".count)))
+            case let l where l.hasPrefix("Session · "): return ("session_scoped", String(l.dropFirst("Session · ".count)))
+            case let l where l.hasPrefix("Month · "): return ("monthly_scoped", String(l.dropFirst("Month · ".count)))
             default: return (label.lowercased().replacingOccurrences(of: " ", with: "_"), nil)
             }
         }

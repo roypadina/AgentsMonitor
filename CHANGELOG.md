@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- OpenAI accounts say what their numbers cover: **Chat, Codex, Skydive** on Pro and Business Premium, where the three share one weekly allowance, **Chat, Codex** on Business Standard. The allowance shows once; the open card explains it, and says plainly when OpenAI sends no Skydive number.
+- OpenAI accounts also show, when OpenAI sends them: limits for one model or feature, a workspace limit, credits left and saved limit resets. The new limits are in the graphs and alerts too.
+
 ### Changed
+- Codex accounts are now called OpenAI accounts, since their limits cover ChatGPT chat too. Settings › Accounts › **+** has **OpenAI Account…**. Accounts you have keep their names, history and settings.
+- An OpenAI card shows only the limits its plan has, without dashes for the others.
 - A new look for the popover, alerts and windows. The popover opens with one sentence ("3 of 5 have room") and a ring of how your accounts stand, with Refresh and the ⋯ menu in the same place; accounts and key sections are cards in calmer colours, light and dark. Alerts keep the Meter with its bar and threshold; Hairline, Capsule and Island are redrawn, and a Capsule has a pin that keeps it open. Settings › Appearance works as before (the narrowest popover is now 420 pt).
 
 ### Fixed

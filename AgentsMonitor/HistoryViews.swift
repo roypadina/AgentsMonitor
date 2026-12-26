@@ -43,6 +43,7 @@ enum GraphSpan: String, CaseIterable {
 /// value now.
 struct LimitGraphRow: View {
     let label: String
+    var labelWidth: CGFloat = 18
     let value: String
     let color: Color
     let points: [(date: Date, value: Double)]
@@ -58,7 +59,7 @@ struct LimitGraphRow: View {
         let now = Date()
         let shown = Self.thin(points.filter { $0.date >= since }, to: 150)
         HStack(spacing: 8) {
-            Text(label).font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk).frame(width: 18, alignment: .leading)
+            Text(label).font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk).frame(width: labelWidth, alignment: .leading)
             Chart {
                 ForEach(shown.indices, id: \.self) { i in
                     AreaMark(x: .value("Time", shown[i].date), y: .value("Value", shown[i].value))
