@@ -143,7 +143,12 @@ public struct AlertEngine {
         // (Codex.swift), so their alerts follow the user's thresholds alone.
         let graded = account.provider == .claude ? Self.severityLevel(limit.severity) : .none
         let newLevel = max(graded, Self.thresholdLevel(percent: limit.percent, thresholds: thresholds))
-        let stored = memory[key]
+        var stored = memory[key]
+        // Up to 1.24.1 OpenAI's week or month was remembered as "session": the same window is not alerted again.
+        if stored == nil, account.provider == .codex, ["weekly_all", "monthly"].contains(limit.kind),
+           let old = memory["\(account.id)|session|"], old.window != nil, Self.isSameWindow(old.window, limit.resetsAt) {
+            stored = old
+        }
         let sameWindow = Self.isSameWindow(stored?.window, limit.resetsAt)
         let shouldFire = newLevel > (stored?.level ?? .none) || (!sameWindow && stored != nil && newLevel > .none)
         // Keep the first-seen date while the window is unchanged, so per-poll jitter can never

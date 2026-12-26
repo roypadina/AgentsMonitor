@@ -757,13 +757,13 @@ How the OpenAI and Gemini limits are read, shown in the menu bar, alerted on, an
 - Evidence: `AppStore.swift:731-747`; `History.swift:31-51`; `AlertEngine.swift:140-156`.
 - Discriminates: the old memory with the same reset time — a changed memory key alerts again; a two-window plan — a change that renames every old `Session` shows Week twice.
 
-#### LR-07 | P1 | unit | XFAIL-S | After the update, a weekly-only or monthly-only plan is not alerted a second time for the same window
+#### LR-07 | P1 | unit | GUARD | After the update, a weekly-only or monthly-only plan is not alerted a second time for the same window
 - Given: alert memory as 1.24.1 left it for a weekly-only plan: `<id>|session|`, warning, reset time of the week; the same for a monthly-only plan with the month's reset time.
 - When: today's decode of that plan's answer (85%, same reset time) is evaluated.
-- Then: no alert (inside `knownBug`).
-- And: a week that reset (reset time 7 days later) alerts; a 98% answer alerts critical; a memory of a real 5-hour session does not silence a weekly warning (all outside).
+- Then: no alert.
+- And: a week that reset (reset time 7 days later) alerts; a 98% answer alerts critical; a memory of a real 5-hour session does not silence a weekly warning.
 - Evidence: 1.24.1 decoded the primary window as `session` whatever its length; it is `weekly_all` or `monthly` now (`Codex.swift:153-156`), and the memory key is the kind (`AlertEngine.swift:141`, `:146-148`).
-- Today: a second warning for a window the user was already told about.
+- Was: a second warning for a window the user was already told about; the engine now reads the 1.24.1 `session` memory for an OpenAI week or month with the same reset time.
 - Discriminates: same reset time against a later one, a higher level, and a session memory with its own reset time — a fix that silences every first weekly alert fails.
 
 #### LR-08 | P1 | unit | XFAIL-S | A weekly window saved by 1.24.1 as "Session" reads as the week after the update

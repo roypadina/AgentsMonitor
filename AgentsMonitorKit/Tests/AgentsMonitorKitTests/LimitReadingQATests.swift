@@ -435,10 +435,8 @@ final class LimitReadingQATests: QACase {
 
         let weekly = try after("weekly only, same week", stored: week, today: 85, 604_800, week)
         let monthly = try after("monthly only, same month", stored: month, today: 85, 2_592_000, month)
-        knownBug("LR-07", "S-a: alert memory is kept under the old kind 'session'") {
-            XCTAssertEqual(weekly, [])
-            XCTAssertEqual(monthly, [])
-        }
+        XCTAssertEqual(weekly, [])
+        XCTAssertEqual(monthly, [])
         XCTAssertEqual(try after("the week reset", stored: week, today: 85, 604_800, week + 7 * 86400), [.warning])
         XCTAssertEqual(try after("over critical", stored: week, today: 98, 604_800, week), [.critical])
         let session = Int(now.timeIntervalSince1970) + 3 * 3600
