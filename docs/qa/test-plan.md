@@ -664,3 +664,150 @@ Notes for every batch:
 - The implementer of B2..B5 flips each built ID from `DEFERRED` to its `Status when built` in the same commit.
 - Each `Discriminates` bullet is proved once by mutation (break the case locally, see the test fail, revert) and noted in the batch report.
 - No test in any batch calls `AppStore.shared`, `AppStore.bootstrap()`, `AppStore.save()`, `AppStore.refresh()`, `KeychainService.readPayload`, `writeOwnedPayload` or `deleteOwnedPayload`, runs the real `claude`, or opens a window or an alert.
+
+# AgentsMonitor: reading the OpenAI and Gemini limits QA test plan
+- Baseline: version 1.24.1 plus the unreleased changes (OpenAI shared allowance and optional limits, Gemini accounts); 263 Kit tests and 95 render-package tests green. Evidence: code read of `Gemini.swift`, `Codex.swift`, `Models.swift`, `History.swift`, `AlertEngine.swift`, `Ntfy.swift`, `AppStore.swift`, and the same files as released in 1.24.1.
+- No field data for this round, so there is no `XFAIL-C`: P0 = guards of what the change must do, `XFAIL-S` = suspected from code.
+
+## L0. How to read
+Labels and layers as in section 0. Here `it` = the Kit's Gemini client or `AppStore` against a fake `agy` shell script, a stubbed usage answer and sandbox state. Every value is invented. No test runs the real `agy`, signs in, or asks OpenAI or Google.
+
+Words used below:
+- **Window** = one limit with its own length: session (5 h), week, month. An answer states the length; its place in the answer does not decide.
+- **Blocking limit** = session, week or month of the whole plan. Per-model or per-feature limits and the workspace limit never block.
+- **Poll** = one `AppStore.refresh`. The Gemini tool runs beside it and may answer after it ended.
+
+## L1. Model
+**State**
+
+| State | Written by | Read by | Sandbox |
+|---|---|---|---|
+| Account states (`AppStore.states`) | the poll, and the Gemini run beside it | cards, menu bar | in memory |
+| Usage history (`history.jsonl`, keyed by limit label) | `apply` after a good answer | graphs, numbers after a relaunch | `UsageHistory(url:)` takes a path; `AppStore.usageHistory` is fixed → H-13 |
+| Alert memory (keyed `<account>\|<kind>\|<model>`, with the window's reset time) | `AlertEngine` | `AlertEngine` | in memory in tests; `AppStore` saves it to `UserDefaults.standard` → H-13 |
+| Usage-check count (timing of the support and feedback asks) | `apply` | `AppStore.usageChecks` | `UserDefaults.standard` → H-13 |
+| Gemini answer cache (10 min good, 2 min failed) | `GeminiUsageClient` | the same | in memory; a test replaces the client |
+
+**Invariants**
+- L-I1. A limit keeps its identity (kind, name) across a poll, a relaunch and an update, so its row, graph line and alert memory stay one.
+- L-I2. An alert goes out once per threshold level and window.
+- L-I3. Only what the answer says is shown: no number is made up, and nothing of this app's environment reaches Google's tool.
+- L-I4. One provider's slow or failing answer never changes another account's numbers.
+
+## L2. Scenario catalogue
+
+### L2.0 Already covered (do not duplicate)
+| Existing test | Guards |
+|---|---|
+| `GeminiUsageTests.testTwoGroupsEachWithItsOwnWindows`, `testAnyWrapper`, `testOnlyNothingLeftIsFull`, `testUnknownValuesAreNeverNumbers`, `testAmountWithoutAShareIsALineNotAPercent`, `testChangedShapes` | Gemini decoding: groups, wrappers, percents, missing and changed values, unknown window in the Gemini group, history round trip of known windows |
+| `GeminiUsageTests.testGoodRunGetsOnlyTheUsageCommandAndNoUpdate`, `testEveryFailureHasItsReason`, `testASlowOrEndlessToolIsStopped`, `testToolPathSkipsAnAppsOwnCopy` | the one command, no self-update, empty start folder, closed input, each failure reason, timeout, endless output, the copy inside Gemini.app |
+| `GeminiUsageTests.testAsksAtACalmPaceAndOnceAtATime`, `testASlowToolNeverHoldsThePoll`, `testStatesAndMessages` | cache times, one run at a time, the first poll does not wait, state per failure |
+| `GeminiUsageTests.testNeverFoundByItselfAndCountsInTheMenuBar`, `testAlertsFollowTheUsersThresholds` | never discovered; menu number of a weekly-only and a scoped-only Gemini answer |
+| `OpenAIUsageTests` (all 8) | a full answer, extra windows in history, missing and changed optional fields, credits, workspace limit units, coverage by plan, the offer date, alerts on a scoped and a workspace limit |
+| `AC-01`, `AC-03` and the older account-blob tests | a saved account list decodes; one bad entry costs only itself |
+
+### LR — Limit reading
+How the OpenAI and Gemini limits are read, shown in the menu bar, alerted on, and kept across the update.
+
+#### LR-01 | P0 | unit | GUARD | A window is a session, a week or a month by its own length, one row per window
+- Given: OpenAI answers with only `primary_window` of 604800 s; with only `primary_window` of 2592000 s; with two windows of 604800 s (20% and 60%); with windows of 86399, 86400, 1209599 and 1209600 s; with no length and a length of 0; with one additional limit listed twice (30%, 70%).
+- When: each is decoded with `UsageSnapshot.decodeCodex`.
+- Then: weekly-only gives one row "Week"; monthly-only one row "Month" (kind `monthly`, 30 days, tag "30d", blocking, in the compact row); two weeks give one row at 60%.
+- And: the four boundary lengths give session, week, week, month; without a usable length the primary window is the session and the secondary the week; the doubled additional limit is one row at 70% and does not block.
+- Evidence: `Codex.swift:153-161`, `:198-201`, `:250-251`; `Models.swift:415-422`, `:585-593`.
+- Discriminates: a weekly or monthly window sent as primary — a decode by place calls it "Session"; the fuller of two listed second — keeping the first gives 20% / 30%.
+
+#### LR-02 | P0 | unit | GUARD | The menu bar shows the window the plan has, and only a plan's own window blocks
+- Given: an OpenAI account with a monthly-only answer at 100%; one with a week at 37%, a per-feature week at 90%, another at 100% and a workspace limit at 40%; one with only a workspace limit at 40%; a Claude account with only a weekly row.
+- When: `menuBarModel` and `isBlocked` are read with the number and the mark set to Session, to Week and to all limits (marks on for all accounts).
+- Then: monthly-only reads 100 under Session and under Week, mark 100, blocked.
+- And: the mixed account reads 37 under Session and Week and 100 under all limits, not blocked; the workspace-only account reads 40; the Claude account asked for Session shows no number and no mark.
+- Evidence: `AppStore.swift:562-565`, `:619-652`.
+- Discriminates: a 100% per-feature limit beside a 37% week — a fallback to the fullest row reads 100 or blocks; the Claude account — a fallback without the provider check reads its week; monthly-only — `isBlocked` without monthly says free.
+
+#### LR-03 | P0 | unit | GUARD | The new limits alert on the user's thresholds alone, once per level and window
+- Given: thresholds warning 85 and critical 97; OpenAI answers with a month, a per-model session, a per-model month and a workspace limit, and a Gemini answer with a month, all at 80%; then the same limits at 86%.
+- When: one `AlertEngine` evaluates the 80% answers, the 86% answer twice, then 86% with a reset time 30 days later, then 98%.
+- Then: 80% raises nothing; 86% raises one warning per limit, the second time none; the later window raises the warnings again; 98% raises critical.
+- And: the same 80% row of a Claude account graded "warning" by Anthropic does alert; `Ntfy.flow` of the alert keys gives `monthly-limit`, `session-model-limit`, `monthly-model-limit`, `workspace-limit`.
+- Evidence: `AlertEngine.swift:140-156`; `Ntfy.swift:73-89`.
+- Discriminates: 80% is "warning" by the app's own grade (75) and under the user's 85 — using the grade for OpenAI or Gemini alerts; a second evaluation and a later reset — no memory alerts twice, a memory without the window never re-alerts.
+
+#### LR-04 | P0 | it | GUARD | Google's tool runs with only the fixed environment, in a folder removed afterwards, and only a finished run gives numbers
+- Given: `GEMINI_API_KEY` and one sentinel variable set in the test process; fake `agy` scripts that record the names of their environment, their folder and their process id.
+- When: `GeminiUsageClient.ask(tool:timeout:)` runs a script that answers well and also prints "sign in to sync" on stderr; scripts that exit 1 with "You are not logged in." and "SIGN IN required"; and one that prints a good answer and then hangs (`timeout` 0.5 s).
+- Then: the child sees `HOME`, `USER`, `LOGNAME`, `PATH`, `TMPDIR`, `LANG`, `AGY_CLI_DISABLE_AUTO_UPDATE` and only shell-added names besides; neither test variable.
+- And: the folder it ran in is gone after the call; the good run gives its numbers; both exit 1 runs give `signedOut`; the hanging run gives `timedOut` and its process no longer exists.
+- Evidence: `Gemini.swift:71-113`, `:116-124`.
+- Discriminates: the two test variables — an inherited environment passes them on; stderr words on a successful exit — sorting by words first says signed out; a good answer before the hang — reading output of a stopped run shows numbers.
+
+#### LR-05 | P0 | it | GUARD | A Gemini account beside another keeps its own state while Google's tool is slow, fails or signs out
+- Given: one OpenAI account (sandbox `auth.json`, stubbed usage answer) and one Gemini account; the Gemini client is replaced between polls.
+- When: four forced polls: a good Gemini answer; a slow one (1.5 s) returning `timedOut`; after it ended, a `signedOut` one; then a good one.
+- Then: poll 1 ends with both `ok`; while the slow run of poll 2 is still going the Gemini account is still `ok` with its numbers and the poll has ended.
+- And: after the slow run it is `stale` with the same numbers and the timeout message; signed out gives `notLoggedIn` with no menu-bar mark for it; the last gives `ok`. The OpenAI account is `ok` throughout.
+- HARNESS H-13: sandbox defaults and history, stubbed Codex usage client.
+- Evidence: `AppStore.swift:352-353`, `:385-402`, `:425-438`.
+- Discriminates: reading the state while the run is in flight — a poll that resets or waits for Gemini fails; `timedOut` against `signedOut` — treating both alike loses the numbers or keeps them after sign-out.
+
+#### LR-06 | P0 | unit | GUARD | After the update from 1.24.1 a session-and-week account keeps its place, history and alert memory
+- Given: a saved account list as 1.24.1 wrote it (a Claude and a Codex account); a 1.24.1 history line with `Session`, `Week` and `Code Review`; alert memory holding `<id>|session|` and `<id>|weekly_all|` at warning with their reset times.
+- When: the list is decoded (`decodeAccounts`, `unreadableBackup`), the line is turned into rows (`lastKnownSnapshot`), and today's decode of an answer with the same windows and reset times is evaluated with that memory.
+- Then: both accounts load with their ids and provider, nothing is backed up; the rows are Session, Week, Code Review with the ids today's decode gives; no alert.
+- Evidence: `AppStore.swift:731-747`; `History.swift:31-51`; `AlertEngine.swift:140-156`.
+- Discriminates: the old memory with the same reset time — a changed memory key alerts again; a two-window plan — a change that renames every old `Session` shows Week twice.
+
+#### LR-07 | P1 | unit | XFAIL-S | After the update, a weekly-only or monthly-only plan is not alerted a second time for the same window
+- Given: alert memory as 1.24.1 left it for a weekly-only plan: `<id>|session|`, warning, reset time of the week; the same for a monthly-only plan with the month's reset time.
+- When: today's decode of that plan's answer (85%, same reset time) is evaluated.
+- Then: no alert (inside `knownBug`).
+- And: a week that reset (reset time 7 days later) alerts; a 98% answer alerts critical; a memory of a real 5-hour session does not silence a weekly warning (all outside).
+- Evidence: 1.24.1 decoded the primary window as `session` whatever its length; it is `weekly_all` or `monthly` now (`Codex.swift:153-156`), and the memory key is the kind (`AlertEngine.swift:141`, `:146-148`).
+- Today: a second warning for a window the user was already told about.
+- Discriminates: same reset time against a later one, a higher level, and a session memory with its own reset time — a fix that silences every first weekly alert fails.
+
+#### LR-08 | P1 | unit | XFAIL-S | A weekly window saved by 1.24.1 as "Session" reads as the week after the update
+- Given: a sandbox history file with a 1.24.1 line `p: {Session: 37}` whose reset time is 3 days after the sample; a second account's line with `Session` resetting 4 hours after its sample.
+- When: the file is read with `UsageHistory(url:).load`; each sample goes to `lastKnownSnapshot`, and to `AppStore.history` to read `points(for:label:)`.
+- Then: the first account's row is "Week" (7 days) and its Week graph line holds 37 (inside `knownBug`).
+- And: the second stays "Session" on row and graph (outside).
+- Evidence: `History.swift:32-33`; `AppStore.swift:197-203`, `:218-227`, `:235-237`.
+- Today: after a failed first poll the card says "Session, 5h" for a week, and the Week graph starts empty at the update.
+- Discriminates: a reset 3 days away against one 4 hours away — a fix that renames every `Session` fails. The fix belongs where this test reads: loading or reading the history.
+
+#### LR-09 | P2 | it | XFAIL-S | One poll counts as one usage check, with or without a Gemini account
+- Given: a sandbox usage-check count; three stores: OpenAI and Gemini both answering; Gemini only; OpenAI answering HTTP 500 and Gemini answering.
+- When: each polls once and every state has arrived; the first polls a second time.
+- Then: the first counts 1, then 2 (inside `knownBug`); the other two count 1 (outside).
+- HARNESS H-13.
+- Evidence: the poll and the Gemini run each call `apply`, which adds one when any result is good (`AppStore.swift:379`, `:391`, `:450-452`); the count is meant as "polls that brought fresh numbers" (`:145-147`).
+- Today: 2 per poll with both, so the support and feedback asks come after half as many polls.
+- Discriminates: Gemini alone and Gemini beside a failing account — a fix that simply never counts the Gemini run gives 0.
+
+#### LR-10 | P2 | unit | XFAIL-S | A window name this version does not know keeps the model group's name
+- Given: a Gemini answer with the same unknown window ("Sprint limit") in the Gemini group (half left) and in the Claude and GPT group (20% left).
+- When: it is decoded and turned into a `UsageSample`.
+- Then: there are two rows, 50% and 80% (outside); their labels differ, the second names "Claude and GPT", and the sample holds both percents (inside `knownBug`).
+- Evidence: `Gemini.swift:199`, `:204-210` keep the raw name as the kind; `Models.swift:293-295` labels it without `modelDisplayName`; the sample is keyed by label (`History.swift:20`).
+- Today: two rows both "Sprint Limit", and one history line that keeps only one of the two numbers.
+- Discriminates: two different percents under one unknown name — a shared label drops one.
+
+## L3. Harness
+| # | What | Where | Needed by |
+|---|---|---|---|
+| H-13 | In `AppStore`: `usageHistory` and `codexClient` become internal `var`s, and a `var defaults: UserDefaults = .standard` replaces `.standard` in the usage-check count (read and write) and in `saveAlertMemory`. No behaviour change. Tests set a `qa.<UUID>` suite (removed in `tearDown`), a sandbox history file, a `CodexUsageClient` on an ephemeral session with a stub `URLProtocol` (no request leaves the process), and `anthropicSpendFetchedAt = Date()`. | `AppStore.swift:128`, `:137`, `:450-461`, `:524` | LR-05, LR-09 |
+
+The other scenarios need no change in app code. The fake `agy` is a shell script written into the test's sandbox and passed to `GeminiUsageClient.ask(tool:timeout:)`.
+
+## L4. Product decisions
+None new.
+
+## L5. Batches
+| Batch | Harness | Scenarios | Files |
+|---|---|---|---|
+| B1 of this section | H-13 | LR-01 … LR-10 | `AppStore.swift`; `AgentsMonitorKit/Tests/AgentsMonitorKitTests/LimitReadingQATests.swift` (class `LimitReadingQATests: QACase`) |
+
+Notes:
+- One run, one local commit, `qa.sh fast` green after it.
+- No test calls `AppStore.shared`, `bootstrap()`, `save()` or `probe`, reads a real Keychain item or login file, writes `UserDefaults.standard` or the real history file, sends a notification, or runs the real `agy`. `refresh` is called only on a store set up as H-13 says, with no Claude account in it.
+- Each `Discriminates` bullet is proved once by mutation.
