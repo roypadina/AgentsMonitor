@@ -67,11 +67,11 @@ struct UsageBar: View {
     }
 }
 
-/// The three bar slots: session, week, and the fullest per-model week. Other limits (Codex code review) show expanded.
+/// The three bar slots: session, week (or month, on a plan that has only that), and the fullest per-model week. Other limits (Codex code review) show expanded.
 extension UsageSnapshot {
     var cardSlots: [LimitInfo?] {
         [limits.first { ["session", "five_hour"].contains($0.kind) },
-         limits.first { ["weekly_all", "seven_day"].contains($0.kind) },
+         limits.first { ["weekly_all", "seven_day"].contains($0.kind) } ?? limits.first { $0.kind == "monthly" },
          limits.filter { $0.kind == "weekly_scoped" }.max { $0.percent < $1.percent }]
     }
 }
@@ -223,7 +223,7 @@ struct AccountCard: View {
             } else if let snapshot {
                 let slots = snapshot.cardSlots
                 ForEach(0..<3, id: \.self) { slot in
-                    LimitChip(limit: slots[slot], slot: slot, tag: slot == 2 ? slots[2]?.shortTag ?? "F" : ["5h", "7d"][slot],
+                    LimitChip(limit: slots[slot], slot: slot, tag: slots[slot]?.shortTag ?? ["5h", "7d", "F"][slot],
                               hovering: hovering)
                         .frame(maxWidth: .infinity)
                 }
@@ -317,7 +317,7 @@ struct LimitChip: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 5) {
                 if look.barLabels {
-                    Text(tag).font(.system(size: 11)).foregroundStyle(.secondary).frame(width: labelWidth, alignment: .leading)
+                    Text(tag).font(.system(size: 11)).foregroundStyle(.secondary).fixedSize().frame(minWidth: labelWidth, alignment: .leading)
                 }
                 if let limit {
                     let heat = Heat(limit)

@@ -137,9 +137,10 @@ public struct CodexUsageClient: Sendable {
 
 public extension UsageSnapshot {
     /// Maps the Codex payload onto the same windows the rest of the app already understands:
-    /// `primary_window` is the rolling 5-hour limit, so it decodes as `session`, and
-    /// `secondary_window` is the weekly one, so it decodes as `weekly_all`. That keeps the menu
-    /// bar metrics, the blocked dot, pacing and the alert engine working untouched.
+    /// the 5-hour limit decodes as `session`, the weekly one as `weekly_all`, a monthly one as `monthly`.
+    /// That keeps the menu bar metrics, the blocked dot, pacing and the alert engine working untouched.
+    /// The window's own length decides, not its place: plans with only a weekly limit (Pro, Business
+    /// Premium since December 2026) send it as `primary_window`.
     ///
     /// Not mapped: `credits` and `spend_control` describe a *remaining* balance and a cap, not an
     /// amount spent, so there is nothing honest to put in `SpendInfo` (both are null on Team
@@ -149,15 +150,25 @@ public extension UsageSnapshot {
             throw UsageDecodeError.invalidPayload
         }
         let rateLimit = root["rate_limit"] as? [String: Any]
-        let windows: [(String, Any?)] = [
-            ("session", rateLimit?["primary_window"]),
-            ("weekly_all", rateLimit?["secondary_window"]),
-            ("code_review", root["code_review_rate_limit"]),
-        ]
-        let limits = windows.compactMap { kind, raw in
-            codexWindow(raw as? [String: Any], kind: kind, now: fetchedAt)
+        let windows = [("session", rateLimit?["primary_window"]), ("weekly_all", rateLimit?["secondary_window"])]
+            .compactMap { place, raw -> LimitInfo? in
+                let dict = raw as? [String: Any]
+                return codexWindow(dict, kind: codexKind(seconds: dict?["limit_window_seconds"], place: place), now: fetchedAt)
+            }
+        // Two windows of one kind would share a row, a history line and an alert key: the fuller one stands for both.
+        var limits = ["session", "weekly_all", "monthly"].compactMap { kind in
+            windows.filter { $0.kind == kind }.max { $0.percent < $1.percent }
+        }
+        if let review = codexWindow(root["code_review_rate_limit"] as? [String: Any], kind: "code_review", now: fetchedAt) {
+            limits.append(review)
         }
         return UsageSnapshot(limits: limits, spend: nil, fetchedAt: fetchedAt)
+    }
+
+    /// Which limit a window of this length is; without a length, the place it came in says.
+    private static func codexKind(seconds: Any?, place: String) -> String {
+        guard let seconds = (seconds as? NSNumber)?.doubleValue, seconds > 0 else { return place }
+        return seconds < 86400 ? "session" : seconds < 14 * 86400 ? "weekly_all" : "monthly"
     }
 
     private static func codexWindow(_ dict: [String: Any]?, kind: String, now: Date) -> LimitInfo? {

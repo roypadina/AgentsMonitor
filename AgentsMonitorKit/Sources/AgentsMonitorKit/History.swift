@@ -32,18 +32,19 @@ extension UsageSnapshot {
             switch label {
             case "Session": return ("session", nil)
             case "Week": return ("weekly_all", nil)
+            case "Month": return ("monthly", nil)
             case let l where l.hasPrefix("Week · "): return ("weekly_scoped", String(l.dropFirst("Week · ".count)))
             default: return (label.lowercased().replacingOccurrences(of: " ", with: "_"), nil)
             }
         }
-        let order = ["session": 0, "weekly_all": 1, "weekly_scoped": 2]
+        let order = ["session": 0, "weekly_all": 1, "monthly": 2, "weekly_scoped": 3]
         let limits = sample.p.map { label, percent -> LimitInfo in
             let (kind, model) = kindAndModel(label)
             return LimitInfo(kind: kind, group: nil, percent: percent,
                              severity: UsageSnapshot.codexSeverity(percent: percent),
                              resetsAt: sample.r?[label].map(Date.init(timeIntervalSince1970:)),
                              modelDisplayName: model, isActive: true)
-        }.sorted { (order[$0.kind] ?? 3, $0.label) < (order[$1.kind] ?? 3, $1.label) }
+        }.sorted { (order[$0.kind] ?? 4, $0.label) < (order[$1.kind] ?? 4, $1.label) }
         self.init(limits: limits, spend: nil, fetchedAt: sample.date)
     }
 }

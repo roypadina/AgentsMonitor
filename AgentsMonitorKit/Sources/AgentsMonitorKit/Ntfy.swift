@@ -74,6 +74,7 @@ public enum Ntfy {
         switch key.split(separator: "|", omittingEmptySubsequences: false).first.map(String.init) ?? key {
         case "session": return "session-limit"
         case "weekly_all": return "weekly-limit"
+        case "monthly": return "monthly-limit"
         case "weekly_scoped": return "weekly-model-limit"
         case "spendBurst", "spend": return "extra-usage"
         case "test": return "test"

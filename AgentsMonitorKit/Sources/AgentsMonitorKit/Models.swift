@@ -240,7 +240,7 @@ public enum MenuBarMetric: String, Codable, CaseIterable, Sendable {
 // MARK: - LimitInfo
 
 public struct LimitInfo: Codable, Hashable, Sendable, Identifiable {
-    public let kind: String              // "session" | "weekly_all" | "weekly_scoped" | "spend"
+    public let kind: String              // "session" | "weekly_all" | "monthly" | "weekly_scoped" | "spend"
     public let group: String?
     public let percent: Int
     public let severity: Severity
@@ -277,6 +277,8 @@ public struct LimitInfo: Codable, Hashable, Sendable, Identifiable {
         case "weekly_scoped":
             if let name = modelDisplayName { return ("Week · \(name)", 7 * 86400) }
             return ("Week", 7 * 86400)
+        case "monthly":
+            return ("Month", 30 * 86400)
         case "spend":
             return ("Spend", 0)
         default:
@@ -394,11 +396,14 @@ public struct UsageSnapshot: Sendable, Hashable {
         return snapshot
     }
 
-    /// Max of the windows that can actually stop you: session and weekly-all. Per-model windows
+    /// The windows that stop all work when they are full.
+    static let blockingKinds: Set<String> = ["session", "weekly_all", "monthly"]
+
+    /// Max of the windows that can actually stop you: session, weekly-all and monthly. Per-model windows
     /// are excluded — a maxed-out model still leaves the others usable — and so is spend, which
     /// is money, not a block.
     public var blockingPercent: Int? {
-        limits.filter { $0.kind == "session" || $0.kind == "weekly_all" }.map(\.percent).max()
+        limits.filter { Self.blockingKinds.contains($0.kind) }.map(\.percent).max()
     }
 
     /// Highest per-model window, with the model's name (e.g. 100, "Fable").
@@ -549,6 +554,7 @@ public extension LimitInfo {
         switch kind {
         case "session", "five_hour": return "5h"
         case "weekly_all", "seven_day": return "7d"
+        case "monthly": return "30d"
         case "weekly_scoped": return modelDisplayName.flatMap { $0.first.map(String.init) } ?? "7d"
         default:
             return String(kind.split(separator: "_").compactMap(\.first).prefix(2)).uppercased()
@@ -557,14 +563,14 @@ public extension LimitInfo {
 }
 
 public extension UsageSnapshot {
-    /// Up to three limits for the compact row: session, weekly_all, the highest per-model week,
+    /// Up to three limits for the compact row: session, weekly_all, monthly, the highest per-model week,
     /// then code_review (any other kind after it, in order).
     var compactLimits: [LimitInfo] {
         func first(_ kinds: Set<String>) -> LimitInfo? { limits.first { kinds.contains($0.kind) } }
-        var picked = [first(["session", "five_hour"]), first(["weekly_all", "seven_day"]),
+        var picked = [first(["session", "five_hour"]), first(["weekly_all", "seven_day"]), first(["monthly"]),
                       limits.filter { $0.kind == "weekly_scoped" }.max { $0.percent < $1.percent }]
             .compactMap { $0 }
-        let others = limits.filter { l in !["session", "five_hour", "weekly_all", "seven_day", "weekly_scoped", "spend"].contains(l.kind) }
+        let others = limits.filter { l in !["session", "five_hour", "weekly_all", "seven_day", "monthly", "weekly_scoped", "spend"].contains(l.kind) }
         picked += others.sorted { ($0.kind == "code_review" ? 0 : 1) < ($1.kind == "code_review" ? 0 : 1) }
         return Array(picked.prefix(3))
     }

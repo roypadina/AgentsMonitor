@@ -530,7 +530,7 @@ public final class AppStore {
     /// purpose: with Fable at 100% you can still work on another model.
     public func isBlocked(_ accountId: UUID) -> Bool {
         guard let snapshot = snapshot(for: accountId) else { return false }
-        return snapshot.limits.contains { ($0.kind == "session" || $0.kind == "weekly_all") && $0.percent >= 100 }
+        return snapshot.limits.contains { UsageSnapshot.blockingKinds.contains($0.kind) && $0.percent >= 100 }
     }
 
     private func snapshot(for accountId: UUID) -> UsageSnapshot? {
@@ -587,8 +587,12 @@ public final class AppStore {
         let look = settings.look
         let live = menuBarAccounts.compactMap { account in snapshot(for: account.id).map { (account, $0) } }
         var model = MenuBarModel()
+        // A Codex plan may have only one window (a week or a month): asked for the other one, show the one it has.
+        func percent(_ source: LimitSource, _ account: Account, _ snapshot: UsageSnapshot) -> Int? {
+            source.percent(snapshot) ?? (account.provider == .codex ? snapshot.blockingPercent : nil)
+        }
         // The number's account: most room / worst by the number's limit, the local Claude account, or a chosen one.
-        let valued = live.compactMap { pair in look.numberSource.percent(pair.1).map { (pair.0, $0) } }
+        let valued = live.compactMap { pair in percent(look.numberSource, pair.0, pair.1).map { (pair.0, $0) } }
         let followed: (Account, Int)? = {
             let room = valued.min { $0.1 < $1.1 }
             switch look.numberFollows {
@@ -608,7 +612,7 @@ public final class AppStore {
         }
         if look.markScope != .none {
             model.marks = live.filter { look.markScope == .all || $0.0.provider == .claude }.compactMap { account, snapshot in
-                look.markSource.percent(snapshot).map {
+                percent(look.markSource, account, snapshot).map {
                     // Colour by the display thresholds only: a per-model warning must not tint a mark that shows another limit.
                     MenuBarMark(id: account.id, name: account.name, provider: account.provider, percent: $0,
                                 followed: account.id == followed?.0.id)

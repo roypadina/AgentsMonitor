@@ -723,6 +723,57 @@ final class CodexParsingTests: XCTestCase {
         XCTAssertNil(snapshot.blockingPercent, "a code-review cap is not a session or weekly block")
     }
 
+    /// Pro and Business Premium have no 5-hour limit: their weekly one comes in `primary_window`.
+    func testWeeklyOnlyPlanIsAWeekNotASession() throws {
+        let data = Data("""
+        {"rate_limit":{"primary_window":{"used_percent":37,"limit_window_seconds":604800,"reset_at":1788774876},"secondary_window":null}}
+        """.utf8)
+        let snapshot = try UsageSnapshot.decodeCodex(data, fetchedAt: codexFetchedAt)
+        XCTAssertEqual(snapshot.limits.map(\.kind), ["weekly_all"])
+        XCTAssertEqual(snapshot.limits[0].label, "Week")
+        XCTAssertEqual(snapshot.limits[0].shortTag, "7d")
+        XCTAssertEqual(snapshot.blockingPercent, 37)
+    }
+
+    func testMonthlyWindowBlocksAndSurvivesHistory() throws {
+        let data = Data("""
+        {"rate_limit":{"primary_window":{"used_percent":100,"limit_window_seconds":2592000,"reset_at":1788774876}}}
+        """.utf8)
+        let snapshot = try UsageSnapshot.decodeCodex(data, fetchedAt: codexFetchedAt)
+        XCTAssertEqual(snapshot.limits.map(\.label), ["Month"])
+        XCTAssertEqual(snapshot.blockingPercent, 100)
+        XCTAssertEqual(snapshot.compactLimits.map(\.shortTag), ["30d"])
+        let back = UsageSnapshot(sample: UsageSample(account: UUID(), snapshot: snapshot, at: codexFetchedAt))
+        XCTAssertEqual(back.limits.map(\.kind), ["monthly"])
+    }
+
+    /// Without a length the place decides, and two windows of one kind never make twin rows.
+    func testWindowWithoutLengthAndTwinWindows() throws {
+        let bare = try UsageSnapshot.decodeCodex(Data("""
+        {"rate_limit":{"primary_window":{"used_percent":1},"secondary_window":{"used_percent":2}}}
+        """.utf8), fetchedAt: codexFetchedAt)
+        XCTAssertEqual(bare.limits.map(\.kind), ["session", "weekly_all"])
+        let twins = try UsageSnapshot.decodeCodex(Data("""
+        {"rate_limit":{"primary_window":{"used_percent":10,"limit_window_seconds":604800},"secondary_window":{"used_percent":60,"limit_window_seconds":604800}}}
+        """.utf8), fetchedAt: codexFetchedAt)
+        XCTAssertEqual(twins.limits.map(\.percent), [60])
+    }
+
+    /// "Session" chosen for the menu bar: a weekly-only Codex account shows its week instead of vanishing.
+    @MainActor
+    func testMenuBarSessionFallsBackToTheOnlyWindow() {
+        let store = AppStore()
+        let codex = Account(name: "x", kind: .local(configDirPath: "/tmp/x"), provider: .codex)
+        store.accounts = [codex]
+        store.settings.look.numberSource = .session
+        store.settings.look.markSource = .session
+        store.states[codex.id] = .ok(UsageSnapshot(limits: [
+            LimitInfo(kind: "weekly_all", group: nil, percent: 37, severity: .normal, resetsAt: nil, modelDisplayName: nil, isActive: true)
+        ], spend: nil))
+        XCTAssertEqual(store.menuBarModel.number, 37)
+        XCTAssertEqual(store.menuBarModel.marks.map(\.percent), [37])
+    }
+
     func testInvalidPayloadThrows() {
         XCTAssertThrowsError(try UsageSnapshot.decodeCodex(Data("[]".utf8)))
     }

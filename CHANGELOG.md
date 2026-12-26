@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Codex on a plan with only a weekly limit (Pro, Business Premium) showed that limit as "Session, 5h". It now shows as the week it is, in the popover, the menu bar, the graphs and the alerts, and a plan with a monthly limit shows "Month".
+
 ## [1.24.1] - 2026-12-25
 
 ### Fixed
