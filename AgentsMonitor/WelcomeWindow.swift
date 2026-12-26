@@ -1,4 +1,5 @@
 import ServiceManagement
+import PadinaDesignSystem
 import SwiftUI
 
 /// First-launch welcome (MBX-18): why the app exists, where the icon is, how to get back in without
@@ -39,9 +40,9 @@ struct WelcomeView: View {
             HStack(alignment: .top, spacing: 12) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Welcome to Agents Monitor").font(.title2.bold())
+                    Text("Welcome to Agents Monitor").font(PDType.sentence)
                     Text("Claude Code and Codex stop mid-task when a session or weekly limit runs out. Agents Monitor shows how much of each limit your accounts have used and warns you before that happens.")
-                        .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        .foregroundStyle(AppLook.theme.secondaryInk).fixedSize(horizontal: false, vertical: true)
                 }
             }
             row("menubar.rectangle", "Agents Monitor lives in the menu bar.",
@@ -55,21 +56,23 @@ struct WelcomeView: View {
             LaunchAtLoginToggle()
             SupportBox()
             HStack {
-                Button("Open Settings", action: onOpenSettings)
+                Button("Open Settings", action: onOpenSettings).pdButton(tip: "Accounts, alerts and the look")
                 Spacer()
-                Button("Done", action: onDone).keyboardShortcut(.defaultAction)
+                Button("Done", action: onDone).keyboardShortcut(.defaultAction).pdButton(.filled, tip: "Close (↩)")
             }
         }
         .padding(24)
-        .frame(width: 440)
+        .frame(width: 460)
+        .background(AppLook.theme.window)
+        .windowLook()
     }
 
     private func row(_ symbol: String, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol).font(.title2).foregroundStyle(.tint).frame(width: 28).accessibilityHidden(true)
+            PDCircle(.news, icon: PDIcon(symbol))
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text(detail).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(title).font(PDType.title)
+                Text(detail).foregroundStyle(AppLook.theme.secondaryInk).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -82,7 +85,7 @@ struct SupportBox: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Free and open source").font(.headline)
                     Text("If Agents Monitor saves you time, a coffee on Ko-fi keeps the next one coming.")
-                        .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        .font(.callout).foregroundStyle(AppLook.theme.secondaryInk).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
                 Button("Support on Ko-fi ☕") { SupportPrompt.shared.openKofi() }.buttonStyle(.bordered)

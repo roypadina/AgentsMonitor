@@ -723,6 +723,18 @@ final class CodexParsingTests: XCTestCase {
         XCTAssertNil(snapshot.blockingPercent, "a code-review cap is not a session or weekly block")
     }
 
+    /// The new look's card sizes reach a saved look that still has the old defaults, once; a chosen size stays.
+    func testOldDefaultCardSizesMoveToTheNewLook() throws {
+        func look(_ json: String) throws -> Look { try JSONDecoder().decode(Look.self, from: Data(json.utf8)) }
+        let old = try look(#"{"cardGap":8,"cardPadding":9,"cardRadius":8,"popoverWidth":340}"#)
+        XCTAssertEqual([old.cardGap, old.cardPadding, old.cardRadius, old.popoverWidth], [6, 11, 15, 420])
+        let chosen = try look(#"{"cardGap":3,"cardPadding":9,"cardRadius":0}"#)
+        XCTAssertEqual([chosen.cardGap, chosen.cardPadding, chosen.cardRadius], [3, 11, 0])
+        var again = old
+        again.cardRadius = 8
+        XCTAssertEqual(try JSONDecoder().decode(Look.self, from: JSONEncoder().encode(again)).cardRadius, 8, "chosen after the move")
+    }
+
     /// Pro and Business Premium have no 5-hour limit: their weekly one comes in `primary_window`.
     func testWeeklyOnlyPlanIsAWeekNotASession() throws {
         let data = Data("""

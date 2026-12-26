@@ -24,8 +24,15 @@ import AgentsMonitorKit
         (ClaudeProfiles.Profile(path: "/Users/example/.claude-ci", email: nil), .stale),
     ]
     let added: Set<String> = ["/Users/example/.claude"]
-    render(AddClaudeAccountSheet(preset: preset, addedPaths: added), size: CGSize(width: 520, height: 0), name: "add-claude-account")
-    render(AddClaudeAccountSheet(preset: preset, addedPaths: added), size: CGSize(width: 520, height: 0), name: "add-claude-account-light", dark: false)
+    render(AddClaudeAccountSheet(preset: preset, addedPaths: added), size: CGSize(width: 540, height: 0), name: "add-claude-account")
+    render(AddClaudeAccountSheet(preset: preset, addedPaths: added), size: CGSize(width: 540, height: 0), name: "add-claude-account-light", dark: false)
     render(RemoteCredentialsSheet(mode: .repaste(accountId: own.id, accountName: own.name), credentialStore: CredentialStore()),
            size: CGSize(width: 440, height: 0), name: "sign-in-again")
+    // The small windows and a sheet, light and dark.
+    for dark in [true, false] {
+        let mode = dark ? "dark" : "light"
+        render(WelcomeView(onOpenSettings: {}, onDone: {}), size: CGSize(width: 460, height: 0), name: "welcome-\(mode)", dark: dark)
+        render(AboutView(), size: CGSize(width: 380, height: 0), name: "about-\(mode)", dark: dark)
+        render(RenameAccountSheet(account: Account(name: "Work", kind: .remote)), size: CGSize(width: 340, height: 0), name: "rename-\(mode)", dark: dark)
+    }
 }

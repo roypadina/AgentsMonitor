@@ -4,10 +4,10 @@ import Foundation
 /// Display only: the alert thresholds stay in `Settings.thresholds`.
 public struct Look: Codable, Equatable, Sendable {
     // Popover: cards
-    public var popoverWidth = 500          // 340...560 pt
-    public var cardGap = 8                 // 0...14 pt
-    public var cardPadding = 9             // 2...14 pt, vertical
-    public var cardRadius = 8              // 0...16 pt
+    public var popoverWidth = 500          // 420...560 pt
+    public var cardGap = 6                 // 0...14 pt
+    public var cardPadding = 11            // 2...14 pt, vertical
+    public var cardRadius = 15             // 0...16 pt
     public var nameWidth = 120             // 70...150 pt
     public var providerStripe = true
     public var providerLogo = true
@@ -55,6 +55,9 @@ public struct Look: Codable, Equatable, Sendable {
     public var numberVisible: NumberVisible = .always
     public var numberGlyph = false
 
+    /// The new look (2026-12) has rounder cards. Written with every blob, so its absence says these were saved before it.
+    var cards = 2
+
     public init() {}
 
     /// Every field optional, and an unknown case falls back to its default: a newer or older blob never wipes the rest.
@@ -62,8 +65,14 @@ public struct Look: Codable, Equatable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let d = Look()
         func v<T: Decodable>(_ key: CodingKeys, _ fallback: T) -> T { ((try? c.decodeIfPresent(T.self, forKey: key)) ?? nil) ?? fallback }
-        popoverWidth = v(.popoverWidth, d.popoverWidth); cardGap = v(.cardGap, d.cardGap)
+        popoverWidth = max(420, v(.popoverWidth, d.popoverWidth)); cardGap = v(.cardGap, d.cardGap)
         cardPadding = v(.cardPadding, d.cardPadding); cardRadius = v(.cardRadius, d.cardRadius)
+        // A size nobody changed was saved as the old default: it moves to the new one, once. A chosen size stays.
+        if !c.contains(.cards) {
+            if cardGap == 8 { cardGap = d.cardGap }
+            if cardPadding == 9 { cardPadding = d.cardPadding }
+            if cardRadius == 8 { cardRadius = d.cardRadius }
+        }
         nameWidth = v(.nameWidth, d.nameWidth); providerStripe = v(.providerStripe, d.providerStripe)
         providerLogo = v(.providerLogo, d.providerLogo); order = v(.order, d.order); dimBlocked = v(.dimBlocked, d.dimBlocked)
         barThickness = v(.barThickness, d.barThickness); barStyle = v(.barStyle, d.barStyle); barColor = v(.barColor, d.barColor)

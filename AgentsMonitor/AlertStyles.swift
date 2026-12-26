@@ -1,11 +1,13 @@
-import SwiftUI
 import AgentsMonitorKit
+import PadinaDesignSystem
+import SwiftUI
 
 /// Symbol + word for each level: the state never rests on colour alone.
 extension AlertLevel {
     var symbol: String { self == .critical ? "exclamationmark.octagon.fill" : "exclamationmark.triangle.fill" }
     var word: String { self == .critical ? "Critical" : "Warning" }
-    var popupLevel: PopupLevel { self == .critical ? .critical : .warning }
+    /// The design system's colour for it: coral, amber.
+    var role: PDRole { self == .critical ? .fix : .turn }
 }
 
 extension AlertCase {
@@ -36,7 +38,7 @@ extension AgentsMonitorKit.Alert {
 
     var popup: PopupContent {
         var content = PopupContent(title: title, meta: body, word: isSpend ? "Paid usage" : level.word,
-                                   symbol: isSpend ? "creditcard.fill" : level.symbol, level: level.popupLevel)
+                                   symbol: isSpend ? "creditcard.fill" : level.symbol, role: level.role)
         if let gauge {
             let money = gauge.value != nil && gauge.limit != nil
             content.gauge = PopupGauge(fraction: Double(gauge.percent) / 100,
@@ -61,23 +63,33 @@ extension AgentsMonitorKit.Alert {
     }
 }
 
-/// One alert toast: the app's alert in a `PopupView`. No buttons and no keys: a click closes it, pointing at
-/// it keeps it on screen and opens a Capsule or Island.
+/// One alert toast in its shape: a Meter drawn here, or one of the design system's notifications. A click closes it, pointing at
+/// it keeps it on screen and opens a Capsule; a Capsule's pin keeps it open.
 struct ToastContent: View {
     let alert: AgentsMonitorKit.Alert
     var style: PopupStyle? = nil          // nil = the level's default (guide pictures, demo: never the user's settings)
     var forceExpanded = false             // renders only
+    var pinned = false
     var onHover: (Bool) -> Void = { _ in }
     var onClick: () -> Void = {}
+    var onPin: () -> Void = {}
 
     var resolved: PopupStyle { alert.style(style ?? AlertCase(alert.level).defaultStyle) }
-    private var popup: PopupView {
-        PopupView(content: alert.popup, style: resolved, forceExpanded: forceExpanded, onHover: onHover, onClick: onClick)
+
+    var body: some View {
+        let content = alert.popup
+        if let notice = resolved.notice {
+            PDNoticeView(content.notice, style: notice, pinned: pinned, forceExpanded: forceExpanded, onTap: onClick, onDismiss: onClick,
+                         onPin: onPin, onHover: onHover)
+        } else if let gauge = content.gauge {  // `Alert.style` never answers Meter without one
+            MeterCard(content: content, gauge: gauge, onHover: onHover, onClick: onClick)
+        }
     }
 
-    var body: some View { popup }
-    func inPanel() -> some View { popup.inPanel() }
-    func inStack() -> some View { popup.inStack() }
+    /// In its window's frame: top-aligned.
+    func inPanel() -> some View { frame(width: resolved.panelSize.width, height: resolved.panelSize.height, alignment: .top) }
+    /// For pictures: the card alone, without the transparent edge around it.
+    func inStack() -> some View { padding(.horizontal, -resolved.inset).fixedSize(horizontal: false, vertical: true) }
 }
 
 /// Two or more alerts at once, as one group block (`PopupGroupView`): "N alerts", a row per alert, newest first, the
@@ -93,14 +105,13 @@ struct ToastGroup: View {
 
     var rows: [PopupGroupRow] {
         alerts.reversed().map { entry in
-            PopupGroupRow(id: entry.id, content: entry.alert.popup, close: PopupClose { onDismiss(entry.id) },
-                          urgent: entry.alert.level == .critical)
+            PopupGroupRow(id: entry.id, content: entry.alert.popup, close: { onDismiss(entry.id) }, urgent: entry.alert.level == .critical)
         }
     }
     var level: AlertLevel { alerts.contains { $0.alert.level == .critical } ? .critical : .warning }
     var title: String { alerts.count == 1 ? "1 alert" : "\(alerts.count) alerts" }  // 1: a group held under the pointer
 
     var body: some View {
-        PopupGroupView(title: title, symbol: level.symbol, level: level.popupLevel, rows: rows, shown: shown, state: state, onHover: onHover)
+        PopupGroupView(title: title, symbol: level.symbol, role: level.role, rows: rows, shown: shown, state: state, onHover: onHover)
     }
 }

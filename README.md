@@ -167,8 +167,8 @@ so each account can have both, one, or none. Settings → Alerts adds an **Alert
 - **Toast** — a floating panel top-right with a slide-and-fade animation and a sound. By default
   a limit alert is a **Meter**: the % used on a bar with the alert threshold marked, the limit and
   when it resets; extra usage with a monthly cap shows the amount against the cap. Settings → Alert
-  Style picks Meter, Hairline (a flat card), Capsule (a one-line pill) or Island (a dark tab under
-  the menu bar) for warnings and for critical alerts, with Preview and Restore Defaults. Alerts with
+  Style picks Meter, Hairline (a plain card), Island (the same card in colour) or Capsule
+  (a short card that opens when you point at it) for warnings and for critical alerts, with Preview and Restore Defaults. Alerts with
   no numbers to draw (OpenRouter, extra usage with no cap) show as a Capsule or a Hairline. Point at
   a toast to keep it on screen; click it to close it. Two or more alerts at once arrive as one
   group: "N alerts" and a row per alert, newest first (up to 5, then "+N more"), with the bar

@@ -4,6 +4,7 @@
 import AppKit
 import SwiftUI
 import AgentsMonitorKit
+import PadinaDesignSystem
 
 private let W = Demo.size.width, H = Demo.size.height
 private let hr = 3600.0
@@ -107,7 +108,7 @@ private let keys = [
     }
     store.settings.openRouter.managementKeyConfigured = true
     store.openRouterState = .ok(OpenRouterSnapshot(keys: keys, balance: OpenRouterBalance(totalCredits: 100, totalUsage: 57.83)))
-    store.lastRefresh = base                                               // footer: "Updated <the menu bar clock's time>"
+    store.lastRefresh = base                                               // header: "Updated <the menu bar clock's time>"
 }
 
 // MARK: drawing a SwiftUI view into a bitmap the way a window would (AppKit controls included), transparent, at the kit's pixel scale
@@ -210,7 +211,7 @@ private func differences(_ a: CGImage, _ b: CGImage) -> [CGRect] {
     let alert = engine.evaluate(account: codex, state: store.states[codex.id]!).first!
     setCodex(74)
     let atPoll = base.addingTimeInterval(5 * 60)                            // the next poll, 5 min on: the Meter prints the reset as a clock time
-    let toast = capture(ToastContent(alert: alert), width: 360, at: atPoll)
+    let toast = capture(ToastContent(alert: alert), width: PDNoticeStyle.width, at: atPoll)
 
     // The popover: every card closed, the Work card open (a click on its header) with History on Day, then on Week.
     freshFixtures()
@@ -247,7 +248,7 @@ private func differences(_ a: CGImage, _ b: CGImage) -> [CGRect] {
     func at(_ p: CGPoint) -> CGPoint { CGPoint(x: popOrigin.x + p.x, y: popOrigin.y + p.y) }
     let workRow = at(CGPoint(x: 70, y: workBand.midY))                     // on the account's name: the card's header row is its button (AccountCard)
     let weekSegment = at(CGPoint(x: spanBand.minX + spanBand.width * 0.75, y: spanBand.midY))  // Day | Week | Month: the band spans Day + Week
-    let toastOrigin = CGPoint(x: W - 12 - 360, y: Demo.barHeight + 12)                      // ToastPanel.frame(forIndex:): 12 pt margin, top right
+    let toastOrigin = CGPoint(x: W - 12 - PDNoticeStyle.width, y: Demo.barHeight + 12)                      // ToastPanel.frame(forIndex:): 12 pt margin, top right
 
     // 1. the status item: one mark per account, then one number (MenuBarLabel)
     let s1 = Scene(name: "menu bar", duration: 1.6, caption: "Every account's usage sits in the menu bar") { _ in
@@ -305,7 +306,7 @@ private func differences(_ a: CGImage, _ b: CGImage) -> [CGRect] {
         if closing > 0 { c.panel(all, at: popOrigin, radius: panelRadius, alpha: CGFloat(closing)) }
         if t >= toastAt {  // ToastPanel.show: 0.25 s slide in from the right (width + margin) while fading in
             let k = ease((t - toastAt) / 0.25)
-            c.panel(toast, at: CGPoint(x: toastOrigin.x + (360 + 12) * (1 - k), y: toastOrigin.y), radius: 10, alpha: CGFloat(k))
+            c.panel(toast, at: CGPoint(x: toastOrigin.x + (PDNoticeStyle.width + 12) * (1 - k), y: toastOrigin.y), radius: PDRadius.island, alpha: CGFloat(k))
         }
         let click = path6.click(t)
         c.cursor(at: path6.position(t), alpha: CGFloat(ramp(t, 0.0, 0.2) * (1 - ramp(t, 0.65, 0.9))), press: click.press, pulse: click.pulse)
@@ -317,7 +318,7 @@ private func differences(_ a: CGImage, _ b: CGImage) -> [CGRect] {
 @main struct AgentsMonitorDemo {
     @MainActor static func main() {
         _ = NSApplication.shared
-        PopupSourceTag.iconOverride = NSImage(contentsOf: URL(fileURLWithPath: #filePath).appendingPathComponent("../../../AgentsMonitor/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png").standardizedFileURL)  // a renderer has no app icon
+        PDApp.icon = NSImage(contentsOf: URL(fileURLWithPath: #filePath).appendingPathComponent("../../../AgentsMonitor/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png").standardizedFileURL)  // a renderer has no app icon
         Demo.run(scenes: agentsMonitorScenes())
     }
 }

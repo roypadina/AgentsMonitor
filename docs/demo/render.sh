@@ -12,12 +12,17 @@ mkdir -p "$BUILD"
 # The app's logic lives in the AgentsMonitorKit package; the view files `import AgentsMonitorKit`, so build it as a static module.
 swiftc -swift-version 5 -O -emit-library -static -module-name AgentsMonitorKit -emit-module -emit-module-path "$BUILD/AgentsMonitorKit.swiftmodule" -suppress-warnings \
   -o "$BUILD/libAgentsMonitorKit.a" "$APP"/AgentsMonitorKit/Sources/AgentsMonitorKit/*.swift
+# The look: PadinaDesignSystem at the version the app pins, as a static module.
+PDS="$BUILD/PadinaDesignSystem"; PDS_VERSION=0.1.2 PDS_COMMIT=754288e6345491b000e79f684f0fd3d6f5c5d49d
+[ -d "$PDS" ] || git clone -q --depth 1 --branch "$PDS_VERSION" https://github.com/roypadina/PadinaDesignSystem "$PDS"
+[ "$(git -C "$PDS" rev-parse HEAD)" = "$PDS_COMMIT" ] || { echo "PadinaDesignSystem is not the pinned commit" >&2; exit 1; }
+"$PDS/Scripts/build-module.sh" "$BUILD/pds" "$(uname -m)-apple-macos14"
 # The same view files Scripts/render-screenshots compiles (+ its offscreen stand-in for the AppKit progress bar).
 V="$APP/AgentsMonitor"
-swiftc -swift-version 5 -parse-as-library -O -suppress-warnings -I "$BUILD" -L "$BUILD" -lAgentsMonitorKit -o "$BUILD/demo" \
+swiftc -swift-version 5 -parse-as-library -O -suppress-warnings -I "$BUILD" -L "$BUILD" -lAgentsMonitorKit -I "$BUILD/pds" -L "$BUILD/pds" -lPadinaDesignSystem -o "$BUILD/demo" \
   "$KIT/DemoKit.swift" "$HERE/scene.swift" \
   "$V/AccountRows.swift" "$V/AccountCards.swift" "$V/AppearanceSettings.swift" "$V/HistoryViews.swift" "$V/MenuBarLabel.swift" "$V/Notifier.swift" "$V/OpenRouterSettings.swift" "$V/OpenRouterViews.swift" "$V/PopoverView.swift" "$V/ProviderBadge.swift" \
-  "$V/SettingsView.swift" "$V/SettingsWindow.swift" "$V/ToastPanel.swift" "$V/WelcomeWindow.swift" "$V/Theme.swift" "$V/PopupTheme.swift" "$V/PopupStyles.swift" "$V/PopupSourceTag.swift" "$V/AlertStyles.swift" "$V/AnthropicSpendViews.swift" "$V/KeyDetails.swift" "$V/KeySection.swift" "$V/APIKeysSettings.swift" "$V/SupportPrompt.swift" "$V/GuideContent.swift" "$V/GuideState.swift" "$V/GuideWindow.swift" "$V/UsageData.swift" "$V/UsageSettings.swift" "$V/FeedbackCard.swift" "$V/FeedbackKit.swift" \
+  "$V/SettingsView.swift" "$V/SettingsWindow.swift" "$V/ToastPanel.swift" "$V/WelcomeWindow.swift" "$V/Theme.swift" "$V/AppLook.swift" "$V/PopupStyles.swift" "$V/PopupSourceTag.swift" "$V/AlertStyles.swift" "$V/AnthropicSpendViews.swift" "$V/KeyDetails.swift" "$V/KeySection.swift" "$V/APIKeysSettings.swift" "$V/SupportPrompt.swift" "$V/GuideContent.swift" "$V/GuideState.swift" "$V/GuideWindow.swift" "$V/UsageData.swift" "$V/UsageSettings.swift" "$V/FeedbackCard.swift" "$V/FeedbackKit.swift" \
   "$APP/Scripts/render-screenshots/Sources/render/ProgressStandIn.swift" "$APP/Scripts/render-screenshots/Sources/render/UpdatesStandIn.swift" "$APP/Scripts/render-screenshots/Sources/render/StatusMenuStandIn.swift"
 rm -rf "$BUILD/frames"
 "$BUILD/demo" "$BUILD/frames" 30 -AppleLocale en_US -AppleLanguages "(en)"      # en_US: "9:41 AM"-style times

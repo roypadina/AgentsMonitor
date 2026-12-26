@@ -1,5 +1,6 @@
 import SwiftUI
 import AgentsMonitorKit
+import PadinaDesignSystem
 
 // MARK: - OpenRouter tab (design §4.3)
 
@@ -322,30 +323,23 @@ struct AddOpenRouterKeySheet: View {
     private var canAdd: Bool { !adding && !secret.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Add OpenRouter Key").font(.headline)
+        PDSheet("Add OpenRouter Key", text: "The key is checked once against openrouter.ai, then stored in the macOS Keychain.", icon: "key") {
             Form {
                 SecureField("API key", text: $secret, prompt: Text("sk-or-v1-…"))
                 TextField("Nickname", text: $nickname, prompt: Text("optional"))
             }
             .disabled(adding)
-            Text("The key is checked once against openrouter.ai, then stored in the macOS Keychain.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
             if let error { InlineError(text: error) }
-            HStack {
-                Spacer()
-                if adding { SwiftUI.ProgressView().controlSize(.small) }
-                Button("Cancel") { dismiss() }
-                    .keyboardShortcut(.cancelAction)
-                Button("Add", action: add)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(!canAdd)
-            }
+        } buttons: {
+            if adding { SwiftUI.ProgressView().controlSize(.small) }
+            Button("Cancel") { dismiss() }
+                .keyboardShortcut(.cancelAction).pdButton(tip: "Close without changes (Esc)")
+            Button("Add", action: add)
+                .keyboardShortcut(.defaultAction).pdButton(.filled, tip: "Check the key and add it (↩)")
+                .disabled(!canAdd)
         }
-        .padding(20)
         .frame(width: 400)
+        .windowLook()
     }
 
     private func add() {
@@ -389,8 +383,7 @@ struct SpendRuleSheet: View {
     private var canSave: Bool { amountValid && (rule.kind != .balance || hasManagementKey) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(isNew ? "Add Spend Alert" : "Edit Spend Alert").font(.headline)
+        PDSheet(isNew ? "Add Spend Alert" : "Edit Spend Alert", icon: "dollarsign") {
             Form {
                 Picker("Alert when", selection: $rule.kind) {
                     Text("Spend").tag(SpendRule.Kind.spend)
@@ -455,20 +448,18 @@ struct SpendRuleSheet: View {
                     Text("Today, this week and this month follow OpenRouter's UTC calendar, as on its dashboard. Last hour and last 24 hours are measured by Agents Monitor from its polls.")
                 }
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .font(PDType.small)
+            .foregroundStyle(AppLook.theme.secondaryInk)
             .fixedSize(horizontal: false, vertical: true)
-            HStack {
-                Spacer()
-                Button("Cancel") { dismiss() }
-                    .keyboardShortcut(.cancelAction)
-                Button(isNew ? "Add" : "Save", action: save)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(!canSave)
-            }
+        } buttons: {
+            Button("Cancel") { dismiss() }
+                .keyboardShortcut(.cancelAction).pdButton(tip: "Close without changes (Esc)")
+            Button(isNew ? "Add" : "Save", action: save)
+                .keyboardShortcut(.defaultAction).pdButton(.filled, tip: isNew ? "Add this alert (↩)" : "Save the changes (↩)")
+                .disabled(!canSave)
         }
-        .padding(20)
         .frame(width: 440)
+        .windowLook()
         // Cap left has no "all keys combined": a sum of caps means nothing.
         .onChange(of: rule.kind) { _, kind in
             if kind == .capRemaining, rule.scope == .allKeys { rule.scope = .eachKey }

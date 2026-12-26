@@ -1,6 +1,7 @@
 import SwiftUI
 import Charts
 import AgentsMonitorKit
+import PadinaDesignSystem
 
 /// Popover section. Expanded: spend per day over the last 30 days as a bar graph (counted keys), then one row per visible
 /// Claude Console API key. Collapsed: the header, the keys shown when collapsed, "N more" and the Total (no graph).
@@ -60,8 +61,8 @@ struct AnthropicSpendSection: View {
             }
             if s != nil, keys.isEmpty {
                 Text("No API keys in this organization.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(PDType.small)
+                    .foregroundStyle(AppLook.theme.secondaryInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, popoverInset)
             }
@@ -74,17 +75,17 @@ struct AnthropicSpendSection: View {
     private func row(_ key: AnthropicKeySpend) -> some View {
         card(key, spoken: "\(key.name), \(OpenRouter.formatUSD(key.totalUSD)) in 30 days, about \(OpenRouter.formatUSD(key.estimatedUSD)) of it estimated") {
             HStack(spacing: 6) {
-                Text(key.name).font(.subheadline).lineLimit(1).truncationMode(.middle)
+                Text(key.name).font(PDType.meta).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 8)
                 if key.estimatedUSD > 0 {
                     Text("≈" + OpenRouter.formatUSD(key.estimatedUSD) + " recent")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .font(PDType.small.monospacedDigit())
+                        .foregroundStyle(AppLook.theme.secondaryInk)
                 }
-                Text(OpenRouter.formatUSD(key.totalUSD)).font(.subheadline.monospacedDigit())
+                Text(OpenRouter.formatUSD(key.totalUSD)).font(PDType.meta.monospacedDigit())
                     .frame(minWidth: 70, alignment: .trailing)
             }
-            .foregroundStyle(key.totalUSD > 0 ? .primary : .secondary)
+            .foregroundStyle(key.totalUSD > 0 ? AppLook.theme.ink : AppLook.theme.secondaryInk)
             .frame(minHeight: 22)
         }
     }
@@ -95,15 +96,15 @@ struct AnthropicSpendSection: View {
         let today = key.spend(in: .utcDay, now: now), week = key.spend(in: .utcWeek, now: now), month = key.spend(in: .utcMonth, now: now)
         return card(key, spoken: "\(key.name), " + (month == nil ? "no per-day cost this time" : spendSpoken(today: today, week: week, month: month))) {
             HStack(spacing: 6) {
-                Text(key.name).font(.subheadline).lineLimit(1).truncationMode(.middle)
+                Text(key.name).font(PDType.meta).lineLimit(1).truncationMode(.middle)
                     .frame(minWidth: 48, maxWidth: 120, alignment: .leading)  // gives way before the money does
                 Spacer(minLength: 0)
                 Text(spendAmounts(today: today, week: week, month: month))
-                    .font(.caption.monospacedDigit())
+                    .font(PDType.small.monospacedDigit())
                     .lineLimit(1)
                     .layoutPriority(1)
             }
-            .foregroundStyle(month == nil ? .secondary : .primary)
+            .foregroundStyle(month == nil ? AppLook.theme.secondaryInk : AppLook.theme.ink)
             .frame(minHeight: 22)
         }
     }
@@ -142,11 +143,11 @@ struct AnthropicDailyChart: View {
             Chart {
                 ForEach(Array(days.enumerated()), id: \.offset) { index, day in
                     BarMark(x: .value("Day", day.day, unit: .day), y: .value("Spent", shown ? day.totalUSD : 0), width: .ratio(0.62))
-                        .foregroundStyle(index == days.count - 1 ? Color.primary.opacity(0.85) : Color.primary.opacity(0.28))
+                        .foregroundStyle(index == days.count - 1 ? AppLook.theme.ink.opacity(0.85) : AppLook.theme.ink.opacity(0.28))
                         .accessibilityLabel(index == days.count - 1 ? "Today" : day.day.formatted(Self.dayStyle))
                         .accessibilityValue(OpenRouter.formatUSD(day.totalUSD) + (day.estimatedUSD > 0 ? ", partly estimated" : ""))
                 }
-                RuleMark(y: .value("Zero", 0)).lineStyle(StrokeStyle(lineWidth: 0.5)).foregroundStyle(Color.primary.opacity(0.15))
+                RuleMark(y: .value("Zero", 0)).lineStyle(StrokeStyle(lineWidth: 0.5)).foregroundStyle(AppLook.theme.ink.opacity(0.15))
             }
             .chartXAxis(.hidden)
             .chartYAxis(.hidden)
@@ -157,8 +158,8 @@ struct AnthropicDailyChart: View {
                 Text("today \(OpenRouter.formatUSD(days.last?.totalUSD ?? 0)) · avg \(OpenRouter.formatUSD(average))/day")
                     .monospacedDigit()
             }
-            .font(.caption2)
-            .foregroundStyle(.secondary)
+            .font(PDType.small)
+            .foregroundStyle(AppLook.theme.secondaryInk)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Anthropic API spend per day, last 30 days")

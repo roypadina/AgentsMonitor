@@ -1,6 +1,7 @@
 import SwiftUI
 import Charts
 import AgentsMonitorKit
+import PadinaDesignSystem
 
 // MARK: - Graph span
 
@@ -36,17 +37,6 @@ enum GraphSpan: String, CaseIterable {
     }
 }
 
-extension Severity {
-    /// Same green/orange/red as the limit bars.
-    var tint: Color {
-        switch self {
-        case .normal: return .green
-        case .warning: return .orange
-        case .critical: return .red
-        }
-    }
-}
-
 // MARK: - Graph row
 
 /// One limit over time on an account page: its tag, a 22 pt sparkline (no axes) that draws in from the left, and the
@@ -68,11 +58,11 @@ struct LimitGraphRow: View {
         let now = Date()
         let shown = Self.thin(points.filter { $0.date >= since }, to: 150)
         HStack(spacing: 8) {
-            Text(label).font(.caption2).foregroundStyle(.secondary).frame(width: 18, alignment: .leading)
+            Text(label).font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk).frame(width: 18, alignment: .leading)
             Chart {
                 ForEach(shown.indices, id: \.self) { i in
                     AreaMark(x: .value("Time", shown[i].date), y: .value("Value", shown[i].value))
-                        .foregroundStyle(Color.primary.opacity(0.07))
+                        .foregroundStyle(AppLook.theme.ink.opacity(0.07))
                     LineMark(x: .value("Time", shown[i].date), y: .value("Value", shown[i].value))
                         .foregroundStyle(color)
                         .lineStyle(StrokeStyle(lineWidth: 1.4, lineJoin: .round))
@@ -87,12 +77,12 @@ struct LimitGraphRow: View {
             }
             .overlay {
                 if shown.count < 2 {
-                    Text("collecting data…").font(.caption2).foregroundStyle(.secondary)
+                    Text("collecting data…").font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
                 }
             }
             .frame(height: 22)
-            Text(value).font(.caption.monospacedDigit())
-                .foregroundStyle(color == .secondary ? Color.primary : color)
+            Text(value).font(PDType.small.monospacedDigit())
+                .foregroundStyle(color == .secondary ? AppLook.theme.ink : color)
                 .frame(width: 38, alignment: .trailing)
         }
         .frame(minHeight: popoverRowHeight + 2)

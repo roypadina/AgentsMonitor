@@ -3,6 +3,7 @@ import AppKit
 import ServiceManagement
 import UserNotifications
 import AgentsMonitorKit
+import PadinaDesignSystem
 
 // MARK: - About tab
 
@@ -33,7 +34,7 @@ enum AboutInfo {
     }
 }
 
-private struct AboutView: View {
+struct AboutView: View {
     var body: some View {
         VStack(spacing: 12) {
             Image(nsImage: NSApp.applicationIconImage)
@@ -41,15 +42,15 @@ private struct AboutView: View {
                 .frame(width: 96, height: 96)
 
             VStack(spacing: 2) {
-                Text("Agents Monitor").font(.title.bold())
+                Text("Agents Monitor").font(PDType.sentence)
                 Text("Version \(AboutInfo.version) (\(AboutInfo.build))")
                     .font(.callout)
-                    .foregroundStyle(.secondary)
-                Button("Check for Updates…") { Updates.check() }.padding(.top, 4)
+                    .foregroundStyle(AppLook.theme.secondaryInk)
+                Button("Check for Updates…") { Updates.check() }.pdButton(tip: "Look for a newer version").padding(.top, 4)
             }
 
             VStack(spacing: 8) {
-                Text("Made by Roy Padina").font(.headline)
+                Text("Made by Roy Padina").font(PDType.title)
                 Text("I'm a software engineer from Israel who builds small, focused Mac tools to fix the little annoyances in my own day — then shares them free and open source.")
                 Text("If this app saves you time, a coffee on Ko-fi keeps the next one coming. ☕")
             }
@@ -60,30 +61,28 @@ private struct AboutView: View {
                 Button { SupportPrompt.shared.openKofi() } label: {
                     Text("Support on Ko-fi ☕").frame(minWidth: 140)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .pdButton(.filled, tip: "Open ko-fi.com in the browser")
 
                 Link(destination: AboutInfo.github) {
                     Text("GitHub").frame(minWidth: 70)
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
+                .pdButton(tip: "Open the source code in the browser")
             }
 
             Link("Report an issue", destination: AboutInfo.github.appendingPathComponent("issues"))
-                .font(.callout)
+                .font(.callout).foregroundStyle(AppLook.theme.accent)
             Button("Agents Monitor Guide") { GuideWindow.showTour() }
-                .buttonStyle(.link)
-                .font(.callout)
+                .buttonStyle(.plain)
+                .font(.callout).foregroundStyle(AppLook.theme.accent)
                 .help("A short tour of the menu bar, the popover, alerts and accounts")
 
             Divider()
 
             VStack(spacing: 8) {
-                Text("Have an idea, or want to help build it?").font(.headline)
+                Text("Have an idea, or want to help build it?").font(PDType.title)
                 Text("Feature requests and pull requests are welcome. Ko-fi supporters go to the front of the queue.")
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AppLook.theme.secondaryInk)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -91,21 +90,23 @@ private struct AboutView: View {
                     Link(destination: URL(string: "https://github.com/roypadina/AgentsMonitor/issues/new?template=feature_request.yml")!) {
                         Text("Request a feature").frame(minWidth: 120)
                     }
-                    .buttonStyle(.bordered)
+                    .pdButton(tip: "Open the form on GitHub")
 
                     Link(destination: URL(string: "https://github.com/roypadina/AgentsMonitor/blob/main/CONTRIBUTING.md")!) {
                         Text("Contribute").frame(minWidth: 90)
                     }
-                    .buttonStyle(.bordered)
+                    .pdButton(tip: "How to help, on GitHub")
                 }
             }
 
             Text("© Roy Padina · MIT")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(PDType.small)
+                .foregroundStyle(AppLook.theme.secondaryInk)
         }
         .padding(24)
         .frame(width: 380)
+        .background(AppLook.theme.window)
+        .windowLook()
     }
 }
 
@@ -475,26 +476,20 @@ struct RenameAccountSheet: View {
     private var canSave: Bool { !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Rename Account").font(.headline)
+        PDSheet("Rename Account", text: AppStore.shared.accountEmails[account.id].map { "Signed in as \($0)" } ?? "", icon: "pencil") {
             TextField("Name", text: $name)
                 .textFieldStyle(.roundedBorder)
                 .focused($focused)
                 .onSubmit(save)
-            if let email = AppStore.shared.accountEmails[account.id] {
-                Text("Signed in as \(email)").font(.caption).foregroundStyle(.secondary)
-            }
-            HStack {
-                Spacer()
-                Button("Cancel") { dismiss() }
-                    .keyboardShortcut(.cancelAction)
-                Button("Rename", action: save)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(!canSave)
-            }
+        } buttons: {
+            Button("Cancel") { dismiss() }
+                .keyboardShortcut(.cancelAction).pdButton(tip: "Close without changes (Esc)")
+            Button("Rename", action: save)
+                .keyboardShortcut(.defaultAction).pdButton(.filled, tip: "Use this name (↩)")
+                .disabled(!canSave)
         }
-        .padding(20)
         .frame(width: 340)
+        .windowLook()
         .task { focused = true }  // the sheet is not key during the first onAppear
     }
 
@@ -673,7 +668,7 @@ struct AlertStyleForm: View {
                 }
             } footer: {
                 Text(settings.toastEnabled
-                     ? "Meter shows the % used on a bar, the limit and when it resets. Hairline is a flat card. Capsule is a one-line pill and Island is a dark tab under the menu bar; both open when you point at them. Point at a toast to keep it; click it to close it. OpenRouter alerts and extra usage with no cap have no bar: they show as a Capsule or Hairline. Two or more alerts at once arrive as one group: click a row to open it. Critical rows start open."
+                     ? "Meter shows the % used on a bar, the limit and when it resets. Hairline is a plain card and Island the same card in colour. Capsule is a short card that opens when you point at it; its pin keeps it open. Point at a toast to keep it; click it to close it. OpenRouter alerts and extra usage with no cap have no bar: they show as a Capsule or Hairline. Two or more alerts at once arrive as one group: click a row to open it. Critical rows start open."
                      : "Toasts are off. Turn on Toast notifications in Settings › General to use these styles.")
                     .formFooter()
             }
@@ -1123,28 +1118,25 @@ struct AddClaudeAccountSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Add Claude Account").font(.headline)
-            Text("Claude Code profile folders on this Mac. Add reads the login Claude Code keeps in that folder. A profile that runs on a setup-token or API key needs Sign In instead: one sign-in in your browser, then Agents Monitor keeps that login fresh itself.")
-                .font(.caption).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+        PDSheet("Add Claude Account", text: "Claude Code profile folders on this Mac. Add reads the login Claude Code keeps in that folder. A profile that runs on a setup-token or API key needs Sign In instead: one sign-in in your browser, then Agents Monitor keeps that login fresh itself.",
+                icon: "person.crop.circle.badge.plus") {
             List {
                 ForEach(profiles) { row($0) }
             }
             .listStyle(.bordered(alternatesRowBackgrounds: false))
             .frame(height: 200)
-            .overlay { if profiles.isEmpty { Text("No Claude Code profile folders found").foregroundStyle(.secondary) } }
+            .overlay { if profiles.isEmpty { Text("No Claude Code profile folders found").foregroundStyle(AppLook.theme.secondaryInk) } }
             SignInStatus(flow: flow)
-            HStack {
-                Button("Other Folder…") { chooseFolder() }
-                Button("Sign In to Another Account…") { flow.start(expectedEmail: nil, accountId: nil) }
-                Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+        } buttons: {
+            Group {
+                Button("Other Folder…") { chooseFolder() }.pdButton(tip: "A profile folder kept somewhere else")
+                Button("Sign In to Another Account…") { flow.start(expectedEmail: nil, accountId: nil) }.pdButton(tip: "Sign in to any Claude account in your browser")
+                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction).pdButton(.filled, tip: "Close (↩)")
             }
             .disabled(flow.running)
         }
-        .padding(20)
-        .frame(width: 520)
+        .frame(width: 540)
+        .windowLook()
         .onExitCommand { if !flow.running { dismiss() } }
         .task { if !preset { await load(ClaudeProfiles.discover()) } }
     }
@@ -1154,13 +1146,13 @@ struct AddClaudeAccountSheet: View {
         return HStack {
             VStack(alignment: .leading, spacing: 1) {
                 Text(profile.email ?? tilde).lineLimit(1).truncationMode(.middle)
-                if profile.email != nil { Text(tilde).font(.caption).foregroundStyle(.secondary) }
+                if profile.email != nil { Text(tilde).font(.caption).foregroundStyle(AppLook.theme.secondaryInk) }
             }
             Spacer()
             ForEach(Self.rowActions(status: status[profile.path], added: isAdded(profile)), id: \.self) { action in
                 switch action {
                 case .added:
-                    Text("Added").foregroundStyle(.secondary)
+                    Text("Added").foregroundStyle(AppLook.theme.secondaryInk)
                 case .spinner:
                     ProgressView().controlSize(.small)
                 case .add where status[profile.path] == .stale:
@@ -1175,6 +1167,7 @@ struct AddClaudeAccountSheet: View {
                 }
             }
         }
+        .buttonStyle(PDButtonStyle(small: true))
         .padding(.vertical, 2)
     }
 
@@ -1290,18 +1283,15 @@ struct RemoteCredentialsSheet: View {
     @State private var flow = ClaudeSignInFlow()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.headline)
+        PDSheet(title, text: intro, icon: "key", role: isAdd ? .news : .fix) {
             if case .repaste(let id, let name) = mode {
-                Text(Self.repasteIntro(local: AppStore.shared.accounts.contains { a in a.id == id && a.kind != .remote }))
-                    .font(.callout)
-                    .fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Button("Sign In…") {
                         let known = AppStore.shared.accounts.first { $0.id == id } ?? Account(id: id, name: name, kind: .remote)
                         flow.start(expectedEmail: ClaudeSignInFlow.signInAgainExpectedEmail(for: known, accountEmails: AppStore.shared.accountEmails),
                                    accountId: id) { dismiss() }
                     }
+                    .pdButton(pasteOffered ? .tinted : .filled, tip: "Sign in to this account in your browser")
                     .disabled(flow.running)
                     Spacer()
                 }
@@ -1311,30 +1301,34 @@ struct RemoteCredentialsSheet: View {
             if pasteOffered {
                 Text(hint)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AppLook.theme.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
                 TextEditor(text: $pasted)
-                    .font(.system(.body, design: .monospaced))
+                    .font(.system(.body, design: .monospaced)).fontDesign(.monospaced)
                     .frame(height: 140)
                     .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
                 if let errorMessage {
-                    Text(errorMessage).font(.caption).foregroundStyle(.red)
+                    Text(errorMessage).font(.caption).foregroundStyle(AppLook.theme.tone(.fix).ink)
                 }
             }
-            HStack {
-                Spacer()
-                Button("Cancel") { flow.cancelAndClose { dismiss() } }
-                    .keyboardShortcut(.cancelAction)  // Esc stops a running sign-in too
-                if pasteOffered {
-                    Button("Save") { save() }
-                        .keyboardShortcut(.defaultAction)
-                        .disabled(pasted.isEmpty)
-                }
+        } buttons: {
+            Button("Cancel") { flow.cancelAndClose { dismiss() } }
+                .keyboardShortcut(.cancelAction)  // Esc stops a running sign-in too
+                .pdButton(tip: "Close; a sign-in that is running stops (Esc)")
+            if pasteOffered {
+                Button("Save") { save() }
+                    .keyboardShortcut(.defaultAction).pdButton(.filled, tip: "Keep this login in the Keychain (↩)")
+                    .disabled(pasted.isEmpty)
             }
         }
-        .padding(20)
         .frame(width: 440)
+        .windowLook()
+    }
+
+    private var intro: String {
+        guard case .repaste(let id, _) = mode else { return "" }
+        return Self.repasteIntro(local: AppStore.shared.accounts.contains { a in a.id == id && a.kind != .remote })
     }
 
     nonisolated static func repasteIntro(local: Bool) -> String {

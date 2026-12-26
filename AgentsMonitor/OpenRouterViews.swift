@@ -1,5 +1,6 @@
 import SwiftUI
 import AgentsMonitorKit
+import PadinaDesignSystem
 
 /// The OpenRouter-wide problem to flag next to the summary: a failed poll showing old numbers (⚠), or an
 /// error (management key, nothing reachable). Which error it is lives in the words, not the glyph.
@@ -8,10 +9,10 @@ private func openRouterProblem(_ store: AppStore) -> (symbol: String, color: Col
     switch store.openRouterState {
     case .idle: return nil
     case .stale(let snapshot, let error):
-        return ("exclamationmark.triangle.fill", .orange,
+        return ("exclamationmark.triangle.fill", AppLook.theme.tone(.turn).ink,
                 "\(error) · numbers from \(snapshot.fetchedAt.formatted(.relative(presentation: .numeric)))", true)
-    case .failed(let message): return ("xmark.octagon", .red, message, false)
-    case .ok(let snapshot): return snapshot.managementError.map { ("xmark.octagon", .red, $0, false) }
+    case .failed(let message): return ("xmark.octagon", AppLook.theme.tone(.fix).ink, message, false)
+    case .ok(let snapshot): return snapshot.managementError.map { ("xmark.octagon", AppLook.theme.tone(.fix).ink, $0, false) }
     }
 }
 
@@ -48,8 +49,8 @@ struct OpenRouterSection: View {
                    spokenItems: "OpenRouter keys") {
             if configs.isEmpty && store.openRouterState != .idle && problem == nil {
                 HStack {
-                    Text("No keys yet.").font(.caption).foregroundStyle(.secondary)
-                    Button("Open Settings…") { SettingsWindow.shared.show(tab: "OpenRouter") }.controlSize(.small)
+                    Text("No keys yet.").font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
+                    Button("Open Settings…") { SettingsWindow.shared.show(tab: "OpenRouter") }.pdButton(small: true, tip: "Settings › OpenRouter")
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, popoverInset)
@@ -70,12 +71,12 @@ struct MoreEntryRow: View {
         let summary = keyCount(store.moreAccounts.count, "account")
         Button(action: onOpenMore) {
             HStack(spacing: 6) {
-                Text("More").font(.subheadline.weight(.semibold))
-                Text(summary).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text("More").font(PDType.heading)
+                Text(summary).font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk).lineLimit(1)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .font(PDType.small)
+                    .foregroundStyle(AppLook.theme.secondaryInk)
             }
             .padding(.horizontal, popoverInset)
             .frame(minHeight: popoverRowHeight)
@@ -120,15 +121,15 @@ struct OpenRouterKeyRow: View {
     private func line1(_ usage: OpenRouterKeyUsage?) -> some View {
         HStack(spacing: 6) {
             Text(config.displayName)
-                .font(.subheadline.weight(.semibold))
+                .font(PDType.rowTitle)
                 .lineLimit(1)
-                .frame(minWidth: 48, maxWidth: 84, alignment: .leading)  // gives way before the money does
+                .frame(minWidth: 48, maxWidth: 96, alignment: .leading)  // gives way before the money does
                 .help(config.displayName)
             if let label = maskedLabel(usage) {
                 // Only the tail ("…c3f") at popover width: it is what tells keys apart; the help shows it all.
                 Text(label.components(separatedBy: "…").last.map { "…" + $0 } ?? label)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .font(PDType.small)
+                    .foregroundStyle(AppLook.theme.secondaryInk)
                     .lineLimit(1)
                     .fixedSize()  // the whole tail always: it is what tells keys apart
                     .frame(minWidth: 32, alignment: .leading)
@@ -138,7 +139,7 @@ struct OpenRouterKeyRow: View {
             if usage?.error == nil {
                 // No numbers yet (first poll of a launch): the same text as a placeholder, not zeros.
                 Text(money(usage ?? OpenRouterKeyUsage(id: config.id, label: "")))
-                    .font(.caption.monospacedDigit())
+                    .font(PDType.small.monospacedDigit())
                     .lineLimit(1)
                     .layoutPriority(1)  // the masked label gives way first
                     .redacted(reason: usage == nil ? .placeholder : [])
@@ -150,19 +151,19 @@ struct OpenRouterKeyRow: View {
     private func line2(_ usage: OpenRouterKeyUsage) -> some View {
         if let error = usage.error {
             HStack(spacing: 4) {
-                Image(systemName: "xmark.octagon").foregroundStyle(.red)
-                Text(error).foregroundStyle(.secondary).lineLimit(1).help(error)
+                Image(systemName: "xmark.octagon").foregroundStyle(AppLook.theme.tone(.fix).ink)
+                Text(error).foregroundStyle(AppLook.theme.secondaryInk).lineLimit(1).help(error)
             }
-            .font(.caption2)
+            .font(PDType.small)
         } else if let percent = usage.capPercent, let cap = capText(usage) {
             let heat = Heat(percent: percent, severity: usage.capSeverity)
             HStack(spacing: 4) {
-                Text("cap").foregroundStyle(.secondary)
+                Text("cap").foregroundStyle(AppLook.theme.secondaryInk)
                 MiniBar(percent: percent, heat: heat).frame(width: 50)
                 if let symbol = heat.symbol { Image(systemName: symbol).foregroundStyle(heat.ink) }
-                Text(cap).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
+                Text(cap).foregroundStyle(AppLook.theme.secondaryInk).monospacedDigit().lineLimit(1)
             }
-            .font(.caption2)
+            .font(PDType.small)
         }
     }
 
@@ -220,16 +221,16 @@ struct MorePage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header.padding(.horizontal, popoverInset - 4).padding(.top, 8).padding(.bottom, 4)
+            header.padding(.horizontal, PDSpace.edge).padding(.vertical, 11).background(AppLook.theme.hero)
             if store.moreAccounts.isEmpty {
                 Text("No accounts are placed on the More page.")
-                    .font(.caption).foregroundStyle(.secondary)
-                    .padding(.horizontal, popoverInset).padding(.bottom, 12)
+                    .font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
+                    .padding(.horizontal, PDSpace.edge).padding(.vertical, 14)
             } else {
                 CappedScroll(maxHeight: 520) {
                     AccountList(accounts: store.moreAccounts, expanded: $expanded, span: $span, extraMonth: $extraMonth, onRepaste: onRepaste)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 8)
+                        .padding(.horizontal, PDSpace.edge)
+                        .padding(.vertical, 12)
                 }
             }
         }
@@ -239,13 +240,12 @@ struct MorePage: View {
         HStack {
             Button(action: onBack) { Label("Back", systemImage: "chevron.left") }
                 .keyboardShortcut("[", modifiers: .command)
-                .help("Back (⌘[)")
+                .pdButton(tip: "Back (⌘[)")
             Spacer()
-            Button("Settings…") { SettingsWindow.shared.show(tab: "Accounts") }
+            Button("Settings…") { SettingsWindow.shared.show(tab: "Accounts") }.pdButton(tip: "Choose where each account shows")
         }
-        .buttonStyle(.borderless)
         .overlay {
-            Text("More").font(.headline).accessibilityAddTraits(.isHeader)
+            Text("More").font(PDType.title).accessibilityAddTraits(.isHeader)
         }
     }
 }

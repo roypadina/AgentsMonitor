@@ -1,5 +1,6 @@
 import SwiftUI
 import AgentsMonitorKit
+import PadinaDesignSystem
 
 /// Agents Monitor's side of the guide kit (GuideState.swift + GuideWindow.swift are vendored and identical in every
 /// app): the adapter, the pages and their pictures. A change users can see updates this file in the same change: a
@@ -71,7 +72,7 @@ enum GuideApp {
                   picture: "The first page of the Agents Monitor Guide.", art: .menuBar, guide: "menu-bar"),
         GuidePage(news: "alert-styles", introduced: "1.17.0",
                   title: "New alert styles",
-                  text: "A toast is now a Meter: the % used on a bar with the alert mark, the limit and when it resets. Three more styles are in Settings: Hairline is a flat card, Capsule a one-line pill and Island a dark tab under the menu bar.",
+                  text: "A toast is now a Meter: the % used on a bar with the alert mark, the limit and when it resets. Settings has three more: Hairline is a plain card, Island the same card in colour, and Capsule a short card that opens when you point at it.",
                   picture: "A warning Meter, with a Hairline, a Capsule and an Island beside it.", art: .styles, guide: "alert-style"),
         GuidePage(news: "alert-style-per-case", introduced: "1.17.0",
                   title: "A style for each case",
@@ -96,9 +97,13 @@ enum GuideApp {
                   title: "Your keys, your totals",
                   text: "Settings › API Keys lists every OpenRouter and Anthropic key: hide a key, leave it out of the Total, or keep it shown when collapsed. Custom totals add up the keys you pick from both providers, in the new Totals section.",
                   picture: "OpenRouter key spend, and the Anthropic API section collapsed to its total.", art: .apiSpend, guide: "api-spend"),
-        GuidePage(news: "fixes", introduced: "1.23.2", updated: "1.24.1", changed: "Lists the fixes in this update",
+        GuidePage(news: "new-look", introduced: "NEXT",
+                  title: "A new look",
+                  text: "The popover opens with one sentence, such as \u{201C}3 of 5 have room\u{201D}, and a ring that shows how your accounts stand. Cards, alerts and windows have the same new colours and type. The Meter stays; Settings › Appearance still sets the cards.",
+                  picture: "Three account cards with bars and reset times.", art: .rows, guide: "popover"),
+        GuidePage(news: "fixes", introduced: "1.23.2", updated: "NEXT", changed: "Lists the fixes in this update",
                   title: "Fixes in this update",
-                  text: "Maintenance release: small internal fixes, nothing changes in how you use the app.",
+                  text: "Codex on a plan with only a weekly limit showed it as a 5-hour session. It is now a week everywhere: the popover, the menu bar, graphs and alerts.",
                   picture: "Three account cards with bars and reset times.", art: .rows)
     ]
 }
@@ -116,7 +121,7 @@ struct GuidePicture: View {
     var body: some View {
         switch art {
         case .menuBar: menuBar
-        case .rows: card(width: 400) { rows(Sample.all).padding(.vertical, 8) }
+        case .rows: card(width: 460) { rows(Sample.all).padding(.vertical, 8) }
         case .graphs: graphs
         case .alerts: alerts
         case .accounts: accounts
@@ -154,8 +159,9 @@ struct GuidePicture: View {
     private func card<C: View>(width: CGFloat, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 0, content: content)
             .frame(width: width)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.separator, lineWidth: 0.5))
+            .background(AppLook.theme.window, in: RoundedRectangle(cornerRadius: PDRadius.card, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: PDRadius.card, style: .continuous).strokeBorder(AppLook.theme.stroke, lineWidth: 0.5))
+            .windowLook()
             .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
     }
 
@@ -199,7 +205,7 @@ struct GuidePicture: View {
             .padding(.horizontal, 12).padding(.vertical, 4)
             .frame(width: 440, alignment: .trailing)
             .background(.bar, in: RoundedRectangle(cornerRadius: 6))
-            card(width: 400) { rows(Array(Sample.all.prefix(2))).padding(.vertical, 8) }
+            card(width: 460) { rows(Array(Sample.all.prefix(2))).padding(.vertical, 8) }
         }
     }
 
@@ -210,7 +216,7 @@ struct GuidePicture: View {
             (date: now.addingTimeInterval(-age), value: (18000 - age.truncatingRemainder(dividingBy: 18000)) / 18000 * 70)
         }
         let week = stride(from: 0.0, through: 86400, by: 1800).map { age in (date: now.addingTimeInterval(-age), value: 41 - age / 86400 * 12) }
-        return card(width: 400) {
+        return card(width: 460) {
             VStack(spacing: 4) {
                 HStack(spacing: 5) {
                     ProviderGlyph(provider: .claude, size: 12)
@@ -236,7 +242,7 @@ struct GuidePicture: View {
     }
 
     private var alerts: some View {
-        Self.group([Self.alert(.warning), Self.alert(.critical)], scale: 0.78)
+        Self.group([Self.alert(.warning), Self.alert(.critical)], scale: 0.7)
     }
 
     /// News: an accordion with one warning row clicked open.
@@ -245,7 +251,7 @@ struct GuidePicture: View {
                                            body: "86% used", level: .warning, gauge: Self.gauge(86, 80, in: 7_200))
         let spend = AgentsMonitorKit.Alert(accountId: Sample.claude.id, accountName: "Claude", key: "spendBurst",
                                            title: "Claude — extra usage started", body: "$4.10 just used · $212.40 this month", level: .warning)
-        return Self.group([Self.alert(.warning), spend, Self.alert(.critical), codex], open: "3", scale: 0.72)
+        return Self.group([Self.alert(.warning), spend, Self.alert(.critical), codex], open: "3", scale: 0.56)
     }
 
     /// A real group block (the toast panel's own view), scaled down and inert. `alerts` oldest first; `open`: a clicked row.
@@ -275,18 +281,24 @@ struct GuidePicture: View {
     /// A real toast, open or as it first appears, scaled down and inert. nil style = the case's default.
     private static func toast(_ level: AlertLevel, style: PopupStyle? = nil, open: Bool, scale: CGFloat) -> some View {
         let view = ToastContent(alert: alert(level), style: style, forceExpanded: open)
-        let size = open ? view.resolved.expanded : (view.resolved.collapsed ?? view.resolved.expanded)
+        // The card's own height, cut to it: under a notification's card its window is empty.
+        let height: CGFloat = switch view.resolved {
+        case .meter: PopupStyle.meterSize.height
+        case .capsule: open ? 118 : PDNoticeStyle.capsule.collapsedHeight ?? 82
+        case .hairline, .island: 104
+        }
         return view.inStack()
             .allowsHitTesting(false)
+            .frame(width: PDNoticeStyle.width, height: height, alignment: .top)
             .scaleEffect(scale, anchor: .topLeading)
-            .frame(width: size.width * scale, height: size.height * scale, alignment: .topLeading)
+            .frame(width: PDNoticeStyle.width * scale, height: height * scale, alignment: .topLeading)
     }
 
     /// What's New hero: the default Meter, with the other styles beside it (open, the same alert).
     private var styles: some View {
         HStack(alignment: .center, spacing: 20) {
             VStack(spacing: 6) {
-                Self.toast(.warning, style: .meter, open: true, scale: 0.7)
+                Self.toast(.warning, style: .meter, open: true, scale: 0.62)
                 Text("Meter · the default").font(.callout.weight(.semibold))
             }
             VStack(alignment: .leading, spacing: 8) {
@@ -308,7 +320,7 @@ struct GuidePicture: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(AlertStyleForm.label(alertCase)) · \(alertCase.defaultStyle.name)")
                             .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        Self.toast(alertCase == .critical ? .critical : .warning, open: false, scale: 0.55)
+                        Self.toast(alertCase == .critical ? .critical : .warning, open: false, scale: 0.48)
                     }
                 }
             }

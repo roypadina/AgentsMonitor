@@ -1,9 +1,10 @@
-import AppKit
-import SwiftUI
 import AgentsMonitorKit
+import AppKit
+import PadinaDesignSystem
+import SwiftUI
 
 /// Floating, non-activating toasts top-right that auto-dismiss, in one panel. One alert: its own pop-up in its style
-/// (Settings › Alert Style), resolved at show time; a Capsule or Island opens when pointed at; a click closes it. Two or
+/// (Settings › Alert Style), resolved at show time; a Capsule opens when pointed at or by its pin; a click closes it. Two or
 /// more at once: one group block (`ToastGroup`) whose rows open on a click; it grows downward from a fixed top edge and
 /// nothing else on screen moves. Pointing at the panel keeps every alert up (and holds a single ↔ block swap); they go
 /// 2 s after the pointer leaves, or at their own time if later.
@@ -32,9 +33,12 @@ enum ToastPanel {
     private static var preview: Item?              // Settings' Preview: takes the panel alone; a real alert ends it
     private static var batch: [(item: Item, sound: Bool)] = []
     private static var panel: NSPanel?
-    private static var host: FirstMouseHostingView<AnyView>?
+    private static var host: PDFirstMouseHostingView<AnyView>?
+    /// Tooltips: the panel is never key, so the system shows none in it.
+    private static let floats = PDFloatPanels()
     private static var showing: Shown?
     private static var hovered = false
+    private static var pinned: UUID?               // a Capsule kept open by its pin
     private static let group: PopupGroupState = {
         let state = PopupGroupState()
         state.onChange = { Task { @MainActor in apply() } }  // a row opened or closed: re-measure
@@ -95,7 +99,7 @@ enum ToastPanel {
         let mine = item.generation
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(seconds))
-            guard item.generation == mine, !hovered else { return }  // pointed at: the pointer leaving reschedules it
+            guard item.generation == mine, !hovered, pinned == nil else { return }  // pointed at or pinned: letting go reschedules it
             guard showing == .block else { return dismiss(item) }
             // The block leaves as one, at its latest deadline: rows never drop out (and shift) on their own.
             guard !items.contains(where: { $0.deadline.timeIntervalSinceNow > 0.05 }) else { return }
@@ -127,6 +131,12 @@ enum ToastPanel {
         }
     }
 
+    private static func togglePin(_ item: Item) {
+        pinned = pinned == item.id ? nil : item.id
+        if pinned == nil { rearm() }
+        apply()
+    }
+
     /// Every alert, also those behind a preview: their timers did not fire while pointed at. A lone pop-up goes 2 s
     /// after the pointer leaves, as before; in a group (or held back) each keeps at least its own time.
     private static func rearm() {
@@ -146,6 +156,7 @@ enum ToastPanel {
         guard let screen = NSScreen.main, let target = target(shown.map(\.id), current: showing, held: hovered) else { return close() }
         if let open = group.expanded, !shown.contains(where: { $0.id.uuidString == open }) { group.expanded = nil }
         group.collapsed.formIntersection(shown.map(\.id.uuidString))
+        if let id = pinned, target != .single(id) { pinned = nil; rearm() }
         group.always = AppStore.shared.settings.groupAlwaysExpanded
         let isNew = panel == nil
         let panel = self.panel ?? makePanel()
@@ -154,13 +165,10 @@ enum ToastPanel {
         switch target {
         case .single(let id):
             let item = shown.first { $0.id == id }!
-            if showing != target {
-                host.rootView = AnyView(ToastContent(alert: item.alert, style: item.style,
-                                                     onHover: { hover($0) }, onClick: { dismiss(item) }).inPanel())
-            }
-            panel.hasShadow = item.style.inset == 0  // compact styles draw their own shadow inside the transparent inset
-            frame = singleFrame(item.style, visible: screen.visibleFrame,
-                                menuBarBottom: min(screen.visibleFrame.maxY, screen.frame.maxY - screen.safeAreaInsets.top))
+            host.rootView = root(ToastContent(alert: item.alert, style: item.style, pinned: pinned == id, onHover: { hover($0) },
+                                              onClick: { dismiss(item) }, onPin: { togglePin(item) }).inPanel())
+            panel.hasShadow = item.style.inset == 0  // the package's cards draw their own shadow inside the transparent inset
+            frame = singleFrame(item.style, visible: screen.visibleFrame)
         case .block:
             let alerts = shown.map { (id: $0.id.uuidString, alert: $0.alert) }
             func view(_ n: Int) -> ToastGroup {
@@ -169,12 +177,12 @@ enum ToastPanel {
                 }, onHover: { hover($0) })
             }
             let heights = (1...max(1, min(alerts.count, PopupGroupLayout.maxRows))).map {
-                NSHostingView(rootView: view($0)).fittingSize.height
+                NSHostingView(rootView: view($0).fontDesign(.rounded)).fittingSize.height
             }
             let room = screen.visibleFrame.height - 2 * margin
             let n = PopupGroupLayout.shown(alerts.count, room: room) { heights[$0 - 1] }
             // Top-aligned: while the panel animates to a new height the card stays put under the menu bar.
-            host.rootView = AnyView(view(n).frame(maxHeight: .infinity, alignment: .top))
+            host.rootView = root(view(n).frame(maxHeight: .infinity, alignment: .top))
             panel.hasShadow = true
             frame = PopupGroupLayout.frame(height: heights[n - 1], in: screen.visibleFrame, margin: margin)
         }
@@ -203,11 +211,12 @@ enum ToastPanel {
         }, completionHandler: { panel.invalidateShadow() })
     }
 
-    /// One pop-up alone: top-right, its panel size; an Island hugs the menu bar (and notch).
-    static func singleFrame(_ style: PopupStyle, visible: NSRect, menuBarBottom: CGFloat) -> NSRect {
-        let top = style == .island ? menuBarBottom : visible.maxY - margin
-        let size = style.panelSize()
-        return NSRect(x: visible.maxX - margin - style.expanded.width - style.inset, y: top - size.height,
+    private static func root(_ view: some View) -> AnyView { AnyView(view.fontDesign(.rounded).environment(\.pdFloats, floats.floats)) }
+
+    /// One pop-up alone: top-right, the card's own edge `margin` from the screen's.
+    static func singleFrame(_ style: PopupStyle, visible: NSRect) -> NSRect {
+        let size = style.panelSize
+        return NSRect(x: visible.maxX - margin + style.inset - size.width, y: visible.maxY - margin - size.height,
                       width: size.width, height: size.height)
     }
 
@@ -220,9 +229,10 @@ enum ToastPanel {
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary]
-        let host = FirstMouseHostingView(rootView: AnyView(EmptyView()))
+        let host = PDFirstMouseHostingView(rootView: AnyView(EmptyView()))
         host.sizingOptions = []  // the panel's frame is set here, never by the content
         panel.contentView = host
+        floats.attach(panel)
         self.panel = panel
         self.host = host
         return panel
@@ -231,9 +241,11 @@ enum ToastPanel {
     private static func close() {
         showing = nil
         hovered = false
+        pinned = nil
         group.expanded = nil
         group.collapsed = []
         guard let panel else { return }
+        floats.detach(panel)
         panel.ignoresMouseEvents = true
         self.panel = nil
         host = nil
@@ -245,9 +257,4 @@ enum ToastPanel {
             panel.close()
         })
     }
-}
-
-/// Clicks reach the rows and buttons though the panel is never key.
-final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
-    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }

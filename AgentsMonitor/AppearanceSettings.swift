@@ -55,7 +55,7 @@ struct AppearanceTab: View {
             }
 
             Section("Popover cards") {
-                stepper("Popover width", \.popoverWidth, 340...560, step: 10, unit: " pt")
+                stepper("Popover width", \.popoverWidth, 420...560, step: 10, unit: " pt")
                 stepper("Space between cards", \.cardGap, 0...14, unit: " pt")
                 stepper("Card padding", \.cardPadding, 2...14, unit: " pt")
                 stepper("Corner radius", \.cardRadius, 0...16, unit: " pt")

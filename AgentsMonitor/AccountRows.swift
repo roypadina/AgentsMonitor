@@ -1,6 +1,7 @@
 import SwiftUI
 import Charts
 import AgentsMonitorKit
+import PadinaDesignSystem
 
 /// Row height (compact density).
 let popoverRowHeight: CGFloat = 26
@@ -11,7 +12,7 @@ let popoverInset: CGFloat = 12
 
 /// How a percent looks in the popover: monochrome below the warn threshold, the warning hue from it (or when the
 /// server says warning), the critical hue at the blocked threshold (Settings › Appearance; display only, alerts keep
-/// their own thresholds). The colours are PopupTheme's (contrast-checked, with Increase Contrast variants); the
+/// their own thresholds). The colours are the design system's amber and coral (contrast-checked, with Increase Contrast variants); the
 /// triangle / no-entry glyph is optional (Look.popoverGlyph), and VoiceOver always says the level.
 enum Heat: Int {
     case calm, hot, blocked
@@ -35,18 +36,18 @@ enum Heat: Int {
     /// Text and line colour.
     var ink: Color {
         switch self {
-        case .calm: .primary
-        case .hot: PopupTheme.nativeGlass.warning
-        case .blocked: PopupTheme.nativeGlass.critical
+        case .calm: AppLook.theme.ink
+        case .hot: AppLook.theme.tone(.turn).ink
+        case .blocked: AppLook.theme.tone(.fix).ink
         }
     }
 
-    /// The filled part of a pill (faint) or of a bar (strong).
-    func fill(strong: Bool) -> Color {
+    /// The filled part of a bar: the ring's own colours in the header.
+    var bar: Color {
         switch self {
-        case .calm: .primary.opacity(strong ? 0.3 : 0.14)
-        case .hot: PopupTheme.nativeGlass.warning.opacity(strong ? 0.6 : 0.2)
-        case .blocked: PopupTheme.nativeGlass.critical.opacity(strong ? 0.6 : 0.18)
+        case .calm: AppLook.theme.ink.opacity(0.55)
+        case .hot: AppLook.theme.tone(.turn).circle
+        case .blocked: AppLook.theme.tone(.fix).circle
         }
     }
 
@@ -100,7 +101,7 @@ struct HoverTint: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .background(hovering ? Color.primary.opacity(0.06) : .clear)
+            .background(hovering ? AppLook.theme.ink.opacity(0.06) : .clear)
             .onHover { hovering = $0 }
     }
 }
@@ -116,20 +117,9 @@ struct ProviderGlyph: View {
         if settings.providerBadge != .hidden {
             Image(systemName: provider.iconSystemName)
                 .font(.system(size: size, weight: .semibold))
-                .foregroundStyle(settings.providerColors ? AnyShapeStyle(provider.tint) : AnyShapeStyle(.secondary))
+                .foregroundStyle(settings.providerColors ? AnyShapeStyle(provider.tint) : AnyShapeStyle(AppLook.theme.secondaryInk))
                 .accessibilityLabel(provider.displayName)
         }
-    }
-}
-
-/// "Local" with a laptop, for an account whose login lives on this Mac.
-struct LocalCapsule: View {
-    var body: some View {
-        Label("Local", systemImage: "laptopcomputer")
-            .font(.caption2)
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 5))
     }
 }
 
@@ -150,21 +140,21 @@ typealias CompactNote = (symbol: String?, color: Color, text: String, tooltip: S
 func compactNote(account: Account, state: AccountState) -> CompactNote? {
     switch state {
     case .idle:
-        return ("clock", .secondary, "Waiting for first refresh…", nil)
+        return ("clock", AppLook.theme.secondaryInk, "Waiting for first refresh…", nil)
     case .notLoggedIn:
-        return ("person.crop.circle.badge.questionmark", .secondary, "Not logged in", nil)
+        return ("person.crop.circle.badge.questionmark", AppLook.theme.secondaryInk, "Not logged in", nil)
     case .keychainDenied:
-        return ("lock.slash", .orange, "Keychain access denied", nil)
+        return ("lock.slash", AppLook.theme.tone(.turn).ink, "Keychain access denied", nil)
     case .needsReauth:
-        return ("exclamationmark.arrow.trianglehead.2.clockwise.rotate.90", .red,
+        return ("exclamationmark.arrow.trianglehead.2.clockwise.rotate.90", AppLook.theme.tone(.fix).ink,
                 "Login token expired — \(account.provider.reauthHintShort)",
                 "Login token expired — \(account.provider.reauthHint)")
     case .needsCredentialsRepaste:
-        return ("key.slash", .red, "Credentials expired", nil)
+        return ("key.slash", AppLook.theme.tone(.fix).ink, "Credentials expired", nil)
     case .rateLimited(let until):
-        return ("hourglass", .orange, "Usage API throttled — retrying \(until.formatted(date: .omitted, time: .shortened))", nil)
+        return ("hourglass", AppLook.theme.tone(.turn).ink, "Usage API throttled — retrying \(until.formatted(date: .omitted, time: .shortened))", nil)
     case .failed(let message):
-        return ("xmark.octagon", .red, message, nil)
+        return ("xmark.octagon", AppLook.theme.tone(.fix).ink, message, nil)
     case .ok, .stale:  // numbers to show: the pills or the page say it
         return nil
     }
@@ -173,7 +163,7 @@ func compactNote(account: Account, state: AccountState) -> CompactNote? {
 /// A hairline between popover sections.
 struct PopoverDivider: View {
     var body: some View {
-        Divider().padding(.horizontal, popoverInset).padding(.vertical, 5)
+        Rectangle().fill(AppLook.theme.stroke).frame(height: 1).padding(.horizontal, popoverInset).padding(.vertical, 5)
     }
 }
 
@@ -203,20 +193,20 @@ struct LimitBlock: View {
         let shown = filled || reduceMotion
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text(limit.label).font(.callout)
-                Text(limit.shortTag).font(.caption2).foregroundStyle(.secondary)
+                Text(limit.label).font(PDType.font(13))
+                Text(limit.shortTag).font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
                 Spacer(minLength: 8)
                 HStack(alignment: .firstTextBaseline, spacing: 1) {
                     if let symbol = heat.symbol {
                         Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).padding(.trailing, 3)
                     }
                     Text("\(limit.percent)")
-                        .font(.system(size: 16, weight: limit.percent == 0 ? .medium : .semibold).monospacedDigit())
+                        .font(PDType.font(16, limit.percent == 0 ? .medium : .heavy).monospacedDigit())
                         .contentTransition(.numericText())
                         .animation(reduceMotion ? nil : .smooth, value: limit.percent)
-                    Text("%").font(.caption).foregroundStyle(.secondary)
+                    Text("%").font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
                 }
-                .foregroundStyle(limit.percent == 0 ? AnyShapeStyle(.secondary) : AnyShapeStyle(heat.ink))
+                .foregroundStyle(limit.percent == 0 ? AnyShapeStyle(AppLook.theme.secondaryInk) : AnyShapeStyle(heat.ink))
             }
             bar(heat, shown: shown)
                 .padding(.top, 6).padding(.bottom, 7)
@@ -232,15 +222,15 @@ struct LimitBlock: View {
                     Text("pace \(Int((pacing * 100).rounded()))%").help("Share of the window gone (the tick)")
                 }
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .font(PDType.small)
+            .foregroundStyle(AppLook.theme.secondaryInk)
             .lineLimit(1)
             if let full {
                 HStack(spacing: 4) {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(PopupTheme.nativeGlass.warning)
-                    Text("full in ~\(dayCountdown(to: full)) at this pace").foregroundStyle(.secondary)
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(AppLook.theme.tone(.turn).ink)
+                    Text("full in ~\(dayCountdown(to: full)) at this pace").foregroundStyle(AppLook.theme.secondaryInk)
                 }
-                .font(.caption)
+                .font(PDType.small)
                 .padding(.top, 2)
             }
         }
@@ -256,14 +246,14 @@ struct LimitBlock: View {
     private func bar(_ heat: Heat, shown: Bool) -> some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.primary.opacity(0.06))
-                    .overlay(Capsule().strokeBorder(.primary.opacity(contrast == .increased ? 0.5 : 0.08)))
+                Capsule().fill(AppLook.theme.ink.opacity(0.06))
+                    .overlay(Capsule().strokeBorder(AppLook.theme.ink.opacity(contrast == .increased ? 0.5 : 0.08)))
                 Capsule().fill(barFill(heat, percent: limit.percent))
                     .frame(width: geo.size.width * CGFloat(min(limit.percent, 100)) / 100 * (shown ? 1 : 0))
                 if let pacing {
                     // Where an even burn rate would be right now.
                     RoundedRectangle(cornerRadius: 1)
-                        .fill(Color.primary.opacity(0.85))
+                        .fill(AppLook.theme.ink.opacity(0.85))
                         .frame(width: 2, height: 10)
                         .offset(x: max(0, geo.size.width * pacing - 1))
                         .opacity(shown ? 1 : 0)
@@ -296,7 +286,7 @@ struct ExtraUsageSection: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 8) {
                     Text("Extra usage · \(Date().formatted(.dateTime.month(.abbreviated)))")
-                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary).lineLimit(1)
+                        .font(PDType.font(11, .bold)).foregroundStyle(AppLook.theme.secondaryInk).lineLimit(1)
                         .accessibilityAddTraits(.isHeader)
                     Picker("Extra usage chart", selection: $month) {
                         Text("Day").tag(false)
@@ -322,9 +312,9 @@ struct ExtraUsageSection: View {
             }
         } else {
             HStack {
-                Text("Extra usage").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text("Extra usage").font(PDType.font(11, .bold)).foregroundStyle(AppLook.theme.secondaryInk)
                 Spacer()
-                Text(spend?.statusLabel ?? "Off").font(.caption).foregroundStyle(.secondary)
+                Text(spend?.statusLabel ?? "Off").font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
             }
             .padding(.horizontal, popoverInset)
             .frame(minHeight: popoverRowHeight)
@@ -336,9 +326,9 @@ struct ExtraUsageSection: View {
         let heat = spend.limitMinor == nil ? Heat.calm : Heat(percent: spend.percent, severity: spend.severity)
         return HStack(spacing: 4) {
             if let symbol = heat.symbol { Image(systemName: symbol).foregroundStyle(heat.ink) }
-            Text(spend.usedFormatted).font(.callout.weight(.medium).monospacedDigit()).foregroundStyle(heat.ink)
+            Text(spend.usedFormatted).font(PDType.meta.monospacedDigit()).foregroundStyle(heat.ink)
             if let limit = spend.limitFormatted {
-                Text("of \(limit) · \(spend.percent)%").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                Text("of \(limit) · \(spend.percent)%").font(PDType.small.monospacedDigit()).foregroundStyle(AppLook.theme.secondaryInk)
             }
         }
         .lineLimit(1)
@@ -364,18 +354,18 @@ struct ExtraUsageSection: View {
         return Chart {
             ForEach(Array(bars.enumerated()), id: \.offset) { index, bar in
                 BarMark(x: .value("When", bar.label), y: .value("Spent", shown ? Double(bar.minor) / scale : 0), width: .ratio(0.6))
-                    .foregroundStyle(index == bars.count - 1 ? Color.primary.opacity(0.85) : Color.primary.opacity(0.26))
+                    .foregroundStyle(index == bars.count - 1 ? AppLook.theme.ink.opacity(0.85) : AppLook.theme.ink.opacity(0.26))
                     .accessibilityLabel(index == bars.count - 1 ? (month ? "This month" : "Today") : bar.label)
                     .accessibilityValue(spend?.format(minor: bar.minor) ?? "")
             }
-            RuleMark(y: .value("Zero", 0)).lineStyle(StrokeStyle(lineWidth: 0.5)).foregroundStyle(Color.primary.opacity(0.15))
+            RuleMark(y: .value("Zero", 0)).lineStyle(StrokeStyle(lineWidth: 0.5)).foregroundStyle(AppLook.theme.ink.opacity(0.15))
         }
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
         .frame(height: 44)
         .overlay {
             if samples.lazy.filter({ $0.spend != nil }).prefix(2).count < 2 {
-                Text("collecting data…").font(.caption2).foregroundStyle(.secondary)
+                Text("collecting data…").font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
             }
         }
         .onAppear {
@@ -394,12 +384,12 @@ struct SpendRow: View {
     var body: some View {
         let heat = Heat(percent: spend.percent, severity: spend.severity)
         HStack(spacing: 8) {
-            Text("Spend").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text("Spend").font(PDType.font(11, .bold)).foregroundStyle(AppLook.theme.secondaryInk)
             Spacer(minLength: 8)
             MiniBar(percent: spend.percent, heat: heat).frame(width: 100)
-            if let symbol = heat.symbol { Image(systemName: symbol).font(.caption).foregroundStyle(heat.ink) }
+            if let symbol = heat.symbol { Image(systemName: symbol).font(PDType.small).foregroundStyle(heat.ink) }
             Text("\(spend.usedFormatted) / \(spend.limitFormatted ?? "") · \(spend.percent)%")
-                .font(.caption.monospacedDigit())
+                .font(PDType.small.monospacedDigit())
                 .foregroundStyle(heat.ink)
                 .lineLimit(1)
         }
@@ -414,13 +404,13 @@ struct MiniBar: View {
     let heat: Heat
 
     var body: some View {
-        Capsule().fill(Color.primary.opacity(0.06))
+        Capsule().fill(AppLook.theme.ink.opacity(0.06))
             .overlay(alignment: .leading) {
                 GeometryReader { geo in
-                    Capsule().fill(heat.fill(strong: true)).frame(width: geo.size.width * CGFloat(min(max(percent, 0), 100)) / 100)
+                    Capsule().fill(heat.bar).frame(width: geo.size.width * CGFloat(min(max(percent, 0), 100)) / 100)
                 }
             }
-            .overlay(Capsule().strokeBorder(.primary.opacity(0.08)))
+            .overlay(Capsule().strokeBorder(AppLook.theme.ink.opacity(0.08)))
             .frame(height: 5)
             .accessibilityHidden(true)
     }

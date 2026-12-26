@@ -105,7 +105,7 @@ final class SettingsWindow {
     }
 
     private func add(_ tabs: NSTabViewController, _ label: String, _ symbol: String, _ pane: some View, height: CGFloat) {
-        let host = NSHostingController(rootView: pane.frame(width: Self.paneWidth, height: height))
+        let host = NSHostingController(rootView: pane.windowLook(ink: false).frame(width: Self.paneWidth, height: height))
         host.sizingOptions = .preferredContentSize  // the window follows the selected pane
         host.title = label
         let item = NSTabViewItem(viewController: host)

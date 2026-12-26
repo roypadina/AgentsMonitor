@@ -1,6 +1,7 @@
 import SwiftUI
 import Charts
 import AgentsMonitorKit
+import PadinaDesignSystem
 
 // A click on an API key row (Anthropic API section, OpenRouter keys) opens it in place into a card: the key's spend per
 // day for 30 days, the model split and whatever else its API reports. Same rules as the account cards: one open at a
@@ -30,7 +31,6 @@ struct KeyCard<Header: View, Detail: View>: View {
     var spokenValue: String?
     @ViewBuilder var header: Header
     @ViewBuilder var detail: Detail
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -58,8 +58,8 @@ struct KeyCard<Header: View, Detail: View>: View {
         }
         .padding(.horizontal, keyCardBleed)
         .padding(.vertical, open ? 4 : 0)
-        .background(open ? (scheme == .dark ? Color.white.opacity(0.065) : Color.black.opacity(0.045)) : .clear, in: shape)
-        .overlay { if open && contrast == .increased { shape.strokeBorder(Color.primary.opacity(0.5)) } }
+        .background(open ? AppLook.theme.soft : .clear, in: shape)
+        .overlay { if open && contrast == .increased { shape.strokeBorder(AppLook.theme.ink.opacity(0.5)) } }
         .padding(.horizontal, popoverInset - keyCardBleed)
     }
 }
@@ -93,11 +93,11 @@ struct KeyDailyChart: View {
             Chart {
                 ForEach(Array(days.enumerated()), id: \.offset) { index, day in
                     BarMark(x: .value("Day", day.day, unit: .day), y: .value("Spent", shown ? day.usd : 0), width: .ratio(0.62))
-                        .foregroundStyle(index == days.count - 1 ? Color.primary.opacity(0.85) : Color.primary.opacity(day.partial ? 0.4 : 0.28))
+                        .foregroundStyle(index == days.count - 1 ? AppLook.theme.ink.opacity(0.85) : AppLook.theme.ink.opacity(day.partial ? 0.4 : 0.28))
                         .accessibilityLabel(index == days.count - 1 ? "Today" : day.day.formatted(Self.dayStyle))
                         .accessibilityValue(OpenRouter.formatUSD(day.usd) + (day.partial ? ", partly estimated" : ""))
                 }
-                RuleMark(y: .value("Zero", 0)).lineStyle(StrokeStyle(lineWidth: 0.5)).foregroundStyle(Color.primary.opacity(0.15))
+                RuleMark(y: .value("Zero", 0)).lineStyle(StrokeStyle(lineWidth: 0.5)).foregroundStyle(AppLook.theme.ink.opacity(0.15))
             }
             .chartXAxis(.hidden)
             .chartYAxis(.hidden)
@@ -108,8 +108,8 @@ struct KeyDailyChart: View {
                 Text("\(days.count) days \(OpenRouter.formatUSD(total)) · avg \(OpenRouter.formatUSD(total / Double(max(days.count, 1))))/day")
                     .monospacedDigit()
             }
-            .font(.caption2)
-            .foregroundStyle(.secondary)
+            .font(PDType.small)
+            .foregroundStyle(AppLook.theme.secondaryInk)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
@@ -124,7 +124,7 @@ struct KeyDailyChart: View {
 struct KeyNote: View {
     let text: String
     var body: some View {
-        Text(text).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        Text(text).font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk).fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -136,11 +136,11 @@ struct KeyFacts: View {
         VStack(alignment: .leading, spacing: 2) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(row.0).foregroundStyle(.secondary).frame(width: 74, alignment: .leading)
+                    Text(row.0).foregroundStyle(AppLook.theme.secondaryInk).frame(width: 74, alignment: .leading)
                     Text(row.1).monospacedDigit().lineLimit(1).truncationMode(.middle)
                     Spacer(minLength: 0)
                 }
-                .font(.caption)
+                .font(PDType.small)
             }
         }
         .accessibilityElement(children: .combine)
@@ -156,21 +156,21 @@ struct ModelSplit: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text(title).font(PDType.font(11, .bold)).foregroundStyle(AppLook.theme.secondaryInk)
             ForEach(rows.prefix(shownCount), id: \.self) { row in
                 HStack(spacing: 8) {
                     Text(row.name).lineLimit(1).truncationMode(.middle)
                     Spacer(minLength: 8)
-                    Text(row.detail).foregroundStyle(.secondary).lineLimit(1)
+                    Text(row.detail).foregroundStyle(AppLook.theme.secondaryInk).lineLimit(1)
                     Text(OpenRouter.formatUSD(row.usd)).frame(minWidth: 62, alignment: .trailing)
                 }
-                .font(.caption.monospacedDigit())
+                .font(PDType.small.monospacedDigit())
                 .accessibilityElement(children: .combine)
             }
             if rows.count > shownCount {
                 let rest = rows.dropFirst(shownCount)
                 Text("\(rest.count) more · \(OpenRouter.formatUSD(rest.reduce(0) { $0 + $1.usd }))")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
             }
         }
     }
@@ -260,7 +260,7 @@ struct OpenRouterKeyDetail: View {
             case nil, .loading?:
                 HStack(spacing: 6) {
                     ProgressView().controlSize(.small)
-                    Text("Loading the last 30 days…").font(.caption).foregroundStyle(.secondary)
+                    Text("Loading the last 30 days…").font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
                 }
             case .failed(let message)?:
                 KeyNote(text: "Couldn't load this key's days: \(message)")

@@ -1,6 +1,7 @@
 import SwiftUI
 import AppKit
 import AgentsMonitorKit
+import PadinaDesignSystem
 
 /// One instance shared by every write here (Popover repaste + Settings' add/repaste flows) —
 /// it's a stateless keychain writer, cheap to create once instead of per view instantiation.
@@ -16,26 +17,25 @@ struct PopoverView: View {
     @State private var expanded: Set<UUID> = RenderHooks.expanded
     @State private var span: GraphSpan = RenderHooks.span
     @State private var extraMonth = false
-    @Environment(\.colorScheme) private var scheme
 
     private enum Page { case main, more }
 
     var body: some View {
         VStack(spacing: 0) {
+            if page == .main { header }
             if page == .more {
                 MorePage(onBack: { page = .main }, onRepaste: { repasteAccount = $0 })
             } else if store.accounts.isEmpty && !store.showsMoreEntry {
                 emptyState
             } else {
-                // Taller than the screen allows, the cards scroll so the footer (Settings, Quit) stays on it.
-                CappedScroll(maxHeight: min(760, (NSScreen.main?.visibleFrame.height ?? 900) - 120)) { allPage }
+                // Taller than the screen allows, the cards scroll under the header.
+                CappedScroll(maxHeight: min(700, (NSScreen.main?.visibleFrame.height ?? 900) - PDHeaderHeight.full - 40)) { allPage }
             }
-            Divider()
-            footer
         }
         .frame(width: CGFloat(store.settings.look.popoverWidth))
-        // Blacker than the stock material in dark mode (Roy, 2026-12-14); light mode keeps the system look.
-        .background(scheme == .dark ? Color.black.opacity(0.45) : Color.clear)
+        .background { shortcuts }
+        .background(AppLook.theme.window)
+        .windowLook()
         .background(PopoverWindowReader())  // the Ko-fi card's moment is this window closing (SupportPrompt.swift)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification)) { note in
             // Hidden = back to the main page: expanded and detail state never survives a close.
@@ -53,104 +53,83 @@ struct PopoverView: View {
 
     // MARK: All page
 
-    /// Accounts, then Totals, OpenRouter, Anthropic API and the More entry, a divider between the parts shown.
+    /// Accounts, a card each, then Totals, OpenRouter, Anthropic API and the More entry, a card per section shown.
     private var allPage: some View {
-        let accounts = !store.popoverAccounts.isEmpty, totals = TotalsSection.isShown(store)
-        let openRouter = store.openRouterConfigured, anthropic = store.anthropicSpend != .off, more = !store.moreAccounts.isEmpty
-        return VStack(alignment: .leading, spacing: 0) {
-            if accounts {
+        VStack(alignment: .leading, spacing: max(CGFloat(store.settings.look.cardGap), PDSpace.gap)) {
+            if !store.popoverAccounts.isEmpty {
                 AccountList(accounts: store.popoverAccounts, expanded: $expanded, span: $span, extraMonth: $extraMonth) { repasteAccount = $0 }
-                    .padding(.horizontal, 10)
-                    .padding(.top, 10)
-                    .padding(.bottom, 4)
             }
-            if totals {
-                if accounts { PopoverDivider() }
-                TotalsSection()
-            }
-            if openRouter {
-                if accounts || totals { PopoverDivider() }
-                OpenRouterSection()
-            }
-            if anthropic {
-                if accounts || totals || openRouter { PopoverDivider() }
-                AnthropicSpendSection()
-            }
-            if more {
-                if accounts || totals || openRouter || anthropic { PopoverDivider() }
-                MoreEntryRow { page = .more }
-            }
+            if TotalsSection.isShown(store) { section { TotalsSection() } }
+            if store.openRouterConfigured { section { OpenRouterSection() } }
+            if store.anthropicSpend != .off { section { AnthropicSpendSection() } }
+            if !store.moreAccounts.isEmpty { section { MoreEntryRow { page = .more } } }
         }
-        .padding(.bottom, 6)
+        .padding(.horizontal, PDSpace.edge)
+        .padding(.vertical, 12)
+    }
+
+    private func section(@ViewBuilder _ content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 0, content: content).padding(.vertical, 5).frame(maxWidth: .infinity).pdCard()
     }
 
     private var emptyState: some View {
-        ContentUnavailableView {
-            Label("No accounts yet", systemImage: "person.crop.circle.badge.plus")
-        } description: {
-            Text("Agents Monitor looks for Claude Code and Codex logins on this Mac.")
-        } actions: {
-            Button("Add Account…") { SettingsWindow.shared.show() }
+        PDEmpty("No accounts yet", text: "Agents Monitor looks for Claude Code and Codex logins on this Mac.", icon: "person.crop.circle.badge.plus", role: .news) {
+            Button("Add Account…") { SettingsWindow.shared.show() }.pdButton(.filled, tip: "Open Settings › Accounts")
         }
         .frame(maxWidth: .infinity)
         .padding(24)
     }
 
-    private var footer: some View {
-        HStack(spacing: 4) {
-            // Drops the word before it would cut the time to "Update…".
-            Group {
-                if let last = store.lastRefresh {
-                    let time = last.formatted(date: .omitted, time: .shortened)
-                    ViewThatFits {
-                        Text("Updated \(time)")
-                        Text(time)
-                    }
-                } else {
-                    Text("Never refreshed")
-                }
-            }
-            .lineLimit(1)
-            .foregroundStyle(.secondary)
-            Spacer(minLength: 0)
-            Button { refresh() } label: { Image(systemName: "arrow.clockwise").frame(width: 22, height: 22) }
-                .buttonStyle(.borderless)
-                .keyboardShortcut("r")
-                .disabled(store.isRefreshing)
-                .help("Refresh (⌘R)")
-                .accessibilityLabel("Refresh")
-            Menu {
-                Button("Settings…") { SettingsWindow.shared.show() }.keyboardShortcut(",")
-                Button("About") { AboutInfo.showWindow() }
-                Button("Support ☕") { SupportPrompt.shared.openKofi() }
-                Divider()
-                Button(FeedbackKind.bug.menuTitle) { FeedbackWindow.show(.bug) }
-                Button(FeedbackKind.feature.menuTitle) { FeedbackWindow.show(.feature) }
-                Divider()
-                Button("Quit") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
-            } label: {
-                Image(systemName: "ellipsis.circle")
-            }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .help("Settings, About, Support, Feedback, Quit")
-            .accessibilityLabel("More: Settings, About, Support, Report a Bug, Request a Feature, Quit")
+    /// The whole state in one sentence, a ring of the accounts by how much room they have, and how fresh the numbers are (a click refreshes).
+    private var header: some View {
+        let standing = Standing(store.accounts.filter { $0.placement != .hidden }.compactMap { store.states[$0.id] }, look: store.settings.look)
+        return PDHeader(standing.sentence, counts: standing.counts(narrow: store.settings.look.popoverWidth < 460), tip: standing.tip, status: status, refresh: refresh) {
+            Text("Agents Monitor").font(PDType.heading).foregroundStyle(AppLook.theme.accent)
+        } more: {
+            menu
         }
-        // ⌘, and ⌘Q work with the menu closed too: a menu item's shortcut only fires once its menu is built.
-        .background {
-            Group {
-                Button("Settings") { SettingsWindow.shared.show() }.keyboardShortcut(",")
-                Button("Quit") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
-            }
-            .frame(width: 0, height: 0)
-            .opacity(0)
-            .accessibilityHidden(true)
+    }
+
+    private var status: PDStatus {
+        if store.isRefreshing { return PDStatus("Refreshing…") }
+        guard let last = store.lastRefresh else { return PDStatus("Never refreshed") }
+        let snapshots = store.accounts.compactMap { store.states[$0.id] }
+        let old = snapshots.compactMap { state -> Date? in if case .stale(let s, _) = state { s.fetchedAt } else { nil } }
+        let fresh = snapshots.contains { if case .ok = $0 { true } else { false } }
+        if !fresh, let from = old.max() { return PDStatus("Can't refresh · numbers from \(clockTime(from))", problem: true, tip: "Try again (⌘R)") }
+        return PDStatus("Updated \(last.formatted(date: .omitted, time: .shortened))")
+    }
+
+    private var menu: some View {
+        Menu {
+            Button("Settings…") { SettingsWindow.shared.show() }.keyboardShortcut(",")
+            Button("About") { AboutInfo.showWindow() }
+            Button("Support ☕") { SupportPrompt.shared.openKofi() }
+            Divider()
+            Button(FeedbackKind.bug.menuTitle) { FeedbackWindow.show(.bug) }
+            Button(FeedbackKind.feature.menuTitle) { FeedbackWindow.show(.feature) }
+            Divider()
+            Button("Quit") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
+        } label: {
+            Image(systemName: "ellipsis.circle").font(.system(size: 16, weight: .semibold)).foregroundStyle(AppLook.theme.accent)
         }
-        .font(.caption)
-        .padding(.leading, popoverInset)
-        .padding(.trailing, popoverInset - 4)
-        .padding(.vertical, 6)
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .pdTip("Settings, About, Support, Feedback, Quit")
+        .accessibilityLabel("More: Settings, About, Support, Report a Bug, Request a Feature, Quit")
+    }
+
+    /// ⌘R, ⌘, and ⌘Q work with the menu closed too: a menu item's shortcut only fires once its menu is built.
+    private var shortcuts: some View {
+        Group {
+            Button("Refresh") { refresh() }.keyboardShortcut("r")
+            Button("Settings") { SettingsWindow.shared.show() }.keyboardShortcut(",")
+            Button("Quit") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
+        }
+        .frame(width: 0, height: 0)
+        .opacity(0)
+        .accessibilityHidden(true)
     }
 
     private func refresh() { UsageData.count("refreshes"); Task { await store.refresh(); await store.refreshAnthropicSpendNow() } }

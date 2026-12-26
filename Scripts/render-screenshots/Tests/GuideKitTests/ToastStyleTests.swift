@@ -1,17 +1,16 @@
 import XCTest
 import SwiftUI
 import AgentsMonitorKit
+import PadinaDesignSystem
 @testable import render
 
 @MainActor
 final class ToastStyleTests: XCTestCase {
+    /// Every toast is as wide as the design system's notifications; only a Meter draws no transparent edge of its own.
     func test_offsetsAndPanelSizes() {
-        XCTAssertEqual(PopupStyle.meter.panelSize(), CGSize(width: 360, height: 132))
-        XCTAssertEqual(PopupStyle.hairline.panelSize(), CGSize(width: 360, height: 96))
-        XCTAssertEqual(PopupStyle.capsule.panelSize(), CGSize(width: 416, height: 116))
-        XCTAssertEqual(PopupStyle.island.panelSize(), CGSize(width: 416, height: 112))
         for style in PopupStyle.allCases {
-            XCTAssertEqual(style.collapsed?.width ?? style.expanded.width, style.expanded.width, style.rawValue)
+            XCTAssertEqual(style.panelSize.width - 2 * style.inset, PDNoticeStyle.width, style.rawValue)
+            XCTAssertEqual(style.inset == 0, style == .meter, style.rawValue)
         }
     }
 
@@ -35,9 +34,10 @@ final class ToastStyleTests: XCTestCase {
         XCTAssertNil(ToastPanel.target([], current: .block, held: true))
         let visible = NSRect(x: 0, y: 0, width: 1440, height: 875)
         for style in PopupStyle.allCases {
-            let f = ToastPanel.singleFrame(style, visible: visible, menuBarBottom: 875)
-            XCTAssertEqual(f.size, style.panelSize(), style.rawValue)
+            let f = ToastPanel.singleFrame(style, visible: visible)
+            XCTAssertEqual(f.size, style.panelSize, style.rawValue)
             XCTAssertEqual(f.maxX, visible.maxX - 12 + style.inset, style.rawValue)
+            XCTAssertEqual(f.maxY, visible.maxY - 12, style.rawValue)
         }
     }
 
@@ -50,10 +50,10 @@ final class ToastStyleTests: XCTestCase {
         XCTAssertEqual(group.title, "7 alerts")
         XCTAssertEqual(PopupGroupLayout.shown(7, room: .greatestFiniteMagnitude) { _ in 0 }, 5)
         XCTAssertEqual(PopupGroupLayout.shown(2, room: .greatestFiniteMagnitude) { _ in 0 }, 2)
-        // Closed rows: the header, then a hairline and a row each; "+2 more" adds a hairline and its line.
+        // Closed rows: the header, then a card each with a gap between; "+2 more" adds its line.
         let five = height(ToastGroup(alerts: Array(seven.prefix(5)), state: state))
-        XCTAssertEqual(five, PopupGroupLayout.header + 5 * (PopupGroupLayout.row + 1))
-        XCTAssertEqual(height(group), five + 1 + PopupGroupLayout.more)
+        XCTAssertEqual(five, PopupGroupLayout.header + 5 * PopupGroupLayout.row + 4 * PopupGroupLayout.gap + PopupGroupLayout.inset)
+        XCTAssertEqual(height(group), five + PopupGroupLayout.more)
         XCTAssertEqual(ToastGroup(alerts: [alert(.warning, 0), alert(.critical, 1)], state: state).level, .critical)
     }
 
@@ -115,16 +115,9 @@ final class ToastStyleTests: XCTestCase {
         XCTAssertEqual(PopupGroupLayout.frame(height: 5_000, in: NSRect(x: 0, y: 0, width: 800, height: 600), margin: 12).height, 576)
     }
 
-    /// "Dismiss All" runs every row's ✕ (also the rows behind "+N more") except a disabled one; each row's ✕ reports its id.
-    func test_dismissAllRunsEveryEnabledClose() {
+    /// "Dismiss All" runs every row's ✕, also the rows behind "+N more"; each row's ✕ reports its id.
+    func test_dismissAllRunsEveryClose() {
         var closed: [String] = []
-        func row(_ id: String, disabled: Bool = false) -> PopupGroupRow {
-            PopupGroupRow(id: id, content: PopupContent(title: id, meta: "", word: "w", symbol: "bell", level: .warning),
-                          close: PopupClose(disabled: disabled) { closed.append(id) })
-        }
-        PopupGroupView.dismissAll([row("a"), row("b", disabled: true), PopupGroupRow(id: "n", content: row("n").content), row("c")])
-        XCTAssertEqual(closed, ["a", "c"])
-        closed = []
         let seven = (0..<7).map { alert(.warning, $0) }
         let group = ToastGroup(alerts: seven, state: PopupGroupState(), onDismiss: { closed.append($0) })
         PopupGroupView.dismissAll(group.rows)
@@ -144,20 +137,6 @@ final class ToastStyleTests: XCTestCase {
                 try png.write(to: URL(fileURLWithPath: base).appendingPathComponent("dismiss-controls-\(dark ? "dark" : "light").png"))
             }
         }
-    }
-
-    /// A pop-up with actions: the panel grows by the action row; actions keep their names (VoiceOver action names) and run.
-    func test_actionsGrowThePanel() {
-        XCTAssertEqual(PopupStyle.capsule.panelSize(actions: true).height, 116 + PopupView.actionRowHeight)
-        XCTAssertEqual(PopupStyle.hairline.panelSize(actions: true).height, 96 + PopupView.actionRowHeight)
-        var content = PopupContent(title: "t", meta: "m", word: "Warning", symbol: "bell", level: .warning)
-        var tapped = ""
-        content.actions = [PopupAction(title: "Snooze") { tapped = "Snooze" }, PopupAction(title: "Open", prominent: true) { tapped = "Open" }]
-        XCTAssertEqual(content.actions.map(\.id), ["Snooze", "Open"])
-        content.actions[1].perform()
-        XCTAssertEqual(tapped, "Open")
-        let view = PopupView(content: content, style: .capsule, forceExpanded: true).inPanel()
-        XCTAssertNotNil(ImageRenderer(content: view).nsImage)  // lays out with the action row
     }
 
     /// The one resolver: a Meter with no numbers falls back to the level's base style; a gauge keeps the Meter.
@@ -184,50 +163,48 @@ final class ToastStyleTests: XCTestCase {
         XCTAssertEqual(t.alertStyles, ["critical": "island"])
     }
 
-    /// Every text token of every theme reaches 4.5:1 (WCAG AA) on the surface it is drawn on, light and dark.
-    /// A new theme in `PopupTheme.all` is checked here with no test edit.
-    func test_everyThemeTextContrast() {
-        func env(_ scheme: ColorScheme) -> EnvironmentValues { var e = EnvironmentValues(); e.colorScheme = scheme; return e }
-        func rgb(_ c: Color, _ e: EnvironmentValues, over bg: [Double]? = nil) -> [Double] {
-            let r = c.resolve(in: e)
-            let fg = [Double(r.red), Double(r.green), Double(r.blue)], a = Double(r.opacity)
-            guard let bg else { return fg }
-            return zip(fg, bg).map { a * $0 + (1 - a) * $1 }
-        }
-        func luminance(_ c: [Double]) -> Double {
-            let l = c.map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
-            return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]
-        }
-        func ratio(_ a: [Double], _ b: [Double]) -> Double {
-            let (x, y) = (luminance(a), luminance(b))
-            return (max(x, y) + 0.05) / (min(x, y) + 0.05)
-        }
-        let dark = env(.dark)
-        for theme in PopupTheme.all {
-            XCTAssertNotEqual(rgb(theme.critical, env(.light)), rgb(theme.critical, dark), "\(theme.id): resolve ignores colorScheme")
-            for e in [env(.light), dark] {
-                let mode = "\(theme.id) \(e.colorScheme)"
-                for (surfaceName, surface) in [("backdrop", theme.backdrop), ("opaque", theme.opaqueSurface)] {
-                    let bg = rgb(surface, e)
-                    for (name, ink) in [("ink", theme.ink), ("secondaryInk", theme.secondaryInk),
-                                        ("warning", theme.warning), ("critical", theme.critical)] {
-                        let r = ratio(rgb(ink, e, over: bg), bg)
-                        XCTAssertGreaterThanOrEqual(r, 4.5, "\(mode) \(name) on \(surfaceName): \(r)")
-                    }
-                }
-                for level in PopupLevel.allCases {
-                    let signal = rgb(theme.signal(level), e)
-                    let r = ratio(rgb(theme.onSignal, e, over: signal), signal)
-                    XCTAssertGreaterThanOrEqual(r, 4.5, "\(mode) onSignal on \(level): \(r)")
+    /// The words on the surfaces drawn here (a Meter and the group block sit on the header's gradient): 4.5:1 in light, dark and Increase Contrast.
+    func test_textContrastOnTheGradient() {
+        let theme = AppLook.theme
+        XCTAssertEqual(theme.contrastProblems(), [])
+        for look in PDContrast.appearances {
+            for (place, behind) in [("top", theme.heroTop), ("bottom", theme.heroBottom), ("card", theme.surface)] {
+                for (name, ink) in [("ink", theme.ink), ("secondaryInk", theme.secondaryInk)] {
+                    XCTAssertGreaterThanOrEqual(PDContrast.ratio(ink, behind, look), 4.5, "\(name) on \(place), \(look.rawValue)")
                 }
             }
-            // Always-dark shapes (Island): their inks and the dark-resolved hues on darkSurface.
-            let bg = rgb(theme.darkSurface, dark)
-            for (name, ink) in [("darkInk", theme.darkInk), ("darkSecondaryInk", theme.darkSecondaryInk),
-                                ("warning", theme.warning), ("critical", theme.critical)] {
-                let r = ratio(rgb(ink, dark, over: bg), bg)
-                XCTAssertGreaterThanOrEqual(r, 4.5, "\(theme.id) \(name) on darkSurface: \(r)")
-            }
+            for heat in [Heat.hot, .blocked] { XCTAssertGreaterThanOrEqual(PDContrast.ratio(heat.ink, theme.surface, look), 4.5, "\(heat), \(look.rawValue)") }
         }
+    }
+}
+
+/// The popover's header: one sentence and a ring that say the same as the cards.
+@MainActor
+final class StandingTests: XCTestCase {
+    private func state(_ percent: Int) -> AccountState {
+        .ok(UsageSnapshot(limits: [LimitInfo(kind: "weekly_all", group: nil, percent: percent, severity: .normal, resetsAt: nil, modelDisplayName: nil, isActive: true)], spend: nil))
+    }
+
+    func test_sentences() {
+        let look = Look()
+        func say(_ states: [AccountState]) -> String { Standing(states, look: look).sentence }
+        XCTAssertEqual(say([]), "Agents Monitor")
+        XCTAssertEqual(say([.idle, .idle]), "Getting your usage")
+        XCTAssertEqual(say([state(10)]), "Room to work")
+        XCTAssertEqual(say([state(100)]), "Limit reached")
+        XCTAssertEqual(say([state(10), state(20)]), "All 2 have room")
+        XCTAssertEqual(say([state(10), state(80), state(100), .needsReauth]), "1 of 4 has room")
+        XCTAssertEqual(say([state(80), state(90)]), "2 of 2 are nearly full")
+        XCTAssertEqual(say([state(100), state(100)]), "No account has room")
+        XCTAssertEqual(say([.needsReauth, .notLoggedIn]), "Nothing to show yet")
+    }
+
+    /// Every account is in the ring once, by the popover's own thresholds; one without numbers never counts as having room.
+    func test_countsFollowTheThresholds() {
+        var look = Look()
+        look.warnFrom = 50
+        let s = Standing([state(49), state(50), state(100), .failed("x"), .idle, .ok(UsageSnapshot(limits: [], spend: nil))], look: look)
+        XCTAssertEqual([s.room, s.near, s.full, s.fix, s.waiting], [1, 1, 1, 1, 2])
+        XCTAssertEqual(s.counts.reduce(0) { $0 + $1.count }, 6)
     }
 }

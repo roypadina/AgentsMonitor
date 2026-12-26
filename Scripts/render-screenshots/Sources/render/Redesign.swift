@@ -102,7 +102,8 @@ import AgentsMonitorKit
     var compact = Look(); compact.popoverWidth = 420; compact.cardGap = 3; compact.cardPadding = 4; compact.nameWidth = 96
     compact.barStyle = .segmented; compact.barThickness = 5; compact.captionSize = 9; compact.order = .mostRoom
     RenderHooks.expanded = []
-    for (name, look) in [("classic", classic), ("compact", compact)] {
+    var narrow = Look(); narrow.popoverWidth = 420
+    for (name, look) in [("classic", classic), ("compact", compact), ("narrow", narrow)] {
         store.settings.look = look
         render(PopoverView(), size: CGSize(width: CGFloat(look.popoverWidth), height: 0), name: "popover-look-\(name)-dark")
     }

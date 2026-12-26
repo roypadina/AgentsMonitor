@@ -1,5 +1,6 @@
 import SwiftUI
 import AgentsMonitorKit
+import PadinaDesignSystem
 
 // The popover's key sections (Totals, OpenRouter, Anthropic API) share one look: a header that collapses and expands the
 // section in place, the rows, then "N more" on the left and the Total on the right. Collapsed shows the rows placed to show
@@ -16,7 +17,7 @@ enum KeySectionKeys {
 /// A section-wide problem: a glyph in the header and the words in a line under it, never a tooltip only.
 struct SectionProblem {
     var symbol = "exclamationmark.triangle.fill"
-    var color = Color.orange
+    var color = AppLook.theme.tone(.turn).ink
     let text: String
     /// Old numbers after a failed poll: the line offers Try Again.
     var retry = false
@@ -57,17 +58,17 @@ struct KeySection<Rows: View>: View {
                 if more > 0 {
                     Button("\(more) more") { collapsed = false }
                         .buttonStyle(.plain)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(PDType.small)
+                        .foregroundStyle(AppLook.theme.secondaryInk)
                         .accessibilityLabel("Show \(more) more \(spokenItems)")
                 }
                 Spacer(minLength: 8)
                 if let total {
                     if partial != nil && !waiting {
-                        Image(systemName: "exclamationmark.triangle.fill").font(.caption2).foregroundStyle(.orange)
+                        Image(systemName: "exclamationmark.triangle.fill").font(PDType.small).foregroundStyle(AppLook.theme.tone(.turn).ink)
                     }
                     Text(total)
-                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .font(PDType.font(11, .bold).monospacedDigit())
                         .lineLimit(1)
                         .redacted(reason: waiting ? .placeholder : [])
                         .accessibilityLabel(waiting ? "Total, checking" : (totalSpoken ?? total) + (partial == nil ? "" : ", partial"))
@@ -96,28 +97,28 @@ struct KeySection<Rows: View>: View {
             Button { collapsed.toggle() } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
+                        .font(PDType.font(11, .bold))
                         .rotationEffect(.degrees(collapsed ? 0 : 90))
                         .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: collapsed)
-                        .foregroundStyle(.secondary)
-                    Text(title).font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AppLook.theme.secondaryInk)
+                    Text(title).font(PDType.heading)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(collapsed ? "Expand \(spokenItems)" : "Collapse \(spokenItems)")
             if let words {
-                Text(words).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+                Text(words).font(PDType.small.monospacedDigit()).foregroundStyle(AppLook.theme.secondaryInk).lineLimit(1)
             }
             if let problem {
                 Image(systemName: problem.symbol)
-                    .font(.caption2)
+                    .font(PDType.small)
                     .foregroundStyle(problem.color)
                     .accessibilityHidden(true)  // the problem line under the header says it in words
             }
             Spacer(minLength: 0)
             if let detail {
-                Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+                Text(detail).font(PDType.small.monospacedDigit()).foregroundStyle(AppLook.theme.secondaryInk).lineLimit(1)
             }
         }
         .padding(.horizontal, popoverInset)
@@ -127,22 +128,22 @@ struct KeySection<Rows: View>: View {
 
     private func problemLine(_ problem: SectionProblem) -> some View {
         HStack(spacing: 4) {
-            Text(problem.text).foregroundStyle(.secondary).lineLimit(2)
+            Text(problem.text).foregroundStyle(AppLook.theme.secondaryInk).lineLimit(2)
             if problem.retry {
                 Button("Try Again") { Task { await store.refresh() } }
-                    .controlSize(.small)
+                    .pdButton(small: true, tip: "Ask OpenRouter again")
                     .disabled(store.isRefreshing)
             }
             Spacer(minLength: 0)
         }
-        .font(.caption)
+        .font(PDType.small)
         .padding(.horizontal, popoverInset)
         .padding(.bottom, 4)
     }
 
     private func caption(_ text: Text) -> some View {
-        text.font(.caption2)
-            .foregroundStyle(.secondary)
+        text.font(PDType.small)
+            .foregroundStyle(AppLook.theme.secondaryInk)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, popoverInset)
             .padding(.bottom, 4)
@@ -247,25 +248,25 @@ struct TotalRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(group.name)
-                        .font(.subheadline.weight(.semibold))
+                        .font(PDType.rowTitle)
                         .lineLimit(1)
-                        .frame(minWidth: 48, maxWidth: 84, alignment: .leading)  // gives way before the money does
+                        .frame(minWidth: 48, maxWidth: 96, alignment: .leading)  // gives way before the money does
                     Spacer(minLength: 0)
                     if empty {
-                        Text("No keys").font(.caption).foregroundStyle(.secondary)
+                        Text("No keys").font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
                     } else {
                         if total.isPartial && !total.isWaiting {
-                            Image(systemName: "exclamationmark.triangle.fill").font(.caption2).foregroundStyle(.orange)
+                            Image(systemName: "exclamationmark.triangle.fill").font(PDType.small).foregroundStyle(AppLook.theme.tone(.turn).ink)
                         }
                         Text(spendAmounts(today: total.today, week: total.week, month: total.month))
-                            .font(.caption.monospacedDigit())
+                            .font(PDType.small.monospacedDigit())
                             .lineLimit(1)
                             .layoutPriority(1)
                             .redacted(reason: total.isWaiting ? .placeholder : [])  // first poll: a placeholder, not "$0.00"
                     }
                 }
                 if !empty, !total.isWaiting, let why = Self.partialWords(total, staleSince: staleSince) {
-                    Text(why).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    Text(why).font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk).lineLimit(1)
                 }
             }
             .padding(.vertical, 4)
@@ -304,7 +305,7 @@ struct TotalBreakdown: View {
     var body: some View {
         let b = SpendTotals.breakdown(group, lines: lines)
         VStack(alignment: .leading, spacing: 3) {
-            Text("This month by key").font(.caption2).foregroundStyle(.secondary)
+            Text("This month by key").font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
             ForEach(b.rows.prefix(Self.listed)) { line in
                 row(line.name, provider: line.ref.provider == .openRouter ? "OpenRouter" : "Anthropic",
                     amount: line.month.map(OpenRouter.formatUSD) ?? "—")
@@ -330,15 +331,15 @@ struct TotalBreakdown: View {
     private func row(_ name: String, provider: String?, amount: String) -> some View {
         HStack(spacing: 6) {
             Text(name).lineLimit(1).truncationMode(.middle)
-            if let provider { Text(provider).foregroundStyle(.secondary) }
+            if let provider { Text(provider).foregroundStyle(AppLook.theme.secondaryInk) }
             Spacer(minLength: 8)
             Text(amount).monospacedDigit()
         }
-        .font(.caption)
+        .font(PDType.small)
         .accessibilityElement(children: .combine)
     }
 
     private func note(_ text: String) -> some View {
-        Text(text).font(.caption2).foregroundStyle(.secondary).padding(.top, 2)
+        Text(text).font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk).padding(.top, 2)
     }
 }

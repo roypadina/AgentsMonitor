@@ -101,9 +101,10 @@ used it says "Run /limit-reset in Claude Code on this profile"; Agents Monitor n
 account keeps its numbers, and its open card says why they are old):
 see the [Troubleshooting table](#troubleshooting) for what each one means and how to fix it.
 
-**Footer:** last-refresh time, **Refresh** (manual poll, ignores the interval, **⌘R**) and a **⋯**
-menu with **Settings…** (**⌘,**), **About**, **Support ☕** and **Quit** (**⌘Q**). When the cards grow taller than the screen allows
-they scroll, so the footer stays on screen. With no accounts the popover shows an **Add Account…** button.
+**Header:** one sentence that says how many accounts have room ("3 of 5 have room"), a ring with an arc per state (full, nearly
+full, with room, to fix) and the same counts in words. Under it the last-refresh time, a click on which is **Refresh** (manual
+poll, ignores the interval, **⌘R**), and at the right a **⋯** menu with **Settings…** (**⌘,**), **About**, **Support ☕** and
+**Quit** (**⌘Q**). When the cards grow taller than the screen allows they scroll, so the header stays on screen. With no accounts the popover shows an **Add Account…** button.
 
 **API key sections:** OpenRouter and Anthropic API each get a section, plus a **Totals** section when
 both are connected or you added a custom total. A section starts collapsed: the keys marked Show when

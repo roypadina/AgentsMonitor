@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import AgentsMonitorKit
+import PadinaDesignSystem
 
 // `render styles`: the toast styles for review, with made-up alerts. Offscreen only; nothing is shown,
 // no settings are read or written (this executable has its own defaults domain), no network.
@@ -36,16 +37,11 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
     var html = ""
     func section(_ title: String, _ figures: [String]) { html += "<h3>\(title)</h3><div class=\"row\">\(figures.joined())</div>" }
 
-    /// Click-through guard: below a collapsed Capsule/Island nothing may paint (any alpha catches clicks).
+    /// Click-through guard: below a closed Capsule nothing may paint (any alpha catches clicks).
     func checkClear(_ rep: NSBitmapImageRep, _ style: PopupStyle, _ name: String) {
-        guard let collapsed = style.collapsed else { return }
-        let size = style.panelSize()
-        let probes = [CGPoint(x: size.width / 2, y: collapsed.height + 40),   // the expanded-only area
-                      style == .island ? CGPoint(x: style.inset + 10, y: collapsed.height + 50)
-                                       : CGPoint(x: size.width / 2, y: collapsed.height + 60)]  // MeetAlert's probe
-        for p in probes where (rep.colorAt(x: Int(p.x * 2), y: Int(p.y * 2))?.alphaComponent ?? 1) != 0 {
-            failures.append("\(name) paints at \(Int(p.x)),\(Int(p.y))")
-        }
+        guard let closed = style.notice?.collapsedHeight else { return }
+        let p = CGPoint(x: style.panelSize.width / 2, y: closed + 80)
+        if (rep.colorAt(x: Int(p.x * 2), y: Int(p.y * 2))?.alphaComponent ?? 1) != 0 { failures.append("\(name) paints at \(Int(p.x)),\(Int(p.y))") }
     }
 
     // Default ladder: what everyone gets until they choose (no style passed → the case's default).
@@ -54,8 +50,8 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
         for (dark, mode) in modes {
             let view = ToastContent(alert: sample(level(c)))
             let name = "ladder-\(c.rawValue)-\(mode)"
-            render(view.inPanel(), size: c.defaultStyle.panelSize(), name: name, dark: dark, backdrop: false)
-            ladder.append(figure(name, dark: dark, width: c.defaultStyle.panelSize().width, caption: "\(name) (\(c.defaultStyle.rawValue))"))
+            render(view.inPanel(), size: c.defaultStyle.panelSize, name: name, dark: dark, backdrop: false)
+            ladder.append(figure(name, dark: dark, width: c.defaultStyle.panelSize.width, caption: "\(name) (\(c.defaultStyle.rawValue))"))
         }
     }
     section("Default ladder", ladder)
@@ -76,49 +72,29 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
             state.always = always
             if !always { state.expanded = "3" }
             let name = "group-\(form)-\(mode)"
-            render(ToastGroup(alerts: groupAlerts, state: state).padding(28), size: CGSize(width: 416, height: 0), name: name, dark: dark, backdrop: false)
-            group.append(figure(name, dark: dark, width: 416, caption: "\(name): 4 alerts, critical starts open"))
+            render(ToastGroup(alerts: groupAlerts, state: state).padding(28), size: CGSize(width: 476, height: 0), name: name, dark: dark, backdrop: false)
+            group.append(figure(name, dark: dark, width: 476, caption: "\(name): 4 alerts, critical starts open"))
         }
     }
     section("Group block", group)
 
-    // Every theme × style × case (+ the longest strings), collapsed (c) and open (x) for the compact styles.
-    for theme in PopupTheme.all {
-        for style in PopupStyle.allCases {
-            var row: [String] = []
-            for (label, alert) in AlertCase.allCases.map({ ($0.rawValue, sample(level($0))) })
-                    + [("spend", spendSample), ("worst", sample(.critical, worst: true))] {
-                let toast = ToastContent(alert: alert, style: style)
-                let shown = toast.resolved  // a Meter with no numbers falls back (worst → Hairline)
-                for form in (shown.collapsed == nil ? ["x"] : ["c", "x"]) {
-                    for (dark, mode) in modes {
-                        let name = "\(theme.id)-\(style.rawValue)-\(label)-\(form)-\(mode)"
-                        let view = ToastContent(alert: alert, style: style, forceExpanded: form == "x").inPanel()
-                            .environment(\.popupTheme, theme)
-                        let rep = render(view, size: shown.panelSize(), name: name, dark: dark, backdrop: false)
-                        if form == "c" { checkClear(rep, shown, name) }
-                        row.append(figure(name, dark: dark, width: shown.panelSize().width,
-                                          caption: shown == style ? name : "\(name) → \(shown.name)"))
-                    }
+    // Every style × case (+ the longest strings), closed (c) and open (x) for the Capsule.
+    for style in PopupStyle.allCases {
+        var row: [String] = []
+        for (label, alert) in AlertCase.allCases.map({ ($0.rawValue, sample(level($0))) })
+                + [("spend", spendSample), ("worst", sample(.critical, worst: true))] {
+            let shown = ToastContent(alert: alert, style: style).resolved  // a Meter with no numbers falls back (worst → Hairline)
+            for form in (shown.notice?.collapsedHeight == nil ? ["x"] : ["c", "x"]) {
+                for (dark, mode) in modes {
+                    let name = "\(style.rawValue)-\(label)-\(form)-\(mode)"
+                    let rep = render(ToastContent(alert: alert, style: style, forceExpanded: form == "x").inPanel(), size: shown.panelSize, name: name, dark: dark, backdrop: false)
+                    if form == "c" { checkClear(rep, shown, name) }
+                    row.append(figure(name, dark: dark, width: shown.panelSize.width, caption: shown == style ? name : "\(name) → \(shown.name)"))
                 }
             }
-            section("\(theme.name) · \(style.name)", row)
         }
+        section(style.name, row)
     }
-
-    // Actions (the shared kit supports them; Agents Monitor passes none): every shape open, with two buttons.
-    var withActions: [String] = []
-    for style in PopupStyle.allCases {
-        var content = sample(.warning).popup
-        content.actions = [PopupAction(title: "Snooze", perform: {}), PopupAction(title: "Open", prominent: true, perform: {})]
-        for (dark, mode) in modes {
-            let name = "actions-\(style.rawValue)-\(mode)"
-            let size = style.panelSize(actions: true)
-            render(PopupView(content: content, style: style, forceExpanded: true).inPanel(), size: size, name: name, dark: dark, backdrop: false)
-            withActions.append(figure(name, dark: dark, width: size.width))
-        }
-    }
-    section("Actions", withActions)
 
     renderStylesExtras(section)
 
@@ -129,7 +105,7 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
         .light{background:#dfe4ec}.dark{background:#1c1f26;color:#ccc}figcaption{margin-top:6px;font:11px ui-monospace,monospace}</style>
         <h1>Agents Monitor — alert styles</h1>
         <p>Default: Meter for warning and critical; an alert without numbers (worst = OpenRouter) falls back to Capsule (warning) or Hairline (critical). c = collapsed, x = open (hover). Toasts are drawn on a transparent
-        panel; the transparent inset around Capsule and Island lets clicks through.</p>
+        panel; the transparent edge around Hairline, Capsule and Island lets clicks through.</p>
         \(html)
         """
     try! page.write(to: outDir.appendingPathComponent("index.html"), atomically: true, encoding: .utf8)

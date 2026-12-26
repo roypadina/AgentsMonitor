@@ -1,20 +1,21 @@
 import SwiftUI
 import AgentsMonitorKit
+import PadinaDesignSystem
 
 // The popover's account cards (redesign 1.23, "classic cards"): per account a card with a provider stripe, the name
 // column and three small labelled bars (5h, 7d, F) with the reset time under each; a click expands the card in place.
 // Every size, colour and part is a Settings › Appearance choice (Look); the defaults are Roy's tuned values.
 
-/// A bar's filled colour (Look.barColor): monochrome until warn, the 1.19 green/orange/red, or green-to-red.
+/// A bar's filled colour (Look.barColor): monochrome until warn, green/amber/coral, or green-to-red.
 @MainActor
 func barFill(_ heat: Heat, percent: Int) -> Color {
     switch AppStore.shared.settings.look.barColor {
     case .gradient:
         return Color(hue: 0.33 * (1 - min(max(Double(percent) / 100, 0), 1)), saturation: 0.75, brightness: 0.8)
     case .traffic:
-        return heat == .calm ? .green : heat.ink
+        return heat == .calm ? AppLook.theme.tone(.ready).circle : heat.bar
     case .mono:
-        return heat == .calm ? .primary.opacity(0.55) : heat.ink
+        return heat.bar
     }
 }
 
@@ -35,7 +36,7 @@ struct UsageBar: View {
                 HStack(spacing: 1.5) {
                     ForEach(0..<10, id: \.self) { i in
                         RoundedRectangle(cornerRadius: 1)
-                            .fill(i < Int((Double(percent) / 10).rounded()) ? fill : Color.primary.opacity(0.12))
+                            .fill(i < Int((Double(percent) / 10).rounded()) ? fill : AppLook.theme.ink.opacity(0.12))
                     }
                 }
             case .square:
@@ -51,10 +52,10 @@ struct UsageBar: View {
     }
 
     private func track<S: InsettableShape>(_ shape: S, fill: Color, fraction: CGFloat, outlined: Bool) -> some View {
-        shape.fill(outlined ? Color.clear : Color.primary.opacity(0.12))
+        shape.fill(outlined ? Color.clear : AppLook.theme.ink.opacity(0.12))
             .overlay {
                 if outlined || contrast == .increased {
-                    shape.strokeBorder(Color.primary.opacity(contrast == .increased ? 0.5 : 0.28), lineWidth: 0.75)
+                    shape.strokeBorder(AppLook.theme.ink.opacity(contrast == .increased ? 0.5 : 0.28), lineWidth: 0.75)
                 }
             }
             .overlay(alignment: .leading) {
@@ -145,7 +146,6 @@ struct AccountCard: View {
     var onRepaste: () -> Void
     @State private var hovering = false
     @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -160,14 +160,13 @@ struct AccountCard: View {
                 .overlay(alignment: .trailing) {
                     if isExpired {
                         Button("Sign in again…", action: onRepaste)
-                            .buttonStyle(.link)
-                            .font(.caption)
+                            .pdButton(.tinted, small: true, tip: "Sign in to this account in your browser")
                             .padding(.trailing, popoverInset + 16)
                     }
                 }
             if case .stale(let snapshot, _) = state {
                 Label("Last known numbers · \(shortCountdown(to: Date(), now: snapshot.fetchedAt)) old", systemImage: "clock")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
                     .padding(.horizontal, popoverInset).padding(.top, 4)
             }
             if look.resetPlacement == .oneLine, let line = oneLine(look) {
@@ -187,8 +186,8 @@ struct AccountCard: View {
         }
         .padding(.vertical, CGFloat(look.cardPadding))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(scheme == .dark ? Color.white.opacity(0.065) : Color.black.opacity(0.045), in: shape)
-        .overlay { if contrast == .increased { shape.strokeBorder(Color.primary.opacity(0.5)) } }
+        .background(AppLook.theme.surface, in: shape)
+        .overlay { shape.strokeBorder(contrast == .increased ? AppLook.theme.ink : AppLook.theme.stroke) }
         .overlay(alignment: .leading) {
             if look.providerStripe {
                 Capsule().fill(account.provider.tint).frame(width: 3)
@@ -204,9 +203,9 @@ struct AccountCard: View {
         HStack(alignment: .top, spacing: 8) {
             HStack(spacing: 5) {
                 if look.providerLogo { ProviderGlyph(provider: account.provider, size: 12) }
-                Text(account.name).font(.system(size: 13, weight: .semibold)).lineLimit(1).truncationMode(.tail)
+                Text(account.name).font(PDType.rowTitle).lineLimit(1).truncationMode(.tail)
                 if account.isLocal {
-                    Image(systemName: "laptopcomputer").font(.caption).foregroundStyle(.secondary)
+                    Image(systemName: "laptopcomputer").font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
                         .accessibilityLabel("Local account")
                 }
             }
@@ -215,9 +214,9 @@ struct AccountCard: View {
             if let note = statusNote {
                 HStack(spacing: 5) {
                     if let symbol = note.symbol { Image(systemName: symbol).foregroundStyle(note.color) }
-                    Text(note.tooltip ?? note.text).foregroundStyle(.secondary).lineLimit(2)
+                    Text(note.tooltip ?? note.text).foregroundStyle(AppLook.theme.secondaryInk).lineLimit(2)
                 }
-                .font(.caption)
+                .font(PDType.small)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if isExpired { Color.clear.frame(width: 110, height: 1) }  // room for the Paste link on top
             } else if let snapshot {
@@ -231,7 +230,7 @@ struct AccountCard: View {
             if look.chevron != .none {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AppLook.theme.secondaryInk)
                     .rotationEffect(.degrees(expanded ? 90 : 0))
                     .opacity(look.chevron == .always || hovering || expanded ? 1 : 0)
                     .frame(width: 10, height: 16)
@@ -292,11 +291,11 @@ struct AccountCard: View {
 }
 
 /// Caption colour (Look.captionColor): tertiary or secondary, tinted at warn and block unless "never tinted".
-/// Increase Contrast lifts tertiary to secondary (11 pt tertiary is under 4.5:1 on a light card).
+/// Tertiary is as faint as it can be at 4.5:1 on a card; Increase Contrast lifts it to secondary.
 @MainActor
 func captionStyle(_ heat: Heat, look: Look, contrast: ColorSchemeContrast = .standard) -> AnyShapeStyle {
     if heat != .calm && look.captionColor != .plain { return AnyShapeStyle(heat.ink) }
-    return look.captionColor == .tertiary && contrast != .increased ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.secondary)
+    return look.captionColor == .tertiary && contrast != .increased ? AnyShapeStyle(AppLook.theme.secondaryInk.opacity(0.87)) : AnyShapeStyle(AppLook.theme.secondaryInk)
 }
 
 // MARK: - Limit chip
@@ -317,15 +316,15 @@ struct LimitChip: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 5) {
                 if look.barLabels {
-                    Text(tag).font(.system(size: 11)).foregroundStyle(.secondary).fixedSize().frame(minWidth: labelWidth, alignment: .leading)
+                    Text(tag).font(.system(size: 11)).foregroundStyle(AppLook.theme.secondaryInk).fixedSize().frame(minWidth: labelWidth, alignment: .leading)
                 }
                 if let limit {
                     let heat = Heat(limit)
-                    UsageBar(percent: limit.percent, heat: heat).frame(minWidth: 18)
+                    UsageBar(percent: limit.percent, heat: heat).frame(minWidth: 14)
                     HStack(spacing: 2) {
                         if let symbol = heat.symbol { Image(systemName: symbol).font(.system(size: CGFloat(look.percentSize) - 2, weight: .bold)) }
                         Text("\(limit.percent)%")
-                            .font(.system(size: CGFloat(look.percentSize), weight: heat == .calm ? .medium : .semibold).monospacedDigit())
+                            .font(PDType.font(CGFloat(look.percentSize), heat == .calm ? .semibold : .bold).monospacedDigit())
                     }
                     .foregroundStyle(heat.ink)
                     .lineLimit(1)
@@ -335,7 +334,7 @@ struct LimitChip: View {
                     }
                 } else {
                     Spacer(minLength: 0)
-                    Text("—").font(.system(size: CGFloat(look.percentSize))).foregroundStyle(.tertiary)
+                    Text("—").font(.system(size: CGFloat(look.percentSize))).foregroundStyle(AppLook.theme.secondaryInk)
                 }
             }
             .frame(minHeight: 16)
@@ -350,7 +349,7 @@ struct LimitChip: View {
 
     private func caption(_ limit: LimitInfo, heat: Heat, look: Look) -> some View {
         Text(resetCaption(limit, slot: slot, look: look))
-            .font(.system(size: CGFloat(look.captionSize), weight: heat == .blocked ? .medium : .regular).monospacedDigit())
+            .font(PDType.font(CGFloat(look.captionSize), heat == .blocked ? .semibold : .medium).monospacedDigit())
             .foregroundStyle(captionStyle(heat, look: look, contrast: contrast))
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -373,9 +372,9 @@ struct CardDetail: View {
     var body: some View {
         let look = store.settings.look
         VStack(alignment: .leading, spacing: 0) {
-            Divider().padding(.horizontal, popoverInset).padding(.top, 8).padding(.bottom, 4)
+            Rectangle().fill(AppLook.theme.stroke).frame(height: 1).padding(.horizontal, popoverInset).padding(.top, 8).padding(.bottom, 4)
             if look.detailEmail, let email = store.accountEmails[account.id], email != account.name {
-                Text(email).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                Text(email).font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk).lineLimit(1).truncationMode(.middle)
                     .padding(.horizontal, popoverInset).padding(.bottom, 4)
             }
             switch state {
@@ -384,7 +383,7 @@ struct CardDetail: View {
             case .stale(let snapshot, let error):
                 // Why the numbers are old, in words (the header only says how old).
                 Label(error, systemImage: "exclamationmark.triangle")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
                     .padding(.horizontal, popoverInset).padding(.bottom, 4)
                 numbers(snapshot, look: look)
             default:
@@ -421,7 +420,7 @@ struct CardDetail: View {
         let since = Date().addingTimeInterval(-span.seconds)
         let samples = store.history[account.id] ?? []
         HStack {
-            Text("History").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text("History").font(PDType.font(11, .bold)).foregroundStyle(AppLook.theme.secondaryInk)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             Picker("History span", selection: $span) {
@@ -451,11 +450,11 @@ struct CardDetail: View {
             VStack(alignment: .leading, spacing: 8) {
                 // Only the symbol is tinted: orange/red text is under 4.5:1 on the light popover (CLR-5).
                 Label {
-                    Text(note.tooltip ?? note.text).foregroundStyle(.primary)
+                    Text(note.tooltip ?? note.text).foregroundStyle(AppLook.theme.ink)
                 } icon: {
                     Image(systemName: note.symbol ?? "info.circle").foregroundStyle(note.color)
                 }
-                .font(.callout)  // Paste credentials… is on the header row already
+                .font(PDType.font(13))  // Paste credentials… is on the header row already
             }
             .padding(.horizontal, popoverInset)
             .padding(.vertical, 6)
@@ -470,18 +469,18 @@ struct LimitResetsBlock: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text("Limit resets").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text("Limit resets").font(PDType.font(11, .bold)).foregroundStyle(AppLook.theme.secondaryInk)
                 .accessibilityAddTraits(.isHeader)
             ForEach(resets, id: \.id) { reset in
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(line(reset)).font(.caption.monospacedDigit())
-                    Text(reset.label).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+                    Text(line(reset)).font(PDType.small.monospacedDigit())
+                    Text(reset.label).font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk).lineLimit(2)
                 }
                 .accessibilityElement(children: .combine)
             }
             // Roy, 2026-12-14: a hint only (same text as ASH), and only while a reset can be used now and has not expired.
             if resets.contains(where: { $0.usableNow && ($0.expiresAt.map { $0 > Date() } ?? true) }) {
-                Text("Run /limit-reset in Claude Code on this profile").font(.caption2).foregroundStyle(.secondary)
+                Text("Run /limit-reset in Claude Code on this profile").font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
             }
         }
         .padding(.horizontal, popoverInset)

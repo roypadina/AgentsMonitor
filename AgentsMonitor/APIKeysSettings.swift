@@ -1,5 +1,6 @@
 import SwiftUI
 import AgentsMonitorKit
+import PadinaDesignSystem
 
 // MARK: - API Keys tab (design § Settings)
 
@@ -360,8 +361,7 @@ struct TotalEditSheet: View {
             $0.name.localizedCaseInsensitiveContains(query) || $0.tail.localizedCaseInsensitiveContains(query)
                 || $0.providerName.localizedCaseInsensitiveContains(query)
         }
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Edit Custom Total").font(.headline)
+        PDSheet("Edit Custom Total", text: "\(keyCount(members.count)) in it", icon: "sum") {
             TextField("Name", text: $name, prompt: Text(group.name))
                 .textFieldStyle(.roundedBorder)
             TextField("Search keys", text: $search, prompt: Text("Search keys"))
@@ -372,8 +372,8 @@ struct TotalEditSheet: View {
                         // Only a provider with numbers can say a key is gone; otherwise it may just not be read yet.
                         Text(store.spendSources[ref.provider] == .off ? "Provider not connected"
                              : store.spendSources[ref.provider] == .notLoaded ? "Key not read yet" : "Key no longer available")
-                            .foregroundStyle(.secondary)
-                        Text(ref.provider == .openRouter ? "OpenRouter" : "Anthropic").foregroundStyle(.secondary)
+                            .foregroundStyle(AppLook.theme.secondaryInk)
+                        Text(ref.provider == .openRouter ? "OpenRouter" : "Anthropic").foregroundStyle(AppLook.theme.secondaryInk)
                         Spacer()
                         Button("Remove") { members.removeAll { $0 == ref } }.controlSize(.small)
                     }
@@ -383,9 +383,9 @@ struct TotalEditSheet: View {
                                          set: { on in if on { members.append(row.id) } else { members.removeAll { $0 == row.id } } })) {
                         HStack {
                             Text(row.name).lineLimit(1).truncationMode(.middle)
-                            Text(row.tail).foregroundStyle(.secondary).monospacedDigit()
+                            Text(row.tail).foregroundStyle(AppLook.theme.secondaryInk).monospacedDigit()
                             Spacer()
-                            Text(row.providerName).foregroundStyle(.secondary)
+                            Text(row.providerName).foregroundStyle(AppLook.theme.secondaryInk)
                         }
                     }
                     .toggleStyle(.checkbox)
@@ -394,20 +394,18 @@ struct TotalEditSheet: View {
             }
             .listStyle(.bordered)
             .overlay {
-                if rows.isEmpty { Text("No keys yet.").foregroundStyle(.secondary) }
-                else if shown.isEmpty && missing.isEmpty { Text("No keys match.").foregroundStyle(.secondary) }
+                if rows.isEmpty { Text("No keys yet.").foregroundStyle(AppLook.theme.secondaryInk) }
+                else if shown.isEmpty && missing.isEmpty { Text("No keys match.").foregroundStyle(AppLook.theme.secondaryInk) }
             }
-            HStack {
-                Text(keyCount(members.count)).foregroundStyle(.secondary).monospacedDigit()
-                Spacer()
-                Button("Cancel") { dismiss() }
-                    .keyboardShortcut(.cancelAction)
-                Button("Done") { save() }
-                    .keyboardShortcut(.defaultAction)
-            }
+        } buttons: {
+            Button("Cancel") { dismiss() }
+                .keyboardShortcut(.cancelAction).pdButton(tip: "Close without changes (Esc)")
+            Button("Done") { save() }
+                .keyboardShortcut(.defaultAction).pdButton(.filled, tip: "Save the changes (↩)")
         }
-        .padding(20)
-        .frame(width: 440, height: 460)
+        .frame(width: 440, height: 480)
+        .background(AppLook.theme.window)
+        .windowLook()
     }
 
     /// Members keep refs that no longer resolve unless removed here (never pruned); a blank name keeps the old one.

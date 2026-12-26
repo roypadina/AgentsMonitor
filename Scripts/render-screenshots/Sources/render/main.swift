@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import AgentsMonitorKit
+import PadinaDesignSystem
 
 // Sources/render/*.swift (except this file) are symlinks to the app's views.
 // `render guide`: only the Guide and What's New pages, light and dark, into $RENDER_GUIDE (default $TMPDIR/guide-renders/AgentsMonitor).
@@ -28,7 +29,8 @@ let outDir = URL(fileURLWithPath: guideOnly
 try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
 _ = NSApplication.shared
 // A renderer has no app icon: the pop-up tag shows Agents Monitor's.
-PopupSourceTag.iconOverride = NSImage(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../AgentsMonitor/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png"))
+MainActor.assumeIsolated { PDApp.icon = NSImage(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../AgentsMonitor/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png")) }
+MainActor.assumeIsolated { PDApp.name = "Agents Monitor" }
 
 // Controls draw in their grey "inactive" look in a window that is not key; claim to be key (never shown).
 final class ActiveWindow: NSWindow {
@@ -39,6 +41,10 @@ final class ActiveWindow: NSWindow {
 /// `backdrop: false` keeps the transparent pixels around a toast (click-through check, real panel look).
 @discardableResult
 @MainActor func render<V: View>(_ view: V, size: CGSize, name: String, dark: Bool = true, backdrop: Bool = true) -> NSBitmapImageRep {
+    // RENDER_ONLY=popover,menubar: only the pictures whose name starts with one of these.
+    if let only = ProcessInfo.processInfo.environment["RENDER_ONLY"], !only.split(separator: ",").contains(where: { name.hasPrefix($0) }) {
+        return NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1, pixelsHigh: 1, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    }
     let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
     let host = NSHostingView(rootView:
         ZStack { if backdrop { Color(nsColor: .windowBackgroundColor) }; view }
