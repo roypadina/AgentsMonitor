@@ -775,13 +775,13 @@ How the OpenAI and Gemini limits are read, shown in the menu bar, alerted on, an
 - Was: after a failed first poll the card said "Session, 5h" for a week, and the Week graph started empty at the update; loading the history now reads such samples as Week or Month.
 - Discriminates: a reset 3 days away against one 4 hours away — a fix that renames every `Session` fails. The fix belongs where this test reads: loading or reading the history.
 
-#### LR-09 | P2 | it | XFAIL-S | One poll counts as one usage check, with or without a Gemini account
+#### LR-09 | P2 | it | GUARD | One poll counts as one usage check, with or without a Gemini account
 - Given: a sandbox usage-check count; three stores: OpenAI and Gemini both answering; Gemini only; OpenAI answering HTTP 500 and Gemini answering.
 - When: each polls once and every state has arrived; the first polls a second time.
-- Then: the first counts 1, then 2 (inside `knownBug`); the other two count 1 (outside).
+- Then: the first counts 1, then 2; the other two count 1.
 - HARNESS H-13.
 - Evidence: the poll and the Gemini run each call `apply`, which adds one when any result is good (`AppStore.swift:379`, `:391`, `:450-452`); the count is meant as "polls that brought fresh numbers" (`:145-147`).
-- Today: 2 per poll with both, so the support and feedback asks come after half as many polls.
+- Was: 2 per poll with both, so the support and feedback asks came after half as many polls; the store now counts one check per poll.
 - Discriminates: Gemini alone and Gemini beside a failing account — a fix that simply never counts the Gemini run gives 0.
 
 #### LR-10 | P2 | unit | XFAIL-S | A window name this version does not know keeps the model group's name

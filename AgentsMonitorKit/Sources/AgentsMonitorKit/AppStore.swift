@@ -128,6 +128,8 @@ public final class AppStore {
     var codexClient = CodexUsageClient()
     var geminiClient = GeminiUsageClient()
     private var geminiPoll: Task<Void, Never>?
+    /// The poll and Gemini's run beside it both apply results: one usage check between them.
+    private var countedCheck = false
     var alertEngine = AlertEngine()
     private var backoffState: [UUID: BackoffLadder] = [:]
     private var rateLimitedUntil: [UUID: Date] = [:]
@@ -341,6 +343,7 @@ public final class AppStore {
     private func poll() async {
         isRefreshing = true
         defer { isRefreshing = false; lastRefresh = Date() }
+        countedCheck = false
 
         accountEmails = Self.accountEmails(for: accounts, readFolderEmail: { KeychainService.claudeEmail(configDir: $0) })
 
@@ -449,7 +452,8 @@ public final class AppStore {
             }
         }
 
-        if results.contains(where: { if case .ok = $0.1 { return true } else { return false } }) {
+        if !countedCheck, results.contains(where: { if case .ok = $0.1 { return true } else { return false } }) {
+            countedCheck = true
             defaults.set(usageChecks + 1, forKey: Self.usageChecksKey)
         }
         usageHistory.append(newSamples)

@@ -501,10 +501,8 @@ final class LimitReadingQATests: QACase {
         let alone = try await count("Gemini only", openAI: nil)
         let broken = try await count("OpenAI answering 500 and Gemini", openAI: "qa-fail")
 
-        knownBug("LR-09", "S-d: the poll and the Gemini run each add one") {
-            XCTAssertEqual(both.first, 1)
-            XCTAssertEqual(second, 2)
-        }
+        XCTAssertEqual(both.first, 1)
+        XCTAssertEqual(second, 2)
         XCTAssertEqual(alone.first, 1)
         XCTAssertEqual(broken.first, 1)
     }
