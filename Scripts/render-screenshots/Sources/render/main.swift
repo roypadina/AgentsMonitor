@@ -23,10 +23,12 @@ let redesignOnly = CommandLine.arguments.dropFirst().first == "redesign"
 let keysOnly = CommandLine.arguments.dropFirst().first == "keys"
 let emptyOnly = CommandLine.arguments.dropFirst().first == "emptypopover"
 let providersOnly = CommandLine.arguments.dropFirst().first == "providers"
+if CommandLine.arguments.dropFirst().first == "settingsdump" { _ = NSApplication.shared; MainActor.assumeIsolated { dumpSettings(to: CommandLine.arguments[2]) }; exit(0) }
+let settingsOnly = CommandLine.arguments.dropFirst().first == "settings"
 let accountsOnly = CommandLine.arguments.dropFirst().first == "accounts"
 let outDir = URL(fileURLWithPath: guideOnly
     ? ProcessInfo.processInfo.environment["RENDER_GUIDE"] ?? NSTemporaryDirectory() + "guide-renders/AgentsMonitor"
-    : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : resetsOnly ? "build/reset-times" : redesignOnly ? "build/redesign" : keysOnly ? "build/keys" : emptyOnly ? "build/empty-popover" : accountsOnly ? "build/accounts" : providersOnly ? "build/providers" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
+    : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : resetsOnly ? "build/reset-times" : redesignOnly ? "build/redesign" : keysOnly ? "build/keys" : emptyOnly ? "build/empty-popover" : accountsOnly ? "build/accounts" : providersOnly ? "build/providers" : settingsOnly ? ProcessInfo.processInfo.environment["RENDER_SETTINGS"] ?? "build/settings" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
 try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
 _ = NSApplication.shared
 // A renderer has no app icon: the pop-up tag shows Agents Monitor's.
@@ -41,7 +43,7 @@ final class ActiveWindow: NSWindow {
 
 /// `backdrop: false` keeps the transparent pixels around a toast (click-through check, real panel look).
 @discardableResult
-@MainActor func render<V: View>(_ view: V, size: CGSize, name: String, dark: Bool = true, backdrop: Bool = true) -> NSBitmapImageRep {
+@MainActor func render<V: View>(_ view: V, size: CGSize, name: String, dark: Bool = true, backdrop: Bool = true, front: Bool = false) -> NSBitmapImageRep {
     // RENDER_ONLY=popover,menubar: only the pictures whose name starts with one of these.
     if let only = ProcessInfo.processInfo.environment["RENDER_ONLY"], !only.split(separator: ",").contains(where: { name.hasPrefix($0) }) {
         return NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1, pixelsHigh: 1, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
@@ -51,7 +53,8 @@ final class ActiveWindow: NSWindow {
         ZStack { if backdrop { Color(nsColor: .windowBackgroundColor) }; view }
             .environment(\.colorScheme, dark ? .dark : .light)
             .environment(\.controlActiveState, .key))
-    let window = ActiveWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered, defer: false)
+    let window: NSWindow = front ? FrontWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered, defer: false)
+        : ActiveWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered, defer: false)
     window.appearance = appearance
     window.contentView = host
     host.frame = CGRect(origin: .zero, size: size)
@@ -109,6 +112,11 @@ if emptyOnly {
 
 if keysOnly {
     MainActor.assumeIsolated { renderKeys() }
+    exit(0)
+}
+
+if settingsOnly {
+    MainActor.assumeIsolated { renderSettings() }
     exit(0)
 }
 
@@ -224,7 +232,7 @@ MainActor.assumeIsolated {
     RenderHooks.expanded = []
     // One of each placement in the Show in pop-ups.
     store.accounts = zip(snaps.map(\.0), [Placement.menuBar, .popover, .more, .menuBar]).map { var a = $0; a.placement = $1; return a }
-    render(AccountsTab().frame(width: SettingsWindow.paneWidth, height: 540), size: CGSize(width: SettingsWindow.paneWidth, height: 540), name: "settings-accounts")
+    renderSettingsWindow("Accounts", name: "settings-accounts", dark: true)
 
     // Compact popover: four Claude accounts (one with an expired login) and Codex, collapsed, then one expanded.
     let client = claude("Client", "/Users/example/.claude-client")
@@ -291,7 +299,7 @@ MainActor.assumeIsolated {
     render(PopoverView(), size: CGSize(width: 500, height: 0), name: "popover-openrouter-error")
     render(MorePage(onBack: {}, onRepaste: { _ in }).background(AppLook.theme.window), size: CGSize(width: 500, height: 0), name: "more-page-empty")
 
-    // Settings → OpenRouter (pane size as in SettingsWindow) with four keys (one pasted) so the four example rules fit, then the two sheets.
+    // Settings → OpenRouter, high enough for four keys (one pasted) and the four example rules, then the two sheets.
     let settingsKeys = [0, 1, 4, 10].map { usages[$0] }
     store.openRouterKeys = settingsKeys.enumerated().map { index, usage in
         OpenRouterKeyConfig(id: usage.id, source: usage.error == nil ? .managed : .pasted,
@@ -305,8 +313,8 @@ MainActor.assumeIsolated {
         SpendRule(kind: .capRemaining, scope: .key("hash-prod-agent"), unit: .percent, threshold: 10, level: .critical),
         SpendRule(kind: .balance, threshold: 10),
     ]
-    render(OpenRouterTab().frame(width: SettingsWindow.paneWidth, height: 860), size: CGSize(width: SettingsWindow.paneWidth, height: 860), name: "settings-openrouter")
-    render(OpenRouterTab().frame(width: SettingsWindow.paneWidth, height: 860), size: CGSize(width: SettingsWindow.paneWidth, height: 860), name: "settings-openrouter-light", dark: false)
+    renderSettingsWindow("OpenRouter", height: 780, name: "settings-openrouter", dark: true)
+    renderSettingsWindow("OpenRouter", height: 780, name: "settings-openrouter-light", dark: false)
     render(AddOpenRouterKeySheet(), size: CGSize(width: 400, height: 0), name: "add-key-sheet")
     render(SpendRuleSheet(rule: SpendRule(scope: .allKeys, window: .utcWeek, threshold: 20), isNew: true),
            size: CGSize(width: 440, height: 0), name: "spend-rule")
@@ -315,7 +323,7 @@ MainActor.assumeIsolated {
     store.spendRules = []
     store.settings.openRouter.managementKeyConfigured = false
     store.openRouterState = .idle
-    render(OpenRouterTab().frame(width: SettingsWindow.paneWidth, height: 860), size: CGSize(width: SettingsWindow.paneWidth, height: 860), name: "settings-openrouter-empty")
+    renderSettingsWindow("OpenRouter", height: 780, name: "settings-openrouter-empty", dark: true)
 
     let alerts = [
         Alert(accountId: personal.id, accountName: "Personal", key: "weekly_all", title: "Personal — Week", body: "96% used", level: .critical,

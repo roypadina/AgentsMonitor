@@ -1,5 +1,6 @@
 import AppKit
 import OSLog
+import PadinaDesignSystem
 import SwiftUI
 
 /// Real windows from a menu-bar-only app (MBX-15): Dock icon and menu bar while one is open, back to
@@ -50,79 +51,50 @@ final class AccessoryWindows: NSObject, NSWindowDelegate {
 
 /// Own Settings window (MBX-16): `SettingsLink`/`openSettings` are unreliable in a menu-bar-only app, and
 /// AppKit code (Welcome, reopen, the empty popover) cannot call them at all.
-/// `NSTabViewController` keeps the tabs as toolbar icons; a SwiftUI `TabView` in a plain `NSWindow`
-/// would draw in-window tabs instead.
 @MainActor
 final class SettingsWindow {
     static let shared = SettingsWindow()
-    /// One width for every pane: all nine toolbar icons show from 610 pt (measured offscreen, 2026-12; fewer spill into the
-    /// » menu) and the API Keys table fits its columns. Adding a pane → measure again.
-    static let paneWidth: CGFloat = 660
+    /// Beside the sidebar: what a page has for itself (renders draw the pages alone).
+    static let paneWidth: CGFloat = 583
     private var window: NSWindow?
 
-    /// `tab`: the pane to open on, by label (the More page's Settings… opens "OpenRouter").
+    func owns(_ other: NSWindow?) -> Bool { other != nil && other === window }
+
+    /// `tab`: the page to open on, by name (the More page's Settings… opens "OpenRouter").
     func show(tab: String? = nil) {
+        if let tab { UserDefaults.standard.set(tab, forKey: SettingsRoot.pageKey) }  // an open window follows it
         if window == nil {
             UsageData.count("settingsOpened")
-            let tabs = SettingsTabs()
-            tabs.tabStyle = .toolbar
-            // Each pane gets its own height (SET-8): grouped forms have no intrinsic height. Measured offscreen:
-            // Alerts needs ~850 (1.14.0 switches section +178), General ~560 since the menu-bar rows moved to Appearance (1.23; a long form that scrolls), OpenRouter ~890 with six keys and four rules (2026-12 re-measure; 860 keeps the window on a small screen, the form scrolls), Anthropic API ~300, API Keys ~670 (its table scrolls).
-            add(tabs, "Accounts", "person.2", AccountsTab(), height: 540)
-            add(tabs, "OpenRouter", "arrow.triangle.branch", OpenRouterTab(), height: 860)
-            add(tabs, "Anthropic API", "dollarsign.circle", AnthropicTab(), height: 360)
-            add(tabs, "API Keys", "key", APIKeysTab(), height: 690)  // the key table scrolls on its own
-            add(tabs, "Alerts", "bell", AlertsTab(), height: 860)
-            add(tabs, "Alert Style", "rectangle.stack", AlertStyleTab(), height: 320)
-            add(tabs, "Appearance", "paintbrush", AppearanceTab(), height: 860)  // a grouped form: scrolls past this
-            add(tabs, "General", "gearshape", GeneralTab(), height: UsageData.endpoint().isEmpty ? 600 : 700)  // +Usage Data section
-            add(tabs, "About", "info.circle", AboutTab(), height: 300)
-            if let last = UserDefaults.standard.string(forKey: SettingsTabs.lastTabKey),  // reopen on the last pane (SET-3)
-               let index = tabs.tabViewItems.firstIndex(where: { $0.label == last }) {
-                tabs.selectedTabViewItemIndex = index
-            }
-            let w = NSWindow(contentViewController: tabs)
-            w.styleMask = [.titled, .closable, .miniaturizable]  // keep .miniaturizable so the button dims, not vanishes
-            w.title = tabs.tabViewItems[tabs.selectedTabViewItemIndex].label
-            w.isReleasedWhenClosed = false
-            w.standardWindowButton(.miniaturizeButton)?.isEnabled = false
-            w.standardWindowButton(.zoomButton)?.isEnabled = false
-            w.center()
-            w.setFrameAutosaveName("SettingsWindow")
+            let w = PDSettingsWindow.make(SettingsRoot(), autosave: "SettingsWindow")
             window = w
-            // Release the window on close: a kept-alive one keeps the panes (and their refreshes) alive.
-            // Frame autosave and `settingsTab` restore the size and the pane on the next open.
+            // Release the window on close: a kept-alive one keeps the pages (and their refreshes) alive.
+            // Frame autosave and `settingsTab` restore the size and the page on the next open.
             Task { @MainActor [weak self] in
                 for await _ in NotificationCenter.default.notifications(named: NSWindow.willCloseNotification, object: w) { break }
                 self?.window = nil
             }
         }
-        if let tab, let tabs = window?.contentViewController as? NSTabViewController,
-           let index = tabs.tabViewItems.firstIndex(where: { $0.label == tab }) {
-            tabs.selectedTabViewItemIndex = index   // didSelect updates the title and the remembered pane
-        }
         if let window { AccessoryWindows.shared.show(window) }
-    }
-
-    private func add(_ tabs: NSTabViewController, _ label: String, _ symbol: String, _ pane: some View, height: CGFloat) {
-        let host = NSHostingController(rootView: pane.windowLook(ink: false).frame(width: Self.paneWidth, height: height))
-        host.sizingOptions = .preferredContentSize  // the window follows the selected pane
-        host.title = label
-        let item = NSTabViewItem(viewController: host)
-        item.label = label
-        item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)
-        tabs.addTabViewItem(item)
     }
 }
 
-/// Title follows the selected pane (SET-2); the pane is remembered for the next open (SET-3).
-final class SettingsTabs: NSTabViewController {
-    static let lastTabKey = "settingsTab"
+/// The pages; the last one is remembered for the next open (SET-3).
+struct SettingsRoot: View {
+    static let pageKey = "settingsTab"
+    @AppStorage(pageKey) private var page = "Accounts"
 
-    override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
-        super.tabView(tabView, didSelect: tabViewItem)
-        guard let label = tabViewItem?.label else { return }
-        view.window?.title = label
-        UserDefaults.standard.set(label, forKey: Self.lastTabKey)
+    var body: some View {
+        PDSettings([
+            PDSettingsPage("Accounts", symbol: "person.2") { AccountsTab() },
+            PDSettingsPage("OpenRouter", symbol: "arrow.triangle.branch") { OpenRouterTab() },
+            PDSettingsPage("Anthropic API", symbol: "dollarsign.circle") { AnthropicTab() },
+            PDSettingsPage("API Keys", symbol: "key") { APIKeysTab() },
+            PDSettingsPage("Alerts", symbol: "bell") { AlertsTab() },
+            PDSettingsPage("Alert Style", symbol: "rectangle.stack") { AlertStyleTab() },
+            PDSettingsPage("Appearance", symbol: "paintbrush") { AppearanceTab() },
+            PDSettingsPage("General", symbol: "gearshape") { GeneralTab() },
+            PDSettingsPage("About", symbol: "info.circle") { AboutTab() },
+        ], selection: $page)
+        .environment(\.pdTheme, AppLook.theme)
     }
 }

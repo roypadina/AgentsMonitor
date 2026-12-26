@@ -185,36 +185,37 @@ struct AnthropicTab: View {
     private let store = AppStore.shared
 
     var body: some View {
-        Form {
-            Section {
+        PDPane {
+            VStack(alignment: .leading, spacing: 6) {
                 Text("Shows the last 30 days of spend for each API key in your Claude Console organization: actual cost from the Admin API's cost report for days that ended more than a day ago, plus an estimate for yesterday and today from token counts at list prices (about 30 minutes behind).")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
                 Text("An Admin API key has full admin rights over the organization. Agents Monitor only reads the cost report, token counts and the key names with it. It keeps the key in your login Keychain.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
             }
-            Section("Admin API key") {
+            .font(PDType.font(12)).foregroundStyle(AppLook.theme.secondaryInk).fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 4)
+            PDGroup("Admin API key") {
                 if store.anthropicSpend != .off {
-                    LabeledContent("Status", value: "Connected")
-                    Button("Disconnect", role: .destructive) { store.disconnectAnthropicAdminKey() }
+                    PDLine("Status") {
+                        HStack(spacing: 8) {
+                            PDPill("Connected", symbol: "checkmark", role: .ready)
+                            Button("Disconnect", role: .destructive) { store.disconnectAnthropicAdminKey() }
+                                .pdButton(small: true, tip: "Forget the key and its numbers")
+                        }
+                    }
                 } else {
-                    SecureField("sk-ant-admin…", text: $key)
-                        .textContentType(.password)
-                        .accessibilityLabel("Admin API key")
-                    HStack {
+                    PDField("Admin API key", text: $key, prompt: "sk-ant-admin…", problem: error ?? "", secret: true) {
                         Button(busy ? "Checking…" : "Connect") { connect() }
+                            .pdButton(small: true, tip: "Check the key and keep it (↩)")
                             .disabled(busy || key.trimmingCharacters(in: .whitespaces).isEmpty)
                             .keyboardShortcut(.defaultAction)
-                        Link("Create one in the Claude Console", destination: URL(string: "https://platform.claude.com/settings/admin-keys")!)
                     }
-                    if let error {
-                        Text(error).font(.callout).foregroundStyle(.red)
+                    .textContentType(.password)
+                    PDBlock {
+                        Link("Create one in the Claude Console", destination: URL(string: "https://platform.claude.com/settings/admin-keys")!)
+                            .foregroundStyle(AppLook.theme.accent)
                     }
                 }
             }
         }
-        .formStyle(.grouped)
     }
 
     private func connect() {

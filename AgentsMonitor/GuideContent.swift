@@ -333,11 +333,11 @@ struct GuidePicture: View {
                 }
             }
             AlertStyleForm(settings: .constant(AgentsMonitorKit.Settings()), preview: { _, _, _ in })
-                .scrollContentBackground(.hidden)  // the form's rows on the picture's stage, no window slab
                 .allowsHitTesting(false)
-                .frame(width: 440, height: 345)  // the longer footer wraps more at this width: no scroller
+                .frame(width: 440, height: 205)  // all of it: no scroller
+                .clipShape(RoundedRectangle(cornerRadius: 14))
                 .scaleEffect(0.62, anchor: .topLeading)
-                .frame(width: 440 * 0.62, height: 345 * 0.62, alignment: .topLeading)
+                .frame(width: 440 * 0.62, height: 205 * 0.62, alignment: .topLeading)
         }
     }
 

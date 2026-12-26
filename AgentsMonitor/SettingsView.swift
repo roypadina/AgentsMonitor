@@ -110,26 +110,27 @@ struct AboutView: View {
     }
 }
 
-/// Settings tab stays compact and defers to the About window.
+/// Settings page stays compact and defers to the About window.
 struct AboutTab: View {
     var body: some View {
-        VStack(spacing: 10) {
-            Image(nsImage: NSApp.applicationIconImage)
-                .resizable().frame(width: 64, height: 64)
-            Text("Agents Monitor").font(.title2.bold())
-            Text("Version \(AboutInfo.version)").font(.caption).foregroundStyle(.secondary)
-            Button("Check for Updates…") { Updates.check() }  // own row: the button row below is full at 520 pt
-            HStack {
-                Button("About Agents Monitor…") { AboutInfo.showWindow() }
-                Button("Welcome Guide…") { WelcomeWindow.show() }
-                Button("Support on Ko-fi ☕") { SupportPrompt.shared.openKofi() }
-                    .buttonStyle(.borderedProminent)
+        PDPane {
+            PDGroup {
+                VStack(spacing: 10) {
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable().frame(width: 64, height: 64).accessibilityHidden(true)
+                    Text("Agents Monitor").font(PDType.sentence)
+                    Text("Version \(AboutInfo.version)").font(PDType.meta).foregroundStyle(AppLook.theme.secondaryInk)
+                    Button("Check for Updates…") { Updates.check() }.pdButton(tip: "Look for a newer version")
+                    HStack {
+                        Button("About Agents Monitor…") { AboutInfo.showWindow() }.pdButton(tip: "Who made it, and where to report an issue")
+                        Button("Welcome Guide…") { WelcomeWindow.show() }.pdButton(tip: "The window from the first launch")
+                        Button("Support on Ko-fi ☕") { SupportPrompt.shared.openKofi() }.pdButton(.filled, tip: "Open ko-fi.com in the browser")
+                    }
+                    .padding(.top, 4)
+                }
+                .padding(.vertical, 24).frame(maxWidth: .infinity)
             }
-            .controlSize(.large)
-            .padding(.top, 4)
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -148,57 +149,38 @@ struct AccountsTab: View {
     private var selected: Account? { store.accounts.first { $0.id == selection } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // System Settings idiom: a bordered list, +/− under it, the selected account's options below.
-            List(selection: $selection) {
-                ForEach(store.accounts) { accountRow($0) }
-                    .onMove { store.moveAccounts(fromOffsets: $0, toOffset: $1); store.save() }
-            }
-            .listStyle(.bordered(alternatesRowBackgrounds: false))
-            .frame(height: 150)
-            .contextMenu(forSelectionType: UUID.self) { ids in
-                if let id = ids.first, let account = store.accounts.first(where: { $0.id == id }) {
-                    accountMenu(account)
+        PDPane {
+            PDGroup {
+                if store.accounts.isEmpty {
+                    PDNothing("No accounts yet. Click + to add one.", symbol: "person.2")
+                } else {
+                    List(selection: $selection) {
+                        ForEach(store.accounts) { accountRow($0) }
+                            .onMove { store.moveAccounts(fromOffsets: $0, toOffset: $1); store.save() }
+                    }
+                    .pdItems(count: store.accounts.count, rowHeight: 40)
+                    .contextMenu(forSelectionType: UUID.self) { ids in
+                        if let id = ids.first, let account = store.accounts.first(where: { $0.id == id }) {
+                            accountMenu(account)
+                        }
+                    } primaryAction: { ids in  // double-click or Return renames
+                        renameAccount = ids.first.flatMap { id in store.accounts.first { $0.id == id } }
+                    }
                 }
-            } primaryAction: { ids in  // double-click or Return renames
-                renameAccount = ids.first.flatMap { id in store.accounts.first { $0.id == id } }
-            }
-            HStack(spacing: 0) {
-                Menu {
+                PDAddRemove(addTip: "Add Account", removeTip: "Remove Account", remove: selected.map { account in { remove(account) } }) {
                     Button("Claude Account…") { showAddClaude = true }
                     Button("OpenAI Account…") { addCodexAccount() }
                     Button("Gemini Account…") { showAddGemini = true }
                         .disabled(store.accounts.contains { $0.provider == .gemini })  // Google's tool has one sign-in
                     Button("Claude Account from Another Mac…") { showAddRemote = true }
-                } label: {
-                    Image(systemName: "plus").frame(width: 20, height: 18)
                 }
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .help("Add Account")
-                .accessibilityLabel("Add Account")
-                Divider().frame(height: 16)
-                Button { if let selected { remove(selected) } } label: {
-                    Image(systemName: "minus").frame(width: 20, height: 18)
-                }
-                .disabled(selected == nil)
-                .help("Remove Account")
-                .accessibilityLabel("Remove Account")
-                Spacer()
             }
-            .buttonStyle(.borderless)
-            .menuStyle(.borderlessButton)
-            .padding(.top, 6)
-
             if let account = selected {
                 accountOptions(account)
-            } else {
-                Text(store.accounts.isEmpty ? "No accounts yet. Click + to add one." : "Select an account to change its options.")
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if !store.accounts.isEmpty {
+                PDCaption("Select an account to change its options.").padding(.horizontal, 4)
             }
         }
-        .padding()
         .onAppear { if selection == nil { selection = store.accounts.first?.id } }
         .sheet(isPresented: $showAddClaude) { AddClaudeAccountSheet() }
         .sheet(isPresented: $showAddGemini) { AddGeminiAccountSheet() }
@@ -217,18 +199,18 @@ struct AccountsTab: View {
     private func accountRow(_ account: Account) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 1) {
-                Text(account.name).lineLimit(1)
+                Text(account.name).font(PDType.font(13, account.id == selection ? .bold : .medium)).lineLimit(1)
                 if let email = store.accountEmails[account.id], email != account.name {
-                    Text(email).font(.caption).foregroundStyle(.secondary)
+                    Text(email).font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
                         .lineLimit(1).truncationMode(.middle)
                 }
             }
             Spacer()
             Text(Self.loginLabel(account))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
             ProviderBadge(provider: account.provider)
         }
-        .padding(.vertical, 2)
+        .pdItem(selected: account.id == selection, rowHeight: 40)
         .tag(account.id)
     }
 
@@ -248,56 +230,49 @@ struct AccountsTab: View {
         Button("Remove", role: .destructive) { remove(account) }
     }
 
+    @ViewBuilder
     private func accountOptions(_ account: Account) -> some View {
-        Form {
-            Section {
-                LabeledContent("Name") {
-                    HStack {
-                        Text(account.name).lineLimit(1).truncationMode(.middle)
-                        Button("Rename…") { renameAccount = account }
-                    }
+        PDGroup(caption: account.ntfyEnabled && store.settings.ntfyDefaultTopic.isEmpty && (account.ntfyTopicOverride ?? "").isEmpty
+                ? "ntfy alerts need a topic: set one here, or a default topic in Alerts." : "") {
+            PDLine("Name") {
+                HStack(spacing: 8) {
+                    Text(account.name).foregroundStyle(AppLook.theme.secondaryInk).lineLimit(1).truncationMode(.middle).frame(maxWidth: 300, alignment: .trailing)
+                    Button("Rename…") { renameAccount = account }.pdButton(small: true, tip: "Give this account another name")
                 }
-                Picker("Show in", selection: placementBinding(for: account)) {
-                    ForEach(Placement.allCases, id: \.self) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.menu)
-                Toggle("Mac alerts", isOn: binding(for: account, \.desktopAlerts))
-                    .help("Desktop notification and toast for this account")
-                Toggle("ntfy alerts", isOn: binding(for: account, \.ntfyEnabled))
-                TextField("ntfy topic", text: bindingOptional(for: account, \.ntfyTopicOverride), prompt: Text("Default topic"))
-                LabeledContent("Login") {
-                    switch account.kind {
-                    case .local where account.provider == .gemini:
-                        Text("Google's Antigravity tool").help("Agents Monitor runs only agy usage --json, at most every 10 minutes. The tool keeps its own sign-in")
-                    case .local(let path):
-                        Text((path as NSString).abbreviatingWithTildeInPath).lineLimit(1).truncationMode(.middle)
-                            .help("Read from the login \(account.provider == .codex ? "Codex" : "Claude Code") keeps in this folder")
-                    case .remote:
-                        HStack {
-                            Text("Agents Monitor's own")
-                            Menu("Change") {
-                                Button("Sign In Again…") { repasteAccount = account }
-                                Button("Use Claude Code's Login Instead…") { useClaudeCodeLogin(account) }
-                            }
-                            .fixedSize()
+            }
+            PDPicker("Show in", selection: placementBinding(for: account)) {
+                ForEach(Placement.allCases, id: \.self) { Text($0.label).tag($0) }
+            }
+            PDToggle("Mac alerts", isOn: binding(for: account, \.desktopAlerts))
+                .help("Desktop notification and toast for this account")
+            PDToggle("ntfy alerts", isOn: binding(for: account, \.ntfyEnabled))
+            PDField("ntfy topic", text: bindingOptional(for: account, \.ntfyTopicOverride), prompt: "Default topic")
+            PDLine("Login") {
+                switch account.kind {
+                case .local where account.provider == .gemini:
+                    Text("Google's Antigravity tool").foregroundStyle(AppLook.theme.secondaryInk)
+                        .help("Agents Monitor runs only agy usage --json, at most every 10 minutes. The tool keeps its own sign-in")
+                case .local(let path):
+                    Text((path as NSString).abbreviatingWithTildeInPath).foregroundStyle(AppLook.theme.secondaryInk).lineLimit(1).truncationMode(.middle)
+                        .frame(maxWidth: 380, alignment: .trailing)
+                        .help("Read from the login \(account.provider == .codex ? "Codex" : "Claude Code") keeps in this folder")
+                case .remote:
+                    HStack(spacing: 8) {
+                        Text("Agents Monitor's own").foregroundStyle(AppLook.theme.secondaryInk)
+                        Menu("Change") {
+                            Button("Sign In Again…") { repasteAccount = account }
+                            Button("Use Claude Code's Login Instead…") { useClaudeCodeLogin(account) }
                         }
+                        .menuStyle(.button).pdButton(small: true, tip: "Sign in again, or use Claude Code's login").fixedSize()
                     }
                 }
-            } footer: {
-                VStack(alignment: .leading, spacing: 4) {
-                    if account.ntfyEnabled, store.settings.ntfyDefaultTopic.isEmpty, (account.ntfyTopicOverride ?? "").isEmpty {
-                        Text("ntfy alerts need a topic: set one here, or a default topic in Alerts.")
-                    }
-                    Text("Claude Code login: read from the profile folder, where Claude Code keeps it fresh. Own login: Agents Monitor signed in itself and keeps it fresh (setup-token or API-key profiles, other Macs).")
-                    Text("Drag accounts, or right-click → Move Up / Move Down, to reorder; the menu bar and panel follow this order. Double-click an account to rename it.")
-                }
-                .formFooter()
             }
         }
-        .formStyle(.grouped)
-        .scrollDisabled(true)
-        .scrollContentBackground(.hidden)  // one window background, not a second band under the list
-        .padding(.horizontal, -20)  // the grouped form insets itself; line it up with the list above
+        VStack(alignment: .leading, spacing: 4) {
+            PDCaption("Claude Code login: read from the profile folder, where Claude Code keeps it fresh. Own login: Agents Monitor signed in itself and keeps it fresh (setup-token or API-key profiles, other Macs).")
+            PDCaption("Drag accounts, or right-click → Move Up / Move Down, to reorder; the menu bar and panel follow this order. Double-click an account to rename it.")
+        }
+        .padding(.horizontal, 4)
     }
 
     nonisolated static func loginLabel(_ account: Account) -> String {
@@ -485,7 +460,7 @@ struct RenameAccountSheet: View {
     var body: some View {
         PDSheet("Rename Account", text: AppStore.shared.accountEmails[account.id].map { "Signed in as \($0)" } ?? "", icon: "pencil") {
             TextField("Name", text: $name)
-                .textFieldStyle(.roundedBorder)
+                .labelsHidden().pdField()
                 .focused($focused)
                 .onSubmit(save)
         } buttons: {
@@ -520,18 +495,17 @@ struct AddGeminiAccountSheet: View {
     init(problem: String? = nil) { _problem = State(initialValue: problem) }
 
     var body: some View {
-        PDSheet("Add Gemini Account", text: "Agents Monitor asks Google's Antigravity tool for your limits. It runs only agy usage --json, at most every 10 minutes, and never sees your Google sign-in. Chats in the Gemini app have their own limit, shown only in that app.",
-                icon: "sparkle") {
-            VStack(alignment: .leading, spacing: 10) {
-                step("1. Install the tool", "brew install --cask antigravity-cli")
-                step("2. Sign in once, in Terminal", "agy login")
-                if let problem {
-                    Label(problem, systemImage: "exclamationmark.triangle").font(PDType.small).foregroundStyle(AppLook.theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+        PDSetupSheet("Add Gemini Account", text: "Agents Monitor asks Google's Antigravity tool for your limits. It runs only agy usage --json, at most every 10 minutes, and never sees your Google sign-in. Chats in the Gemini app have their own limit, shown only in that app.") {
+            VStack(alignment: .leading, spacing: 6) {
+                PDSetupStep(1, "Install the tool") { command("brew install --cask antigravity-cli") }
+                PDSetupStep(2, "Sign in once, in Terminal", last: true) {
+                    command("agy login")
+                    if let problem { PDProblem(problem) }
                 }
             }
+        } leading: {
+            if checking { ProgressView().controlSize(.small).accessibilityLabel("Checking") }
         } buttons: {
-            if checking { ProgressView().controlSize(.small) }
             Button("Cancel") { dismiss() }
                 .keyboardShortcut(.cancelAction).pdButton(tip: "Close without adding (Esc)")
             Button("Check and Add") { check() }
@@ -542,19 +516,16 @@ struct AddGeminiAccountSheet: View {
         .windowLook()
     }
 
-    private func step(_ title: String, _ command: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(PDType.rowTitle)
-            HStack {
-                Text(command).font(.system(size: 12, design: .monospaced)).textSelection(.enabled)
-                Spacer()
-                Button("Copy") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(command, forType: .string)
-                }
-                .pdButton(small: true, tip: "Copy this line for Terminal")
-                .accessibilityLabel("Copy \(command)")
+    private func command(_ command: String) -> some View {
+        HStack {
+            Text(command).font(PDType.code).fontDesign(.monospaced).textSelection(.enabled)
+            Spacer()
+            Button("Copy") {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(command, forType: .string)
             }
+            .pdButton(small: true, tip: "Copy this line for Terminal")
+            .accessibilityLabel("Copy \(command)")
         }
     }
 
@@ -591,46 +562,41 @@ struct AlertsTab: View {
     @State private var ntfyFallbackURL = ""
 
     var body: some View {
-        Form {
-            Section {
-                Toggle("Alerts", isOn: bindingBool(\.alertsEnabled))
-                Toggle("Warning alerts", isOn: bindingBool(\.warningAlerts)).disabled(!store.settings.alertsEnabled)
-                Toggle("Critical alerts", isOn: bindingBool(\.criticalAlerts)).disabled(!store.settings.alertsEnabled)
-            } footer: {
-                Text(store.settings.alertsEnabled
-                     ? "Pick Mac and ntfy alerts per account in the Accounts tab."
-                     : "Alerts are off: nothing goes out on any channel, for any account. Turn Alerts on to use the Warning and Critical switches.")
-                    .formFooter()
+        PDPane {
+            PDGroup(caption: store.settings.alertsEnabled
+                    ? "Pick Mac and ntfy alerts per account in the Accounts tab."
+                    : "Alerts are off: nothing goes out on any channel, for any account. Turn Alerts on to use the Warning and Critical switches.") {
+                PDToggle("Alerts", isOn: bindingBool(\.alertsEnabled))
+                PDToggle("Warning alerts", isOn: bindingBool(\.warningAlerts)).disabled(!store.settings.alertsEnabled)
+                PDToggle("Critical alerts", isOn: bindingBool(\.criticalAlerts)).disabled(!store.settings.alertsEnabled)
             }
-            Section("Thresholds") {
-                Stepper("Warning: \(store.settings.thresholds.warning)%", value: warningBinding, in: 1...99)
-                Stepper("Critical: \(store.settings.thresholds.critical)%", value: criticalBinding, in: 1...100)
+            PDGroup("Thresholds", columns: 2) {
+                PDStepper("Warning", "\(store.settings.thresholds.warning)%", value: warningBinding, in: 1...99)
+                PDStepper("Critical", "\(store.settings.thresholds.critical)%", value: criticalBinding, in: 1...100)
             }
-            Section("Extra usage") {
-                Toggle("Notify when extra usage starts", isOn: extraUsageBinding)  // its own switch: settable while Alerts is off
-                Text("Alerts the moment paid usage starts being consumed, then stays quiet until spending pauses for 30 minutes.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            PDGroup("Extra usage", caption: "Alerts the moment paid usage starts being consumed, then stays quiet until spending pauses for 30 minutes.") {
+                PDToggle("Notify when extra usage starts", isOn: extraUsageBinding)  // its own switch: settable while Alerts is off
             }
-            Section("ntfy") {
-                TextField("Server", text: bindingString(\.ntfyServer))
-                TextField("Default topic", text: bindingString(\.ntfyDefaultTopic), prompt: Text("empty = ntfy off"))
-                SecureField("Access token (optional)", text: $ntfyToken, prompt: Text("optional"))
+            PDGroup("ntfy", caption: "Token and fallback URL are stored in the macOS Keychain. The token is sent only to the server above. The fallback URL (for example a public ntfy.sh topic) is used when the server does not answer or returns an error.") {
+                PDField("Server", text: bindingString(\.ntfyServer))
+                PDField("Default topic", text: bindingString(\.ntfyDefaultTopic), prompt: "empty = ntfy off")
+                PDField("Access token (optional)", text: $ntfyToken, prompt: "optional", secret: true)
                     .onSubmit(saveNtfySecrets)
-                SecureField("Fallback topic URL (optional)", text: $ntfyFallbackURL, prompt: Text("https://ntfy.sh/…"))
+                PDField("Fallback topic URL (optional)", text: $ntfyFallbackURL, prompt: "https://ntfy.sh/…", secret: true)
                     .onSubmit(saveNtfySecrets)
-                Text("Token and fallback URL are stored in the macOS Keychain. The token is sent only to the server above. The fallback URL (for example a public ntfy.sh topic) is used when the server does not answer or returns an error.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
-            Section("Notifications") {
-                Text("Authorization: \(authStatusText)")
-                    .foregroundStyle(authStatus == .denied ? .red : .secondary)
-                Button("Send Test Alert") { sendTestAlert() }
+            PDGroup("Notifications") {
+                PDLine("Authorization") {
+                    HStack(spacing: 8) {
+                        PDPill(authStatusText, symbol: authStatus == .denied ? "exclamationmark.triangle.fill" : authStatus == .authorized ? "checkmark" : "questionmark",
+                               role: authStatus == .denied ? .fix : authStatus == .authorized ? .ready : .quiet)
+                        Button("Send Test Alert") { sendTestAlert() }.pdButton(small: true, tip: "One test alert on every channel that is on")
+                    }
+                }
             }
         }
-        .formStyle(.grouped)
         .onAppear {
+            if RenderHooks.still { authStatus = .authorized; return }  // a picture: no Keychain, no notification centre
             refreshAuthStatus()
             ntfyToken = Ntfy.secret(.token) ?? ""
             ntfyFallbackURL = Ntfy.secret(.fallbackURL) ?? ""
@@ -638,11 +604,12 @@ struct AlertsTab: View {
         .onDisappear(perform: saveNtfySecrets)
         // The Settings window is released on close and closing fires no onDisappear: save then too (SET-4).
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { note in
-            if (note.object as? NSWindow)?.contentViewController is SettingsTabs { saveNtfySecrets() }
+            if SettingsWindow.shared.owns(note.object as? NSWindow) { saveNtfySecrets() }
         }
     }
 
     private func saveNtfySecrets() {
+        guard !RenderHooks.still else { return }
         Ntfy.setSecret(.token, ntfyToken)
         Ntfy.setSecret(.fallbackURL, ntfyFallbackURL)
     }
@@ -729,10 +696,12 @@ struct AlertStyleForm: View {
     var preview: (AlertCase, PopupStyle, Bool) -> Void  // case, style, with sound
 
     var body: some View {
-        Form {
-            Section {
+        PDPane {
+            PDGroup(caption: settings.toastEnabled
+                    ? "Meter shows the % used on a bar, the limit and when it resets. Hairline is a plain card and Island the same card in colour. Capsule is a short card that opens when you point at it; its pin keeps it open. Point at a toast to keep it; click it to close it. OpenRouter alerts and extra usage with no cap have no bar: they show as a Capsule or Hairline. Two or more alerts at once arrive as one group: click a row to open it. Critical rows start open."
+                    : "Toasts are off. Turn on Toast notifications in Settings › General to use these styles.") {
                 ForEach(AlertCase.allCases, id: \.self) { alertCase in
-                    LabeledContent(Self.label(alertCase)) {
+                    PDLine(Self.label(alertCase)) {
                         HStack(spacing: 8) {
                             Picker(Self.label(alertCase), selection: binding(alertCase)) {
                                 ForEach(PopupStyle.allCases, id: \.self) { Text($0.name).tag($0) }
@@ -740,30 +709,24 @@ struct AlertStyleForm: View {
                             .labelsHidden()
                             .fixedSize()
                             Button("Preview") { preview(alertCase, settings.alertStyle(for: alertCase), true) }
+                                .pdButton(small: true, tip: "Show one now, with its sound")
                         }
                     }
                 }
-                Picker("Alerts in a group", selection: $settings.groupAlwaysExpanded) {
+                PDPicker("Alerts in a group", selection: $settings.groupAlwaysExpanded) {
                     Text("Click to expand").tag(false)
                     Text("Always expanded").tag(true)
                 }
-            } footer: {
-                Text(settings.toastEnabled
-                     ? "Meter shows the % used on a bar, the limit and when it resets. Hairline is a plain card and Island the same card in colour. Capsule is a short card that opens when you point at it; its pin keeps it open. Point at a toast to keep it; click it to close it. OpenRouter alerts and extra usage with no cap have no bar: they show as a Capsule or Hairline. Two or more alerts at once arrive as one group: click a row to open it. Critical rows start open."
-                     : "Toasts are off. Turn on Toast notifications in Settings › General to use these styles.")
-                    .formFooter()
             }
             .disabled(!settings.toastEnabled)
-            Section {
-                HStack {
-                    Spacer()
-                    Button("Restore Defaults") { settings.alertStyles = [:]; settings.groupAlwaysExpanded = false }
-                        .disabled(AlertCase.allCases.allSatisfy { settings.alertStyle(for: $0) == $0.defaultStyle }
-                                  && !settings.groupAlwaysExpanded)
-                }
+            HStack {
+                Spacer()
+                Button("Restore Defaults") { settings.alertStyles = [:]; settings.groupAlwaysExpanded = false }
+                    .pdButton(tip: "Back to the styles the app came with")
+                    .disabled(AlertCase.allCases.allSatisfy { settings.alertStyle(for: $0) == $0.defaultStyle }
+                              && !settings.groupAlwaysExpanded)
             }
         }
-        .formStyle(.grouped)
     }
 
     /// Choosing a style shows it right away, silently.
@@ -803,26 +766,29 @@ struct GeneralTab: View {
     ]
 
     var body: some View {
-        Form {
-            Picker("Poll interval", selection: pollBinding) {
-                ForEach(Self.pollOptions, id: \.1) { label, seconds in
-                    Text(label).tag(seconds)
+        PDPane {
+            PDGroup {
+                PDPicker("Poll interval", selection: pollBinding) {
+                    ForEach(Self.pollOptions, id: \.1) { label, seconds in
+                        Text(label).tag(seconds)
+                    }
+                }
+                LaunchAtLoginToggle()
+                PDBlock {
+                    Button("Agents Monitor Guide") { GuideWindow.showTour() }
+                        .pdButton(small: true, tip: "A short tour of the menu bar, the popover, alerts and accounts")
                 }
             }
 
-            LaunchAtLoginToggle()
-            Button("Agents Monitor Guide") { GuideWindow.showTour() }
-                .help("A short tour of the menu bar, the popover, alerts and accounts")
-
-            Section("Accounts") {
-                Picker("Provider badge", selection: badgeBinding) {
+            PDGroup("Accounts", caption: "Shown next to every account name here. In the popover, the provider's mark sits before each account's name unless the style is Hidden. Limit bars and the menu-bar marks stay severity-colored — rename an account from the Accounts tab.") {
+                PDPicker("Provider badge", selection: badgeBinding) {
                     ForEach(ProviderBadgeStyle.allCases, id: \.self) { style in
                         Text(style.label).tag(style)
                     }
                 }
-                Toggle("Color-code by provider", isOn: bindingBool(\.providerColors))
+                PDToggle("Color-code by provider", isOn: bindingBool(\.providerColors))
                     .disabled(store.settings.providerBadge == .hidden)
-                VStack(alignment: .leading, spacing: 4) {
+                PDBlock {
                     HStack(spacing: 8) {
                         ForEach(Provider.allCases, id: \.self) { provider in
                             ProviderBadge(provider: provider,
@@ -830,29 +796,25 @@ struct GeneralTab: View {
                                           colored: store.settings.providerColors)
                         }
                     }
-                    Text("Shown next to every account name here. In the popover, the provider's mark sits before each account's name unless the style is Hidden. Limit bars and the menu-bar marks stay severity-colored — rename an account from the Accounts tab.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                 }
             }
 
-            Section("Menu bar") {
-                Button("Menu Bar and Popover Appearance…") { SettingsWindow.shared.show(tab: "Appearance") }
+            PDGroup("Menu bar") {
+                PDBlock {
+                    Button("Menu Bar and Popover Appearance…") { SettingsWindow.shared.show(tab: "Appearance") }.pdButton(small: true, tip: "Settings › Appearance")
+                }
             }
-            Toggle("Toast notifications", isOn: bindingBool(\.toastEnabled))
-            Toggle("Sound", isOn: bindingBool(\.soundEnabled))
+            PDGroup {
+                PDToggle("Toast notifications", isOn: bindingBool(\.toastEnabled))
+                PDToggle("Sound", isOn: bindingBool(\.soundEnabled))
+            }
             if !UsageData.endpoint().isEmpty {  // builds without a relay send nothing, so no switch either
-                Section {
-                    Toggle("Share anonymous usage data", isOn: $usageData)
+                PDGroup("Usage Data", caption: "Once a day: app version, macOS version, how the app was installed, its update settings, which features are on and counts such as alerts sent, launches and Settings opened, with a random ID that isn't tied to you or your Mac. Never account names, emails, topics, keys or how much you use. Turning this off deletes the ID.") {
+                    PDToggle("Share anonymous usage data", isOn: $usageData)
                         .onChange(of: usageData) { _, on in UsageData.enabled = on }
-                } header: {
-                    Text("Usage Data")
-                } footer: {
-                    Text("Once a day: app version, macOS version, how the app was installed, its update settings, which features are on and counts such as alerts sent, launches and Settings opened, with a random ID that isn't tied to you or your Mac. Never account names, emails, topics, keys or how much you use. Turning this off deletes the ID.").formFooter()
                 }
             }
         }
-        .formStyle(.grouped)
         .onAppear { usageData = UsageData.enabled }
     }
 
@@ -1165,11 +1127,11 @@ private struct SignInStatus: View {
                     Text("Finish signing in in your browser…")
                     if let url = flow.url { Link("Open the page again", destination: url) }
                     Spacer()
-                    Button("Cancel") { flow.cancel() }
+                    Button("Cancel") { flow.cancel() }.pdButton(small: true, tip: "Stop this sign-in")
                 }
-                .font(.callout)
+                .font(PDType.font(12))
             } else if let error = flow.error {
-                Text(error).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                PDProblem(error)
             }
         }
         .onAppear { flow.viewers += 1 }
@@ -1199,14 +1161,16 @@ struct AddClaudeAccountSheet: View {
     }
 
     var body: some View {
-        PDSheet("Add Claude Account", text: "Claude Code profile folders on this Mac. Add reads the login Claude Code keeps in that folder. A profile that runs on a setup-token or API key needs Sign In instead: one sign-in in your browser, then Agents Monitor keeps that login fresh itself.",
-                icon: "person.crop.circle.badge.plus") {
-            List {
-                ForEach(profiles) { row($0) }
+        PDSetupSheet("Add Claude Account", text: "Claude Code profile folders on this Mac. Add reads the login Claude Code keeps in that folder. A profile that runs on a setup-token or API key needs Sign In instead: one sign-in in your browser, then Agents Monitor keeps that login fresh itself.") {
+            PDGroup {
+                if profiles.isEmpty {
+                    PDNothing("No Claude Code profile folders found", symbol: "folder")
+                } else if profiles.count > 5 {
+                    ScrollView { VStack(spacing: 0) { ForEach(profiles) { row($0) } } }.frame(height: 230)
+                } else {
+                    ForEach(profiles) { row($0) }
+                }
             }
-            .listStyle(.bordered(alternatesRowBackgrounds: false))
-            .frame(height: 200)
-            .overlay { if profiles.isEmpty { Text("No Claude Code profile folders found").foregroundStyle(AppLook.theme.secondaryInk) } }
             SignInStatus(flow: flow)
         } buttons: {
             Group {
@@ -1224,16 +1188,12 @@ struct AddClaudeAccountSheet: View {
 
     private func row(_ profile: ClaudeProfiles.Profile) -> some View {
         let tilde = (profile.path as NSString).abbreviatingWithTildeInPath
-        return HStack {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(profile.email ?? tilde).lineLimit(1).truncationMode(.middle)
-                if profile.email != nil { Text(tilde).font(.caption).foregroundStyle(AppLook.theme.secondaryInk) }
-            }
-            Spacer()
+        return PDLine(profile.email ?? tilde, caption: profile.email != nil ? tilde : "", strong: true) {
+            HStack(spacing: 6) {
             ForEach(Self.rowActions(status: status[profile.path], added: isAdded(profile)), id: \.self) { action in
                 switch action {
                 case .added:
-                    Text("Added").foregroundStyle(AppLook.theme.secondaryInk)
+                    PDPill("Added", symbol: "checkmark", role: .quiet)
                 case .spinner:
                     ProgressView().controlSize(.small)
                 case .add where status[profile.path] == .stale:
@@ -1247,9 +1207,9 @@ struct AddClaudeAccountSheet: View {
                     signInButton(profile, tilde)
                 }
             }
+            }
+            .buttonStyle(PDButtonStyle(small: true))
         }
-        .buttonStyle(PDButtonStyle(small: true))
-        .padding(.vertical, 2)
     }
 
     private func signInButton(_ profile: ClaudeProfiles.Profile, _ tilde: String) -> some View {
@@ -1364,7 +1324,7 @@ struct RemoteCredentialsSheet: View {
     @State private var flow = ClaudeSignInFlow()
 
     var body: some View {
-        PDSheet(title, text: intro, icon: "key", role: isAdd ? .news : .fix) {
+        PDSetupSheet(title, text: intro) {
             if case .repaste(let id, let name) = mode {
                 HStack {
                     Button("Sign In…") {
@@ -1381,17 +1341,15 @@ struct RemoteCredentialsSheet: View {
             }
             if pasteOffered {
                 Text(hint)
-                    .font(.caption)
+                    .font(PDType.small)
                     .foregroundStyle(AppLook.theme.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
                 TextEditor(text: $pasted)
-                    .font(.system(.body, design: .monospaced)).fontDesign(.monospaced)
-                    .frame(height: 140)
-                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
-                if let errorMessage {
-                    Text(errorMessage).font(.caption).foregroundStyle(AppLook.theme.tone(.fix).ink)
-                }
+                    .font(PDType.code).fontDesign(.monospaced)
+                    .pdField(height: 140)
+                    .accessibilityLabel("Credentials JSON")
+                if let errorMessage { PDProblem(errorMessage) }
             }
         } buttons: {
             Button("Cancel") { flow.cancelAndClose { dismiss() } }
@@ -1557,6 +1515,7 @@ enum LoginItem {
     /// From the Open at Login toggle.
     @discardableResult
     static func setEnabled(_ enabled: Bool) -> Bool {
+        guard !RenderHooks.still else { return false }
         let defaults = UserDefaults.standard
         do {
             if enabled {

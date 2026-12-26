@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Codex accounts are now called OpenAI accounts, since their limits cover ChatGPT chat too. Settings › Accounts › **+** has **OpenAI Account…**. Accounts you have keep their names, history and settings.
 - An OpenAI card shows only the limits its plan has, without dashes for the others.
 - A new look for the popover, alerts and windows. The popover opens with one sentence ("3 of 5 have room") and a ring of how your accounts stand, with Refresh and the ⋯ menu in the same place; accounts and key sections are cards in calmer colours, light and dark. Alerts keep the Meter with its bar and threshold; Hairline, Capsule and Island are redrawn, and a Capsule has a pin that keeps it open. Settings › Appearance works as before (the narrowest popover is now 420 pt).
+- Settings has its pages in a sidebar instead of a row of icons, and a long page lists its groups there, one click away. Pages, sheets, Welcome and About share the new look; every setting keeps its name, place and value. The window can be made taller.
 
 ### Fixed
 - Codex on a plan with only a weekly limit (Pro, Business Premium) showed that limit as "Session, 5h". It now shows as the week it is, in the popover, the menu bar, the graphs and the alerts, and a plan with a monthly limit shows "Month".

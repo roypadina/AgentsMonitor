@@ -29,12 +29,11 @@ struct OpenRouterTab: View {
     }
 
     var body: some View {
-        Form {
+        PDPane {
             managementSection
             keysSection
             rulesSection
         }
-        .formStyle(.grouped)
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case .addKey: AddOpenRouterKeySheet()
@@ -61,34 +60,23 @@ struct OpenRouterTab: View {
     // MARK: Management key
 
     private var managementSection: some View {
-        Section {
-            HStack {
-                SecureField("Management key", text: $managementKey, prompt: Text("sk-or-v1-…"))
-                    .onSubmit(connect)
-                    .disabled(connecting)
+        PDGroup("Management Key", caption: "Lists every key in your workspace and the credit balance. Create one on openrouter.ai under Keys → Management keys. Kept in the Keychain; sent only to openrouter.ai.") {
+            PDField("Management key", text: $managementKey, prompt: "sk-or-v1-…", problem: connectError ?? "", secret: true, width: 220) {
                 if connecting { SwiftUI.ProgressView().controlSize(.small) }
                 Button("Connect", action: connect)
+                    .pdButton(small: true, tip: "Check the key and keep it (↩)")
                     .disabled(connecting || managementKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            if let connectError { InlineError(text: connectError) }
-            LabeledContent("Status") {
-                HStack {
-                    if let problem = managementProblem {
-                        Image(systemName: "xmark.octagon").foregroundStyle(.red).accessibilityHidden(true)
-                        Text(problem).lineLimit(2)
-                    } else {
-                        Text(status).monospacedDigit()
-                    }
+            .onSubmit(connect)
+            .disabled(connecting)
+            PDLine("Status", problem: managementProblem ?? "") {
+                HStack(spacing: 8) {
+                    if managementProblem == nil { Text(status).foregroundStyle(AppLook.theme.secondaryInk).monospacedDigit() }
                     if store.settings.openRouter.managementKeyConfigured {
-                        Button("Remove…") { confirmDisconnect = true }.controlSize(.small)
+                        Button("Remove…") { confirmDisconnect = true }.pdButton(small: true, tip: "Forget the management key")
                     }
                 }
             }
-        } header: {
-            Text("Management Key")
-        } footer: {
-            Text("Lists every key in your workspace and the credit balance. Create one on openrouter.ai under Keys → Management keys. Kept in the Keychain; sent only to openrouter.ai.")
-                .formFooter()
         }
     }
 
@@ -130,47 +118,34 @@ struct OpenRouterTab: View {
     // MARK: Keys
 
     private var keysSection: some View {
-        Section {
+        PDGroup("Keys", caption: "Drag or right-click a key to reorder; this is the popover order. Where a key shows: Settings › API Keys. Balance in Popover or More Page shows in the OpenRouter section header; Menu Bar and Popover adds the menu bar. The balance needs a management key.") {
             if store.openRouterKeys.isEmpty {
-                Text("No keys yet. Connect a management key above, or add a key.")
-                    .foregroundStyle(.secondary)
+                PDNothing("No keys yet. Connect a management key above, or add a key.")
             } else {
-                // Rows sit straight in the Form so the pane scrolls; a nested List never got scroll events.
-                ForEach(store.openRouterKeys) { keyRow($0) }
-                    .onMove { store.moveKeys(fromOffsets: $0, toOffset: $1) }
-            }
-            HStack {
-                Button("Add Key…") { sheet = .addKey }
-                Spacer()
-                // Labels hidden + own Text: a labelled Picker in a Form row squeezes the button next to it.
-                Text("Balance")
-                    .foregroundStyle(store.settings.openRouter.managementKeyConfigured ? .primary : .secondary)
-                Picker("Balance", selection: balancePlacement) {
-                    ForEach(Placement.allCases, id: \.self) { Text($0.label).tag($0) }
+                List {
+                    ForEach(store.openRouterKeys) { keyRow($0) }
+                        .onMove { store.moveKeys(fromOffsets: $0, toOffset: $1) }
                 }
-                .pickerStyle(.menu)
-                .labelsHidden()
-                .fixedSize()
-                .disabled(!store.settings.openRouter.managementKeyConfigured)
+                .pdItems(count: store.openRouterKeys.count, rowHeight: 30, least: 1, most: 8)
             }
-        } header: {
-            Text("Keys")
-        } footer: {
-            Text("Drag or right-click a key to reorder; this is the popover order. Where a key shows: Settings › API Keys. Balance in Popover or More Page shows in the OpenRouter section header; Menu Bar and Popover adds the menu bar. The balance needs a management key.")
-                .formFooter()
+            PDBlock { Button("Add Key…") { sheet = .addKey }.pdButton(small: true, tip: "Paste one key to monitor it") }
+            PDPicker("Balance", selection: balancePlacement) {
+                ForEach(Placement.allCases, id: \.self) { Text($0.label).tag($0) }
+            }
+            .disabled(!store.settings.openRouter.managementKeyConfigured)
         }
     }
 
     private func keyRow(_ config: OpenRouterKeyConfig) -> some View {
         HStack(spacing: 6) {
             Image(systemName: "line.3.horizontal")
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(AppLook.theme.secondaryInk)
                 .accessibilityHidden(true)
             if renameId == config.id {
                 TextField("Name", text: $renameText, prompt: Text(config.lastName ?? config.lastLabel ?? "Name"))
-                    .textFieldStyle(.roundedBorder)
+                    .labelsHidden().pdField()
                     .onSubmit { commitRename(config) }
-                Button("Save") { commitRename(config) }
+                Button("Save") { commitRename(config) }.pdButton(small: true, tip: "Use this name (↩)")
             } else {
                 Button(config.displayName) {
                     renameId = config.id
@@ -180,10 +155,10 @@ struct OpenRouterTab: View {
                 .lineLimit(1)
                 .help("Rename \(config.displayName)")
                 if let label = OpenRouterKeyRow.maskedLabel(config.lastLabel, displayName: config.displayName) {
-                    Text(label).font(.caption).foregroundStyle(.secondary).lineLimit(1).help(label)
+                    Text(label).font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk).lineLimit(1).help(label)
                 }
                 Text(config.source == .managed ? "Managed" : "Pasted")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
             }
             Spacer(minLength: 4)
             if config.source == .pasted {
@@ -193,7 +168,7 @@ struct OpenRouterTab: View {
                     .help("Remove key")
             }
         }
-        .controlSize(.small)
+        .pdItem(selected: false, rowHeight: 30)
         .contextMenu { moveMenu(config) }
     }
 
@@ -222,55 +197,48 @@ struct OpenRouterTab: View {
     // MARK: Spend alerts
 
     private var rulesSection: some View {
-        Section {
-            if store.spendRules.isEmpty {
-                Text("No rules yet.").foregroundStyle(.secondary)
-            }
+        PDGroup("Spend Alerts", caption: "Desktop also covers the toast; toast and sound follow Settings → General; ntfy uses the server in Settings → Alerts.") {
+            if store.spendRules.isEmpty { PDNothing("No rules yet.") }
             ForEach(store.spendRules) { rule in
-                HStack {
-                    Toggle(isOn: Binding(
-                        get: { store.spendRules.first { $0.id == rule.id }?.enabled ?? false },
-                        set: { enabled in
-                            guard let index = store.spendRules.firstIndex(where: { $0.id == rule.id }) else { return }
-                            store.spendRules[index].enabled = enabled
+                PDBlock {
+                    HStack(spacing: 8) {
+                        Toggle(isOn: Binding(
+                            get: { store.spendRules.first { $0.id == rule.id }?.enabled ?? false },
+                            set: { enabled in
+                                guard let index = store.spendRules.firstIndex(where: { $0.id == rule.id }) else { return }
+                                store.spendRules[index].enabled = enabled
+                                store.save()
+                            })) {
+                            Text(rule.summary(names: keyName) + (rule.level == .critical ? " · critical" : ""))
+                                .monospacedDigit()
+                        }
+                        .toggleStyle(.checkbox)
+                        Spacer()
+                        Button("Edit Rule", systemImage: "pencil") { sheet = .rule(rule, isNew: false) }
+                            .labelStyle(.iconOnly)
+                            .buttonStyle(.plain)
+                            .help("Edit rule")
+                        Button("Delete Rule", systemImage: "trash") {
+                            store.spendRules.removeAll { $0.id == rule.id }
                             store.save()
-                        })) {
-                        Text(rule.summary(names: keyName) + (rule.level == .critical ? " · critical" : ""))
-                            .monospacedDigit()
-                    }
-                    .toggleStyle(.checkbox)
-                    Spacer()
-                    Button("Edit Rule", systemImage: "pencil") { sheet = .rule(rule, isNew: false) }
+                        }
                         .labelStyle(.iconOnly)
                         .buttonStyle(.plain)
-                        .help("Edit rule")
-                    Button("Delete Rule", systemImage: "trash") {
-                        store.spendRules.removeAll { $0.id == rule.id }
-                        store.save()
+                        .help("Delete rule")
                     }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.plain)
-                    .help("Delete rule")
                 }
             }
-            Button("Add Rule…") { sheet = .rule(SpendRule(), isNew: true) }
-            // Delivery sits with the rules it delivers (mockup §4.3); one section less keeps the pane at 640.
-            HStack(spacing: 12) {
-                Text("Delivery")
-                Spacer()
-                Toggle("Desktop", isOn: deliveryBool(\.desktopAlerts)).toggleStyle(.checkbox)
-                Toggle("ntfy", isOn: deliveryBool(\.ntfyEnabled)).toggleStyle(.checkbox)
-                TextField("ntfy topic override", text: topicOverride, prompt: Text("topic override"))
-                    .labelsHidden()
-                    .textFieldStyle(.roundedBorder)
-                    .frame(width: 140)
-                    .disabled(!store.settings.openRouter.ntfyEnabled)
+            PDBlock { Button("Add Rule…") { sheet = .rule(SpendRule(), isNew: true) }.pdButton(small: true, tip: "Alert on spend, a cap or the balance") }
+            PDLine("Delivery") {
+                HStack(spacing: 12) {
+                    Toggle("Desktop", isOn: deliveryBool(\.desktopAlerts)).toggleStyle(.checkbox)
+                    Toggle("ntfy", isOn: deliveryBool(\.ntfyEnabled)).toggleStyle(.checkbox)
+                    TextField("ntfy topic override", text: topicOverride, prompt: Text("topic override"))
+                        .labelsHidden()
+                        .pdField(width: 140)
+                        .disabled(!store.settings.openRouter.ntfyEnabled)
+                }
             }
-        } header: {
-            Text("Spend Alerts")
-        } footer: {
-            Text("Desktop also covers the toast; toast and sound follow Settings → General; ntfy uses the server in Settings → Alerts.")
-                .formFooter()
         }
     }
 
@@ -290,28 +258,6 @@ struct OpenRouterTab: View {
 }
 
 /// Red symbol, plain words (FLW-17/23, CLR-5: only the symbol is tinted).
-private struct InlineError: View {
-    let text: String
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Image(systemName: "xmark.octagon").foregroundStyle(.red).accessibilityHidden(true)
-            Text(text).fixedSize(horizontal: false, vertical: true)
-        }
-        .font(.caption)
-    }
-}
-
-extension View {
-    /// System Settings footer look (mac-design SET-6).
-    func formFooter() -> some View {
-        font(.subheadline).foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .multilineTextAlignment(.leading)
-    }
-}
-
-// MARK: - Add Key sheet (design §4.4)
-
 @MainActor
 struct AddOpenRouterKeySheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -323,15 +269,15 @@ struct AddOpenRouterKeySheet: View {
     private var canAdd: Bool { !adding && !secret.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
-        PDSheet("Add OpenRouter Key", text: "The key is checked once against openrouter.ai, then stored in the macOS Keychain.", icon: "key") {
-            Form {
-                SecureField("API key", text: $secret, prompt: Text("sk-or-v1-…"))
-                TextField("Nickname", text: $nickname, prompt: Text("optional"))
+        PDSetupSheet("Add OpenRouter Key", text: "The key is checked once against openrouter.ai, then stored in the macOS Keychain.") {
+            PDGroup {
+                PDField("API key", text: $secret, prompt: "sk-or-v1-…", problem: error ?? "", secret: true, width: 210)
+                PDField("Nickname", text: $nickname, prompt: "optional", width: 210)
             }
             .disabled(adding)
-            if let error { InlineError(text: error) }
+        } leading: {
+            if adding { SwiftUI.ProgressView().controlSize(.small).accessibilityLabel("Checking") }
         } buttons: {
-            if adding { SwiftUI.ProgressView().controlSize(.small) }
             Button("Cancel") { dismiss() }
                 .keyboardShortcut(.cancelAction).pdButton(tip: "Close without changes (Esc)")
             Button("Add", action: add)
@@ -383,18 +329,21 @@ struct SpendRuleSheet: View {
     private var canSave: Bool { amountValid && (rule.kind != .balance || hasManagementKey) }
 
     var body: some View {
-        PDSheet(isNew ? "Add Spend Alert" : "Edit Spend Alert", icon: "dollarsign") {
-            Form {
-                Picker("Alert when", selection: $rule.kind) {
-                    Text("Spend").tag(SpendRule.Kind.spend)
-                    Text("Cap left").tag(SpendRule.Kind.capRemaining)
-                    Text("Balance").tag(SpendRule.Kind.balance).disabled(!hasManagementKey)
+        PDSetupSheet(isNew ? "Add Spend Alert" : "Edit Spend Alert") {
+            PDGroup {
+                PDLine("Alert when") {
+                    Picker("Alert when", selection: $rule.kind) {
+                        Text("Spend").tag(SpendRule.Kind.spend)
+                        Text("Cap left").tag(SpendRule.Kind.capRemaining)
+                        Text("Balance").tag(SpendRule.Kind.balance).disabled(!hasManagementKey)
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.radioGroup)
+                    .horizontalRadioGroupLayout()
                 }
-                .pickerStyle(.radioGroup)
-                .horizontalRadioGroupLayout()
 
                 if rule.kind != .balance {
-                    Picker("Keys", selection: $rule.scope) {
+                    PDPicker("Keys", selection: $rule.scope) {
                         if rule.kind == .spend { Text("All keys combined").tag(SpendRule.Scope.allKeys) }
                         Text("Each key").tag(SpendRule.Scope.eachKey)
                         Divider()
@@ -403,44 +352,36 @@ struct SpendRuleSheet: View {
                             Text("Removed key").tag(rule.scope)
                         }
                     }
-                    .pickerStyle(.menu)
                 }
                 if rule.kind == .spend {
-                    Picker("Window", selection: $rule.window) {
+                    PDPicker("Window", selection: $rule.window) {
                         ForEach(SpendWindow.allCases, id: \.self) { Text($0.label).tag($0) }
                     }
-                    .pickerStyle(.menu)
                 }
 
-                LabeledContent(rule.kind == .spend ? "Over" : "Below") {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 4) {
-                            if rule.kind != .capRemaining { Text("$") }
-                            TextField("Amount", text: $amount)
-                                .labelsHidden()
-                                .textFieldStyle(.roundedBorder)
-                                .frame(width: 80)
-                                .monospacedDigit()
-                            if rule.kind == .capRemaining {
-                                Picker("Unit", selection: $rule.unit) {
-                                    Text("dollars").tag(SpendRule.Unit.usd)
-                                    Text("percent").tag(SpendRule.Unit.percent)
-                                }
-                                .labelsHidden()
-                                .pickerStyle(.menu)
-                                .fixedSize()
+                PDLine(rule.kind == .spend ? "Over" : "Below", problem: amountValid ? "" : "Enter an amount above 0.") {
+                    HStack(spacing: 4) {
+                        if rule.kind != .capRemaining { Text("$") }
+                        TextField("Amount", text: $amount)
+                            .labelsHidden()
+                            .pdField(width: 80)
+                            .monospacedDigit()
+                        if rule.kind == .capRemaining {
+                            Picker("Unit", selection: $rule.unit) {
+                                Text("dollars").tag(SpendRule.Unit.usd)
+                                Text("percent").tag(SpendRule.Unit.percent)
                             }
+                            .labelsHidden()
+                            .pickerStyle(.menu)
+                            .fixedSize()
                         }
-                        if !amountValid { InlineError(text: "Enter an amount above 0.") }
                     }
                 }
 
-                Picker("Level", selection: $rule.level) {
+                PDPicker("Level", radio: true, selection: $rule.level) {
                     Text("Warning").tag(AlertLevel.warning)
                     Text("Critical").tag(AlertLevel.critical)
                 }
-                .pickerStyle(.radioGroup)
-                .horizontalRadioGroupLayout()
             }
             Group {
                 if !hasManagementKey { Text("Balance alerts need a management key (Settings → OpenRouter).") }

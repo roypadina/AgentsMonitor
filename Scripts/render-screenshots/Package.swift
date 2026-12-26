@@ -9,7 +9,7 @@ let package = Package(
     platforms: [.macOS(.v14)],
     dependencies: [
         .package(path: "../../AgentsMonitorKit"),
-        .package(url: "https://github.com/roypadina/PadinaDesignSystem", exact: "0.1.4")  // the app's version (AgentsMonitor.xcodeproj)
+        .package(url: "https://github.com/roypadina/PadinaDesignSystem", exact: "0.1.6")  // the app's version (AgentsMonitor.xcodeproj)
     ],
     targets: [
         .executableTarget(

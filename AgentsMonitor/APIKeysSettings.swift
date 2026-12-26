@@ -127,41 +127,40 @@ struct APIKeysTab: View {
 
     var body: some View {
         let all = APIKeyRow.all(store)
-        VStack(alignment: .leading, spacing: 10) {
-            Picker("Anthropic key spend", selection: Binding(get: { store.anthropicPeriod },
-                                                             set: { store.anthropicPeriod = $0; store.save() })) {
-                ForEach(AnthropicPeriod.allCases, id: \.self) { Text($0.label).tag($0) }
-            }
-            .pickerStyle(.menu)
-            .fixedSize()
-            HStack {
-                Picker("Provider", selection: $scope) {
-                    Text("All").tag(KeyProvider?.none)
-                    Text("OpenRouter").tag(KeyProvider?.some(.openRouter))
-                    Text("Anthropic").tag(KeyProvider?.some(.anthropic))
+        PDPane(scrolls: false) {
+            PDGroup {
+                PDPicker("Anthropic key spend", selection: Binding(get: { store.anthropicPeriod },
+                                                                   set: { store.anthropicPeriod = $0; store.save() })) {
+                    ForEach(AnthropicPeriod.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-                Spacer()
-                TextField("Filter keys", text: $filter, prompt: Text("Filter keys"))
-                    .textFieldStyle(.roundedBorder)
-                    .frame(width: 160)
             }
-            AllKeysBar(rows: APIKeyRow.listed(all, scope: scope, filter: filter))
-            keyTable(all)
-            Text("\(keyCount(all.count)) · \(all.filter { $0.placement == .hidden }.count) hidden · \(all.filter { !$0.counted }.count) not in the Total")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-            Text("Custom Totals").font(.headline).padding(.top, 6)
-            totalsList
-            totalsButtons
-            Text("A custom total adds up the keys you pick, from both providers. Hidden keys show nowhere in the popover but still count where In Total is on. Alerts are not affected.")
-                .formFooter()
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Picker("Provider", selection: $scope) {
+                        Text("All").tag(KeyProvider?.none)
+                        Text("OpenRouter").tag(KeyProvider?.some(.openRouter))
+                        Text("Anthropic").tag(KeyProvider?.some(.anthropic))
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .fixedSize()
+                    Spacer()
+                    TextField("Filter keys", text: $filter, prompt: Text("Filter keys"))
+                        .labelsHidden().pdField(width: 160)
+                }
+                AllKeysBar(rows: APIKeyRow.listed(all, scope: scope, filter: filter))
+                keyTable(all)
+                Text("\(keyCount(all.count)) · \(all.filter { $0.placement == .hidden }.count) hidden · \(all.filter { !$0.counted }.count) not in the Total")
+                    .font(PDType.small)
+                    .foregroundStyle(AppLook.theme.secondaryInk)
+                    .monospacedDigit()
+            }
+            .frame(maxHeight: .infinity)
+            PDGroup("Custom Totals", caption: "A custom total adds up the keys you pick, from both providers. Hidden keys show nowhere in the popover but still count where In Total is on. Alerts are not affected.") {
+                totalsList
+                totalsButtons
+            }
         }
-        .padding(20)
         .sheet(item: $editing) { TotalEditSheet(group: $0) }
     }
 
@@ -179,7 +178,7 @@ struct APIKeysTab: View {
                 }
                 .help("\(row.name) · \(row.providerName)")
             }
-            .width(min: 120, ideal: 170)
+            .width(min: 110, ideal: 140)
             TableColumn("Key") { row in Text(row.tail).foregroundStyle(.secondary).lineLimit(1).monospacedDigit() }
                 .width(min: 44, ideal: 56, max: 80)
             TableColumn("Show") { row in box(row, "Show", \.showsOnMore, rows: rows) }
@@ -193,13 +192,13 @@ struct APIKeysTab: View {
             }
             .width(52)
             TableColumn("Collapsed") { row in box(row, "Show when collapsed", \.showsInPopover, rows: rows).disabled(row.placement == .hidden) }
-                .width(64)
+                .width(70)
             TableColumn("Menu Bar") { row in
                 if row.id.provider == .openRouter {
                     box(row, "Show in menu bar", \.showsInMenuBar, rows: rows).disabled(row.placement == .hidden)
                 }
             }
-            .width(60)
+            .width(66)
         }
         .contextMenu(forSelectionType: KeyRef.self) { refs in
             // Only rows on screen: a selected key the filter hides never changes unseen.
@@ -255,57 +254,52 @@ struct APIKeysTab: View {
 
     // MARK: Custom totals
 
+    @ViewBuilder
     private var totalsList: some View {
         let totals = store.spendGroupTotals
-        return List(selection: $totalSelection) {
-            ForEach(totals, id: \.group.id) { item in
-                HStack {
-                    Text(item.group.name).lineLimit(1)
-                    Text(keyCount(item.group.members.count) + (item.total.missing > 0 ? " · \(item.total.missing) missing" : ""))
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                    Spacer()
-                    Toggle("Show collapsed", isOn: Binding(get: { item.group.showsWhenCollapsed },
-                                                           set: { store.setShowsWhenCollapsed($0, forGroup: item.group.id) }))
-                        .toggleStyle(.checkbox)
-                        .accessibilityLabel("Show \(item.group.name) when collapsed")
+        if totals.isEmpty {
+            PDNothing("No custom totals. Click + to add one.")
+        } else {
+            List(selection: $totalSelection) {
+                ForEach(totals, id: \.group.id) { item in
+                    HStack {
+                        Text(item.group.name).lineLimit(1)
+                        Text(keyCount(item.group.members.count) + (item.total.missing > 0 ? " · \(item.total.missing) missing" : ""))
+                            .foregroundStyle(AppLook.theme.secondaryInk)
+                            .monospacedDigit()
+                        Spacer()
+                        Toggle("Show collapsed", isOn: Binding(get: { item.group.showsWhenCollapsed },
+                                                               set: { store.setShowsWhenCollapsed($0, forGroup: item.group.id) }))
+                            .toggleStyle(.checkbox)
+                            .accessibilityLabel("Show \(item.group.name) when collapsed")
+                    }
+                    .pdItem(selected: item.group.id == totalSelection, rowHeight: 30)
+                    .tag(item.group.id)
                 }
-                .tag(item.group.id)
+            }
+            .pdItems(count: totals.count, rowHeight: 30, least: 1, most: 3)
+            .contextMenu(forSelectionType: UUID.self) { ids in
+                if let id = ids.first { Button("Edit…") { edit(id) } }
+            } primaryAction: { ids in
+                if let id = ids.first { edit(id) }  // double-click or Return
             }
         }
-        .listStyle(.bordered)
-        .contextMenu(forSelectionType: UUID.self) { ids in
-            if let id = ids.first { Button("Edit…") { edit(id) } }
-        } primaryAction: { ids in
-            if let id = ids.first { edit(id) }  // double-click or Return
-        }
-        .overlay {
-            if totals.isEmpty { Text("No custom totals. Click + to add one.").foregroundStyle(.secondary) }
-        }
-        .frame(height: 104)
     }
 
     private var totalsButtons: some View {
-        HStack(spacing: 8) {
-            ControlGroup {
-                Button("Add Custom Total", systemImage: "plus") {
-                    removed = nil
-                    edit(store.addSpendGroup())
-                }
-                Button("Remove Custom Total", systemImage: "minus") { remove() }
-                    .disabled(totalSelection == nil)
-            }
-            .labelStyle(.iconOnly)
-            .fixedSize()
+        PDAddRemove(addTip: "Add Custom Total", removeTip: "Remove Custom Total", add: {
+            removed = nil
+            edit(store.addSpendGroup())
+        }, remove: totalSelection == nil ? nil : { remove() }) {
             Button("Edit…") { if let id = totalSelection { edit(id) } }
+                .pdButton(small: true, tip: "Its name and its keys")
                 .disabled(totalSelection == nil)
             Spacer()
             if let removed {
-                Text("Removed “\(removed.group.name)”").foregroundStyle(.secondary).lineLimit(1)
-                Button("Undo") { undoRemove() }
+                Text("Removed “\(removed.group.name)”").foregroundStyle(AppLook.theme.secondaryInk).lineLimit(1)
+                Button("Undo") { undoRemove() }.pdButton(small: true, tip: "Put it back")
             }
         }
-        .controlSize(.small)
     }
 
     private func edit(_ id: UUID) {
@@ -361,11 +355,12 @@ struct TotalEditSheet: View {
             $0.name.localizedCaseInsensitiveContains(query) || $0.tail.localizedCaseInsensitiveContains(query)
                 || $0.providerName.localizedCaseInsensitiveContains(query)
         }
-        PDSheet("Edit Custom Total", text: "\(keyCount(members.count)) in it", icon: "sum") {
+        PDSetupSheet("Edit Custom Total", text: "\(keyCount(members.count)) in it") {
             TextField("Name", text: $name, prompt: Text(group.name))
-                .textFieldStyle(.roundedBorder)
+                .labelsHidden().pdField()
             TextField("Search keys", text: $search, prompt: Text("Search keys"))
-                .textFieldStyle(.roundedBorder)
+                .labelsHidden().pdField()
+            PDGroup {
             List {
                 ForEach(missing, id: \.self) { ref in
                     HStack {
@@ -375,8 +370,9 @@ struct TotalEditSheet: View {
                             .foregroundStyle(AppLook.theme.secondaryInk)
                         Text(ref.provider == .openRouter ? "OpenRouter" : "Anthropic").foregroundStyle(AppLook.theme.secondaryInk)
                         Spacer()
-                        Button("Remove") { members.removeAll { $0 == ref } }.controlSize(.small)
+                        Button("Remove") { members.removeAll { $0 == ref } }.pdButton(small: true, tip: "Take it out of this total")
                     }
+                    .pdItem(selected: false, rowHeight: 28)
                 }
                 ForEach(shown) { row in
                     Toggle(isOn: Binding(get: { members.contains(row.id) },
@@ -390,12 +386,15 @@ struct TotalEditSheet: View {
                     }
                     .toggleStyle(.checkbox)
                     .accessibilityLabel("\(row.name), \(row.providerName)")
+                    .pdItem(selected: false, rowHeight: 28)
                 }
             }
-            .listStyle(.bordered)
+            .listStyle(.plain).scrollContentBackground(.hidden)
             .overlay {
                 if rows.isEmpty { Text("No keys yet.").foregroundStyle(AppLook.theme.secondaryInk) }
                 else if shown.isEmpty && missing.isEmpty { Text("No keys match.").foregroundStyle(AppLook.theme.secondaryInk) }
+            }
+            .frame(height: 262)
             }
         } buttons: {
             Button("Cancel") { dismiss() }
@@ -403,7 +402,7 @@ struct TotalEditSheet: View {
             Button("Done") { save() }
                 .keyboardShortcut(.defaultAction).pdButton(.filled, tip: "Save the changes (↩)")
         }
-        .frame(width: 440, height: 480)
+        .frame(width: 440)
         .background(AppLook.theme.window)
         .windowLook()
     }

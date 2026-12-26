@@ -303,7 +303,7 @@ each pasted key in `AgentsMonitor-openrouter-key-<UUID>`. Keys are sent only to 
 Disconnecting the management key (**Remove…**, asks once) deletes it from the Keychain and drops the
 keys it listed; pasted keys stay.
 
-<img src="screenshots/settings-openrouter.png" alt="Agents Monitor Settings, OpenRouter tab: management key, keys, spend alerts" width="440">
+<img src="screenshots/settings-openrouter.png" alt="Agents Monitor Settings, OpenRouter page: management key, keys, spend alerts" width="600">
 
 ### The More page
 
@@ -429,7 +429,7 @@ account can have both, only one, or none. Settings → Alerts adds a master **Al
 ## Settings
 
 Settings is its own window, with the panes **Accounts**, **OpenRouter**, **Anthropic API**, **API Keys**, **Alerts**, **Alert Style**,
-**Appearance**, **General** and **About** as toolbar tabs, each as tall as its content. It shows in the Dock and ⌘-Tab while open, reopens on the last pane, and opening
+**Appearance**, **General** and **About** in a sidebar; a long page also lists its groups there, and a click scrolls to one. The window can be made taller. It shows in the Dock and ⌘-Tab while open, reopens on the last page, and opening
 Agents Monitor again from Applications or Raycast brings it up. All changes are persisted immediately.
 
 **Accounts** — the full account list (name, login email, **Claude Code login** / **Codex login** / **Antigravity tool** /
@@ -520,7 +520,7 @@ default; **Restore Defaults** brings them all back.
 - **Card details** — the chevron (on hover, always, hidden), one open card at a time, and which parts
   an open card shows (email, limits, full reset date, pace line, History, extra usage).
 
-<img src="screenshots/settings-accounts.png" alt="Agents Monitor Settings, Accounts tab" width="440">
+<img src="screenshots/settings-accounts.png" alt="Agents Monitor Settings, Accounts page" width="600">
 
 ## ntfy setup from zero
 

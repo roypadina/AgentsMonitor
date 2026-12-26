@@ -53,7 +53,7 @@ struct WelcomeView: View {
                 "Claude Code and Codex logins on this Mac are added automatically and read only to ask each provider for your usage. Add more, and Gemini, in Settings > Accounts.")
             row("questionmark.circle", "Icon missing?",
                 "Open Agents Monitor again from Applications to get Settings, or check System Settings > Menu Bar.")
-            LaunchAtLoginToggle()
+            PDGroup { LaunchAtLoginToggle() }
             SupportBox()
             HStack {
                 Button("Open Settings", action: onOpenSettings).pdButton(tip: "Accounts, alerts and the look")
@@ -80,17 +80,10 @@ struct WelcomeView: View {
 
 struct SupportBox: View {
     var body: some View {
-        GroupBox {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Free and open source").font(.headline)
-                    Text("If Agents Monitor saves you time, a coffee on Ko-fi keeps the next one coming.")
-                        .font(.callout).foregroundStyle(AppLook.theme.secondaryInk).fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer()
-                Button("Support on Ko-fi ☕") { SupportPrompt.shared.openKofi() }.buttonStyle(.bordered)
+        PDGroup {
+            PDLine("Free and open source", caption: "If Agents Monitor saves you time, a coffee on Ko-fi keeps the next one coming.", strong: true) {
+                Button("Support on Ko-fi ☕") { SupportPrompt.shared.openKofi() }.pdButton(tip: "Open ko-fi.com in the browser")
             }
-            .padding(4)
         }
     }
 }
@@ -101,17 +94,15 @@ struct LaunchAtLoginToggle: View {
     @State private var status = LoginItem.status
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Toggle("Open at Login", isOn: Binding(
+        Group {
+            PDToggle("Open at Login", caption: status == .notFound ? "Move Agents Monitor to Applications to open it at login." : "", isOn: Binding(
                 get: { status == .enabled },
                 set: { on in
                     LoginItem.setEnabled(on)
                     status = LoginItem.status
                 }))
             if status == .requiresApproval {
-                Button("Allow in Login Items…") { SMAppService.openSystemSettingsLoginItems() }
-            } else if status == .notFound {
-                Text("Move Agents Monitor to Applications to open it at login.").font(.callout).foregroundStyle(.secondary)
+                PDBlock { Button("Allow in Login Items…") { SMAppService.openSystemSettingsLoginItems() }.pdButton(small: true, tip: "Opens System Settings, where macOS asks for your OK") }
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in

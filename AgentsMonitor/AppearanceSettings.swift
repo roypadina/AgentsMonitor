@@ -1,5 +1,6 @@
 import SwiftUI
 import AgentsMonitorKit
+import PadinaDesignSystem
 
 /// Settings › Appearance: how the menu-bar item and the popover look, per user. Defaults = Roy's tuned redesign;
 /// Restore Defaults brings them back. Display only: alert thresholds stay in Alerts.
@@ -8,10 +9,10 @@ struct AppearanceTab: View {
     private let store = AppStore.shared
 
     var body: some View {
-        Form {
-            Section {
-                LabeledContent("Preview") { MenuBarPreview() }
-                Picker("Number for", selection: bind(\.numberFollows)) {
+        PDPane {
+            PDGroup("Menu bar", caption: "macOS draws menu-bar text in one colour, so the number's state shows as a sign, not a colour. Choose where each account appears with Show in, in the Accounts tab.") {
+                PDLine("Preview") { MenuBarPreview() }
+                PDPicker("Number for", selection: bind(\.numberFollows)) {
                     Text("Account with the most room").tag(NumberFollow.mostRoom)
                     Text("Worst account").tag(NumberFollow.worst)
                     Text("Local Claude account").tag(NumberFollow.local)
@@ -22,17 +23,13 @@ struct AppearanceTab: View {
                 picker("Show the number", \.numberVisible, NumberVisible.allCases) {
                     switch $0 { case .always: "Always"; case .fromWarn: "Only from the warning level"; case .never: "Never (marks only)" }
                 }
-                Toggle("Warning sign before the number", isOn: bind(\.numberGlyph))
-                Toggle("Also show extra usage spent", isOn: Binding(
+                PDToggle("Warning sign before the number", isOn: bind(\.numberGlyph))
+                PDToggle("Also show extra usage spent", isOn: Binding(
                     get: { store.settings.menuBarShowSpend },
                     set: { store.settings.menuBarShowSpend = $0; store.save() }))
-            } header: {
-                Text("Menu bar")
-            } footer: {
-                Text("macOS draws menu-bar text in one colour, so the number's state shows as a sign, not a colour. Choose where each account appears with Show in, in the Accounts tab.").formFooter()
             }
 
-            Section("Menu bar marks") {
+            PDGroup("Menu bar marks") {
                 picker("Marks for", \.markScope, MarkScope.allCases) {
                     switch $0 { case .all: "Every account"; case .claude: "Claude accounts only"; case .none: "None" }
                 }
@@ -51,24 +48,24 @@ struct AppearanceTab: View {
                 picker("Mark the number's account", \.markFollowed, FollowedMark.allCases) {
                     switch $0 { case .none: "No"; case .underline: "Underline"; case .outline: "Ring"; case .larger: "Slightly larger" }
                 }
-                Toggle("Extra space between providers", isOn: bind(\.markProviderGap))
+                PDToggle("Extra space between providers", isOn: bind(\.markProviderGap))
             }
 
-            Section("Popover cards") {
+            PDGroup("Popover cards", columns: 2) {
                 stepper("Popover width", \.popoverWidth, 420...560, step: 10, unit: " pt")
                 stepper("Space between cards", \.cardGap, 0...14, unit: " pt")
                 stepper("Card padding", \.cardPadding, 2...14, unit: " pt")
                 stepper("Corner radius", \.cardRadius, 0...16, unit: " pt")
                 stepper("Name column", \.nameWidth, 70...150, step: 2, unit: " pt")
-                Toggle("Provider stripe", isOn: bind(\.providerStripe))
-                Toggle("Provider logo", isOn: bind(\.providerLogo))
+                PDToggle("Provider stripe", isOn: bind(\.providerStripe))
+                PDToggle("Provider logo", isOn: bind(\.providerLogo))
                 picker("Order", \.order, CardOrder.allCases) {
                     switch $0 { case .listed: "As listed"; case .mostRoom: "Most room first"; case .blockedLast: "Blocked last" }
                 }
-                Toggle("Dim accounts at the limit", isOn: bind(\.dimBlocked))
+                PDToggle("Dim accounts at the limit", isOn: bind(\.dimBlocked))
             }
 
-            Section("Bars") {
+            PDGroup("Bars") {
                 stepper("Thickness", \.barThickness, 2...10, unit: " pt")
                 picker("Style", \.barStyle, BarStyle.allCases) {
                     switch $0 { case .rounded: "Rounded"; case .square: "Square ends"; case .segmented: "10 segments"; case .outlined: "Outlined track" }
@@ -76,11 +73,11 @@ struct AppearanceTab: View {
                 picker("Colour", \.barColor, BarColor.allCases) {
                     switch $0 { case .mono: "Grey, colour from warning"; case .traffic: "Green, orange, red"; case .gradient: "Smooth green to red" }
                 }
-                Toggle("5h, 7d and F labels", isOn: bind(\.barLabels))
+                PDToggle("5h, 7d and F labels", isOn: bind(\.barLabels))
                 stepper("Percent size", \.percentSize, 10...15, unit: " pt")
             }
 
-            Section("Reset times") {
+            PDGroup("Reset times") {
                 picker("Show", \.resetPlacement, ResetPlacement.allCases) {
                     switch $0 {
                     case .underBar: "Under each bar"; case .inline: "After the percent"; case .oneLine: "One line under the card"
@@ -102,35 +99,29 @@ struct AppearanceTab: View {
                 }
             }
 
-            Section {
+            PDGroup("Warning level", caption: "Colours only. When alerts go out is set in Alerts.") {
                 stepper("Warning from", \.warnFrom, 50...95, step: 5, unit: "%")
                 stepper("At the limit from", \.blockedAt, 90...100, unit: "%")
-                Toggle("Warning signs in the popover", isOn: bind(\.popoverGlyph))
-            } header: {
-                Text("Warning level")
-            } footer: {
-                Text("Colours only. When alerts go out is set in Alerts.").formFooter()
+                PDToggle("Warning signs in the popover", isOn: bind(\.popoverGlyph))
             }
 
-            Section("Card details") {
+            PDGroup("Card details", columns: 2) {
                 picker("Chevron", \.chevron, ChevronMode.allCases) {
                     switch $0 { case .always: "Always"; case .onHover: "On hover"; case .none: "Hidden (the card still opens)" }
                 }
-                Toggle("One open card at a time", isOn: bind(\.expandOne))
-                Toggle("Account email", isOn: bind(\.detailEmail))
-                Toggle("Each limit with its bar", isOn: bind(\.detailLimits))
-                Toggle("Full reset date", isOn: bind(\.detailResetDate))
-                Toggle("\"Full in ~ at this pace\"", isOn: bind(\.detailPace))
-                Toggle("History graphs", isOn: bind(\.detailSparklines))
-                Toggle("Extra usage", isOn: bind(\.detailExtraUsage))
+                PDToggle("One open card at a time", isOn: bind(\.expandOne))
+                PDToggle("Account email", isOn: bind(\.detailEmail))
+                PDToggle("Each limit with its bar", isOn: bind(\.detailLimits))
+                PDToggle("Full reset date", isOn: bind(\.detailResetDate))
+                PDToggle("\"Full in ~ at this pace\"", isOn: bind(\.detailPace))
+                PDToggle("History graphs", isOn: bind(\.detailSparklines))
+                PDToggle("Extra usage", isOn: bind(\.detailExtraUsage))
             }
 
-            Section {
-                Button("Restore Defaults") { store.settings.look = Look(); store.save() }
-                    .disabled(store.settings.look == Look())
-            }
+            Button("Restore Defaults") { store.settings.look = Look(); store.save() }
+                .pdButton(tip: "Bring back the look the app came with")
+                .disabled(store.settings.look == Look())
         }
-        .formStyle(.grouped)
     }
 
     private func limitSourceName(_ source: LimitSource) -> String {
@@ -149,19 +140,14 @@ struct AppearanceTab: View {
 
     private func picker<T: Hashable>(_ title: String, _ keyPath: WritableKeyPath<Look, T>, _ cases: [T],
                                      _ name: @escaping (T) -> String) -> some View {
-        Picker(title, selection: bind(keyPath)) {
+        PDPicker(title, selection: bind(keyPath)) {
             ForEach(cases, id: \.self) { Text(name($0)).tag($0) }
         }
     }
 
     private func stepper(_ title: String, _ keyPath: WritableKeyPath<Look, Int>, _ range: ClosedRange<Int>,
                          step: Int = 1, unit: String) -> some View {
-        LabeledContent(title) {
-            HStack(spacing: 6) {
-                Text("\(store.settings.look[keyPath: keyPath])\(unit)").monospacedDigit()
-                Stepper(title, value: bind(keyPath), in: range, step: step).labelsHidden()
-            }
-        }
+        PDStepper(title, "\(store.settings.look[keyPath: keyPath])\(unit)", value: bind(keyPath), in: range, step: step)
     }
 }
 
