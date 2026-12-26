@@ -31,7 +31,7 @@ brew install --cask roypadina/tap/agents-monitor
 
 <br>
 
-<img src="docs/screenshots/popover.png" alt="Agents Monitor popover: four Claude accounts and one Codex account as cards with small 5h, 7d and F bars and the reset time under each, bars orange from the warning level and red at 100%, one expired login, then the collapsed OpenRouter section with the balance, two keys showing today, week and month spend, a count of the other keys and the Total." width="500">
+<img src="docs/screenshots/popover.png" alt="Agents Monitor popover: four Claude accounts, an OpenAI account marked Chat, Codex and a Gemini account as cards with small 5h, 7d and per-model bars and the reset time under each, bars orange from the warning level and red at 100%, one expired login, then the collapsed OpenRouter section with the balance, two keys showing today, week and month spend, a count of the other keys and the Total." width="500">
 
 </div>
 
@@ -186,9 +186,9 @@ so each account can have both, one, or none. Settings → Alerts adds an **Alert
   closes it, and each row has its own ✕. Nothing else on screen moves
 
 <div align="center">
-<img src="docs/screenshots/settings-accounts.png" alt="Settings, Accounts tab: a list of accounts (Work, Personal, Side project, Codex) with + and − below, and the selected account's options: Name with Rename…, Show in set to Menu Bar and Popover, Mac alerts and ntfy alerts switches and the ntfy topic." width="420">
+<img src="docs/screenshots/settings-accounts.png" alt="Settings, Accounts tab: a list of accounts (Work, Personal, Side project, OpenAI) with + and − below, and the selected account's options: Name with Rename…, Show in set to Menu Bar and Popover, Mac alerts and ntfy alerts switches and the ntfy topic." width="420">
 <br><br>
-<img src="docs/screenshots/toasts.png" alt="Three alerts as one group, newest first: a Codex session warning at 80% and extra usage at $212.40 as closed rows with small bars, and a critical weekly limit at 96% open with its bar and reset time." width="420">
+<img src="docs/screenshots/toasts.png" alt="Three alerts as one group, newest first: an OpenAI session warning at 80% and extra usage at $212.40 as closed rows with small bars, and a critical weekly limit at 96% open with its bar and reset time." width="420">
 <br><br>
 <img src="docs/screenshots/settings-openrouter.png" alt="Settings, OpenRouter tab: a connected management key with the balance, four keys marked Managed or Pasted, the Balance pop-up, and four spend alerts with Desktop and ntfy delivery." width="420">
 <br><br>

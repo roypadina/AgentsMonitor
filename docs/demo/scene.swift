@@ -34,7 +34,7 @@ private let work = Account(id: UUID(uuidString: "00000000-0000-0000-0000-0000000
                            kind: .local(configDirPath: "/Users/example/.claude"), provider: .claude)
 private let personal = Account(id: UUID(uuidString: "00000000-0000-0000-0000-0000000000A3")!, name: "Personal",
                                kind: .local(configDirPath: "/Users/example/.claude-personal"), provider: .claude)
-private let codex = Account(id: UUID(uuidString: "00000000-0000-0000-0000-0000000000A2")!, name: "Codex",
+private let codex = Account(id: UUID(uuidString: "00000000-0000-0000-0000-0000000000A2")!, name: "OpenAI",
                             kind: .local(configDirPath: "/Users/example/.codex"), provider: .codex)
 
 /// Work has no per-model week, so its page (two limits, History, extra usage) ends above the kit's caption pill.
@@ -47,8 +47,10 @@ private func personalSnap() -> UsageSnapshot {
                            limit("weekly_scoped", 84, resetsIn: 31 * hr, model: "Fable")], spend: nil)
 }
 private func codexSnap(_ session: Int) -> UsageSnapshot {
-    UsageSnapshot(limits: [limit("session", session, resetsIn: 192 * 60, window: 5 * hr, warnAt: 75),
-                           limit("weekly_all", 38, resetsIn: 120 * hr, window: 7 * 86400, warnAt: 75)], spend: nil)
+    var snapshot = UsageSnapshot(limits: [limit("session", session, resetsIn: 192 * 60, window: 5 * hr, warnAt: 75),
+                                          limit("weekly_all", 38, resetsIn: 120 * hr, window: 7 * 86400, warnAt: 75)], spend: nil)
+    snapshot.plan = "team"  // the card says "Chat, Codex"
+    return snapshot
 }
 
 /// 30 days of samples every 30 min up to `base` (render-screenshots' generator): session saw-tooth, weekly ramp, spend creep.

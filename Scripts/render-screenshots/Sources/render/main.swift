@@ -170,7 +170,8 @@ func claude(_ name: String, _ dir: String) -> Account { Account(name: name, kind
 let work = claude("Work", "/Users/example/.claude")
 let personal = claude("Personal", "/Users/example/.claude-personal")
 let side = claude("Side project", "/Users/example/.claude-side")
-let codex = Account(name: "Codex", kind: .local(configDirPath: "/Users/example/.codex"), provider: .codex)
+let gemini = Account(name: "Gemini", kind: .local(configDirPath: "/Users/example/.gemini/antigravity-cli"), provider: .gemini)
+let codex = Account(name: "OpenAI", kind: .local(configDirPath: "/Users/example/.codex"), provider: .codex)
 
 let snaps: [(Account, UsageSnapshot)] = [
     (work, UsageSnapshot(limits: [limit("session", 64, resetsIn: 2.6 * h), limit("weekly_all", 41, resetsIn: 96 * h),
@@ -179,7 +180,8 @@ let snaps: [(Account, UsageSnapshot)] = [
                                       limit("weekly_scoped", 84, resetsIn: 31 * h, model: "Fable")], spend: nil)),
     (side, UsageSnapshot(limits: [limit("session", 3, resetsIn: 4.8 * h), limit("weekly_all", 18, resetsIn: 140 * h),
                                   limit("weekly_scoped", 9, resetsIn: 140 * h, model: "Fable")], spend: nil)),
-    (codex, UsageSnapshot(limits: [limit("session", 37, resetsIn: 3.2 * h, window: 5 * h), limit("weekly_all", 15, resetsIn: 120 * h, window: 7 * 86400)], spend: nil)),
+    (codex, { var s = UsageSnapshot(limits: [limit("session", 37, resetsIn: 3.2 * h, window: 5 * h), limit("weekly_all", 15, resetsIn: 120 * h, window: 7 * 86400)], spend: nil)
+        s.plan = "team"; return s }()),
 ]
 
 // 30 days of samples every 30 min: session saw-tooth, weekly ramp, spend creep.
@@ -226,7 +228,9 @@ MainActor.assumeIsolated {
 
     // Compact popover: four Claude accounts (one with an expired login) and Codex, collapsed, then one expanded.
     let client = claude("Client", "/Users/example/.claude-client")
-    store.accounts = [work, personal, client, side, codex]
+    store.accounts = [work, personal, client, side, codex, gemini]
+    store.states[gemini.id] = .ok(UsageSnapshot(limits: [limit("session", 19, resetsIn: 2.2 * h), limit("weekly_all", 53, resetsIn: 90 * h),
+                                                         limit("weekly_scoped", 31, resetsIn: 50 * h, model: "Claude and GPT")], spend: nil))
     store.states[client.id] = .needsReauth
     store.states[side.id] = .ok(UsageSnapshot(limits: [limit("session", 0, resetsIn: 4.8 * h), limit("weekly_all", 100, resetsIn: 2.6 * h),
                                                        limit("weekly_scoped", 36, resetsIn: 2.6 * h, model: "Fable")], spend: nil))
@@ -276,16 +280,16 @@ MainActor.assumeIsolated {
     archive.placement = .more
     store.accounts.append(archive)
     store.states[archive.id] = .ok(snaps[2].1)
-    render(MorePage(onBack: {}, onRepaste: { _ in }), size: CGSize(width: 500, height: 0), name: "popover-more")
+    render(MorePage(onBack: {}, onRepaste: { _ in }).background(AppLook.theme.window), size: CGSize(width: 500, height: 0), name: "popover-more")
     store.openRouterState = .stale(OpenRouterSnapshot(keys: usages, balance: OpenRouterBalance(totalCredits: 100, totalUsage: 57.83),
                                                       fetchedAt: now.addingTimeInterval(-720)),
                                    error: "Can't reach OpenRouter: timed out")
-    render(MorePage(onBack: {}, onRepaste: { _ in }), size: CGSize(width: 500, height: 0), name: "more-page-stale", dark: false)
+    render(MorePage(onBack: {}, onRepaste: { _ in }).background(AppLook.theme.window), size: CGSize(width: 500, height: 0), name: "more-page-stale", dark: false)
     store.openRouterState = .ok(OpenRouterSnapshot(keys: [], managementError: "Management key expired — paste a new one in Settings"))
     store.openRouterKeys = []
     store.accounts.removeLast()
     render(PopoverView(), size: CGSize(width: 500, height: 0), name: "popover-openrouter-error")
-    render(MorePage(onBack: {}, onRepaste: { _ in }), size: CGSize(width: 500, height: 0), name: "more-page-empty")
+    render(MorePage(onBack: {}, onRepaste: { _ in }).background(AppLook.theme.window), size: CGSize(width: 500, height: 0), name: "more-page-empty")
 
     // Settings → OpenRouter (pane size as in SettingsWindow) with four keys (one pasted) so the four example rules fit, then the two sheets.
     let settingsKeys = [0, 1, 4, 10].map { usages[$0] }
@@ -319,10 +323,10 @@ MainActor.assumeIsolated {
         Alert(accountId: work.id, accountName: "Work", key: "spendBurst", title: "Work — extra usage",
               body: "$4.10 just used · $212.40 of $800.00 this month", level: .warning,
               gauge: AlertGauge(percent: 26, threshold: nil, resetsAt: nil, value: "$212.40", limit: "$800.00", note: "$4.10 just used")),
-        Alert(accountId: codex.id, accountName: "Codex", key: "session", title: "Codex — Session", body: "80% used", level: .warning,
+        Alert(accountId: codex.id, accountName: "OpenAI", key: "session", title: "OpenAI — Session", body: "80% used", level: .warning,
               gauge: AlertGauge(percent: 80, threshold: 80, resetsAt: Date(timeIntervalSinceNow: 65 * 60 + 30))),
     ]
     // Three at once: one group block, newest first; the critical row starts open.
     let group = ToastGroup(alerts: alerts.indices.map { (id: "\($0)", alert: alerts[$0]) }, state: PopupGroupState()).padding(16)
-    render(group, size: CGSize(width: 392, height: 0), name: "toasts")
+    render(group, size: CGSize(width: PopupGroupLayout.width + 32, height: 0), name: "toasts")
 }
