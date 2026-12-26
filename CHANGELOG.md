@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings has its pages in a sidebar instead of a row of icons, and a long page lists its groups there, one click away. Pages, sheets, Welcome and About share the new look; every setting keeps its name, place and value. The window can be made taller.
 
 ### Fixed
+- The Guide and What's New windows use the app's own colours again, and the example text in the feedback form's title field is light again.
 - Codex on a plan with only a weekly limit (Pro, Business Premium) showed that limit as "Session, 5h". It now shows as the week it is, in the popover, the menu bar, the graphs and the alerts, and a plan with a monthly limit shows "Month".
 
 ## [1.24.1] - 2026-12-25

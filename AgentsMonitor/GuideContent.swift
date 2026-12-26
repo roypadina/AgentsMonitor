@@ -9,6 +9,8 @@ import PadinaDesignSystem
 @MainActor
 enum GuideApp {
     static let name = "Agents Monitor"
+    /// The shared look with the app's accent: the guide window's colours.
+    static let theme = AppLook.theme
     static let releaseNotes = URL(string: "https://apps.roypadina.synology.me/apps/agents-monitor/")!
     static var version: String { AboutInfo.version }
     /// Other windows the guide waits for: Welcome, the Ko-fi card, the popover, a sheet in Settings.
