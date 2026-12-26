@@ -811,3 +811,27 @@ Notes:
 - One run, one local commit, `qa.sh fast` green after it.
 - No test calls `AppStore.shared`, `bootstrap()`, `save()` or `probe`, reads a real Keychain item or login file, writes `UserDefaults.standard` or the real history file, sends a notification, or runs the real `agy`. `refresh` is called only on a store set up as H-13 says, with no Claude account in it.
 - Each `Discriminates` bullet is proved once by mutation.
+
+### LR (header) — accounts with no session, week or month limit
+Decided by the coordinator (Q137): judge by the fullest limit; only credits = room while credits are left; "Getting your usage" only while an answer is missing. Tests in `Scripts/render-screenshots/Tests/GuideKitTests/LimitHeaderQATests.swift`.
+
+#### LR-11 | P1 | unit | GUARD | An account with no main limit is judged by its fullest limit
+- Given: OpenAI answers with only a workspace limit (40%, 90%), only per-feature limits (20% and 100%); a Gemini answer with no Gemini group.
+- When: the header sentence is made from the answer.
+- Then: room, nearly full, limit reached; room for the Gemini one.
+
+#### LR-12 | P1 | unit | GUARD | Only credits, and some left, is room
+- Given: OpenAI answers with no limit: a balance, credits with no amount, unlimited.
+- When: the header sentence is made.
+- Then: "Room to work".
+
+#### LR-13 | P1 | unit | GUARD | Only credits, and none left, is a reached limit
+- Given: OpenAI answers with no limit: no credits, balance 0, the overage limit reached, the workspace spending limit reached.
+- When: the header sentence is made.
+- Then: "Limit reached".
+
+#### LR-14 | P1 | unit | GUARD | "Getting your usage" shows only while an answer is missing
+- Given: an account not answered yet, a throttled one, and an answer with no limit and no word on credits.
+- When: the header sentence is made.
+- Then: the first two say "Getting your usage"; the empty answer is not counted as waiting.
+

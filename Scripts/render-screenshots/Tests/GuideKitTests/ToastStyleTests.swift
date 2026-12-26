@@ -199,12 +199,12 @@ final class StandingTests: XCTestCase {
         XCTAssertEqual(say([.needsReauth, .notLoggedIn]), "Nothing to show yet")
     }
 
-    /// Every account is in the ring once, by the popover's own thresholds; one without numbers never counts as having room.
+    /// Every account is in the ring once, by the popover's own thresholds; an answer with no limit and no word on credits is left out.
     func test_countsFollowTheThresholds() {
         var look = Look()
         look.warnFrom = 50
         let s = Standing([state(49), state(50), state(100), .failed("x"), .idle, .ok(UsageSnapshot(limits: [], spend: nil))], look: look)
-        XCTAssertEqual([s.room, s.near, s.full, s.fix, s.waiting], [1, 1, 1, 1, 2])
-        XCTAssertEqual(s.counts.reduce(0) { $0 + $1.count }, 6)
+        XCTAssertEqual([s.room, s.near, s.full, s.fix, s.waiting], [1, 1, 1, 1, 1])
+        XCTAssertEqual(s.counts.reduce(0) { $0 + $1.count }, 5)
     }
 }

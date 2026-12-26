@@ -384,6 +384,8 @@ public struct UsageSnapshot: Sendable, Hashable {
     public var plan: String?
     /// Paid credits left, in words ("12.5", "Unlimited"); nil when the account has none.
     public var creditsLeft: String?
+    /// For a plan with no limit at all: whether credits are left to work with; nil when the answer says nothing about it.
+    public var roomOutsideLimits: Bool?
     /// Plain lines under the limits for what has no window (a workspace's spending limit).
     public var notes: [String] = []
 

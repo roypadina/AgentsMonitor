@@ -28,7 +28,11 @@ struct Standing: Equatable {
         for state in states {
             switch state {
             case .ok(let s), .stale(let s, _):
-                guard let percent = s.blockingPercent else { waiting += 1; continue }
+                // No session, week or month limit: the fullest one there is. None at all: what else the answer says.
+                guard let percent = s.blockingPercent ?? s.limits.map(\.percent).max() else {
+                    if let left = s.roomOutsideLimits { if left { room += 1 } else { full += 1 } }
+                    continue
+                }
                 switch look.level(percent) {
                 case 2: full += 1
                 case 1: near += 1

@@ -174,6 +174,7 @@ public extension UsageSnapshot {
         var snapshot = UsageSnapshot(limits: limits, spend: nil, fetchedAt: fetchedAt)
         snapshot.plan = root["plan_type"] as? String
         snapshot.creditsLeft = creditsLeft(root["credits"] as? [String: Any])
+        snapshot.roomOutsideLimits = control?["reached"] as? Bool == true ? false : creditsRemain(root["credits"] as? [String: Any])
         snapshot.notes = notes
         snapshot.resets = savedResets(root["rate_limit_reset_credits"] as? [String: Any])
         return snapshot
@@ -220,6 +221,12 @@ public extension UsageSnapshot {
         guard credits?["has_credits"] as? Bool == true else { return nil }
         let left = decimal(credits?["balance"]).map(plain) ?? "Available, amount not given"
         return credits?["overage_limit_reached"] as? Bool == true ? left + " · limit reached" : left
+    }
+
+    private static func creditsRemain(_ credits: [String: Any]?) -> Bool? {
+        if credits?["unlimited"] as? Bool == true { return true }
+        guard let has = credits?["has_credits"] as? Bool else { return nil }
+        return has && credits?["overage_limit_reached"] as? Bool != true && decimal(credits?["balance"]).map { $0 > 0 } != false
     }
 
     /// Saved limit resets: the answer has only counts, no dates.
