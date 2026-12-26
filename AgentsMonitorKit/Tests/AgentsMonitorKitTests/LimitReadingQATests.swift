@@ -466,11 +466,9 @@ final class LimitReadingQATests: QACase {
         let w = try read(weekly), s = try read(five)
         evidence("then-rows.txt", [w, s].map { "rows \($0.rows.map { "\($0.label) \($0.windowLength)s" }) week-graph \($0.week) session-graph \($0.session)" }.joined(separator: "\n"))
 
-        knownBug("LR-08", "S-b: a sample's label is taken as the window, its reset time is ignored") {
-            XCTAssertEqual(w.rows.map(\.label), ["Week"])
-            XCTAssertEqual(w.rows.map(\.windowLength), [7 * 86400])
-            XCTAssertEqual(w.week, [37])
-        }
+        XCTAssertEqual(w.rows.map(\.label), ["Week"])
+        XCTAssertEqual(w.rows.map(\.windowLength), [7 * 86400])
+        XCTAssertEqual(w.week, [37])
         XCTAssertEqual(s.rows.map(\.label), ["Session"])
         XCTAssertEqual(s.session, [44])
     }

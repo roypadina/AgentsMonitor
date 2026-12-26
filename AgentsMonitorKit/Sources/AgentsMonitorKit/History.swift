@@ -6,9 +6,9 @@ import Foundation
 public struct UsageSample: Codable, Sendable, Hashable {
     public let t: Double                 // epoch seconds
     public let id: UUID                  // Account.id
-    public let p: [String: Int]          // LimitInfo.label -> percent: "Session", "Week", "Week · Fable"
+    public private(set) var p: [String: Int]          // LimitInfo.label -> percent: "Session", "Week", "Week · Fable"
     public let spend: Int?               // extra usage used so far, minor units
-    public let r: [String: Double]?      // LimitInfo.label -> resets at, epoch seconds (1.7.2+)
+    public private(set) var r: [String: Double]?      // LimitInfo.label -> resets at, epoch seconds (1.7.2+)
 
     public var date: Date { Date(timeIntervalSince1970: t) }
 
@@ -21,6 +21,14 @@ public struct UsageSample: Codable, Sendable, Hashable {
         spend = snapshot.spend.flatMap { $0.enabled ? $0.usedMinor : nil }
         let resets = snapshot.limits.reduce(into: [String: Double]()) { $0[$1.label] = $1.resetsAt?.timeIntervalSince1970 }
         r = resets.isEmpty ? nil : resets
+    }
+
+    /// Moves one limit to another label, unless the sample already has that label.
+    fileprivate mutating func rename(_ old: String, to new: String) {
+        guard p[new] == nil, r?[new] == nil else { return }
+        p[new] = p.removeValue(forKey: old)
+        let reset = r?.removeValue(forKey: old)
+        r?[new] = reset
     }
 }
 
@@ -85,7 +93,25 @@ public struct UsageHistory: Sendable {
 
     /// Samples at or after `since`, oldest first. Unreadable lines are skipped.
     public func load(since: Date) -> [UsageSample] {
-        jsonLines(UsageSample.self, url: url).filter { $0.t >= since.timeIntervalSince1970 }
+        Self.relabelingOldSessions(jsonLines(UsageSample.self, url: url)).filter { $0.t >= since.timeIntervalSince1970 }
+    }
+
+    /// Up to 1.24.1 OpenAI's week or month was saved as "Session". A window seen more than a day before its reset
+    /// is not a session. Only what is read changes; the file is not rewritten.
+    /// shortcut: a month whose history starts under 14 days before its reset reads as Week until it resets; store the
+    /// window length in the sample if that ever matters.
+    private static func relabelingOldSessions(_ samples: [UsageSample]) -> [UsageSample] {
+        struct Window: Hashable { let id: UUID, reset: Double }
+        func window(_ sample: UsageSample) -> (key: Window, left: Double)? {
+            sample.r?["Session"].map { (Window(id: sample.id, reset: $0.rounded(.down)), $0 - sample.t) }
+        }
+        let longest = Dictionary(samples.compactMap(window), uniquingKeysWith: max)
+        return samples.map { sample in
+            guard let key = window(sample)?.key, let length = longest[key], length > 86400 else { return sample }
+            var renamed = sample
+            renamed.rename("Session", to: length > 14 * 86400 ? "Month" : "Week")
+            return renamed
+        }
     }
 
     /// Rewrites the file without the samples older than `before`; untouched when none are.

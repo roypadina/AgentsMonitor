@@ -766,13 +766,13 @@ How the OpenAI and Gemini limits are read, shown in the menu bar, alerted on, an
 - Was: a second warning for a window the user was already told about; the engine now reads the 1.24.1 `session` memory for an OpenAI week or month with the same reset time.
 - Discriminates: same reset time against a later one, a higher level, and a session memory with its own reset time — a fix that silences every first weekly alert fails.
 
-#### LR-08 | P1 | unit | XFAIL-S | A weekly window saved by 1.24.1 as "Session" reads as the week after the update
+#### LR-08 | P1 | unit | GUARD | A weekly window saved by 1.24.1 as "Session" reads as the week after the update
 - Given: a sandbox history file with a 1.24.1 line `p: {Session: 37}` whose reset time is 3 days after the sample; a second account's line with `Session` resetting 4 hours after its sample.
 - When: the file is read with `UsageHistory(url:).load`; each sample goes to `lastKnownSnapshot`, and to `AppStore.history` to read `points(for:label:)`.
-- Then: the first account's row is "Week" (7 days) and its Week graph line holds 37 (inside `knownBug`).
-- And: the second stays "Session" on row and graph (outside).
+- Then: the first account's row is "Week" (7 days) and its Week graph line holds 37.
+- And: the second stays "Session" on row and graph.
 - Evidence: `History.swift:32-33`; `AppStore.swift:197-203`, `:218-227`, `:235-237`.
-- Today: after a failed first poll the card says "Session, 5h" for a week, and the Week graph starts empty at the update.
+- Was: after a failed first poll the card said "Session, 5h" for a week, and the Week graph started empty at the update; loading the history now reads such samples as Week or Month.
 - Discriminates: a reset 3 days away against one 4 hours away — a fix that renames every `Session` fails. The fix belongs where this test reads: loading or reading the history.
 
 #### LR-09 | P2 | it | XFAIL-S | One poll counts as one usage check, with or without a Gemini account
