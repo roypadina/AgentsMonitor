@@ -784,12 +784,12 @@ How the OpenAI and Gemini limits are read, shown in the menu bar, alerted on, an
 - Was: 2 per poll with both, so the support and feedback asks came after half as many polls; the store now counts one check per poll.
 - Discriminates: Gemini alone and Gemini beside a failing account — a fix that simply never counts the Gemini run gives 0.
 
-#### LR-10 | P2 | unit | XFAIL-S | A window name this version does not know keeps the model group's name
+#### LR-10 | P2 | unit | GUARD | A window name this version does not know keeps the model group's name
 - Given: a Gemini answer with the same unknown window ("Sprint limit") in the Gemini group (half left) and in the Claude and GPT group (20% left).
 - When: it is decoded and turned into a `UsageSample`.
-- Then: there are two rows, 50% and 80% (outside); their labels differ, the second names "Claude and GPT", and the sample holds both percents (inside `knownBug`).
+- Then: there are two rows, 50% and 80%; their labels differ, the second names "Claude and GPT", and the sample holds both percents.
 - Evidence: `Gemini.swift:199`, `:204-210` keep the raw name as the kind; `Models.swift:293-295` labels it without `modelDisplayName`; the sample is keyed by label (`History.swift:20`).
-- Today: two rows both "Sprint Limit", and one history line that keeps only one of the two numbers.
+- Was: two rows both "Sprint Limit", and one history line that kept only one of the two numbers; the label now adds the group name, and a restored row reads it back.
 - Discriminates: two different percents under one unknown name — a shared label drops one.
 
 ## L3. Harness

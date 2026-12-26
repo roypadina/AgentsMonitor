@@ -520,10 +520,8 @@ final class LimitReadingQATests: QACase {
         evidence("then-rows.txt", "rows: \(rows(snapshot))\nhistory: \(sample.p)")
 
         XCTAssertEqual(snapshot.limits.map(\.percent), [50, 80])
-        knownBug("LR-10", "S-c: the label of an unknown window drops the group name") {
-            XCTAssertEqual(Set(snapshot.limits.map(\.label)).count, 2)
-            XCTAssertTrue(snapshot.limits.last?.label.contains("Claude and GPT") == true)
-            XCTAssertEqual(sample.p.values.sorted(), [50, 80])
-        }
+        XCTAssertEqual(Set(snapshot.limits.map(\.label)).count, 2)
+        XCTAssertTrue(snapshot.limits.last?.label.contains("Claude and GPT") == true)
+        XCTAssertEqual(sample.p.values.sorted(), [50, 80])
     }
 }

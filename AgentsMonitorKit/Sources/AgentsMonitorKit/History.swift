@@ -44,7 +44,10 @@ extension UsageSnapshot {
             case let l where l.hasPrefix("Week · "): return ("weekly_scoped", String(l.dropFirst("Week · ".count)))
             case let l where l.hasPrefix("Session · "): return ("session_scoped", String(l.dropFirst("Session · ".count)))
             case let l where l.hasPrefix("Month · "): return ("monthly_scoped", String(l.dropFirst("Month · ".count)))
-            default: return (label.lowercased().replacingOccurrences(of: " ", with: "_"), nil)
+            default:
+                let parts = label.components(separatedBy: " · ")
+                return (parts[0].lowercased().replacingOccurrences(of: " ", with: "_"),
+                        parts.count > 1 ? parts.dropFirst().joined(separator: " · ") : nil)
             }
         }
         let order = ["session": 0, "weekly_all": 1, "monthly": 2, "weekly_scoped": 3]

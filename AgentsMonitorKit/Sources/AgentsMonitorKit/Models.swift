@@ -292,7 +292,8 @@ public struct LimitInfo: Codable, Hashable, Sendable, Identifiable {
             return ("Spend", 0)
         default:
             // ponytail: unknown bucket, no known window length — pacingFraction(...) just returns nil for it.
-            return (kind.replacingOccurrences(of: "_", with: " ").capitalized, 0)
+            let name = kind.replacingOccurrences(of: "_", with: " ").capitalized
+            return (modelDisplayName.map { "\(name) · \($0)" } ?? name, 0)
         }
     }
 }
