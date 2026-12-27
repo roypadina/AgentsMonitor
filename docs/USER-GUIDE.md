@@ -189,7 +189,7 @@ its own command-line tool, `agy`, so that tool does the asking:
   no share is a line of text, never a guessed percent.
 - **Not included:** chats in the Gemini app. They have a limit of their own that only the app shows, in
   its Settings › Usage limits. Gemini API usage is not included either.
-- **What Agents Monitor runs:** only `agy usage --json`, at most every 10 minutes, stopped after 30 seconds,
+- **What Agents Monitor runs:** only `agy usage --json`, at most every 10 minutes (every 2 after a failed try), stopped after 30 seconds,
   with the tool's self-update off for that run. It looks for `agy` in `~/.local/bin`, `/opt/homebrew/bin` and
   `/usr/local/bin`, never inside Gemini.app. The tool keeps its own sign-in and writes a small log per run in
   `~/.gemini/antigravity-cli/log`.

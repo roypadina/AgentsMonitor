@@ -113,7 +113,7 @@ menu bar and popover use.
   plan usage behind it and is skipped.
 - **Gemini** — added by hand (Settings → Accounts → **+** → **Gemini Account…**), never discovered.
   Google's own command-line tool answers: install it with `brew install --cask antigravity-cli`, sign in
-  once with `agy login`, and Agents Monitor runs `agy usage --json` at most every 10 minutes, for up to 30
+  once with `agy login`, and Agents Monitor runs `agy usage --json` at most every 10 minutes (every 2 after a failed try), for up to 30
   seconds, with the tool's self-update off for that run. It runs no other command of the tool, never the
   copy inside Gemini.app, and never sees the Google sign-in. Without the tool, only this card says "Not available".
 - **Claude, own login** — for a profile Claude Code doesn't keep a `/login` for (it runs on a

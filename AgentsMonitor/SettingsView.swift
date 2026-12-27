@@ -251,7 +251,7 @@ struct AccountsTab: View {
                 switch account.kind {
                 case .local where account.provider == .gemini:
                     Text("Google's Antigravity tool").foregroundStyle(AppLook.theme.secondaryInk)
-                        .help("Agents Monitor runs only agy usage --json, at most every 10 minutes. The tool keeps its own sign-in")
+                        .help("Agents Monitor runs only agy usage --json, at most every 10 minutes (every 2 after a failed try). The tool keeps its own sign-in")
                 case .local(let path):
                     Text((path as NSString).abbreviatingWithTildeInPath).foregroundStyle(AppLook.theme.secondaryInk).lineLimit(1).truncationMode(.middle)
                         .frame(maxWidth: 380, alignment: .trailing)
@@ -495,7 +495,7 @@ struct AddGeminiAccountSheet: View {
     init(problem: String? = nil) { _problem = State(initialValue: problem) }
 
     var body: some View {
-        PDSetupSheet("Add Gemini Account", text: "Agents Monitor asks Google's Antigravity tool for your limits. It runs only agy usage --json, at most every 10 minutes, and never sees your Google sign-in. Chats in the Gemini app have their own limit, shown only in that app.") {
+        PDSetupSheet("Add Gemini Account", text: "Agents Monitor asks Google's Antigravity tool for your limits. It runs only agy usage --json, at most every 10 minutes (every 2 after a failed try), and never sees your Google sign-in. Chats in the Gemini app have their own limit, shown only in that app.") {
             VStack(alignment: .leading, spacing: 6) {
                 PDSetupStep(1, "Install the tool") { command("brew install --cask antigravity-cli") }
                 PDSetupStep(2, "Sign in once, in Terminal", last: true) {
