@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The servers of every provider on 127.0.0.1, for runs on a made-up home. Also a program: with a port, a scene and a home folder. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AgentsMonitor.StandIn</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Agy/**;bin/**;obj/**" />
+    <Content Include="../../../vectors/scenes.json" Link="scenes.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

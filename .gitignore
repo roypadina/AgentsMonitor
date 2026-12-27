@@ -5,3 +5,8 @@ DerivedData/
 xcuserdata/
 .build/
 docs/specs/
+
+# Windows
+windows/**/bin/
+windows/**/obj/
+.dotnet-home/

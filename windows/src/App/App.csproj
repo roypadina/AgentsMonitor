@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>AgentsMonitor</AssemblyName>
+    <RootNamespace>AgentsMonitor.App</RootNamespace>
+    <ApplicationIcon>Assets/AppIcon.ico</ApplicationIcon>
+    <ApplicationManifest>Assets/app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets/AppIcon.ico" />
+    <!-- And beside the program: Windows' notifications take their picture from a file. -->
+    <None Include="Assets/AppIcon.ico" Link="AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../Core/Core.csproj" />
+    <ProjectReference Include="../Platform/Platform.csproj" />
+    <ProjectReference Include="../../../external/PadinaDesignSystem/windows/PadinaDesign/PadinaDesign.csproj" />
+    <InternalsVisibleTo Include="AgentsMonitor.Windows.Tests" />
+  </ItemGroup>
+</Project>

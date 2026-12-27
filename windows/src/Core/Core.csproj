@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Everything without a screen and without Windows: builds and is tested on every system. -->
+  <PropertyGroup>
+    <AssemblyName>AgentsMonitor.Core</AssemblyName>
+    <RootNamespace>AgentsMonitor</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AgentsMonitor.Core.Tests" />
+    <InternalsVisibleTo Include="AgentsMonitor.TestSupport" />
+    <InternalsVisibleTo Include="AgentsMonitor.Windows.Tests" />
+  </ItemGroup>
+</Project>

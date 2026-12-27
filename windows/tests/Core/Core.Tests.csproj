@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>AgentsMonitor.Core.Tests</AssemblyName>
+    <RootNamespace>AgentsMonitor.Tests</RootNamespace>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../../src/Core/Core.csproj" />
+    <ProjectReference Include="../Support/Support.csproj" />
+    <Content Include="../../../vectors/**/*.json" LinkBase="vectors" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../../AgentsMonitorKit/Tests/AgentsMonitorKitTests/Fixtures/*.json" LinkBase="fixtures" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
