@@ -10,8 +10,10 @@ cd "$(dirname "$0")/.."
 # Unset = the build still works, but reports open GitHub in the browser and nothing is sent.
 case "${FEEDBACK_ENDPOINT:-}" in ""|https://*) ;; *) echo "FEEDBACK_ENDPOINT must be an https URL" >&2; exit 1 ;; esac
 xcodebuild -workspace AgentsMonitor.xcworkspace -scheme AgentsMonitor -configuration Release \
-  -derivedDataPath build ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO FEEDBACK_ENDPOINT="${FEEDBACK_ENDPOINT:-}" build
+  -derivedDataPath build ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO FEEDBACK_ENDPOINT="${FEEDBACK_ENDPOINT:-}" \
+  ENABLE_CODE_COVERAGE=NO CLANG_COVERAGE_MAPPING=NO build  # coverage data would put this Mac's source paths in the app
 APP=build/Build/Products/Release/AgentsMonitor.app
+strip -S -x "$APP/Contents/MacOS/AgentsMonitor"  # debug symbols hold source paths too; before signing
 ID="${AGENTSMONITOR_SIGN_IDENTITY:-}"
 if [ -z "$ID" ] && security find-identity -v -p codesigning | grep -q "KeyLayoutSwitcher Dev"; then
   ID="KeyLayoutSwitcher Dev"
