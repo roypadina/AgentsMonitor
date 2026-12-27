@@ -187,13 +187,10 @@ public sealed partial class StoreSmokeTests
         await Write(home, account);
         new UsageHistory(home.File("history.jsonl")).Append([UsageSample.From(account.Id, At(30, Now), Now)]);
         var store = Store(home, new Requests(), new TestClock(Now));
-        Task start;
-        using (new Locked(home.File("history.jsonl")))
-        {
-            start = store.Start();
-            await Task.Delay(150);
-        }
-        await start;
+        using var locked = new Locked(home.File("history.jsonl"));
+        // From a thread of its own: a timer comes late on a busy computer, and the read gives up after half a second.
+        new Thread(() => { Thread.Sleep(120); locked.Dispose(); }) { IsBackground = true }.Start();
+        await store.Start();
         Assert.Single(store.History[account.Id]);
         await store.Stop();
     });

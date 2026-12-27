@@ -16,7 +16,18 @@ foreach ($folder in $program, $new, $previous) {
     if ("$source\".StartsWith("$folder\", [StringComparison]::OrdinalIgnoreCase)) { throw "-From must not be inside $folder" }
 }
 
-function Remove-Folder($folder) { if ([IO.Directory]::Exists($folder)) { [IO.Directory]::Delete($folder, $true) } }
+function Remove-Folder($folder) {
+    if (-not [IO.Directory]::Exists($folder)) { return }
+    Remove-Links $folder
+    [IO.Directory]::Delete($folder, $true)
+}
+
+# Windows PowerShell's Delete stops with an error at a link to another folder. The link goes first; what it points to stays.
+function Remove-Links($folder) {
+    foreach ($inner in [IO.Directory]::GetDirectories($folder)) {
+        if ([IO.File]::GetAttributes($inner) -band [IO.FileAttributes]::ReparsePoint) { [IO.Directory]::Delete($inner) } else { Remove-Links $inner }
+    }
+}
 
 # Copy first: a copy that fails leaves the running app alone.
 Remove-Folder $new

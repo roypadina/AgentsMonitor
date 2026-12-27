@@ -7,6 +7,19 @@ $local = [Environment]::GetFolderPath('LocalApplicationData')
 $program = Join-Path $local 'Programs\AgentsMonitor'
 $exe = Join-Path $program 'AgentsMonitor.exe'
 
+function Remove-Folder($folder) {
+    if (-not [IO.Directory]::Exists($folder)) { return }
+    Remove-Links $folder
+    [IO.Directory]::Delete($folder, $true)
+}
+
+# Windows PowerShell's Delete stops with an error at a link to another folder. The link goes first; what it points to stays.
+function Remove-Links($folder) {
+    foreach ($inner in [IO.Directory]::GetDirectories($folder)) {
+        if ([IO.File]::GetAttributes($inner) -band [IO.FileAttributes]::ReparsePoint) { [IO.Directory]::Delete($inner) } else { Remove-Links $inner }
+    }
+}
+
 function Get-Ours { @(Get-Process -Name AgentsMonitor -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }) }
 
 if (Get-Ours) {
@@ -57,8 +70,6 @@ if (Test-Path -LiteralPath $link) { Remove-Item -LiteralPath $link -Force }
 $folders = "$program.new", "$program.previous", $program
 if ($RemoveData) { $folders += Join-Path $local 'AgentsMonitor' }
 else { $folders += Join-Path $local 'AgentsMonitor\sign-in' }  # a sign-in that was cut off leaves its login there in plain text
-foreach ($folder in $folders) {
-    # Not Remove-Item: Windows PowerShell follows links inside a folder and empties what they point to.
-    if ([IO.Directory]::Exists($folder)) { [IO.Directory]::Delete($folder, $true) }
-}
+# Not Remove-Item: Windows PowerShell follows links inside a folder and empties what they point to.
+foreach ($folder in $folders) { Remove-Folder $folder }
 Write-Host 'Agents Monitor is removed.'
