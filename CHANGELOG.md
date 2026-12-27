@@ -7,20 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.25.0] - 2026-12-27
+
 ### Added
-- OpenAI accounts say what their numbers cover: **Chat, Codex, Skydive** on Pro and Business Premium, where the three share one weekly allowance, **Chat, Codex** on Business Standard. The allowance shows once; the open card explains it, and says plainly when OpenAI sends no Skydive number.
-- OpenAI accounts also show, when OpenAI sends them: limits for one model or feature, a workspace limit, credits left and saved limit resets. The new limits are in the graphs and alerts too.
-- **Gemini accounts**: Settings › Accounts › **+** › **Gemini Account…** shows Google's plan limits for its Antigravity tools, for Gemini models and for Claude and GPT models, each with its windows, reset times, graphs, alerts and the menu-bar number. Agents Monitor asks Google's own `agy` tool (`agy usage --json`, at most every 10 minutes), which you install and sign in to once; without it, everything else works the same and the card says what to do. Chats in the Gemini app have their own limit, which only that app shows.
+- **Gemini accounts.** Settings › Accounts › **+** › **Gemini Account…** shows Google's plan limits for its Antigravity tools, for Gemini models and for Claude and GPT models, with reset times, graphs, alerts and the menu-bar number. It needs Google's `agy` tool, installed and signed in once. Chats in the Gemini app have their own limit, which only that app shows.
+- **More from OpenAI accounts.** Each says what its numbers cover (Chat, Codex, Skydive) and, when OpenAI sends them, shows limits for one model or feature, a workspace limit, credits left and saved limit resets. The new limits are in graphs and alerts too.
 
 ### Changed
-- Codex accounts are now called OpenAI accounts, since their limits cover ChatGPT chat too. Settings › Accounts › **+** has **OpenAI Account…**. Accounts you have keep their names, history and settings.
-- An OpenAI card shows only the limits its plan has, without dashes for the others.
-- A new look for the popover, alerts and windows. The popover opens with one sentence ("3 of 5 have room") and a ring of how your accounts stand, with Refresh and the ⋯ menu in the same place; accounts and key sections are cards in calmer colours, light and dark. Alerts keep the Meter with its bar and threshold; Hairline, Capsule and Island are redrawn, and a Capsule has a pin that keeps it open. Settings › Appearance works as before (the narrowest popover is now 420 pt).
-- Settings has its pages in a sidebar instead of a row of icons, and a long page lists its groups there, one click away. Pages, sheets, Welcome and About share the new look; every setting keeps its name, place and value. The window can be made taller.
+- **A new look** for the popover, alerts and windows, light and dark. The popover opens with one sentence ("3 of 5 have room") and a ring of how your accounts stand. A Capsule alert has a pin that keeps it open. The narrowest popover is now 420 pt.
+- Settings has its pages in a sidebar and can be made taller. Every setting keeps its name, place and value.
+- Codex accounts are now called OpenAI accounts, since their limits cover ChatGPT chat too. Names, history and settings stay.
+- An OpenAI card shows only the limits its plan has.
 
 ### Fixed
-- The Guide and What's New windows use the app's own colours again, and the example text in the feedback form's title field is light again.
-- Codex on a plan with only a weekly limit (Pro, Business Premium) showed that limit as "Session, 5h". It now shows as the week it is, in the popover, the menu bar, the graphs and the alerts, and a plan with a monthly limit shows "Month". After the update, an alert already sent for that week is not sent again, and its saved history carries on.
+- The Guide and What's New windows use the app's colours again.
+- A Codex plan with only a weekly limit showed it as "Session, 5h". It now shows as a week, and a monthly limit shows "Month".
 
 ## [1.24.1] - 2026-12-25
 

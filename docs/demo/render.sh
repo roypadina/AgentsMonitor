@@ -13,7 +13,7 @@ mkdir -p "$BUILD"
 swiftc -swift-version 5 -O -emit-library -static -module-name AgentsMonitorKit -emit-module -emit-module-path "$BUILD/AgentsMonitorKit.swiftmodule" -suppress-warnings \
   -o "$BUILD/libAgentsMonitorKit.a" "$APP"/AgentsMonitorKit/Sources/AgentsMonitorKit/*.swift
 # The look: PadinaDesignSystem at the version the app pins, as a static module.
-PDS="$BUILD/PadinaDesignSystem"; PDS_VERSION=0.1.4 PDS_COMMIT=604244252634e046abcd1dc6b0acc93a19023182
+PDS="$BUILD/PadinaDesignSystem"; PDS_VERSION=0.1.6 PDS_COMMIT=b912eb17f2e8630159590f351555afb927e1b94e
 [ -d "$PDS" ] || git clone -q --depth 1 --branch "$PDS_VERSION" https://github.com/roypadina/PadinaDesignSystem "$PDS"
 [ "$(git -C "$PDS" rev-parse HEAD)" = "$PDS_COMMIT" ] || { echo "PadinaDesignSystem is not the pinned commit" >&2; exit 1; }
 "$PDS/Scripts/build-module.sh" "$BUILD/pds" "$(uname -m)-apple-macos14"

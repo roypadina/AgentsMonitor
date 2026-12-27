@@ -287,13 +287,14 @@ as you.
 ## Build & test
 
 ```bash
-swift test --package-path AgentsMonitorKit          # 233 unit tests (parsing for both providers, OpenRouter and the Anthropic Admin API, derivation, alert engine, spend rules, placement, credentials, settings, menu bar, defaults migration, usage history)
+swift test --package-path AgentsMonitorKit          # 273 unit tests (parsing for both providers, OpenRouter and the Anthropic Admin API, derivation, alert engine, spend rules, placement, credentials, settings, menu bar, defaults migration, usage history)
 xcodebuild -workspace AgentsMonitor.xcworkspace -scheme AgentsMonitor \
   -configuration Release -derivedDataPath build build
 cp -R build/Build/Products/Release/AgentsMonitor.app /Applications/
 ```
 
-No third-party dependencies. All logic lives in the `AgentsMonitorKit` local SPM package,
+The only third-party code is [Sparkle](https://sparkle-project.org) for updates; the look comes from
+[PadinaDesignSystem](https://github.com/roypadina/PadinaDesignSystem). All logic lives in the `AgentsMonitorKit` local SPM package,
 independently testable with no keychain or network access required; the app target is thin
 SwiftUI (`MenuBarExtra`).
 

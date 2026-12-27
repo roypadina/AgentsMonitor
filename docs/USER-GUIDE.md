@@ -483,7 +483,7 @@ and **Remove**.
 - **Provider badge** — how much of the provider shows next to each account name here: **Icon and
   name** (default), **Icon only**, **Name only**, or **Hidden**. In the popover the provider's mark
   sits before each account's name unless the style is **Hidden**. The badge is
-  the reason a Codex account named `you@example.com` doesn't have to be read to be identified.
+  the reason an OpenAI account named `you@example.com` doesn't have to be read to be identified.
 - **Color-code by provider** — tints the badge in that agent's own accent color, and the
   account's mark in the popover. Deliberately *not* applied to the limit bars
   or the menu-bar marks: those show **severity** (bars grey below your warning level, then orange,
@@ -495,7 +495,7 @@ and **Remove**.
   (in the welcome window or here), and turning it off sticks. Once on it is self-healing: it
   re-registers automatically if the app bundle moves, and an **Allow in Login Items…** button
   appears if macOS requires your approval in System Settings.
-- **Menu Bar and Popover Appearance…** opens the Appearance tab.
+- **Menu Bar and Popover Appearance…** opens the Appearance page.
 - **Toast notifications** (shown only for accounts with Mac alerts on), **Sound** — straightforward on/off
   toggles.
 

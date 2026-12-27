@@ -99,27 +99,27 @@ enum GuideApp {
                   title: "Your keys, your totals",
                   text: "Settings › API Keys lists every OpenRouter and Anthropic key: hide a key, leave it out of the Total, or keep it shown when collapsed. Custom totals add up the keys you pick from both providers, in the new Totals section.",
                   picture: "OpenRouter key spend, and the Anthropic API section collapsed to its total.", art: .apiSpend, guide: "api-spend"),
-        GuidePage(news: "new-look", introduced: "NEXT",
+        GuidePage(news: "new-look", introduced: "1.25.0",
                   title: "A new look",
                   text: "The popover opens with one sentence, such as \u{201C}3 of 5 have room\u{201D}, and a ring that shows how your accounts stand. Cards, alerts and windows have the same new colours and type. The Meter stays; Settings › Appearance still sets the cards.",
                   picture: "Three account cards with bars and reset times.", art: .rows, guide: "popover"),
-        GuidePage(news: "openai-limits", introduced: "NEXT",
+        GuidePage(news: "openai-limits", introduced: "1.25.0",
                   title: "ChatGPT, Codex and Skydive in one place",
                   text: "On some OpenAI plans chat, Codex and Skydive share one allowance. The card shows it once and says what it covers. Open it for credits left, saved resets and limits for one model, when OpenAI sends them.",
-                  picture: "Three account cards with bars and reset times.", art: .rows, guide: "accounts"),
-        GuidePage(news: "gemini", introduced: "NEXT",
+                  picture: "Cards for a Claude, an OpenAI account marked Chat, Codex, Skydive and a Gemini account.", art: .providers, guide: "accounts"),
+        GuidePage(news: "gemini", introduced: "1.25.0",
                   title: "Gemini limits too",
                   text: "Settings › Accounts › + › Gemini Account… adds Google's Antigravity limits: Gemini models, and Claude and GPT models. It asks Google's own agy tool, which you install and sign in to once. Gemini app chats have their own limit.",
-                  picture: "Three account cards with bars and reset times.", art: .rows, guide: "accounts"),
-        GuidePage(news: "fixes", introduced: "1.23.2", updated: "NEXT", changed: "Lists the fixes in this update",
+                  picture: "Cards for a Claude, an OpenAI account marked Chat, Codex, Skydive and a Gemini account.", art: .providers, guide: "accounts"),
+        GuidePage(news: "fixes", introduced: "1.23.2", updated: "1.25.0", changed: "Lists the fixes in this update",
                   title: "Fixes in this update",
-                  text: "Codex on a plan with only a weekly limit showed it as a 5-hour session. It is now a week everywhere: the popover, the menu bar, graphs and alerts.",
+                  text: "The Guide and What's New windows use the app's colours again. A Codex plan with only a weekly limit now shows it as a week, not as a 5-hour session, and a monthly limit shows as a month.",
                   picture: "Three account cards with bars and reset times.", art: .rows)
     ]
 }
 
 /// One picture per page; a What's New page adds its case here and its view in `GuidePicture`.
-enum GuideArt: CaseIterable { case menuBar, rows, graphs, alerts, accounts, apiSpend, menu, styles, ladderSettings, group, addAccount }
+enum GuideArt: CaseIterable { case menuBar, rows, graphs, alerts, accounts, apiSpend, menu, styles, ladderSettings, group, addAccount, providers }
 
 /// One page's picture: the app's own rows, chips, graphs and toasts fed made-up accounts and numbers (the live store's
 /// accounts never show), plus drawn mocks where the real view reads the store. Dates are offsets from now, built on
@@ -141,6 +141,7 @@ struct GuidePicture: View {
         case .ladderSettings: ladderSettings
         case .group: group
         case .addAccount: addAccount
+        case .providers: card(width: 460) { rows(Sample.providers).padding(.vertical, 8) }
         }
     }
 
@@ -149,6 +150,16 @@ struct GuidePicture: View {
         static let claude = Account(name: "Claude", kind: .local(configDirPath: "/Users/example/.claude"), provider: .claude)
         static let claude2 = Account(name: "Claude 2", kind: .local(configDirPath: "/Users/example/.claude-2"), provider: .claude)
         static let codex = Account(name: "Codex", kind: .local(configDirPath: "/Users/example/.codex"), provider: .codex)
+
+        static let openAI = Account(name: "OpenAI", kind: .local(configDirPath: "/Users/example/.codex"), provider: .codex)
+        static let gemini = Account(name: "Gemini", kind: .local(configDirPath: "/Users/example/.gemini"), provider: .gemini)
+
+        static var providers: [(Account, AccountState)] {
+            var shared = UsageSnapshot(limits: [limit("weekly_all", 34, hours: 80, window: 7 * 86400)], spend: nil)
+            shared.plan = "pro"  // the card says "Chat, Codex, Skydive"
+            return [all[0], (openAI, .ok(shared)),
+                    (gemini, .ok(UsageSnapshot(limits: [limit("session", 19, hours: 2.2), limit("weekly_all", 53, hours: 90)], spend: nil)))]
+        }
 
         static func limit(_ kind: String, _ percent: Int, hours: Double, model: String? = nil, window: TimeInterval? = nil) -> LimitInfo {
             // + 30 s: never on a minute boundary, so the countdown text is the same on every draw
