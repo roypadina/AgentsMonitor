@@ -48,6 +48,7 @@ internal static class OpenRouterPage
             Show(key.Line, shell, isNew ? "Add Spend Alert" : "Edit Spend Alert", SpendRuleSheet.Width,
                 close => SpendRuleSheet.Build(store, rule, isNew, close));
 
+        PDButton? addRule = null;
         var rules = new Live<Seq<(SpendRule Rule, string Summary)>>(store, () => store.SpendRules.Select(rule =>
             (rule, rule.Summary(id => store.OpenRouterKeys.FirstOrDefault(k => k.Id == id)?.DisplayName ?? "Removed key")
                 + (rule.Level == AlertLevel.Critical ? " · critical" : ""))).ToSeq(), current =>
@@ -66,7 +67,11 @@ internal static class OpenRouterPage
                 {
                     store.SpendRules = store.SpendRules.Where(r => r.Id != rule.Id).ToSeq();
                     await store.Save();
+                    addRule!.Focus();
                 }).Tip("Delete rule");
+                // The keyboard's place is found again by these: without them the next Enter could delete another rule.
+                AutomationProperties.SetAutomationId(edit, "edit-" + Json.Id(rule.Id));
+                AutomationProperties.SetAutomationId(delete, "delete-" + Json.Id(rule.Id));
                 if (rows.Children.Count > 0) rows.Children.Add(Hairline().Margin(16, 0, 16));
                 var row = new PDBlock(Across(toggle, H(2, edit, delete)));
                 row.PreviewKeyDown += (_, e) =>
@@ -77,7 +82,7 @@ internal static class OpenRouterPage
             }
             return rows;
         });
-        var addRule = new PDButton("Add Rule…", () => Edit(new SpendRule(), true), "Alert on spend, a cap or the balance", small: true);
+        addRule = new PDButton("Add Rule…", () => Edit(new SpendRule(), true), "Alert on spend, a cap or the balance", small: true);
         var alerts = WithCaption(new PDGroup("Spend Alerts", rules, new PDBlock(H(0, addRule)), Delivery(store)),
             "Desktop also covers the toast; toast and sound follow Settings → General; ntfy uses the server in Settings → Alerts.");
         return new PDPane(management, keys, alerts);

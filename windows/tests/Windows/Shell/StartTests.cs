@@ -72,6 +72,15 @@ public sealed class StartTests : IDisposable
     }
 
     [Fact]
+    public void TheSignInPagesAddressMayComeInQuotationMarks()
+    {
+        const string page = "https://claude.ai/oauth/authorize?code=true";
+        Assert.Equal(page, SignInPage.Address([page]));
+        Assert.Equal(page, SignInPage.Address(["\"" + page + "\""]));
+        Assert.Null(SignInPage.Address(["\"--at-sign-in\""]));
+    }
+
+    [Fact]
     public void TheLogHoldsNoTextOfAnError()
     {
         var home = dirs.Home();

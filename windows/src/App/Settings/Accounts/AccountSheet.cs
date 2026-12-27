@@ -55,11 +55,12 @@ internal static class AccountSheet
             if (escape?.Invoke() != false) Close();
         };
         shell.Shortcuts(window);
+        KeySettingsControls.FocusFirstField(window);
         window.ShowDialog();
     }
 
     public static PDWindow MakeWindow(string title, UIElement content, double width, Window? owner) =>
-        new(title, content, Math.Min(width, SystemParameters.WorkArea.Width - 24))
+        new(title, content, Math.Min(width, PDScreen.Room(owner).Width - 24))
         {
             Owner = owner,
             ShowInTaskbar = owner is null,

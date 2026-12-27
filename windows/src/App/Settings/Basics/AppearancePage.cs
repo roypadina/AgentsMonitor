@@ -150,16 +150,7 @@ internal static class AppearancePage
         {
             var stepper = new PDStepper(name, get(store.Settings.Look), min, max, step,
                 v => FormattableString.Invariant($"{v}{unit}"), v => Change(l => set(l, v)));
-            var control = (Border)stepper.Children[^1];
-            var parts = (PDStack)control.Child;
-            var less = (PDButton)parts.Children[0];
-            var amount = (TextBlock)parts.Children[1];
-            var more = (PDButton)parts.Children[2];
-            parts.Children.Clear();
-            amount.MinWidth = 0;
-            (more.Width, more.Height, less.Width, less.Height) = (24, 18, 24, 18);
-            control.Child = H(6, amount, V(0, more, less));
-            return stepper;
+            return Stacked(stepper);
         }
 
         void Change(Func<Look, Look> set) => Save(store, store.Settings with { Look = set(store.Settings.Look) });
@@ -175,7 +166,7 @@ internal static class AppearancePage
         ];
         var picker = new PDPicker<string>("Number for", fixedChoices.Concat(accounts), selection,
             value => Save(store, store.Settings with { Look = store.Settings.Look with { NumberFollows = value } }));
-        if (accounts.Count > 0) picker.Box.Items.Insert(fixedChoices.Length, new Separator());
+        if (accounts.Count > 0) picker.Box.Items.Insert(fixedChoices.Length, new Separator { IsEnabled = false });
         foreach (var item in picker.Box.Items.OfType<ComboBoxItem>().Skip(fixedChoices.Length))
         {
             var name = (string)item.Content;

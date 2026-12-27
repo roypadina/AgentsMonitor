@@ -13,6 +13,8 @@ internal sealed class SpendStore : IUsageServices, ICredentials
     internal AppStore Store { get; }
     internal IReadOnlyDictionary<string, UsageSnapshot> ClaudeUsage { get; set; } = new Dictionary<string, UsageSnapshot>();
     internal AnthropicSpendSnapshot? AnthropicSnapshot { get; set; }
+    /// <summary>When set, the one OpenRouter request that answers.</summary>
+    internal Func<OpenRouterKeyActivity>? Activity { get; set; }
     internal int OpenRouterRequests => Volatile.Read(ref openRouterRequests);
     private int openRouterRequests;
 
@@ -70,7 +72,8 @@ internal sealed class SpendStore : IUsageServices, ICredentials
     public Task<Seq<OpenRouterKeyUsage>> OpenRouterKeys(string managementKey, CancellationToken stop) => UnexpectedOpenRouter<Seq<OpenRouterKeyUsage>>();
     public Task<OpenRouterBalance> OpenRouterCredits(string managementKey, CancellationToken stop) => UnexpectedOpenRouter<OpenRouterBalance>();
     public Task<OpenRouterKeyUsage> OpenRouterKey(string apiKey, string id, CancellationToken stop) => UnexpectedOpenRouter<OpenRouterKeyUsage>();
-    public Task<OpenRouterKeyActivity> OpenRouterActivity(string managementKey, string keyHash, CancellationToken stop) => UnexpectedOpenRouter<OpenRouterKeyActivity>();
+    public Task<OpenRouterKeyActivity> OpenRouterActivity(string managementKey, string keyHash, CancellationToken stop) =>
+        Activity is { } activity ? Task.FromResult(activity()) : UnexpectedOpenRouter<OpenRouterKeyActivity>();
 
     private Task<T> UnexpectedOpenRouter<T>()
     {

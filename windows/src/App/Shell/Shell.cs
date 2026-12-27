@@ -124,6 +124,8 @@ internal sealed class Shell : IAlertChannels
         ClosePanel();
         Popups.CloseAll();
         settings?.Close();
+        // Also a sheet that was opened from the panel. What the quit itself has to say comes after this.
+        foreach (var open in Application.Current?.Windows.OfType<PDWindow>().Where(w => w.IsVisible).ToArray() ?? []) open.Close();
         tray?.Dispose();
         tray = null;
         notifications?.Dispose();

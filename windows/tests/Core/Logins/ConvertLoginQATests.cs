@@ -92,6 +92,18 @@ public sealed class ConvertLoginQATests : IDisposable
         Assert.Equal([x], app.List.List);
     }
 
+    [Fact]
+    public async Task RemovingAsksFirstAndCancelChangesNothing()
+    {
+        var own = new Account { Name = "acct#1", Kind = new AccountKind.Remote() };
+        app.List.List = [own];
+        app.Questions.Answer = false;
+        await app.Changes().Remove(own);
+        Assert.Equal([own], app.List.List);
+        Assert.Empty(app.Secrets.Deleted);
+        Assert.Contains("deletes the login", Assert.Single(app.Questions.Asked).Text);
+    }
+
     /// <summary>AC-04: removing a Claude account deletes the login the app stored for it; a Codex account has none.</summary>
     [Fact]
     public async Task test_AC04_removingAnOwnLoginAlsoRemovesItsKeychainItem()

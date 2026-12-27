@@ -108,6 +108,7 @@ internal static class SignInAgainSheet
         sheet.Unloaded += (_, _) =>
         {
             closed.Cancel();
+            flow?.Cancel();  // the title bar's X too
             editor?.Clear();
         };
         return sheet;

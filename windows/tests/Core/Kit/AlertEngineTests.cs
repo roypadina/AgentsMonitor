@@ -110,6 +110,16 @@ public sealed class AlertEngineTests
     }
 
     [Fact]
+    public void aNewBurstAlertsAfterTheClockWasSetBack()
+    {
+        var e = new AlertEngine();
+        var a = Account();
+        e.Evaluate(a, Spend(5000), T.AddHours(8));
+        Assert.Single(Bursts(e.Evaluate(a, Spend(5250), T.AddHours(8).AddMinutes(3))));
+        Assert.Single(Bursts(e.Evaluate(a, Spend(5300), T.AddMinutes(10))));
+    }
+
+    [Fact]
     public void TestExtraUsageBurstIgnoresMonthlyResetAndRespectsToggle()
     {
         var e = new AlertEngine(); var a = Account(); var t = T.AddSeconds(1_000_000);

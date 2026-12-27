@@ -60,6 +60,21 @@ internal static class BasicSettings
         }
     }
 
+    /// <summary>The number with + over − beside it, as the Mac's.</summary>
+    public static PDStepper Stacked(PDStepper stepper)
+    {
+        var control = (Border)stepper.Children[^1];
+        var parts = (PDStack)control.Child;
+        var less = (PDButton)parts.Children[0];
+        var amount = (TextBlock)parts.Children[1];
+        var more = (PDButton)parts.Children[2];
+        parts.Children.Clear();
+        amount.MinWidth = 0;
+        (more.Width, more.Height, less.Width, less.Height) = (24, 18, 24, 18);
+        control.Child = H(6, amount, V(0, more, less));
+        return stepper;
+    }
+
     public static PDButton TextLink(string words, Action click, string tip, PDFont font, string ink = PDColor.Accent) =>
         new PDButton(words, click, tip, PDButtonKind.Plain)
         {

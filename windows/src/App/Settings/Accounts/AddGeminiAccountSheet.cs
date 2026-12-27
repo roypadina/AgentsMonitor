@@ -49,7 +49,9 @@ internal static class AddGeminiAccountSheet
     private static UIElement Command(string command)
     {
         var copy = new PDButton("Copy", () => Clipboard.SetText(command), "Copy this line for a terminal", small: true).Named($"Copy {command}");
-        return Fill(new PDSelectable(command, PDFont.Code).Named(command), right: copy.Margin(8));
+        var line = new PDSelectable(command, PDFont.Code).Named(command);
+        line.VerticalAlignment = copy.VerticalAlignment = VerticalAlignment.Center;
+        return Fill(line, right: copy.Margin(8));
     }
 
     // not in the library yet

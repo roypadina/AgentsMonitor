@@ -27,16 +27,16 @@ internal static class AlertsPage
 
         var thresholds = new PDGroup("Thresholds", new Live<AlertThresholds>(store, () => store.Settings.Thresholds, value =>
             new PDPair(
-                new PDStepper("Warning", value.Warning, 1, Math.Max(1, value.Critical - 1), 1, Percent,
+                Stacked(new PDStepper("Warning", value.Warning, 1, Math.Max(1, value.Critical - 1), 1, Percent,
                     n => Save(store, store.Settings with
                     {
                         Thresholds = store.Settings.Thresholds with { Warning = Math.Min(n, store.Settings.Thresholds.Critical - 1) }
-                    })),
-                new PDStepper("Critical", value.Critical, Math.Min(100, value.Warning + 1), 100, 1, Percent,
+                    }))),
+                Stacked(new PDStepper("Critical", value.Critical, Math.Min(100, value.Warning + 1), 100, 1, Percent,
                     n => Save(store, store.Settings with
                     {
                         Thresholds = store.Settings.Thresholds with { Critical = Math.Max(n, store.Settings.Thresholds.Warning + 1) }
-                    })))));
+                    }))))));
 
         var extra = new PDGroup("Extra usage",
             "Alerts the moment paid usage starts being consumed, then stays quiet until spending pauses for 30 minutes.", null,

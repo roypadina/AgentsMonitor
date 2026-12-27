@@ -31,6 +31,24 @@ public sealed class HistoryTests
         AssertSamples(history.Load(DateTimeOffset.MinValue), recent);
     }
 
+    [Fact]
+    public void TestPruneAndLoadIsPruneThenLoad()
+    {
+        using var dirs = new TestDirs();
+        var folder = dirs.New("am-history");
+        var account = Guid.NewGuid();
+        UsageSample[] samples = [.. new[] { 1_000, 2_000, 3_000 }.Select(t => DateTimeOffset.FromUnixTimeSeconds(t))
+            .Select(at => UsageSample.From(account, Snapshot((int)(at.ToUnixTimeSeconds() / 100), 21, 11, at), at))];
+        DateTimeOffset before = DateTimeOffset.FromUnixTimeSeconds(1_500), since = DateTimeOffset.FromUnixTimeSeconds(2_500);
+        UsageHistory one = new(Path.Combine(folder, "one.jsonl")), two = new(Path.Combine(folder, "two.jsonl"));
+        one.Append(samples);
+        two.Append(samples);
+
+        one.Prune(before);
+        AssertSamples(two.PruneAndLoad(before, since), [.. one.Load(since)]);
+        AssertSamples(two.Load(DateTimeOffset.MinValue), samples[1], samples[2]);
+    }
+
     private static void AssertSamples(Seq<UsageSample> actual, params UsageSample[] expected)
     {
         Assert.Equal(expected.Length, actual.Count);

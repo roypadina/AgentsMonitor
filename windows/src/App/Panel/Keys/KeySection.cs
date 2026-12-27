@@ -40,7 +40,7 @@ internal static class KeySection
         var toggle = Plain(H(6, chevron, Text(title, PDFont.BodyStrong)).Margin(0, 0, 6),
             title, () => state.ToggleSection(section));
         toggle.MinHeight = HeaderHeight;
-        toggle.Padding = new Thickness(Inset, 0, 0, 0);
+        toggle.Padding = new Thickness(Inset - 5, 0, 0, 0);
         AutomationProperties.SetAutomationId(toggle, section.ToString());
 
         void UpdateHeader(bool animate)
@@ -72,8 +72,8 @@ internal static class KeySection
                 right: value.Detail is { } detail ? Text(detail, PDFont.Small, PDColor.SecondaryInk).Margin(6) : null));
         var headerRow = new Border
         {
-            Child = Fill(summary.Margin(0, 0, Inset), left: toggle),
-            Background = Brushes.Transparent,
+            Child = Fill(summary.Margin(0, 0, Inset - 5), left: toggle),
+            Background = Brushes.Transparent, CornerRadius = new CornerRadius(PDRadius.Card - 5), Margin = new Thickness(5, 0, 5, 0),
         };
         headerRow.MouseEnter += (_, _) => headerRow.SetResourceReference(Border.BackgroundProperty, PDColor.SoftHover);
         headerRow.MouseLeave += (_, _) => headerRow.Background = Brushes.Transparent;
@@ -178,7 +178,7 @@ internal static class KeySection
             Children =
             {
                 amount,
-                new PDCapsule { Height = 8, VerticalAlignment = VerticalAlignment.Center, Opacity = 0.4 }
+                new PDCapsule { Height = 6.5, VerticalAlignment = VerticalAlignment.Center, Opacity = 0.25 }
                     .Color(Border.BackgroundProperty, PDColor.SecondaryInk),
             },
         }.Named("checking");

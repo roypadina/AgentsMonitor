@@ -481,7 +481,6 @@ internal static partial class Cases
         Same(2, Asked(), "requests a minute after 3 hours forward");
 
         rig.Clock.Set(TimeSpan.FromHours(-3));
-        var lines = store.History.Values.Single().Count;
         await Pass(20 * 60);
         Check(store.LastRefresh <= rig.Now, "no poll since the clock went back");
         var quiet = Asked();
@@ -489,7 +488,8 @@ internal static partial class Cases
         await rig.Done(store.Refresh(force: true));
         State<AccountState.Ok>(app, store.Accounts[0]);
         Check(quiet > 2 && quiet < 10, "asks again at the usual pace: an answer dated 3 hours ahead is not a fresh one");
-        Same(lines, store.History.Values.Single().Count, "history lines while the clock is behind");
+        var lines = store.History.Values.Single();
+        Check(lines.Count > 2 && lines.All(l => l.T <= rig.Now.ToUnixTimeSeconds() + 1), "the history goes on after the clock went back, without lines from the future");
         rig.Clock.Set(TimeSpan.FromHours(3.5));
         var before = Asked();
         await rig.Until(() => Asked() > before, "polls again once the time has caught up");

@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using PadinaDesign;
 using static PadinaDesign.PD;
 
@@ -42,8 +43,27 @@ internal static class KeySettingsControls
     {
         var list = new ListBox().Named(name);
         list.SetResourceReference(FrameworkElement.StyleProperty, "PD.List");
+        PassWheelOn(list);
         return list;
     }
+
+    /// <summary>A list keeps the mouse wheel for itself even when it has nothing to scroll: then the page around it scrolls.</summary>
+    public static void PassWheelOn(ListBox list) => list.PreviewMouseWheel += (_, e) =>
+    {
+        if (LiveFocus.Descendants(list).OfType<ScrollViewer>().FirstOrDefault() is { } own &&
+            (e.Delta > 0 ? own.VerticalOffset > 0 : own.VerticalOffset < own.ScrollableHeight)) return;
+        e.Handled = true;
+        (VisualTreeHelper.GetParent(list) as UIElement)?.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = UIElement.MouseWheelEvent });
+    };
+
+    /// <summary>Typing goes into the first field of a sheet at once, as on the Mac.</summary>
+    public static void FocusFirstField(Window sheet) => sheet.ContentRendered += (_, _) =>
+    {
+        if (Keyboard.FocusedElement is TextBox or PasswordBox) return;
+        var field = LiveFocus.Descendants(sheet).OfType<Control>().FirstOrDefault(c => c is TextBox { IsReadOnly: false } or PasswordBox && c is { IsEnabled: true, IsVisible: true });
+        field?.Focus();
+        (field as TextBox)?.SelectAll();
+    };
 
     public static ListBoxItem Item(string name, UIElement content, double height)
     {
@@ -57,20 +77,27 @@ internal static class KeySettingsControls
     {
         PDWindow? dialog = null;
         var owner = Window.GetWindow(from);
-        var workArea = SystemParameters.WorkArea;
         var sheet = build(() => { if (dialog?.IsVisible == true) dialog.Close(); });
         KeyboardNavigation.SetTabNavigation(sheet.Children[1], KeyboardNavigationMode.Local);
         KeyboardNavigation.SetTabIndex(sheet.Children[1], 1);
         KeyboardNavigation.SetTabNavigation(sheet.Children[^1], KeyboardNavigationMode.Local);
         KeyboardNavigation.SetTabIndex(sheet.Children[^1], 0);
-        dialog = new PDWindow(title, sheet, Math.Min(width, workArea.Width))
+        dialog = new PDWindow(title, sheet, Math.Min(width, PDScreen.Room(owner).Width))
         {
             Owner = owner,
             ShowInTaskbar = owner is null,
             WindowStartupLocation = owner is null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
         };
         shell.Shortcuts(dialog);
+        FocusFirstField(dialog);
         dialog.ShowDialog();
+    }
+
+    /// <summary>The footer has air of its own above its buttons.</summary>
+    public static PDSetupSheet Even(PDSetupSheet sheet)
+    {
+        ((Border)sheet.Children[2]).Padding = new Thickness(24, 18, 24, 4);
+        return sheet;
     }
 
     public static PDButton Cancel(Action close) => new PDButton("Cancel", close, "Close without changes (Esc)").Cancel();

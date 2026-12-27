@@ -145,7 +145,7 @@ internal static class KeyDetails
         }.Named(label);
     }
 
-    private static string ShortDate(DateTime date) => date.ToString(
+    public static string ShortDate(DateTime date) => date.ToString(
         CultureInfo.CurrentCulture.DateTimeFormat.MonthDayPattern.Replace("MMMM", "MMM", StringComparison.Ordinal),
         CultureInfo.CurrentCulture);
 
@@ -243,7 +243,7 @@ internal static class KeyDetails
         if (usage.Label.Length > 0) facts.Add(("Key", usage.Label));
         facts.Add(("All time", OpenRouter.FormatUsd(usage.Usage)));
         if (usage.ExpiresAt is { } expires)
-            facts.Add(("Expires", expires.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)));
+            facts.Add(("Expires", ShortDate(expires.ToLocalTime().DateTime) + (CultureInfo.CurrentCulture.DateTimeFormat.MonthDayPattern.StartsWith('M') ? ", " : " ") + expires.ToLocalTime().Year));
 
         var activity = new Live<(bool Configured, OpenRouterActivityState? State)>(store,
             () => (store.Settings.OpenRouter.ManagementKeyConfigured, store.OpenRouterActivity.GetValueOrDefault(config.Id)),

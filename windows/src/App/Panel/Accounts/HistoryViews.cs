@@ -138,7 +138,7 @@ internal static class HistoryViews
             var today = DateOnly.FromDateTime(now.ToLocalTime().DateTime);
             var bars = month
                 ? Burn.ExtraUsagePerMonth(history, TimeZoneInfo.Local).Select(p => (p.Month.ToString("MMM yyyy", culture), p.Minor))
-                : Burn.ExtraUsagePerDay(history, 30, now, TimeZoneInfo.Local).Select((minor, i) => (today.AddDays(i - 29).ToString("MMM d", culture), minor));
+                : Burn.ExtraUsagePerDay(history, 30, now, TimeZoneInfo.Local).Select((minor, i) => (KeyDetails.ShortDate(today.AddDays(i - 29).ToDateTime(default)), minor));
             return new(spend(), month, history.Where(s => s.Spend is not null).Take(2).Count() < 2, bars.ToSeq());
         }, s =>
         {
@@ -165,7 +165,7 @@ internal static class HistoryViews
             var bar = new Border
             {
                 Height = 43 * ((double)minor / max), VerticalAlignment = VerticalAlignment.Bottom,
-                CornerRadius = new CornerRadius(1.5, 1.5, 0, 0), Opacity = PDLook.HighContrast || last ? 1 : 0.26
+                CornerRadius = new CornerRadius(1.5, 1.5, 0, 0), Opacity = PDLook.HighContrast ? 1 : last ? 0.85 : 0.26
             }.Color(Border.BackgroundProperty, last ? PDColor.Ink : PDColor.SecondaryInk);
             var cell = new Grid
             {

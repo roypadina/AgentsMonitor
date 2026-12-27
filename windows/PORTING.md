@@ -71,6 +71,7 @@ Found in reviews of the Windows app; the Mac app has the same faults, and gets t
 - A 400 without a readable error is not taken as "this login is refused for good".
 - The same login can't be pasted twice. Removing an account or a key deletes its secret also when the list can't be saved.
 - A clock that ran ahead doesn't stop the history, the tray or the alerts after it is set right; nor does a 429 park longer than a day.
+- Removing an account asks first: here the Delete key does it, and an own login can't be brought back.
 - An ntfy token is not sent over http to a server outside the user's network (macOS blocks such requests by itself).
 
 Still as on the Mac, for both to decide: a limit that moves between 79 and 80% alerts each time; an "all keys" rule alerts again after one key failed for a moment; "in the last hour" can hold days of spend after a sleep.

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using PadinaDesign;
 using static PadinaDesign.PD;
 using static AgentsMonitor.App.KeySettingsControls;
@@ -43,7 +44,7 @@ internal static class SpendRuleSheet
         amount.TextChanged += (_, _) => Validate();
         Enter(amount, Save);
         Layout();
-        return new PDSetupSheet(isNew ? "Add Spend Alert" : "Edit Spend Alert", "", body, [Cancel(close), save]);
+        return Even(new PDSetupSheet(isNew ? "Add Spend Alert" : "Edit Spend Alert", "", body, [Cancel(close), save]));
 
         double? Amount() => double.TryParse(amount.Text.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
             && double.IsFinite(value) && value > 0 ? value : null;
@@ -109,8 +110,8 @@ internal static class SpendRuleSheet
             store.SpendRules = all.Any(r => r.Id == rule.Id)
                 ? all.Select(r => r.Id == rule.Id ? rule : r).ToSeq()
                 : all.Append(rule).ToSeq();
+            close();  // before the save: one that fails must not leave a dead sheet
             await store.Save();
-            close();
         }
     }
 
@@ -122,6 +123,11 @@ internal static class SpendRuleSheet
             MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center,
         }.Named(title);
         radio.Checked += (_, _) => change();
+        // The arrows choose, as in Windows' own groups; Tab only goes there.
+        radio.GotKeyboardFocus += (_, _) =>
+        {
+            if (new[] { Key.Left, Key.Right, Key.Up, Key.Down }.Any(Keyboard.IsKeyDown)) radio.IsChecked = true;
+        };
         return radio;
     }
 }

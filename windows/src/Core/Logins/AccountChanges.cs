@@ -166,9 +166,16 @@ public sealed class AccountChanges(AppHome home, LoginFiles files, ClaudeProfile
         if (CanRename(name)) await list.SetAccounts([.. list.Accounts.Select(a => a.Id == id ? a with { Name = name.Trim() } : a)], []);
     }
 
-    /// <summary>Also deletes the login the app stored for a Claude account (own, or one converted to a Claude Code login, which keeps it). Never Claude Code's or Codex's.</summary>
+    /// <summary>
+    /// After a question, as the Delete key is close at hand here. Also deletes the login the app stored for a Claude account (own, or one converted to
+    /// a Claude Code login, which keeps it). Never Claude Code's or Codex's.
+    /// </summary>
     public async Task Remove(Account account)
     {
+        if (!await questions.Ask($"Remove “{account.Name}”?", account.IsLocal
+            ? "It leaves the panel and the tray. Its sign-in on this PC stays, so you can add it again."
+            : "Agents Monitor also deletes the login it keeps for this account. To add it again, you sign in again.", "Remove")) return;
+        if (Current(account.Id) is null) return;
         var saved = await list.Keep([.. list.Accounts.Where(a => a.Id != account.Id)], [account.Id]);
         // Also when the list can't be saved now: an account without its login is safer than a login without an account.
         var gone = account.Provider != Provider.Claude || await credentials.Remove(account.Id);

@@ -220,6 +220,16 @@ public sealed class SignInRulesTests : IDisposable
         Assert.Equal("access-2", (await app.Credentials.For(account, false, Stop)).Token);
     }
 
+    [Theory]
+    [InlineData(400, "<html>"), InlineData(401, "<html>"), InlineData(400, "{\"message\":\"blocked\"}")]
+    public async Task aBadRequestWithoutTheServersErrorIsAskedAgain(int status, string body)
+    {
+        var server = Server((status, body), (200, Renewed));
+        var (app, account, _) = Expired(server);
+        await Assert.ThrowsAsync<UsageException>(() => app.Credentials.For(account, false, Stop));
+        Assert.Equal("access-2", (await app.Credentials.For(account, false, Stop)).Token);
+    }
+
     [Fact]
     public async Task aCallerThatGaveUpStartsNoRenewal()
     {

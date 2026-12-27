@@ -74,6 +74,7 @@ internal static class ApiKeysPage
         var layout = V(0, empty, list.Margin(11, 3, 11, 3));
         var removedWords = Said("", PDFont.Small, PDColor.SecondaryInk);
         SpendGroup? removed = null;
+        var removedAt = 0;
         Guid? selected = null;
         var updating = false;
         var adding = false;
@@ -181,9 +182,13 @@ internal static class ApiKeysPage
             adding = true;
             removed = null;
             UpdateButtons();
-            var id = await store.AddSpendGroup();
-            adding = false;
-            UpdateButtons();
+            Guid id;
+            try { id = await store.AddSpendGroup(); }
+            finally
+            {
+                adding = false;
+                UpdateButtons();
+            }
             if (list.IsLoaded) Edit(id);
         }
 
@@ -197,7 +202,7 @@ internal static class ApiKeysPage
         async void Remove()
         {
             if (store.SpendGroups.FirstOrDefault(g => g.Id == selected) is not { } group) return;
-            removed = group;
+            (removed, removedAt) = (group, store.SpendGroups.ToList().IndexOf(group));
             Select(null);
             UpdateButtons();
             await store.RemoveSpendGroup(group.Id);
@@ -208,9 +213,8 @@ internal static class ApiKeysPage
             if (removed is not { } group) return;
             removed = null;
             UpdateButtons();
-            var id = await store.AddSpendGroup(group.Name, group.Members);
-            if (!group.ShowsWhenCollapsed) await store.SetShowsWhenCollapsed(false, id);
-            Select(id);
+            await store.RestoreSpendGroup(group, removedAt);
+            Select(group.Id);
             UpdateButtons();
         }
     }

@@ -59,7 +59,9 @@ internal sealed class ApiKeysTable : DockPanel
          .Color(Control.ForegroundProperty, PDColor.Ink)
          .Named("API Keys");
         grid.AlternationCount = 2;
-        VirtualizingPanel.SetVirtualizationMode(grid, VirtualizationMode.Recycling);
+        // Not recycled: WPF keeps a cell's content for the next row, and a KeyCell belongs to its key.
+        VirtualizingPanel.SetVirtualizationMode(grid, VirtualizationMode.Standard);
+        KeyboardNavigation.SetTabNavigation(grid, KeyboardNavigationMode.Once);
         grid.RowStyle = RowStyle();
         grid.CellStyle = CellStyle();
         grid.ColumnHeaderStyle = HeaderStyle();
@@ -338,7 +340,9 @@ internal sealed class ApiKeysTable : DockPanel
                 if (Child is FrameworkElement previous && Equals(previous.Tag, name)) return;
                 var mark = ProviderBadge.Tinted(new Border { Width = 3, Height = 14, CornerRadius = new CornerRadius(1.5), VerticalAlignment = VerticalAlignment.Center },
                     Border.BackgroundProperty, key.Id.Provider == KeyProvider.OpenRouter ? Provider.OpenRouter : Provider.Claude);
-                Child = Fill(Said(name, PDFont.BodyStrong), left: mark.Margin(0, 0, 6)).Tip($"{name} · {provider}");
+                var words = Said(name, PDFont.BodyStrong);
+                words.HorizontalAlignment = HorizontalAlignment.Left;  // also a Hebrew name starts at the mark
+                Child = Fill(words, left: mark.Margin(0, 0, 6)).Tip($"{name} · {provider}");
                 ((FrameworkElement)Child).Tag = name;
                 this.Named($"{name}, {provider}");
                 return;
@@ -387,8 +391,8 @@ internal sealed class ApiKeysTable : DockPanel
         row.AppendChild(new FrameworkElementFactory(typeof(DataGridCellsPresenter), "PART_CellsPresenter"));
 
         var template = new ControlTemplate(typeof(DataGridRow)) { VisualTree = row };
-        AddStripe(DataGridRow.AlternationIndexProperty, 1, PDColor.Soft);
-        AddStripe(IsMouseOverProperty, true, PDColor.SoftHover);
+        AddStripe(DataGridRow.AlternationIndexProperty, 1, PDColor.SoftHover);
+        AddStripe(IsMouseOverProperty, true, PDColor.Track);
         AddStripe(DataGridRow.IsSelectedProperty, true, PDColor.Track);
         style.Setters.Add(new Setter(Control.TemplateProperty, template));
         return style;

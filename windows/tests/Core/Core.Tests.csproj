@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <!-- Tests that end by themselves need no token. -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
     <OutputType>Exe</OutputType>
     <AssemblyName>AgentsMonitor.Core.Tests</AssemblyName>
     <RootNamespace>AgentsMonitor.Tests</RootNamespace>

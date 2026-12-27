@@ -64,6 +64,17 @@ public sealed partial class AppStore
         return group.Id;
     }
 
+    /// <summary>Undo of a removal: the same total, where it was.</summary>
+    public Task RestoreSpendGroup(SpendGroup group, int at)
+    {
+        if (SpendGroups.Any(g => g.Id == group.Id)) return Task.CompletedTask;
+        var groups = SpendGroups.ToList();
+        groups.Insert(Math.Clamp(at, 0, groups.Count), group);
+        SpendGroups = groups.ToSeq();
+        NotifyChanged();
+        return Save();
+    }
+
     public Task RenameSpendGroup(Guid id, string name) => TrimmedOrNull(name) is { } trimmed
         ? UpdateSpendGroup(id, group => group with { Name = trimmed })
         : Task.CompletedTask;

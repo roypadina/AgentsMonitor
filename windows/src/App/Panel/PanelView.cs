@@ -26,7 +26,7 @@ internal sealed class PanelView : ContentControl
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         VerticalContentAlignment = VerticalAlignment.Stretch;
         Width = store.Settings.Look.PopoverWidth;
-        if (capped) MaxHeight = SystemParameters.WorkArea.Height - 40;
+        if (capped) MaxHeight = PDScreen.Room().Height - 40;
         UseLayoutRounding = true;
         this.Color(BackgroundProperty, PDColor.Window);
         Content = new Live<PanelPage>(store, () => state.Page, page => page == PanelPage.Main ? MainPage() : MorePage(), state);
@@ -74,7 +74,7 @@ internal sealed class PanelView : ContentControl
 
     private UIElement Empty() => new PDEmpty("No accounts yet",
         "Agents Monitor looks for Claude Code and Codex logins on this PC. Add Gemini in Settings › Accounts.",
-        "\uE8FA", PDRole.News, new PDButton("Add Account…", () => shell.OpenSettings(), "Open Settings › Accounts", PDButtonKind.Filled).Default());
+        "\uE8FA", PDRole.News, new PDButton("Add Account…", () => shell.OpenSettings("Accounts"), "Open Settings › Accounts", PDButtonKind.Filled).Default());
 
     private sealed record HeaderWords(string Sentence, Seq<StandingCount> Counts, string Tip, string Status, bool Problem);
 
@@ -95,7 +95,7 @@ internal sealed class PanelView : ContentControl
         var header = new PDHeader(words.Sentence, counts, words.Status, words.Problem, shell.Refresh,
             words.Problem ? "Try again (Ctrl+R)" : "Refresh (Ctrl+R)", () =>
             [
-                new("Settings…", () => shell.OpenSettings(), "Ctrl+Comma"), new("About", shell.About), null,
+                new("Settings…", () => shell.OpenSettings(), "Ctrl+,"), new("About", shell.About), null,
                 new("Report a Bug…", shell.ReportBug), null, new("Quit", shell.Quit, "Ctrl+Q")
             ], words.Tip);
         if (header.Child is DockPanel layout)

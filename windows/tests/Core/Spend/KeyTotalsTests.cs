@@ -407,7 +407,15 @@ public sealed class KeyTotalsTests
         Assert.Equal(new[] { a, new KeyRef(KeyProvider.OpenRouter, "h") }, store.SpendGroups[0].Members);
         await store.SetShowsWhenCollapsed(false, id);
         Assert.False(store.SpendGroups[0].ShowsWhenCollapsed);
+        var second = await store.AddSpendGroup("Second");
+        var devs = store.SpendGroups[0];
         await store.RemoveSpendGroup(id);
+        await store.RestoreSpendGroup(devs, 0);
+        await store.RestoreSpendGroup(devs, 0);
+        Assert.Equal(new[] { id, second }, store.SpendGroups.Select(group => group.Id));
+        Assert.Equal(devs, store.SpendGroups[0]);
+        await store.RemoveSpendGroup(id);
+        await store.RemoveSpendGroup(second);
         Assert.Empty(store.SpendGroups);
     });
 

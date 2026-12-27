@@ -98,6 +98,19 @@ internal static class AccountCards
             AccountMenu.Attach(this, store, shell, id);
         }
 
+        // Inside the card at the sides, in its padding above and below: the library's ring stands outside and would cross the card's edge.
+        private static readonly Style Ring = MakeRing();
+        private static Style MakeRing()
+        {
+            var ring = new FrameworkElementFactory(typeof(System.Windows.Shapes.Rectangle));
+            ring.SetValue(MarginProperty, new Thickness(4, -7, 4, -7));
+            ring.SetValue(System.Windows.Shapes.Rectangle.RadiusXProperty, 9d);
+            ring.SetValue(System.Windows.Shapes.Rectangle.RadiusYProperty, 9d);
+            ring.SetValue(System.Windows.Shapes.Shape.StrokeThicknessProperty, 2d);
+            ring.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, PDColor.Accent);
+            return new Style { Setters = { new Setter(Control.TemplateProperty, new ControlTemplate { VisualTree = ring }) } };
+        }
+
         private bool Open() => panel.Expanded.Contains(id);
         private AccountState State() => store.States.GetValueOrDefault(id) ?? new AccountState.Idle();
 
@@ -149,6 +162,11 @@ internal static class AccountCards
                 ? AccountRows.Note(note, compact: true).Tip(note.Tooltip ?? note.Text)
                 : (FrameworkElement)Chips(data.Slots, data.Captions, account.Provider == Provider.Claude);
 
+            // One line of words stands level with the name and the button, two lines start at the name.
+            if (data.Note is not null && numbers is DockPanel { Children: [.., TextBlock words] })
+                words.SizeChanged += (_, _) => identity.VerticalAlignment = words.VerticalAlignment =
+                    words.ActualHeight < 2 * words.FontSize ? VerticalAlignment.Center : VerticalAlignment.Top;
+
             var tail = chevron is null ? 0 : 18;
             var line = Fill(numbers, left: identity, right: signIn is null ? null : new Border { Width = 118 })
                 .Margin(AccountRows.Inset, 0, AccountRows.Inset + tail);
@@ -156,6 +174,7 @@ internal static class AccountCards
             var button = new Button { Content = line };
             toggle = button;
             button.SetResourceReference(StyleProperty, "PD.Bare");
+            button.FocusVisualStyle = Ring;
             button.Click += (_, _) => panel.Toggle(id, look.ExpandOne);
             button.PreviewKeyDown += (_, e) =>
             {

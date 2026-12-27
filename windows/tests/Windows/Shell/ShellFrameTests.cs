@@ -119,6 +119,63 @@ public sealed class ShellFrameTests
     });
 
     [Fact]
+    public Task LiveGoesOnWhenThePastedKeyWasTaken() => WpfHost.Run(async () =>
+    {
+        using var scene = Scenes.Load();
+        var live = new Live<int>(scene.Store, () => scene.Store.Settings.PollSeconds, _ => new PasswordBox());
+        using var shown = Hidden(live);
+        await WpfHost.Settle();
+        var field = Assert.IsType<PasswordBox>(live.Content);
+        FocusManager.SetFocusedElement(FocusManager.GetFocusScope(live), field);
+        field.Password = "made-up";
+        scene.Store.Settings = scene.Store.Settings with { PollSeconds = 60 };
+        await WpfHost.Settle();
+        Assert.Same(field, live.Content);
+        field.Clear();  // the keyboard's focus stays in it
+        await WpfHost.Settle();
+        Assert.NotSame(field, live.Content);
+    });
+
+    [Fact]
+    public Task TheWheelOverAShortListMovesThePage() => WpfHost.Run(async () =>
+    {
+        var list = KeySettingsControls.List("Keys");
+        var rows = Enumerable.Range(0, 3).Select(i => KeySettingsControls.Item($"key {i}", new TextBlock { Text = $"key {i}" }, 30)).ToArray();
+        foreach (var row in rows) list.Items.Add(row);
+        var page = new ScrollViewer { Height = 100, Content = new StackPanel { Children = { list, new Border { Height = 600 } } } };
+        using var shown = Hidden(page);
+        await WpfHost.Settle();
+        var turn = new MouseWheelEventArgs(Mouse.PrimaryDevice, 0, -120) { RoutedEvent = UIElement.PreviewMouseWheelEvent };
+        rows[1].RaiseEvent(turn);
+        await WpfHost.Settle();
+        Assert.True(page.VerticalOffset > 0);
+    });
+
+    [Fact]
+    public Task EveryRowOfTheKeyTableBelongsToItsKeyAlsoAfterScrolling() => WpfHost.Run(async () =>
+    {
+        using var scene = Scenes.Load();
+        var table = new ApiKeysTable(scene.Store) { Width = 700, Height = 300 };
+        table.Set(Enumerable.Range(100, 80).Select(i => new ApiKeyRow(new(KeyProvider.OpenRouter, $"h{i}"), $"key {i}", "…" + i, Placement.More, true)).ToSeq());
+        using var shown = Hidden(table);
+        await WpfHost.Settle();
+        var grid = LiveFocus.Descendants(table).OfType<DataGrid>().Single();
+        foreach (var at in new[] { 79, 40, 0, 60 })
+        {
+            grid.ScrollIntoView(grid.Items[at]);
+            await WpfHost.Settle();
+            var rows = LiveFocus.Descendants(grid).OfType<DataGridRow>().Where(r => r.IsVisible).ToArray();
+            Assert.NotEmpty(rows);
+            foreach (var row in rows)
+            {
+                var name = LiveFocus.Descendants(row).OfType<TextBlock>().First().Text;
+                Assert.Equal($"key {100 + row.GetIndex()}", name);
+                Assert.Contains(LiveFocus.Descendants(row).OfType<CheckBox>(), c => System.Windows.Automation.AutomationProperties.GetName(c) == "Show " + name);
+            }
+        }
+    });
+
+    [Fact]
     public Task LiveFollowsWhatIsOpenInThePanel() => WpfHost.Run(async () =>
     {
         using var scene = Scenes.Load();

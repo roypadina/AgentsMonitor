@@ -19,7 +19,7 @@ internal static class AccountsPage
     {
         private const string SignInAgain = "Sign In Again…";
         private const string UseFolder = "Use Claude Code's Login Instead…";
-        private const double RowHeight = 40;
+        private const double RowHeight = 46;
         // A selectable list with room for login and provider columns is not in the library yet.
         private readonly ListBox list = new()
         {
@@ -45,6 +45,7 @@ internal static class AccountsPage
                 Select((list.SelectedItem as ListBoxItem)?.Tag as Guid?);
             };
             list.PreviewKeyDown += ListKey;
+            KeySettingsControls.PassWheelOn(list);
             list.PreviewMouseLeftButtonUp += (_, _) => drag = null;
             list.PreviewMouseMove += Drag;
             list.PreviewDragOver += (_, e) =>
@@ -170,11 +171,11 @@ internal static class AccountsPage
             if (kind is AccountKind.Local local)
             {
                 if (provider == Provider.Gemini)
-                    return Text("Google's Antigravity tool", PDFont.Body, PDColor.SecondaryInk)
+                    return Text("Google's Antigravity tool", PDFont.Body, PDColor.SecondaryInk).Named("Google's Antigravity tool")
                         .Tip("Agents Monitor runs only agy usage --json, at most every 10 minutes (every 2 after a failed try). The tool keeps its own sign-in");
                 var folder = Paths.Short(local.ConfigDirPath, shell.Backend.Home);
-                var value = Said(folder, PDFont.Body, PDColor.SecondaryInk)
-                    .Tip($"Read from the login {(provider == Provider.Codex ? "Codex" : "Claude Code")} keeps in this folder");
+                var value = Said(folder, PDFont.Body, PDColor.SecondaryInk).Named(folder)
+                    .Tip($"{local.ConfigDirPath}\nRead from the login {(provider == Provider.Codex ? "Codex" : "Claude Code")} keeps in this folder");
                 value.MaxWidth = 380;
                 return value;
             }
@@ -232,12 +233,16 @@ internal static class AccountsPage
         private async void Remove(Guid id)
         {
             if (Find(id) is not { } account) return;
-            if (selection == id)
-            {
-                list.SelectedItem = null;
-                Select(null);
-            }
+            var at = Index(id);
             await shell.Backend.Changes.Remove(account);
+            if (Find(id) is not null) return;
+            // The keyboard goes on at the next account.
+            _ = list.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () =>
+            {
+                if (selection is not null || list.Items.Count == 0) return;
+                list.SelectedIndex = Math.Min(at, list.Items.Count - 1);
+                (list.SelectedItem as ListBoxItem)?.Focus();
+            });
         }
 
         private int Index(Guid id) => Array.FindIndex(store.Accounts.ToArray(), a => a.Id == id);

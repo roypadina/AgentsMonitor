@@ -29,7 +29,7 @@ internal static class TotalEditSheet
         box.Height = 262;
         var done = new PDButton("Done", () => { }, "Save the changes (Enter)", PDButtonKind.Filled).Default();
         done.Click += (_, _) => Save();
-        var sheet = new PDSetupSheet("Edit Custom Total", Count(), V(14, name, search, box), [Cancel(close), done]);
+        var sheet = Even(new PDSetupSheet("Edit Custom Total", Count(), V(14, name, search, box), [Cancel(close), done]));
         var caption = (TextBlock)((PDStack)((Border)sheet.Children[0]).Child).Children[1];
         var missing = new Live<SpendSources>(store, () => store.SpendSources, source =>
         {
@@ -121,9 +121,9 @@ internal static class TotalEditSheet
         {
             if (!done.IsEnabled) return;
             done.IsEnabled = false;
-            await store.RenameSpendGroup(group.Id, name.Text);
-            await store.SetSpendGroupMembers(group.Id, members);
-            close();
+            var words = name.Text;
+            close();  // before the save: one that fails must not leave a dead sheet
+            await Task.WhenAll(store.RenameSpendGroup(group.Id, words), store.SetSpendGroupMembers(group.Id, members));
         }
     }
 }

@@ -136,7 +136,7 @@ internal static class AccountRows
             "person.crop.circle.badge.questionmark" => PDGlyph.Person,
             "lock.slash" => "\uE72E",
             "exclamationmark.arrow.trianglehead.2.clockwise.rotate.90" => PDGlyph.Refresh,
-            "key.slash" => "\uE72E",
+            "key.slash" => "\uE192",
             "hourglass" => "\uEAFC",
             "xmark.octagon" => "\uEA39",
             _ => PDGlyph.Info
@@ -152,18 +152,40 @@ internal static class AccountRows
                 new System.Windows.Shapes.Path { Data = Renew, StrokeThickness = 1.5, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
                     HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }.Color(System.Windows.Shapes.Shape.StrokeProperty, ink)
             }
+        } : note.Symbol == "key.slash" ? new Grid
+        {
+            VerticalAlignment = VerticalAlignment.Center,
+            Children =
+            {
+                Icon(glyph, 12, ink),
+                new System.Windows.Shapes.Path { Data = Slash, StrokeThickness = 1.3, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
+                    HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }.Color(System.Windows.Shapes.Shape.StrokeProperty, ink)
+            }
         } : null;
         return Message(glyph, ink, note.Tooltip ?? note.Text, compact, compact ? PDFont.Small with { Size = 11 } : PDFont.Meta,
             compact ? PDColor.SecondaryInk : PDColor.Ink, sign);
     }
 
+    private static readonly Geometry Slash = Geometry.Parse("M0.7,0.7 L11.3,11.3");
     private static readonly Geometry Renew = Geometry.Parse("M0.75,0.75 V3.5 M0.75,6 V6.05");
 
     public static FrameworkElement Message(string glyph, string glyphInk, string text, bool compact = false,
         PDFont? font = null, string ink = PDColor.SecondaryInk, FrameworkElement? sign = null) =>
-        Fill(Said(text.Replace("/login", "/\u2060login", StringComparison.Ordinal),
+        FirstLine(Fill(Said(text.Replace("/login", "/\u2060login", StringComparison.Ordinal),
                 font ?? PDFont.Small, ink, wrap: !compact, lines: compact ? 2 : 0).Named(text),
-            left: (sign ?? Icon(glyph, 12, glyphInk)).Margin(0, 0, 5));
+            left: (sign ?? Icon(glyph, 12, glyphInk)).Margin(0, 0, 5)), !compact);
+
+    // A sign before several lines stands at the first one; a card's two short lines share it.
+    private static DockPanel FirstLine(DockPanel message, bool first)
+    {
+        if (first && message.Children[0] is FrameworkElement sign)
+        {
+            sign.VerticalAlignment = VerticalAlignment.Top;
+            sign.Margin = new Thickness(0, 3, 5, 0);
+        }
+        else if (!first && message.Children[^1] is FrameworkElement words) words.VerticalAlignment = VerticalAlignment.Top;
+        return message;
+    }
 
     public static FrameworkElement Divider() => Hairline().Margin(Inset, 5, Inset, 5);
     public static TextBlock SectionTitle(string title) => Text(title, PDFont.SmallStrong with { Size = 11 }, PDColor.SecondaryInk).Heading(2);
@@ -284,14 +306,14 @@ internal static class AccountRows
             var number = H(1, Warning(heat, look, 12)?.Margin(0, 0, 3), amount,
                 OnNumberBaseline(Text("%", PDFont.Small, PDColor.SecondaryInk))).Margin(8);
             var label = Said(limit.Label, PDFont.BodyStrong with { Size = 13 });
-            var tag = new Run(" " + limit.ShortTag) { FontSize = PDFont.Small.Size };
+            var tag = new Run("  " + limit.ShortTag) { FontSize = PDFont.Small.Size, FontWeight = PDFont.Small.Weight };
             tag.SetResourceReference(TextElement.ForegroundProperty, PDColor.SecondaryInk);
             label.Inlines.Add(tag);
             var title = Fill(OnNumberBaseline(label), right: number);
             var delay = initial ? TimeSpan.FromSeconds(0.06 + index * 0.18) : (TimeSpan?)null;
             initial = false;
             var bar = new UsageBar(limit.Percent, heat, look.BarColor, BarStyle.Rounded, 10, detail: true, delay: delay);
-            var track = new Grid { Height = 10, Children = { bar } }.Margin(0, 6, 0, 4);
+            var track = new Grid { Height = 10, Children = { bar } }.Margin(0, 6, 0, 2);
             TextBlock? paceLabel = null;
             if (s.Pace is { } pace)
             {

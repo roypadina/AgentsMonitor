@@ -31,7 +31,7 @@ internal static class ProviderBadge
     {
         T Paint<T>(T element, DependencyProperty property) where T : FrameworkElement =>
             colored ? Tinted(element, property, provider) : element.Color(property, PDColor.SecondaryInk);
-        if (provider == Provider.OpenRouter) return Paint(Icon(PDGlyph.Link, 12, PDColor.SecondaryInk), TextBlock.ForegroundProperty);
+        if (provider == Provider.OpenRouter) return Paint(Icon("\uEA3C", 12, PDColor.SecondaryInk), TextBlock.ForegroundProperty);  // as in the sidebar of Settings
 
         var path = Paint(new Path
         {

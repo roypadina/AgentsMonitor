@@ -51,6 +51,7 @@ internal sealed class Live<T> : ContentControl where T : notnull
             OpenMenu.Closed -= MenuClosed;
         };
         AddHandler(LostFocusEvent, new RoutedEventHandler((_, _) => { if (waiting) Look(); }), handledEventsToo: true);
+        AddHandler(PasswordBox.PasswordChangedEvent, new RoutedEventHandler((_, _) => { if (waiting) Look(); }));
     }
 
     /// <summary>Looks at the snapshot again, soon: for something it depends on that is neither in the store nor in the panel's state.</summary>
@@ -82,7 +83,8 @@ internal sealed class Live<T> : ContentControl where T : notnull
     private bool Busy => OpenMenu.Any || FocusManager.GetFocusedElement(FocusManager.GetFocusScope(this)) switch
     {
         TextBoxBase { IsReadOnly: false } text => IsAncestorOf(text),
-        PasswordBox secret => IsAncestorOf(secret),
+        // An empty one keeps the keyboard after its key was taken: the part has to change then.
+        PasswordBox { SecurePassword.Length: > 0 } secret => IsAncestorOf(secret),
         ComboBox { IsDropDownOpen: true } list => IsAncestorOf(list),
         ComboBoxItem item => ItemsControl.ItemsControlFromItemContainer(item) is { } list && IsAncestorOf(list),
         _ => false,
@@ -112,12 +114,24 @@ internal sealed record LiveFocus(FrameworkElement Element, string Id, string Nam
 {
     public static LiveFocus? Capture(FrameworkElement root)
     {
-        if (Keyboard.FocusedElement is not FrameworkElement focus || !root.IsAncestorOf(focus)) return null;
+        // While a sheet or another app is in front, the window still knows where the keyboard goes on.
+        var place = Window.GetWindow(root) is { IsActive: false } ? FocusManager.GetFocusedElement(FocusManager.GetFocusScope(root)) : Keyboard.FocusedElement;
+        if (place is not FrameworkElement focus || !root.IsAncestorOf(focus)) return null;
         return new(focus, AutomationProperties.GetAutomationId(focus), AutomationProperties.GetName(focus));
     }
 
     public void Restore(FrameworkElement root)
     {
+        if (Window.GetWindow(root) is { IsActive: false } window)
+        {
+            void Back(object? sender, EventArgs e)
+            {
+                window.Activated -= Back;
+                Restore(root);
+            }
+            window.Activated += Back;
+            return;
+        }
         root.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
             // A refresh in the background must not pull focus into this section.
