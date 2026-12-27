@@ -1,0 +1,2188 @@
+{
+  "about" : "Cross-provider key lines, spend totals, visibility and legacy pins.",
+  "cases" : [
+    {
+      "in" : {
+        "anthropicKeys" : [
+          {
+            "active" : true,
+            "actualUSD" : 2,
+            "daily" : [
+              {
+                "actualUSD" : 2,
+                "day" : 1798588800,
+                "estimatedUSD" : 1,
+                "totalUSD" : 3
+              },
+              {
+                "actualUSD" : 0,
+                "day" : 1798675200,
+                "estimatedUSD" : 4,
+                "totalUSD" : 4
+              }
+            ],
+            "estimatedUSD" : 5,
+            "id" : "work",
+            "name" : "Work"
+          },
+          {
+            "active" : false,
+            "actualUSD" : 2,
+            "daily" : [
+              {
+                "actualUSD" : 2,
+                "day" : 1798588800,
+                "estimatedUSD" : 1,
+                "totalUSD" : 3
+              },
+              {
+                "actualUSD" : 0,
+                "day" : 1798675200,
+                "estimatedUSD" : 4,
+                "totalUSD" : 4
+              }
+            ],
+            "estimatedUSD" : 5,
+            "id" : "personal",
+            "name" : "Personal"
+          },
+          {
+            "active" : true,
+            "actualUSD" : 8,
+            "daily" : [
+
+            ],
+            "estimatedUSD" : 0,
+            "id" : "no-series",
+            "name" : "No series"
+          }
+        ],
+        "anthropicState" : "ok",
+        "configured" : true,
+        "group" : {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "members" : [
+            "or:work",
+            "or:hidden",
+            "or:personal",
+            "or:failed",
+            "or:missing",
+            "or:deleted",
+            "an:work",
+            "an:personal",
+            "an:no-series",
+            "an:deleted"
+          ],
+          "name" : "Work",
+          "showsWhenCollapsed" : true
+        },
+        "now" : 1798751200,
+        "operation" : "totals",
+        "prefs" : {
+          "no-series" : {
+            "counted" : false,
+            "placement" : "hidden"
+          },
+          "personal" : {
+            "counted" : true,
+            "placement" : "hidden"
+          },
+          "work" : {
+            "counted" : true,
+            "placement" : "popover"
+          }
+        },
+        "routerConfigs" : [
+          {
+            "counted" : true,
+            "id" : "work",
+            "nickname" : "Work",
+            "placement" : "menuBar",
+            "source" : "managed"
+          },
+          {
+            "counted" : true,
+            "id" : "hidden",
+            "lastName" : "Hidden",
+            "placement" : "hidden",
+            "source" : "managed"
+          },
+          {
+            "counted" : false,
+            "id" : "personal",
+            "lastLabel" : "Personal",
+            "placement" : "more",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "failed",
+            "placement" : "popover",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "missing",
+            "placement" : "more",
+            "source" : "managed"
+          }
+        ],
+        "routerKeys" : [
+          {
+            "id" : "work",
+            "label" : "Work",
+            "usage" : 0,
+            "usageDaily" : 1,
+            "usageMonthly" : 3,
+            "usageWeekly" : 2
+          },
+          {
+            "id" : "hidden",
+            "label" : "Hidden",
+            "usage" : 0,
+            "usageDaily" : 2,
+            "usageMonthly" : 6,
+            "usageWeekly" : 4
+          },
+          {
+            "id" : "personal",
+            "label" : "Personal",
+            "usage" : 0,
+            "usageDaily" : 5,
+            "usageMonthly" : 30,
+            "usageWeekly" : 20
+          },
+          {
+            "error" : "Offline",
+            "id" : "failed",
+            "label" : "Failed",
+            "usage" : 0,
+            "usageDaily" : 50,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          }
+        ],
+        "routerState" : "ok"
+      },
+      "name" : "live lines include errors, missing keys and hidden keys",
+      "out" : {
+        "breakdown" : {
+          "hiddenCount" : 3,
+          "hiddenMonth" : 13,
+          "rows" : [
+            {
+              "counted" : false,
+              "isRead" : true,
+              "month" : 30,
+              "name" : "Personal",
+              "placement" : "more",
+              "ref" : "or:personal",
+              "stale" : false,
+              "today" : 5,
+              "week" : 20
+            },
+            {
+              "counted" : true,
+              "isRead" : true,
+              "month" : 7,
+              "name" : "Work",
+              "placement" : "popover",
+              "ref" : "an:work",
+              "stale" : false,
+              "today" : 4,
+              "week" : 7
+            },
+            {
+              "counted" : true,
+              "isRead" : true,
+              "month" : 3,
+              "name" : "Work",
+              "placement" : "menuBar",
+              "ref" : "or:work",
+              "stale" : false,
+              "today" : 1,
+              "week" : 2
+            },
+            {
+              "counted" : true,
+              "isRead" : false,
+              "name" : "OpenRouter key",
+              "placement" : "popover",
+              "ref" : "or:failed",
+              "stale" : false
+            },
+            {
+              "counted" : true,
+              "isRead" : false,
+              "name" : "OpenRouter key",
+              "placement" : "more",
+              "ref" : "or:missing",
+              "stale" : false
+            }
+          ]
+        },
+        "group" : {
+          "hidden" : 2,
+          "isPartial" : true,
+          "isWaiting" : false,
+          "keys" : 5,
+          "loading" : 0,
+          "missing" : 2,
+          "month" : 53,
+          "off" : 0,
+          "stale" : false,
+          "today" : 16,
+          "unread" : 3,
+          "week" : 40
+        },
+        "lines" : [
+          {
+            "counted" : true,
+            "isRead" : true,
+            "month" : 3,
+            "name" : "Work",
+            "placement" : "menuBar",
+            "ref" : "or:work",
+            "stale" : false,
+            "today" : 1,
+            "week" : 2
+          },
+          {
+            "counted" : true,
+            "isRead" : true,
+            "month" : 6,
+            "name" : "Hidden",
+            "placement" : "hidden",
+            "ref" : "or:hidden",
+            "stale" : false,
+            "today" : 2,
+            "week" : 4
+          },
+          {
+            "counted" : false,
+            "isRead" : true,
+            "month" : 30,
+            "name" : "Personal",
+            "placement" : "more",
+            "ref" : "or:personal",
+            "stale" : false,
+            "today" : 5,
+            "week" : 20
+          },
+          {
+            "counted" : true,
+            "isRead" : false,
+            "name" : "OpenRouter key",
+            "placement" : "popover",
+            "ref" : "or:failed",
+            "stale" : false
+          },
+          {
+            "counted" : true,
+            "isRead" : false,
+            "name" : "OpenRouter key",
+            "placement" : "more",
+            "ref" : "or:missing",
+            "stale" : false
+          },
+          {
+            "counted" : true,
+            "isRead" : true,
+            "month" : 7,
+            "name" : "Work",
+            "placement" : "popover",
+            "ref" : "an:work",
+            "stale" : false,
+            "today" : 4,
+            "week" : 7
+          },
+          {
+            "counted" : true,
+            "isRead" : true,
+            "month" : 7,
+            "name" : "Personal",
+            "placement" : "hidden",
+            "ref" : "an:personal",
+            "stale" : false,
+            "today" : 4,
+            "week" : 7
+          },
+          {
+            "counted" : false,
+            "isRead" : false,
+            "name" : "No series",
+            "placement" : "hidden",
+            "ref" : "an:no-series",
+            "stale" : false
+          }
+        ],
+        "main" : {
+          "hidden" : 2,
+          "isPartial" : true,
+          "isWaiting" : false,
+          "keys" : 4,
+          "loading" : 0,
+          "missing" : 0,
+          "month" : 23,
+          "off" : 0,
+          "stale" : false,
+          "today" : 11,
+          "unread" : 2,
+          "week" : 20
+        },
+        "sources" : {
+          "anthropic" : {
+            "kind" : "ok",
+            "stale" : false
+          },
+          "openRouter" : {
+            "kind" : "ok",
+            "stale" : false
+          }
+        },
+        "visibility" : [
+          {
+            "collapsed" : true,
+            "hidden" : 3,
+            "more" : 2,
+            "shown" : [
+              "or:work",
+              "or:failed",
+              "an:work"
+            ]
+          },
+          {
+            "collapsed" : false,
+            "hidden" : 3,
+            "more" : 0,
+            "shown" : [
+              "or:work",
+              "or:personal",
+              "or:failed",
+              "or:missing",
+              "an:work"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "in" : {
+        "anthropicKeys" : [
+          {
+            "active" : true,
+            "actualUSD" : 2,
+            "daily" : [
+              {
+                "actualUSD" : 2,
+                "day" : 1798588800,
+                "estimatedUSD" : 1,
+                "totalUSD" : 3
+              },
+              {
+                "actualUSD" : 0,
+                "day" : 1798675200,
+                "estimatedUSD" : 4,
+                "totalUSD" : 4
+              }
+            ],
+            "estimatedUSD" : 5,
+            "id" : "work",
+            "name" : "Work"
+          },
+          {
+            "active" : false,
+            "actualUSD" : 2,
+            "daily" : [
+              {
+                "actualUSD" : 2,
+                "day" : 1798588800,
+                "estimatedUSD" : 1,
+                "totalUSD" : 3
+              },
+              {
+                "actualUSD" : 0,
+                "day" : 1798675200,
+                "estimatedUSD" : 4,
+                "totalUSD" : 4
+              }
+            ],
+            "estimatedUSD" : 5,
+            "id" : "personal",
+            "name" : "Personal"
+          },
+          {
+            "active" : true,
+            "actualUSD" : 8,
+            "daily" : [
+
+            ],
+            "estimatedUSD" : 0,
+            "id" : "no-series",
+            "name" : "No series"
+          }
+        ],
+        "anthropicState" : "failed",
+        "configured" : true,
+        "group" : {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "members" : [
+            "or:work",
+            "or:hidden",
+            "or:personal",
+            "or:failed",
+            "or:missing",
+            "or:deleted",
+            "an:work",
+            "an:personal",
+            "an:no-series",
+            "an:deleted"
+          ],
+          "name" : "Work",
+          "showsWhenCollapsed" : true
+        },
+        "now" : 1798751200,
+        "operation" : "totals",
+        "prefs" : {
+          "no-series" : {
+            "counted" : false,
+            "placement" : "hidden"
+          },
+          "personal" : {
+            "counted" : true,
+            "placement" : "hidden"
+          },
+          "work" : {
+            "counted" : true,
+            "placement" : "popover"
+          }
+        },
+        "routerConfigs" : [
+          {
+            "counted" : true,
+            "id" : "work",
+            "nickname" : "Work",
+            "placement" : "menuBar",
+            "source" : "managed"
+          },
+          {
+            "counted" : true,
+            "id" : "hidden",
+            "lastName" : "Hidden",
+            "placement" : "hidden",
+            "source" : "managed"
+          },
+          {
+            "counted" : false,
+            "id" : "personal",
+            "lastLabel" : "Personal",
+            "placement" : "more",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "failed",
+            "placement" : "popover",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "missing",
+            "placement" : "more",
+            "source" : "managed"
+          }
+        ],
+        "routerKeys" : [
+          {
+            "id" : "work",
+            "label" : "Work",
+            "usage" : 0,
+            "usageDaily" : 1,
+            "usageMonthly" : 3,
+            "usageWeekly" : 2
+          },
+          {
+            "id" : "hidden",
+            "label" : "Hidden",
+            "usage" : 0,
+            "usageDaily" : 2,
+            "usageMonthly" : 6,
+            "usageWeekly" : 4
+          },
+          {
+            "id" : "personal",
+            "label" : "Personal",
+            "usage" : 0,
+            "usageDaily" : 5,
+            "usageMonthly" : 30,
+            "usageWeekly" : 20
+          },
+          {
+            "error" : "Offline",
+            "id" : "failed",
+            "label" : "Failed",
+            "usage" : 0,
+            "usageDaily" : 50,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          }
+        ],
+        "routerState" : "stale"
+      },
+      "name" : "stale data included in sums",
+      "out" : {
+        "breakdown" : {
+          "hiddenCount" : 3,
+          "hiddenMonth" : 13,
+          "rows" : [
+            {
+              "counted" : false,
+              "isRead" : true,
+              "month" : 30,
+              "name" : "Personal",
+              "placement" : "more",
+              "ref" : "or:personal",
+              "stale" : true,
+              "today" : 5,
+              "week" : 20
+            },
+            {
+              "counted" : true,
+              "isRead" : true,
+              "month" : 7,
+              "name" : "Work",
+              "placement" : "popover",
+              "ref" : "an:work",
+              "stale" : true,
+              "today" : 4,
+              "week" : 7
+            },
+            {
+              "counted" : true,
+              "isRead" : true,
+              "month" : 3,
+              "name" : "Work",
+              "placement" : "menuBar",
+              "ref" : "or:work",
+              "stale" : true,
+              "today" : 1,
+              "week" : 2
+            },
+            {
+              "counted" : true,
+              "isRead" : false,
+              "name" : "OpenRouter key",
+              "placement" : "popover",
+              "ref" : "or:failed",
+              "stale" : true
+            },
+            {
+              "counted" : true,
+              "isRead" : false,
+              "name" : "OpenRouter key",
+              "placement" : "more",
+              "ref" : "or:missing",
+              "stale" : true
+            }
+          ]
+        },
+        "group" : {
+          "hidden" : 2,
+          "isPartial" : true,
+          "isWaiting" : false,
+          "keys" : 5,
+          "loading" : 0,
+          "missing" : 2,
+          "month" : 53,
+          "off" : 0,
+          "stale" : true,
+          "today" : 16,
+          "unread" : 3,
+          "week" : 40
+        },
+        "lines" : [
+          {
+            "counted" : true,
+            "isRead" : true,
+            "month" : 3,
+            "name" : "Work",
+            "placement" : "menuBar",
+            "ref" : "or:work",
+            "stale" : true,
+            "today" : 1,
+            "week" : 2
+          },
+          {
+            "counted" : true,
+            "isRead" : true,
+            "month" : 6,
+            "name" : "Hidden",
+            "placement" : "hidden",
+            "ref" : "or:hidden",
+            "stale" : true,
+            "today" : 2,
+            "week" : 4
+          },
+          {
+            "counted" : false,
+            "isRead" : true,
+            "month" : 30,
+            "name" : "Personal",
+            "placement" : "more",
+            "ref" : "or:personal",
+            "stale" : true,
+            "today" : 5,
+            "week" : 20
+          },
+          {
+            "counted" : true,
+            "isRead" : false,
+            "name" : "OpenRouter key",
+            "placement" : "popover",
+            "ref" : "or:failed",
+            "stale" : true
+          },
+          {
+            "counted" : true,
+            "isRead" : false,
+            "name" : "OpenRouter key",
+            "placement" : "more",
+            "ref" : "or:missing",
+            "stale" : true
+          },
+          {
+            "counted" : true,
+            "isRead" : true,
+            "month" : 7,
+            "name" : "Work",
+            "placement" : "popover",
+            "ref" : "an:work",
+            "stale" : true,
+            "today" : 4,
+            "week" : 7
+          },
+          {
+            "counted" : true,
+            "isRead" : true,
+            "month" : 7,
+            "name" : "Personal",
+            "placement" : "hidden",
+            "ref" : "an:personal",
+            "stale" : true,
+            "today" : 4,
+            "week" : 7
+          },
+          {
+            "counted" : false,
+            "isRead" : false,
+            "name" : "No series",
+            "placement" : "hidden",
+            "ref" : "an:no-series",
+            "stale" : true
+          }
+        ],
+        "main" : {
+          "hidden" : 2,
+          "isPartial" : true,
+          "isWaiting" : false,
+          "keys" : 4,
+          "loading" : 0,
+          "missing" : 0,
+          "month" : 23,
+          "off" : 0,
+          "stale" : true,
+          "today" : 11,
+          "unread" : 2,
+          "week" : 20
+        },
+        "sources" : {
+          "anthropic" : {
+            "kind" : "ok",
+            "stale" : true
+          },
+          "openRouter" : {
+            "kind" : "ok",
+            "stale" : true
+          }
+        },
+        "visibility" : [
+          {
+            "collapsed" : true,
+            "hidden" : 3,
+            "more" : 2,
+            "shown" : [
+              "or:work",
+              "or:failed",
+              "an:work"
+            ]
+          },
+          {
+            "collapsed" : false,
+            "hidden" : 3,
+            "more" : 0,
+            "shown" : [
+              "or:work",
+              "or:personal",
+              "or:failed",
+              "or:missing",
+              "an:work"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "in" : {
+        "anthropicState" : "loading",
+        "configured" : true,
+        "group" : {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "members" : [
+            "or:work",
+            "or:hidden",
+            "or:personal",
+            "or:failed",
+            "or:missing",
+            "or:deleted",
+            "an:work",
+            "an:personal",
+            "an:no-series",
+            "an:deleted"
+          ],
+          "name" : "Work",
+          "showsWhenCollapsed" : true
+        },
+        "now" : 1798751200,
+        "operation" : "totals",
+        "prefs" : {
+          "no-series" : {
+            "counted" : false,
+            "placement" : "hidden"
+          },
+          "personal" : {
+            "counted" : true,
+            "placement" : "hidden"
+          },
+          "work" : {
+            "counted" : true,
+            "placement" : "popover"
+          }
+        },
+        "routerConfigs" : [
+          {
+            "counted" : true,
+            "id" : "work",
+            "nickname" : "Work",
+            "placement" : "menuBar",
+            "source" : "managed"
+          },
+          {
+            "counted" : true,
+            "id" : "hidden",
+            "lastName" : "Hidden",
+            "placement" : "hidden",
+            "source" : "managed"
+          },
+          {
+            "counted" : false,
+            "id" : "personal",
+            "lastLabel" : "Personal",
+            "placement" : "more",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "failed",
+            "placement" : "popover",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "missing",
+            "placement" : "more",
+            "source" : "managed"
+          }
+        ],
+        "routerState" : "idle"
+      },
+      "name" : "both providers waiting for first data",
+      "out" : {
+        "breakdown" : {
+          "hiddenCount" : 0,
+          "hiddenMonth" : 0,
+          "rows" : [
+
+          ]
+        },
+        "group" : {
+          "hidden" : 0,
+          "isPartial" : true,
+          "isWaiting" : true,
+          "keys" : 0,
+          "loading" : 10,
+          "missing" : 0,
+          "month" : 0,
+          "off" : 0,
+          "stale" : false,
+          "today" : 0,
+          "unread" : 10,
+          "week" : 0
+        },
+        "lines" : [
+
+        ],
+        "main" : {
+          "hidden" : 0,
+          "isPartial" : true,
+          "isWaiting" : true,
+          "keys" : 0,
+          "loading" : 2,
+          "missing" : 0,
+          "month" : 0,
+          "off" : 0,
+          "stale" : false,
+          "today" : 0,
+          "unread" : 2,
+          "week" : 0
+        },
+        "sources" : {
+          "anthropic" : {
+            "kind" : "notLoaded"
+          },
+          "openRouter" : {
+            "kind" : "notLoaded"
+          }
+        },
+        "visibility" : [
+          {
+            "collapsed" : true,
+            "hidden" : 0,
+            "more" : 0,
+            "shown" : [
+
+            ]
+          },
+          {
+            "collapsed" : false,
+            "hidden" : 0,
+            "more" : 0,
+            "shown" : [
+
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "in" : {
+        "anthropicState" : "failed",
+        "configured" : true,
+        "group" : {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "members" : [
+            "or:work",
+            "or:hidden",
+            "or:personal",
+            "or:failed",
+            "or:missing",
+            "or:deleted",
+            "an:work",
+            "an:personal",
+            "an:no-series",
+            "an:deleted"
+          ],
+          "name" : "Work",
+          "showsWhenCollapsed" : true
+        },
+        "now" : 1798751200,
+        "operation" : "totals",
+        "prefs" : {
+          "no-series" : {
+            "counted" : false,
+            "placement" : "hidden"
+          },
+          "personal" : {
+            "counted" : true,
+            "placement" : "hidden"
+          },
+          "work" : {
+            "counted" : true,
+            "placement" : "popover"
+          }
+        },
+        "routerConfigs" : [
+          {
+            "counted" : true,
+            "id" : "work",
+            "nickname" : "Work",
+            "placement" : "menuBar",
+            "source" : "managed"
+          },
+          {
+            "counted" : true,
+            "id" : "hidden",
+            "lastName" : "Hidden",
+            "placement" : "hidden",
+            "source" : "managed"
+          },
+          {
+            "counted" : false,
+            "id" : "personal",
+            "lastLabel" : "Personal",
+            "placement" : "more",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "failed",
+            "placement" : "popover",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "missing",
+            "placement" : "more",
+            "source" : "managed"
+          }
+        ],
+        "routerState" : "failed"
+      },
+      "name" : "connected providers failed without data",
+      "out" : {
+        "breakdown" : {
+          "hiddenCount" : 0,
+          "hiddenMonth" : 0,
+          "rows" : [
+
+          ]
+        },
+        "group" : {
+          "hidden" : 0,
+          "isPartial" : true,
+          "isWaiting" : true,
+          "keys" : 0,
+          "loading" : 10,
+          "missing" : 0,
+          "month" : 0,
+          "off" : 0,
+          "stale" : false,
+          "today" : 0,
+          "unread" : 10,
+          "week" : 0
+        },
+        "lines" : [
+
+        ],
+        "main" : {
+          "hidden" : 0,
+          "isPartial" : true,
+          "isWaiting" : true,
+          "keys" : 0,
+          "loading" : 2,
+          "missing" : 0,
+          "month" : 0,
+          "off" : 0,
+          "stale" : false,
+          "today" : 0,
+          "unread" : 2,
+          "week" : 0
+        },
+        "sources" : {
+          "anthropic" : {
+            "kind" : "notLoaded"
+          },
+          "openRouter" : {
+            "kind" : "notLoaded"
+          }
+        },
+        "visibility" : [
+          {
+            "collapsed" : true,
+            "hidden" : 0,
+            "more" : 0,
+            "shown" : [
+
+            ]
+          },
+          {
+            "collapsed" : false,
+            "hidden" : 0,
+            "more" : 0,
+            "shown" : [
+
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "in" : {
+        "anthropicKeys" : [
+          {
+            "active" : true,
+            "actualUSD" : 2,
+            "daily" : [
+              {
+                "actualUSD" : 2,
+                "day" : 1798588800,
+                "estimatedUSD" : 1,
+                "totalUSD" : 3
+              },
+              {
+                "actualUSD" : 0,
+                "day" : 1798675200,
+                "estimatedUSD" : 4,
+                "totalUSD" : 4
+              }
+            ],
+            "estimatedUSD" : 5,
+            "id" : "work",
+            "name" : "Work"
+          },
+          {
+            "active" : false,
+            "actualUSD" : 2,
+            "daily" : [
+              {
+                "actualUSD" : 2,
+                "day" : 1798588800,
+                "estimatedUSD" : 1,
+                "totalUSD" : 3
+              },
+              {
+                "actualUSD" : 0,
+                "day" : 1798675200,
+                "estimatedUSD" : 4,
+                "totalUSD" : 4
+              }
+            ],
+            "estimatedUSD" : 5,
+            "id" : "personal",
+            "name" : "Personal"
+          },
+          {
+            "active" : true,
+            "actualUSD" : 8,
+            "daily" : [
+
+            ],
+            "estimatedUSD" : 0,
+            "id" : "no-series",
+            "name" : "No series"
+          }
+        ],
+        "anthropicState" : "ok",
+        "configured" : false,
+        "group" : {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "members" : [
+            "or:work",
+            "or:hidden",
+            "or:personal",
+            "or:failed",
+            "or:missing",
+            "or:deleted",
+            "an:work",
+            "an:personal",
+            "an:no-series",
+            "an:deleted"
+          ],
+          "name" : "Work",
+          "showsWhenCollapsed" : true
+        },
+        "now" : 1798751200,
+        "operation" : "totals",
+        "prefs" : {
+          "no-series" : {
+            "counted" : false,
+            "placement" : "hidden"
+          },
+          "personal" : {
+            "counted" : true,
+            "placement" : "hidden"
+          },
+          "work" : {
+            "counted" : true,
+            "placement" : "popover"
+          }
+        },
+        "routerConfigs" : [
+          {
+            "counted" : true,
+            "id" : "work",
+            "nickname" : "Work",
+            "placement" : "menuBar",
+            "source" : "managed"
+          },
+          {
+            "counted" : true,
+            "id" : "hidden",
+            "lastName" : "Hidden",
+            "placement" : "hidden",
+            "source" : "managed"
+          },
+          {
+            "counted" : false,
+            "id" : "personal",
+            "lastLabel" : "Personal",
+            "placement" : "more",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "failed",
+            "placement" : "popover",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "missing",
+            "placement" : "more",
+            "source" : "managed"
+          }
+        ],
+        "routerState" : "idle"
+      },
+      "name" : "OpenRouter off, Anthropic live",
+      "out" : {
+        "breakdown" : {
+          "hiddenCount" : 2,
+          "hiddenMonth" : 7,
+          "rows" : [
+            {
+              "counted" : true,
+              "isRead" : true,
+              "month" : 7,
+              "name" : "Work",
+              "placement" : "popover",
+              "ref" : "an:work",
+              "stale" : false,
+              "today" : 4,
+              "week" : 7
+            }
+          ]
+        },
+        "group" : {
+          "hidden" : 1,
+          "isPartial" : true,
+          "isWaiting" : false,
+          "keys" : 2,
+          "loading" : 0,
+          "missing" : 1,
+          "month" : 14,
+          "off" : 6,
+          "stale" : false,
+          "today" : 8,
+          "unread" : 1,
+          "week" : 14
+        },
+        "lines" : [
+          {
+            "counted" : true,
+            "isRead" : true,
+            "month" : 7,
+            "name" : "Work",
+            "placement" : "popover",
+            "ref" : "an:work",
+            "stale" : false,
+            "today" : 4,
+            "week" : 7
+          },
+          {
+            "counted" : true,
+            "isRead" : true,
+            "month" : 7,
+            "name" : "Personal",
+            "placement" : "hidden",
+            "ref" : "an:personal",
+            "stale" : false,
+            "today" : 4,
+            "week" : 7
+          },
+          {
+            "counted" : false,
+            "isRead" : false,
+            "name" : "No series",
+            "placement" : "hidden",
+            "ref" : "an:no-series",
+            "stale" : false
+          }
+        ],
+        "main" : {
+          "hidden" : 1,
+          "isPartial" : false,
+          "isWaiting" : false,
+          "keys" : 2,
+          "loading" : 0,
+          "missing" : 0,
+          "month" : 14,
+          "off" : 0,
+          "stale" : false,
+          "today" : 8,
+          "unread" : 0,
+          "week" : 14
+        },
+        "sources" : {
+          "anthropic" : {
+            "kind" : "ok",
+            "stale" : false
+          },
+          "openRouter" : {
+            "kind" : "off"
+          }
+        },
+        "visibility" : [
+          {
+            "collapsed" : true,
+            "hidden" : 2,
+            "more" : 0,
+            "shown" : [
+              "an:work"
+            ]
+          },
+          {
+            "collapsed" : false,
+            "hidden" : 2,
+            "more" : 0,
+            "shown" : [
+              "an:work"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "in" : {
+        "anthropicState" : "off",
+        "configured" : true,
+        "group" : {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "members" : [
+            "or:work",
+            "or:hidden",
+            "or:personal",
+            "or:failed",
+            "or:missing",
+            "or:deleted",
+            "an:work",
+            "an:personal",
+            "an:no-series",
+            "an:deleted"
+          ],
+          "name" : "Work",
+          "showsWhenCollapsed" : true
+        },
+        "now" : 1798751200,
+        "operation" : "totals",
+        "prefs" : {
+          "no-series" : {
+            "counted" : false,
+            "placement" : "hidden"
+          },
+          "personal" : {
+            "counted" : true,
+            "placement" : "hidden"
+          },
+          "work" : {
+            "counted" : true,
+            "placement" : "popover"
+          }
+        },
+        "routerConfigs" : [
+          {
+            "counted" : true,
+            "id" : "work",
+            "nickname" : "Work",
+            "placement" : "menuBar",
+            "source" : "managed"
+          },
+          {
+            "counted" : true,
+            "id" : "hidden",
+            "lastName" : "Hidden",
+            "placement" : "hidden",
+            "source" : "managed"
+          },
+          {
+            "counted" : false,
+            "id" : "personal",
+            "lastLabel" : "Personal",
+            "placement" : "more",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "failed",
+            "placement" : "popover",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "missing",
+            "placement" : "more",
+            "source" : "managed"
+          }
+        ],
+        "routerKeys" : [
+          {
+            "id" : "work",
+            "label" : "Work",
+            "usage" : 0,
+            "usageDaily" : 1,
+            "usageMonthly" : 3,
+            "usageWeekly" : 2
+          },
+          {
+            "id" : "hidden",
+            "label" : "Hidden",
+            "usage" : 0,
+            "usageDaily" : 2,
+            "usageMonthly" : 6,
+            "usageWeekly" : 4
+          },
+          {
+            "id" : "personal",
+            "label" : "Personal",
+            "usage" : 0,
+            "usageDaily" : 5,
+            "usageMonthly" : 30,
+            "usageWeekly" : 20
+          },
+          {
+            "error" : "Offline",
+            "id" : "failed",
+            "label" : "Failed",
+            "usage" : 0,
+            "usageDaily" : 50,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          }
+        ],
+        "routerState" : "ok"
+      },
+      "name" : "OpenRouter live, Anthropic off",
+      "out" : {
+        "breakdown" : {
+          "hiddenCount" : 1,
+          "hiddenMonth" : 6,
+          "rows" : [
+            {
+              "counted" : false,
+              "isRead" : true,
+              "month" : 30,
+              "name" : "Personal",
+              "placement" : "more",
+              "ref" : "or:personal",
+              "stale" : false,
+              "today" : 5,
+              "week" : 20
+            },
+            {
+              "counted" : true,
+              "isRead" : true,
+              "month" : 3,
+              "name" : "Work",
+              "placement" : "menuBar",
+              "ref" : "or:work",
+              "stale" : false,
+              "today" : 1,
+              "week" : 2
+            },
+            {
+              "counted" : true,
+              "isRead" : false,
+              "name" : "OpenRouter key",
+              "placement" : "popover",
+              "ref" : "or:failed",
+              "stale" : false
+            },
+            {
+              "counted" : true,
+              "isRead" : false,
+              "name" : "OpenRouter key",
+              "placement" : "more",
+              "ref" : "or:missing",
+              "stale" : false
+            }
+          ]
+        },
+        "group" : {
+          "hidden" : 1,
+          "isPartial" : true,
+          "isWaiting" : false,
+          "keys" : 3,
+          "loading" : 0,
+          "missing" : 1,
+          "month" : 39,
+          "off" : 4,
+          "stale" : false,
+          "today" : 8,
+          "unread" : 2,
+          "week" : 26
+        },
+        "lines" : [
+          {
+            "counted" : true,
+            "isRead" : true,
+            "month" : 3,
+            "name" : "Work",
+            "placement" : "menuBar",
+            "ref" : "or:work",
+            "stale" : false,
+            "today" : 1,
+            "week" : 2
+          },
+          {
+            "counted" : true,
+            "isRead" : true,
+            "month" : 6,
+            "name" : "Hidden",
+            "placement" : "hidden",
+            "ref" : "or:hidden",
+            "stale" : false,
+            "today" : 2,
+            "week" : 4
+          },
+          {
+            "counted" : false,
+            "isRead" : true,
+            "month" : 30,
+            "name" : "Personal",
+            "placement" : "more",
+            "ref" : "or:personal",
+            "stale" : false,
+            "today" : 5,
+            "week" : 20
+          },
+          {
+            "counted" : true,
+            "isRead" : false,
+            "name" : "OpenRouter key",
+            "placement" : "popover",
+            "ref" : "or:failed",
+            "stale" : false
+          },
+          {
+            "counted" : true,
+            "isRead" : false,
+            "name" : "OpenRouter key",
+            "placement" : "more",
+            "ref" : "or:missing",
+            "stale" : false
+          }
+        ],
+        "main" : {
+          "hidden" : 1,
+          "isPartial" : true,
+          "isWaiting" : false,
+          "keys" : 2,
+          "loading" : 0,
+          "missing" : 0,
+          "month" : 9,
+          "off" : 0,
+          "stale" : false,
+          "today" : 3,
+          "unread" : 2,
+          "week" : 6
+        },
+        "sources" : {
+          "anthropic" : {
+            "kind" : "off"
+          },
+          "openRouter" : {
+            "kind" : "ok",
+            "stale" : false
+          }
+        },
+        "visibility" : [
+          {
+            "collapsed" : true,
+            "hidden" : 1,
+            "more" : 2,
+            "shown" : [
+              "or:work",
+              "or:failed"
+            ]
+          },
+          {
+            "collapsed" : false,
+            "hidden" : 1,
+            "more" : 0,
+            "shown" : [
+              "or:work",
+              "or:personal",
+              "or:failed",
+              "or:missing"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "in" : {
+        "anthropicState" : "off",
+        "configured" : false,
+        "group" : {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "members" : [
+            "or:work",
+            "or:hidden",
+            "or:personal",
+            "or:failed",
+            "or:missing",
+            "or:deleted",
+            "an:work",
+            "an:personal",
+            "an:no-series",
+            "an:deleted"
+          ],
+          "name" : "Work",
+          "showsWhenCollapsed" : true
+        },
+        "now" : 1798751200,
+        "operation" : "totals",
+        "prefs" : {
+          "no-series" : {
+            "counted" : false,
+            "placement" : "hidden"
+          },
+          "personal" : {
+            "counted" : true,
+            "placement" : "hidden"
+          },
+          "work" : {
+            "counted" : true,
+            "placement" : "popover"
+          }
+        },
+        "routerConfigs" : [
+          {
+            "counted" : true,
+            "id" : "work",
+            "nickname" : "Work",
+            "placement" : "menuBar",
+            "source" : "managed"
+          },
+          {
+            "counted" : true,
+            "id" : "hidden",
+            "lastName" : "Hidden",
+            "placement" : "hidden",
+            "source" : "managed"
+          },
+          {
+            "counted" : false,
+            "id" : "personal",
+            "lastLabel" : "Personal",
+            "placement" : "more",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "failed",
+            "placement" : "popover",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "missing",
+            "placement" : "more",
+            "source" : "managed"
+          }
+        ],
+        "routerState" : "idle"
+      },
+      "name" : "both providers off",
+      "out" : {
+        "breakdown" : {
+          "hiddenCount" : 0,
+          "hiddenMonth" : 0,
+          "rows" : [
+
+          ]
+        },
+        "group" : {
+          "hidden" : 0,
+          "isPartial" : false,
+          "isWaiting" : false,
+          "keys" : 0,
+          "loading" : 0,
+          "missing" : 0,
+          "month" : 0,
+          "off" : 10,
+          "stale" : false,
+          "today" : 0,
+          "unread" : 0,
+          "week" : 0
+        },
+        "lines" : [
+
+        ],
+        "main" : {
+          "hidden" : 0,
+          "isPartial" : false,
+          "isWaiting" : false,
+          "keys" : 0,
+          "loading" : 0,
+          "missing" : 0,
+          "month" : 0,
+          "off" : 0,
+          "stale" : false,
+          "today" : 0,
+          "unread" : 0,
+          "week" : 0
+        },
+        "sources" : {
+          "anthropic" : {
+            "kind" : "off"
+          },
+          "openRouter" : {
+            "kind" : "off"
+          }
+        },
+        "visibility" : [
+          {
+            "collapsed" : true,
+            "hidden" : 0,
+            "more" : 0,
+            "shown" : [
+
+            ]
+          },
+          {
+            "collapsed" : false,
+            "hidden" : 0,
+            "more" : 0,
+            "shown" : [
+
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "in" : {
+        "anthropicState" : "off",
+        "configured" : false,
+        "group" : {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "members" : [
+            "or:work",
+            "or:hidden",
+            "or:personal",
+            "or:failed",
+            "or:missing",
+            "or:deleted",
+            "an:work",
+            "an:personal",
+            "an:no-series",
+            "an:deleted"
+          ],
+          "name" : "Work",
+          "showsWhenCollapsed" : true
+        },
+        "now" : 1798751200,
+        "operation" : "totals",
+        "prefs" : {
+          "no-series" : {
+            "counted" : false,
+            "placement" : "hidden"
+          },
+          "personal" : {
+            "counted" : true,
+            "placement" : "hidden"
+          },
+          "work" : {
+            "counted" : true,
+            "placement" : "popover"
+          }
+        },
+        "routerConfigs" : [
+          {
+            "counted" : true,
+            "id" : "work",
+            "nickname" : "Work",
+            "placement" : "menuBar",
+            "source" : "managed"
+          },
+          {
+            "counted" : true,
+            "id" : "hidden",
+            "lastName" : "Hidden",
+            "placement" : "hidden",
+            "source" : "managed"
+          },
+          {
+            "counted" : false,
+            "id" : "personal",
+            "lastLabel" : "Personal",
+            "placement" : "more",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "failed",
+            "placement" : "popover",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "missing",
+            "placement" : "more",
+            "source" : "managed"
+          }
+        ],
+        "routerKeys" : [
+          {
+            "id" : "work",
+            "label" : "Work",
+            "usage" : 0,
+            "usageDaily" : 1,
+            "usageMonthly" : 3,
+            "usageWeekly" : 2
+          },
+          {
+            "id" : "hidden",
+            "label" : "Hidden",
+            "usage" : 0,
+            "usageDaily" : 2,
+            "usageMonthly" : 6,
+            "usageWeekly" : 4
+          },
+          {
+            "id" : "personal",
+            "label" : "Personal",
+            "usage" : 0,
+            "usageDaily" : 5,
+            "usageMonthly" : 30,
+            "usageWeekly" : 20
+          },
+          {
+            "error" : "Offline",
+            "id" : "failed",
+            "label" : "Failed",
+            "usage" : 0,
+            "usageDaily" : 50,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          }
+        ],
+        "routerState" : "ok"
+      },
+      "name" : "unconfigured source wins even with a snapshot",
+      "out" : {
+        "breakdown" : {
+          "hiddenCount" : 1,
+          "hiddenMonth" : 6,
+          "rows" : [
+            {
+              "counted" : false,
+              "isRead" : true,
+              "month" : 30,
+              "name" : "Personal",
+              "placement" : "more",
+              "ref" : "or:personal",
+              "stale" : false,
+              "today" : 5,
+              "week" : 20
+            },
+            {
+              "counted" : true,
+              "isRead" : true,
+              "month" : 3,
+              "name" : "Work",
+              "placement" : "menuBar",
+              "ref" : "or:work",
+              "stale" : false,
+              "today" : 1,
+              "week" : 2
+            },
+            {
+              "counted" : true,
+              "isRead" : false,
+              "name" : "OpenRouter key",
+              "placement" : "popover",
+              "ref" : "or:failed",
+              "stale" : false
+            },
+            {
+              "counted" : true,
+              "isRead" : false,
+              "name" : "OpenRouter key",
+              "placement" : "more",
+              "ref" : "or:missing",
+              "stale" : false
+            }
+          ]
+        },
+        "group" : {
+          "hidden" : 1,
+          "isPartial" : true,
+          "isWaiting" : false,
+          "keys" : 3,
+          "loading" : 0,
+          "missing" : 0,
+          "month" : 39,
+          "off" : 5,
+          "stale" : false,
+          "today" : 8,
+          "unread" : 2,
+          "week" : 26
+        },
+        "lines" : [
+          {
+            "counted" : true,
+            "isRead" : true,
+            "month" : 3,
+            "name" : "Work",
+            "placement" : "menuBar",
+            "ref" : "or:work",
+            "stale" : false,
+            "today" : 1,
+            "week" : 2
+          },
+          {
+            "counted" : true,
+            "isRead" : true,
+            "month" : 6,
+            "name" : "Hidden",
+            "placement" : "hidden",
+            "ref" : "or:hidden",
+            "stale" : false,
+            "today" : 2,
+            "week" : 4
+          },
+          {
+            "counted" : false,
+            "isRead" : true,
+            "month" : 30,
+            "name" : "Personal",
+            "placement" : "more",
+            "ref" : "or:personal",
+            "stale" : false,
+            "today" : 5,
+            "week" : 20
+          },
+          {
+            "counted" : true,
+            "isRead" : false,
+            "name" : "OpenRouter key",
+            "placement" : "popover",
+            "ref" : "or:failed",
+            "stale" : false
+          },
+          {
+            "counted" : true,
+            "isRead" : false,
+            "name" : "OpenRouter key",
+            "placement" : "more",
+            "ref" : "or:missing",
+            "stale" : false
+          }
+        ],
+        "main" : {
+          "hidden" : 1,
+          "isPartial" : true,
+          "isWaiting" : false,
+          "keys" : 2,
+          "loading" : 0,
+          "missing" : 0,
+          "month" : 9,
+          "off" : 0,
+          "stale" : false,
+          "today" : 3,
+          "unread" : 2,
+          "week" : 6
+        },
+        "sources" : {
+          "anthropic" : {
+            "kind" : "off"
+          },
+          "openRouter" : {
+            "kind" : "off"
+          }
+        },
+        "visibility" : [
+          {
+            "collapsed" : true,
+            "hidden" : 1,
+            "more" : 2,
+            "shown" : [
+              "or:work",
+              "or:failed"
+            ]
+          },
+          {
+            "collapsed" : false,
+            "hidden" : 1,
+            "more" : 0,
+            "shown" : [
+              "or:work",
+              "or:personal",
+              "or:failed",
+              "or:missing"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "in" : {
+        "keys" : [
+          {
+            "active" : true,
+            "actualUSD" : 2,
+            "daily" : [
+              {
+                "actualUSD" : 2,
+                "day" : 1798588800,
+                "estimatedUSD" : 1,
+                "totalUSD" : 3
+              },
+              {
+                "actualUSD" : 0,
+                "day" : 1798675200,
+                "estimatedUSD" : 4,
+                "totalUSD" : 4
+              }
+            ],
+            "estimatedUSD" : 5,
+            "id" : "work",
+            "name" : "Work"
+          },
+          {
+            "active" : false,
+            "actualUSD" : 2,
+            "daily" : [
+              {
+                "actualUSD" : 2,
+                "day" : 1798588800,
+                "estimatedUSD" : 1,
+                "totalUSD" : 3
+              },
+              {
+                "actualUSD" : 0,
+                "day" : 1798675200,
+                "estimatedUSD" : 4,
+                "totalUSD" : 4
+              }
+            ],
+            "estimatedUSD" : 5,
+            "id" : "personal",
+            "name" : "Personal"
+          },
+          {
+            "active" : true,
+            "actualUSD" : 8,
+            "daily" : [
+
+            ],
+            "estimatedUSD" : 0,
+            "id" : "no-series",
+            "name" : "No series"
+          }
+        ],
+        "operation" : "countedDaily",
+        "prefs" : {
+          "no-series" : {
+            "counted" : false,
+            "placement" : "hidden"
+          },
+          "personal" : {
+            "counted" : true,
+            "placement" : "hidden"
+          },
+          "work" : {
+            "counted" : true,
+            "placement" : "popover"
+          }
+        }
+      },
+      "name" : "sum counted daily rows including hidden",
+      "out" : [
+        {
+          "actualUSD" : 4,
+          "day" : 1798588800,
+          "estimatedUSD" : 2,
+          "totalUSD" : 6
+        },
+        {
+          "actualUSD" : 0,
+          "day" : 1798675200,
+          "estimatedUSD" : 8,
+          "totalUSD" : 8
+        }
+      ]
+    },
+    {
+      "in" : {
+        "keys" : [
+          {
+            "active" : true,
+            "actualUSD" : 2,
+            "daily" : [
+              {
+                "actualUSD" : 2,
+                "day" : 1798588800,
+                "estimatedUSD" : 1,
+                "totalUSD" : 3
+              },
+              {
+                "actualUSD" : 0,
+                "day" : 1798675200,
+                "estimatedUSD" : 4,
+                "totalUSD" : 4
+              }
+            ],
+            "estimatedUSD" : 5,
+            "id" : "work",
+            "name" : "Work"
+          },
+          {
+            "active" : false,
+            "actualUSD" : 2,
+            "daily" : [
+              {
+                "actualUSD" : 2,
+                "day" : 1798588800,
+                "estimatedUSD" : 1,
+                "totalUSD" : 3
+              },
+              {
+                "actualUSD" : 0,
+                "day" : 1798675200,
+                "estimatedUSD" : 4,
+                "totalUSD" : 4
+              }
+            ],
+            "estimatedUSD" : 5,
+            "id" : "personal",
+            "name" : "Personal"
+          },
+          {
+            "active" : true,
+            "actualUSD" : 8,
+            "daily" : [
+
+            ],
+            "estimatedUSD" : 0,
+            "id" : "no-series",
+            "name" : "No series"
+          }
+        ],
+        "operation" : "countedDaily",
+        "prefs" : {
+
+        }
+      },
+      "name" : "counted key missing series",
+      "out" : [
+
+      ]
+    },
+    {
+      "in" : {
+        "keys" : [
+          {
+            "active" : true,
+            "actualUSD" : 2,
+            "daily" : [
+              {
+                "actualUSD" : 2,
+                "day" : 1798588800,
+                "estimatedUSD" : 1,
+                "totalUSD" : 3
+              },
+              {
+                "actualUSD" : 0,
+                "day" : 1798675200,
+                "estimatedUSD" : 4,
+                "totalUSD" : 4
+              }
+            ],
+            "estimatedUSD" : 5,
+            "id" : "work",
+            "name" : "Work"
+          },
+          {
+            "active" : false,
+            "actualUSD" : 2,
+            "daily" : [
+              {
+                "actualUSD" : 2,
+                "day" : 1798588800,
+                "estimatedUSD" : 1,
+                "totalUSD" : 3
+              },
+              {
+                "actualUSD" : 0,
+                "day" : 1798675200,
+                "estimatedUSD" : 4,
+                "totalUSD" : 4
+              }
+            ],
+            "estimatedUSD" : 5,
+            "id" : "personal",
+            "name" : "Personal"
+          },
+          {
+            "active" : true,
+            "actualUSD" : 8,
+            "daily" : [
+
+            ],
+            "estimatedUSD" : 0,
+            "id" : "no-series",
+            "name" : "No series"
+          }
+        ],
+        "operation" : "countedDaily",
+        "prefs" : {
+          "no-series" : {
+            "counted" : false,
+            "placement" : "more"
+          },
+          "personal" : {
+            "counted" : false,
+            "placement" : "more"
+          },
+          "work" : {
+            "counted" : false,
+            "placement" : "more"
+          }
+        }
+      },
+      "name" : "no keys counted",
+      "out" : [
+
+      ]
+    },
+    {
+      "in" : {
+        "operation" : "fromPins",
+        "pins" : " work  personal work "
+      },
+      "name" : "old pins deduplicate and skip extra spaces",
+      "out" : {
+        "personal" : {
+          "counted" : true,
+          "placement" : "popover"
+        },
+        "work" : {
+          "counted" : true,
+          "placement" : "popover"
+        }
+      }
+    },
+    {
+      "in" : {
+        "operation" : "fromPins",
+        "pins" : ""
+      },
+      "name" : "no old pins",
+      "out" : {
+
+      }
+    }
+  ]
+}

@@ -1,0 +1,1046 @@
+{
+  "about" : "Codex usage payloads, product coverage and offer wording.",
+  "cases" : [
+    {
+      "in" : {
+        "json" : "{\n  \"user_id\": \"user-REDACTED\",\n  \"account_id\": \"00000000-0000-0000-0000-000000000000\",\n  \"email\": \"someone@example.com\",\n  \"plan_type\": \"team\",\n  \"rate_limit\": {\n    \"allowed\": true,\n    \"limit_reached\": false,\n    \"primary_window\": {\n      \"used_percent\": 40,\n      \"limit_window_seconds\": 18000,\n      \"reset_after_seconds\": 17442,\n      \"reset_at\": 1788541206\n    },\n    \"secondary_window\": {\n      \"used_percent\": 96,\n      \"limit_window_seconds\": 604800,\n      \"reset_after_seconds\": 251113,\n      \"reset_at\": 1788774876\n    }\n  },\n  \"code_review_rate_limit\": null,\n  \"additional_rate_limits\": null,\n  \"model_usage\": {},\n  \"credits\": {\n    \"has_credits\": false,\n    \"unlimited\": false,\n    \"overage_limit_reached\": false,\n    \"balance\": null,\n    \"approx_local_messages\": null,\n    \"approx_cloud_messages\": null\n  },\n  \"spend_control\": {\n    \"reached\": false,\n    \"individual_limit\": null\n  },\n  \"rate_limit_reached_type\": null,\n  \"promo\": null,\n  \"rate_limit_reset_credits\": { \"available_count\": 2, \"applicable_available_count\": 0 }\n}\n",
+        "now" : 1786363200
+      },
+      "name" : "team fixture before offer end",
+      "out" : {
+        "blockingPercent" : 96,
+        "compact" : [
+          "session|",
+          "weekly_all|"
+        ],
+        "limits" : [
+          {
+            "id" : "session|",
+            "isActive" : true,
+            "kind" : "session",
+            "label" : "Session",
+            "percent" : 40,
+            "resetsAt" : 1788541206,
+            "severity" : "normal",
+            "shortTag" : "5h",
+            "windowLength" : 18000
+          },
+          {
+            "id" : "weekly_all|",
+            "isActive" : true,
+            "kind" : "weekly_all",
+            "label" : "Week",
+            "percent" : 96,
+            "resetsAt" : 1788774876,
+            "severity" : "critical",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          }
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Chat, Codex",
+        "openAINotes" : [
+          "ChatGPT chat and Codex share this one allowance. OpenAI sends no split between them.",
+          "Skydive has its own free 60 minutes a week until Jan 2, 2027, where offered. OpenAI sends no number for it."
+        ],
+        "plan" : "team",
+        "resets" : [
+          {
+            "id" : "openai",
+            "label" : "Each one refills the plan's limits once",
+            "left" : 2,
+            "usableNow" : false
+          }
+        ],
+        "roomOutsideLimits" : false,
+        "worstPercent" : 96,
+        "worstSeverity" : "critical"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"plan_type\":\"team\"}",
+        "now" : 1798912800
+      },
+      "name" : "team at offer end",
+      "out" : {
+        "compact" : [
+
+        ],
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Chat, Codex",
+        "openAINotes" : [
+          "ChatGPT chat and Codex share this one allowance. OpenAI sends no split between them.",
+          "OpenAI sends no separate Skydive number for this plan."
+        ],
+        "plan" : "team",
+        "resets" : [
+
+        ],
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"plan_type\":\"plus\"}",
+        "now" : 1798912799
+      },
+      "name" : "plus before offer end",
+      "out" : {
+        "compact" : [
+
+        ],
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+          "ChatGPT chat counts here too once OpenAI has turned on shared usage for the account.",
+          "Skydive has its own free 60 minutes a week until Jan 2, 2027, where offered. OpenAI sends no number for it."
+        ],
+        "plan" : "plus",
+        "resets" : [
+
+        ],
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"plan_type\":\"plus\"}",
+        "now" : 1798912801
+      },
+      "name" : "plus after offer end",
+      "out" : {
+        "compact" : [
+
+        ],
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+          "ChatGPT chat counts here too once OpenAI has turned on shared usage for the account.",
+          "OpenAI sends no separate Skydive number for this plan."
+        ],
+        "plan" : "plus",
+        "resets" : [
+
+        ],
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"plan_type\":\"work\"}",
+        "now" : 1798912799
+      },
+      "name" : "unknown plan",
+      "out" : {
+        "compact" : [
+
+        ],
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "plan" : "work",
+        "resets" : [
+
+        ],
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"plan_type\":\"pro\",\"rate_limit\":{\"primary_window\":{\"used_percent\":1}}}",
+        "now" : 1798912799
+      },
+      "name" : "pro with a session",
+      "out" : {
+        "blockingPercent" : 1,
+        "compact" : [
+          "session|"
+        ],
+        "limits" : [
+          {
+            "id" : "session|",
+            "isActive" : true,
+            "kind" : "session",
+            "label" : "Session",
+            "percent" : 1,
+            "severity" : "normal",
+            "shortTag" : "5h",
+            "windowLength" : 18000
+          }
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "plan" : "pro",
+        "resets" : [
+
+        ],
+        "worstPercent" : 1,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"rate_limit\":{\"primary_window\":{\"used_percent\":74.5,\"limit_window_seconds\":604800,\"reset_at\":1798912801,\"reset_after_seconds\":500},\"secondary_window\":{\"used_percent\":95,\"limit_window_seconds\":86400,\"reset_at\":1798912799,\"reset_after_seconds\":500}},\"code_review_rate_limit\":{\"used_percent\":100.5,\"limit_window_seconds\":1209600,\"reset_after_seconds\":0.5}}",
+        "now" : 1798912799
+      },
+      "name" : "length chooses monthly, duplicate week chooses higher, absolute reset wins",
+      "out" : {
+        "blockingPercent" : 95,
+        "compact" : [
+          "weekly_all|",
+          "code_review|"
+        ],
+        "limits" : [
+          {
+            "id" : "weekly_all|",
+            "isActive" : true,
+            "kind" : "weekly_all",
+            "label" : "Week",
+            "percent" : 95,
+            "severity" : "critical",
+            "shortTag" : "7d",
+            "windowLength" : 86400
+          },
+          {
+            "id" : "code_review|",
+            "isActive" : true,
+            "kind" : "code_review",
+            "label" : "Code Review",
+            "percent" : 100,
+            "resetsAt" : 1798912799.5,
+            "severity" : "critical",
+            "shortTag" : "CR",
+            "windowLength" : 1209600
+          }
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 100,
+        "worstSeverity" : "critical"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"rate_limit\":{\"primary_window\":{\"used_percent\":-1.5,\"limit_window_seconds\":0,\"reset_at\":1798912798,\"reset_after_seconds\":60},\"secondary_window\":{\"used_percent\":true,\"limit_window_seconds\":\"604800\"}},\"code_review_rate_limit\":{\"used_percent\":\"90\"}}",
+        "now" : 1798912799
+      },
+      "name" : "fallback placement, clamps, nonpositive window and past absolute",
+      "out" : {
+        "blockingPercent" : 1,
+        "compact" : [
+          "session|",
+          "weekly_all|"
+        ],
+        "limits" : [
+          {
+            "id" : "session|",
+            "isActive" : true,
+            "kind" : "session",
+            "label" : "Session",
+            "percent" : 0,
+            "severity" : "normal",
+            "shortTag" : "5h",
+            "windowLength" : 0
+          },
+          {
+            "id" : "weekly_all|",
+            "isActive" : true,
+            "kind" : "weekly_all",
+            "label" : "Week",
+            "percent" : 1,
+            "severity" : "normal",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          }
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 1,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"additional_rate_limits\":[1,{},{\"limit_name\":\"\",\"metered_feature\":\"codex_other\",\"rate_limit\":{\"primary_window\":{\"used_percent\":76},\"secondary_window\":{\"used_percent\":98}}},{\"limit_name\":\"Model\",\"rate_limit\":{\"primary_window\":{\"used_percent\":20,\"limit_window_seconds\":2592000},\"secondary_window\":{\"used_percent\":12,\"limit_window_seconds\":200}}},{\"limit_name\":\"codex_other\",\"rate_limit\":{\"primary_window\":{\"used_percent\":94.5}}}]}",
+        "now" : 1798912799
+      },
+      "name" : "named features deduplicate and keep order",
+      "out" : {
+        "compact" : [
+          "weekly_scoped|Codex Other",
+          "session_scoped|Codex Other",
+          "monthly_scoped|Model"
+        ],
+        "limits" : [
+          {
+            "id" : "session_scoped|Codex Other",
+            "isActive" : true,
+            "kind" : "session_scoped",
+            "label" : "Session · Codex Other",
+            "model" : "Codex Other",
+            "percent" : 95,
+            "severity" : "critical",
+            "shortTag" : "5h C",
+            "windowLength" : 18000
+          },
+          {
+            "id" : "weekly_scoped|Codex Other",
+            "isActive" : true,
+            "kind" : "weekly_scoped",
+            "label" : "Week · Codex Other",
+            "model" : "Codex Other",
+            "percent" : 98,
+            "severity" : "critical",
+            "shortTag" : "C",
+            "windowLength" : 604800
+          },
+          {
+            "id" : "monthly_scoped|Model",
+            "isActive" : true,
+            "kind" : "monthly_scoped",
+            "label" : "Month · Model",
+            "model" : "Model",
+            "percent" : 20,
+            "severity" : "normal",
+            "shortTag" : "30d M",
+            "windowLength" : 2592000
+          },
+          {
+            "id" : "session_scoped|Model",
+            "isActive" : true,
+            "kind" : "session_scoped",
+            "label" : "Session · Model",
+            "model" : "Model",
+            "percent" : 12,
+            "severity" : "normal",
+            "shortTag" : "5h M",
+            "windowLength" : 200
+          }
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 98,
+        "worstSeverity" : "critical"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"credits\":{\"unlimited\":true},\"rate_limit_reset_credits\":{\"available_count\":2}}",
+        "now" : 1798912799
+      },
+      "name" : "credits unlimited, reset defaults usable",
+      "out" : {
+        "compact" : [
+
+        ],
+        "creditsLeft" : "Unlimited",
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+          {
+            "id" : "openai",
+            "label" : "Each one refills the plan's limits once",
+            "left" : 2,
+            "usableNow" : true
+          }
+        ],
+        "roomOutsideLimits" : true,
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"credits\":{\"has_credits\":true,\"balance\":12.345},\"rate_limit_reset_credits\":{\"available_count\":true,\"applicable_available_count\":0}}",
+        "now" : 1798912799
+      },
+      "name" : "numeric credit rounding",
+      "out" : {
+        "compact" : [
+
+        ],
+        "creditsLeft" : "12.35",
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+          {
+            "id" : "openai",
+            "label" : "Each one refills the plan's limits once",
+            "left" : 1,
+            "usableNow" : false
+          }
+        ],
+        "roomOutsideLimits" : true,
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"credits\":{\"has_credits\":true,\"balance\":\"1234.505\",\"overage_limit_reached\":true},\"spend_control\":{\"reached\":true}}",
+        "now" : 1798912799
+      },
+      "name" : "credit string with overage and workspace reached",
+      "out" : {
+        "compact" : [
+
+        ],
+        "creditsLeft" : "1234.51 · limit reached",
+        "limits" : [
+
+        ],
+        "notes" : [
+          "Your workspace's spending limit is reached."
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "roomOutsideLimits" : false,
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"credits\":{\"has_credits\":true,\"balance\":25,\"overage_limit_reached\":1}}",
+        "now" : 1798912799
+      },
+      "name" : "credit overage alone blocks outside limits",
+      "out" : {
+        "compact" : [
+
+        ],
+        "creditsLeft" : "25 · limit reached",
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "roomOutsideLimits" : false,
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"credits\":{\"has_credits\":true,\"balance\":0}}",
+        "now" : 1798912799
+      },
+      "name" : "balance zero is explicitly exhausted, not absent",
+      "out" : {
+        "compact" : [
+
+        ],
+        "creditsLeft" : "0",
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "roomOutsideLimits" : false,
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"credits\":{\"has_credits\":true,\"balance\":\"1,000\"},\"spend_control\":{\"individual_limit\":{\"used_percent\":\"1234567890123456\",\"remaining_percent\":false}}}",
+        "now" : 1798912799
+      },
+      "name" : "strict decimal string rejects grouping and too many digits",
+      "out" : {
+        "compact" : [
+          "workspace_limit|"
+        ],
+        "creditsLeft" : "Available, amount not given",
+        "limits" : [
+          {
+            "id" : "workspace_limit|",
+            "isActive" : true,
+            "kind" : "workspace_limit",
+            "label" : "Workspace Limit",
+            "percent" : 100,
+            "severity" : "critical",
+            "shortTag" : "WL",
+            "windowLength" : 0
+          }
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "roomOutsideLimits" : true,
+        "worstPercent" : 100,
+        "worstSeverity" : "critical"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"credits\":{\"has_credits\":1,\"balance\":\"1e3\"}}",
+        "now" : 1798912799
+      },
+      "name" : "available credit with no amount",
+      "out" : {
+        "compact" : [
+
+        ],
+        "creditsLeft" : "Available, amount not given",
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "roomOutsideLimits" : true,
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"credits\":{\"has_credits\":true,\"balance\":\"-0.05\"}}",
+        "now" : 1798912799
+      },
+      "name" : "zero or negative balance",
+      "out" : {
+        "compact" : [
+
+        ],
+        "creditsLeft" : "-0.05",
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "roomOutsideLimits" : false,
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"credits\":{\"has_credits\":false,\"balance\":40},\"rate_limit_reset_credits\":{\"available_count\":0}}",
+        "now" : 1798912799
+      },
+      "name" : "explicitly no credits",
+      "out" : {
+        "compact" : [
+
+        ],
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "roomOutsideLimits" : false,
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"spend_control\":{\"reached\":true,\"individual_limit\":{\"limit\":\"20\",\"used\":10.125,\"used_percent\":\"75.5\",\"remaining_percent\":80,\"unit\":\"usd\",\"reset_at\":1798912900}}}",
+        "now" : 1798912799
+      },
+      "name" : "workspace percentages take priority, amounts in USD",
+      "out" : {
+        "compact" : [
+          "workspace_limit|"
+        ],
+        "limits" : [
+          {
+            "id" : "workspace_limit|",
+            "isActive" : true,
+            "kind" : "workspace_limit",
+            "label" : "Workspace Limit",
+            "percent" : 76,
+            "resetsAt" : 1798912900,
+            "severity" : "warning",
+            "shortTag" : "WL",
+            "windowLength" : 0
+          }
+        ],
+        "notes" : [
+          "Workspace limit: $10.13 of $20 used."
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "roomOutsideLimits" : false,
+        "worstPercent" : 76,
+        "worstSeverity" : "warning"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"spend_control\":{\"individual_limit\":{\"limit\":\"25.5\",\"used\":\"10.125\",\"remaining_percent\":5}}}",
+        "now" : 1798912799
+      },
+      "name" : "workspace remaining percent, default credit amounts",
+      "out" : {
+        "compact" : [
+          "workspace_limit|"
+        ],
+        "limits" : [
+          {
+            "id" : "workspace_limit|",
+            "isActive" : true,
+            "kind" : "workspace_limit",
+            "label" : "Workspace Limit",
+            "percent" : 95,
+            "severity" : "critical",
+            "shortTag" : "WL",
+            "windowLength" : 0
+          }
+        ],
+        "notes" : [
+          "Workspace limit: 10.13 of 25.5 credits used."
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 95,
+        "worstSeverity" : "critical"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"spend_control\":{\"individual_limit\":{\"limit\":20,\"used\":15,\"unit\":\"items\"}}}",
+        "now" : 1798912799
+      },
+      "name" : "workspace computed ratio with unknown unit",
+      "out" : {
+        "compact" : [
+          "workspace_limit|"
+        ],
+        "limits" : [
+          {
+            "id" : "workspace_limit|",
+            "isActive" : true,
+            "kind" : "workspace_limit",
+            "label" : "Workspace Limit",
+            "percent" : 75,
+            "severity" : "warning",
+            "shortTag" : "WL",
+            "windowLength" : 0
+          }
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 75,
+        "worstSeverity" : "warning"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"plan_type\":1,\"rate_limit\":{\"primary_window\":null,\"secondary_window\":[]},\"spend_control\":{\"individual_limit\":{\"limit\":0,\"used\":\"5\"}},\"credits\":{\"has_credits\":\"true\",\"balance\":null},\"rate_limit_reset_credits\":{\"available_count\":\"2\"}}",
+        "now" : 1798912799
+      },
+      "name" : "workspace invalid cap and wrong credit types",
+      "out" : {
+        "compact" : [
+
+        ],
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"spend_control\":{\"individual_limit\":{\"used_percent\":true,\"limit\":null}}}",
+        "now" : 1798912799
+      },
+      "name" : "workspace boolean percent and missing amounts",
+      "out" : {
+        "compact" : [
+          "workspace_limit|"
+        ],
+        "limits" : [
+          {
+            "id" : "workspace_limit|",
+            "isActive" : true,
+            "kind" : "workspace_limit",
+            "label" : "Workspace Limit",
+            "percent" : 1,
+            "severity" : "normal",
+            "shortTag" : "WL",
+            "windowLength" : 0
+          }
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 1,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{}",
+        "now" : 1798912799
+      },
+      "name" : "empty object",
+      "out" : {
+        "compact" : [
+
+        ],
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Codex",
+        "openAINotes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "[]",
+        "now" : 1798912799
+      },
+      "name" : "array root",
+      "out" : {
+        "error" : "array root"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"plan_type\":",
+        "now" : 1798912799
+      },
+      "name" : "half JSON",
+      "out" : {
+        "error" : "half JSON"
+      }
+    },
+    {
+      "in" : {
+        "json" : "",
+        "now" : 1798912799
+      },
+      "name" : "empty text",
+      "out" : {
+        "error" : "empty text"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"plan_type\":\"pro\",\"rate_limit\":{\"primary_window\":{\"used_percent\":65,\"limit_window_seconds\":604800}}}",
+        "now" : 1798912799
+      },
+      "name" : "shared week for pro",
+      "out" : {
+        "blockingPercent" : 65,
+        "compact" : [
+          "weekly_all|"
+        ],
+        "limits" : [
+          {
+            "id" : "weekly_all|",
+            "isActive" : true,
+            "kind" : "weekly_all",
+            "label" : "Week",
+            "percent" : 65,
+            "severity" : "normal",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          }
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Chat, Codex, Skydive",
+        "openAINotes" : [
+          "ChatGPT chat, Codex and Skydive share this one allowance. OpenAI sends no split between them."
+        ],
+        "plan" : "pro",
+        "resets" : [
+
+        ],
+        "worstPercent" : 65,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"plan_type\":\"prolite\",\"rate_limit\":{\"primary_window\":{\"used_percent\":65,\"limit_window_seconds\":604800}}}",
+        "now" : 1798912799
+      },
+      "name" : "shared week for prolite",
+      "out" : {
+        "blockingPercent" : 65,
+        "compact" : [
+          "weekly_all|"
+        ],
+        "limits" : [
+          {
+            "id" : "weekly_all|",
+            "isActive" : true,
+            "kind" : "weekly_all",
+            "label" : "Week",
+            "percent" : 65,
+            "severity" : "normal",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          }
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Chat, Codex, Skydive",
+        "openAINotes" : [
+          "ChatGPT chat, Codex and Skydive share this one allowance. OpenAI sends no split between them."
+        ],
+        "plan" : "prolite",
+        "resets" : [
+
+        ],
+        "worstPercent" : 65,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"plan_type\":\"promax\",\"rate_limit\":{\"primary_window\":{\"used_percent\":65,\"limit_window_seconds\":604800}}}",
+        "now" : 1798912799
+      },
+      "name" : "shared week for promax",
+      "out" : {
+        "blockingPercent" : 65,
+        "compact" : [
+          "weekly_all|"
+        ],
+        "limits" : [
+          {
+            "id" : "weekly_all|",
+            "isActive" : true,
+            "kind" : "weekly_all",
+            "label" : "Week",
+            "percent" : 65,
+            "severity" : "normal",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          }
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Chat, Codex, Skydive",
+        "openAINotes" : [
+          "ChatGPT chat, Codex and Skydive share this one allowance. OpenAI sends no split between them."
+        ],
+        "plan" : "promax",
+        "resets" : [
+
+        ],
+        "worstPercent" : 65,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"plan_type\":\"self_serve_business_prolite\",\"rate_limit\":{\"primary_window\":{\"used_percent\":65,\"limit_window_seconds\":604800}}}",
+        "now" : 1798912799
+      },
+      "name" : "shared week for self_serve_business_prolite",
+      "out" : {
+        "blockingPercent" : 65,
+        "compact" : [
+          "weekly_all|"
+        ],
+        "limits" : [
+          {
+            "id" : "weekly_all|",
+            "isActive" : true,
+            "kind" : "weekly_all",
+            "label" : "Week",
+            "percent" : 65,
+            "severity" : "normal",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          }
+        ],
+        "notes" : [
+
+        ],
+        "openAICoverage" : "Chat, Codex, Skydive",
+        "openAINotes" : [
+          "ChatGPT chat, Codex and Skydive share this one allowance. OpenAI sends no split between them."
+        ],
+        "plan" : "self_serve_business_prolite",
+        "resets" : [
+
+        ],
+        "worstPercent" : 65,
+        "worstSeverity" : "normal"
+      }
+    }
+  ]
+}

@@ -1,0 +1,991 @@
+{
+  "about" : "Spend-rule summaries and evaluation, UTC windows and rolling counter baselines.",
+  "cases" : [
+    {
+      "in" : {
+        "nowUsage" : 12,
+        "operation" : "openRouterSpent",
+        "samples" : [
+          {
+            "id" : "work",
+            "t" : 100,
+            "u" : 4
+          },
+          {
+            "id" : "work",
+            "t" : 150,
+            "u" : 7
+          },
+          {
+            "id" : "work",
+            "t" : 200,
+            "u" : 10
+          }
+        ],
+        "since" : 150
+      },
+      "name" : "latest baseline at cutoff",
+      "out" : {
+        "partial" : false,
+        "usd" : 5
+      }
+    },
+    {
+      "in" : {
+        "nowUsage" : 12,
+        "operation" : "openRouterSpent",
+        "samples" : [
+          {
+            "id" : "work",
+            "t" : 100,
+            "u" : 4
+          },
+          {
+            "id" : "work",
+            "t" : 150,
+            "u" : 7
+          },
+          {
+            "id" : "work",
+            "t" : 200,
+            "u" : 10
+          }
+        ],
+        "since" : 90
+      },
+      "name" : "partial baseline",
+      "out" : {
+        "partial" : true,
+        "usd" : 8
+      }
+    },
+    {
+      "in" : {
+        "nowUsage" : 2,
+        "operation" : "openRouterSpent",
+        "samples" : [
+          {
+            "id" : "work",
+            "t" : 100,
+            "u" : 4
+          },
+          {
+            "id" : "work",
+            "t" : 150,
+            "u" : 7
+          },
+          {
+            "id" : "work",
+            "t" : 200,
+            "u" : 10
+          }
+        ],
+        "since" : 90
+      },
+      "name" : "counter reset",
+      "out" : {
+        "partial" : false,
+        "usd" : 0
+      }
+    },
+    {
+      "in" : {
+        "nowUsage" : 10,
+        "operation" : "openRouterSpent",
+        "samples" : [
+          {
+            "id" : "work",
+            "t" : 100,
+            "u" : 4
+          },
+          {
+            "id" : "work",
+            "t" : 150,
+            "u" : 7
+          },
+          {
+            "id" : "work",
+            "t" : 200,
+            "u" : 10
+          }
+        ],
+        "since" : 210
+      },
+      "name" : "flat counter",
+      "out" : {
+        "partial" : false,
+        "usd" : 0
+      }
+    },
+    {
+      "in" : {
+        "nowUsage" : 12,
+        "operation" : "openRouterSpent",
+        "samples" : [
+
+        ],
+        "since" : 90
+      },
+      "name" : "no samples",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "now" : 1798761599,
+        "operation" : "window",
+        "window" : "lastHour"
+      },
+      "name" : "window lastHour",
+      "out" : {
+        "isRolling" : true,
+        "label" : "Last hour",
+        "length" : 3600,
+        "phrase" : "in the last hour",
+        "start" : 1798757999
+      }
+    },
+    {
+      "in" : {
+        "now" : 1798761599,
+        "operation" : "window",
+        "window" : "last24h"
+      },
+      "name" : "window last24h",
+      "out" : {
+        "isRolling" : true,
+        "label" : "Last 24 hours",
+        "length" : 86400,
+        "phrase" : "in the last 24 hours",
+        "start" : 1798675199
+      }
+    },
+    {
+      "in" : {
+        "now" : 1798761599,
+        "operation" : "window",
+        "window" : "utcDay"
+      },
+      "name" : "window utcDay",
+      "out" : {
+        "isRolling" : false,
+        "label" : "Today (UTC)",
+        "phrase" : "today (UTC)",
+        "start" : 1798675200
+      }
+    },
+    {
+      "in" : {
+        "now" : 1798761599,
+        "operation" : "window",
+        "window" : "utcWeek"
+      },
+      "name" : "window utcWeek",
+      "out" : {
+        "isRolling" : false,
+        "label" : "This week (UTC)",
+        "phrase" : "this week (UTC)",
+        "start" : 1798416000
+      }
+    },
+    {
+      "in" : {
+        "now" : 1798761599,
+        "operation" : "window",
+        "window" : "utcMonth"
+      },
+      "name" : "window utcMonth",
+      "out" : {
+        "isRolling" : false,
+        "label" : "This month (UTC)",
+        "phrase" : "this month (UTC)",
+        "start" : 1796083200
+      }
+    },
+    {
+      "in" : {
+        "names" : {
+          "personal" : "Personal",
+          "work" : "Work"
+        },
+        "operation" : "summary",
+        "rule" : {
+          "enabled" : true,
+          "id" : "CCCCCCCC-0000-0000-0000-000000000001",
+          "kind" : "spend",
+          "level" : 1,
+          "scope" : {
+            "allKeys" : {
+
+            }
+          },
+          "threshold" : 10,
+          "unit" : "usd",
+          "window" : "utcDay"
+        }
+      },
+      "name" : "summary 1: spend",
+      "out" : "All keys · over $10.00 today (UTC)"
+    },
+    {
+      "in" : {
+        "names" : {
+          "personal" : "Personal",
+          "work" : "Work"
+        },
+        "operation" : "summary",
+        "rule" : {
+          "enabled" : true,
+          "id" : "CCCCCCCC-0000-0000-0000-000000000002",
+          "kind" : "spend",
+          "level" : 2,
+          "scope" : {
+            "eachKey" : {
+
+            }
+          },
+          "threshold" : 4,
+          "unit" : "usd",
+          "window" : "lastHour"
+        }
+      },
+      "name" : "summary 2: spend",
+      "out" : "Each key · over $4.00 in the last hour"
+    },
+    {
+      "in" : {
+        "names" : {
+          "personal" : "Personal",
+          "work" : "Work"
+        },
+        "operation" : "summary",
+        "rule" : {
+          "enabled" : true,
+          "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+          "kind" : "spend",
+          "level" : 1,
+          "scope" : {
+            "key" : {
+              "_0" : "work"
+            }
+          },
+          "threshold" : 5,
+          "unit" : "usd",
+          "window" : "last24h"
+        }
+      },
+      "name" : "summary 3: spend",
+      "out" : "Work · over $5.00 in the last 24 hours"
+    },
+    {
+      "in" : {
+        "names" : {
+          "personal" : "Personal",
+          "work" : "Work"
+        },
+        "operation" : "summary",
+        "rule" : {
+          "enabled" : true,
+          "id" : "CCCCCCCC-0000-0000-0000-000000000004",
+          "kind" : "capRemaining",
+          "level" : 1,
+          "scope" : {
+            "allKeys" : {
+
+            }
+          },
+          "threshold" : 25,
+          "unit" : "percent",
+          "window" : "utcDay"
+        }
+      },
+      "name" : "summary 4: capRemaining",
+      "out" : "All keys · cap below 25% left"
+    },
+    {
+      "in" : {
+        "names" : {
+          "personal" : "Personal",
+          "work" : "Work"
+        },
+        "operation" : "summary",
+        "rule" : {
+          "enabled" : true,
+          "id" : "CCCCCCCC-0000-0000-0000-000000000005",
+          "kind" : "capRemaining",
+          "level" : 1,
+          "scope" : {
+            "key" : {
+              "_0" : "personal"
+            }
+          },
+          "threshold" : 2.5,
+          "unit" : "usd",
+          "window" : "utcDay"
+        }
+      },
+      "name" : "summary 5: capRemaining",
+      "out" : "Personal · cap below $2.50 left"
+    },
+    {
+      "in" : {
+        "names" : {
+          "personal" : "Personal",
+          "work" : "Work"
+        },
+        "operation" : "summary",
+        "rule" : {
+          "enabled" : true,
+          "id" : "CCCCCCCC-0000-0000-0000-000000000006",
+          "kind" : "balance",
+          "level" : 2,
+          "scope" : {
+            "allKeys" : {
+
+            }
+          },
+          "threshold" : 10,
+          "unit" : "usd",
+          "window" : "utcDay"
+        }
+      },
+      "name" : "summary 6: balance",
+      "out" : "Balance below $10.00"
+    },
+    {
+      "in" : {
+        "names" : {
+          "personal" : "Personal",
+          "work" : "Work"
+        },
+        "operation" : "summary",
+        "rule" : {
+          "enabled" : false,
+          "id" : "CCCCCCCC-0000-0000-0000-000000000007",
+          "kind" : "spend",
+          "level" : 1,
+          "scope" : {
+            "allKeys" : {
+
+            }
+          },
+          "threshold" : 0,
+          "unit" : "usd",
+          "window" : "utcDay"
+        }
+      },
+      "name" : "summary 7: spend",
+      "out" : "All keys · over $0.00 today (UTC)"
+    },
+    {
+      "in" : {
+        "names" : {
+          "personal" : "Personal",
+          "work" : "Work"
+        },
+        "operation" : "summary",
+        "rule" : {
+          "enabled" : true,
+          "id" : "CCCCCCCC-0000-0000-0000-000000000008",
+          "kind" : "spend",
+          "level" : 1,
+          "scope" : {
+            "key" : {
+              "_0" : "missing"
+            }
+          },
+          "threshold" : 1,
+          "unit" : "usd",
+          "window" : "utcDay"
+        }
+      },
+      "name" : "summary 8: spend",
+      "out" : "missing · over $1.00 today (UTC)"
+    },
+    {
+      "in" : {
+        "names" : {
+          "personal" : "Personal",
+          "work" : "Work"
+        },
+        "operation" : "summary",
+        "rule" : {
+          "enabled" : true,
+          "id" : "CCCCCCCC-0000-0000-0000-000000000009",
+          "kind" : "spend",
+          "level" : 1,
+          "scope" : {
+            "allKeys" : {
+
+            }
+          },
+          "threshold" : 5,
+          "unit" : "usd",
+          "window" : "last24h"
+        }
+      },
+      "name" : "summary 9: spend",
+      "out" : "All keys · over $5.00 in the last 24 hours"
+    },
+    {
+      "in" : {
+        "names" : {
+          "personal" : "Personal",
+          "work" : "Work"
+        },
+        "operation" : "evaluate",
+        "rules" : [
+          {
+            "enabled" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000001",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "allKeys" : {
+
+              }
+            },
+            "threshold" : 10,
+            "unit" : "usd",
+            "window" : "utcDay"
+          },
+          {
+            "enabled" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000002",
+            "kind" : "spend",
+            "level" : 2,
+            "scope" : {
+              "eachKey" : {
+
+              }
+            },
+            "threshold" : 4,
+            "unit" : "usd",
+            "window" : "lastHour"
+          },
+          {
+            "enabled" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "key" : {
+                "_0" : "work"
+              }
+            },
+            "threshold" : 5,
+            "unit" : "usd",
+            "window" : "last24h"
+          },
+          {
+            "enabled" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000004",
+            "kind" : "capRemaining",
+            "level" : 1,
+            "scope" : {
+              "allKeys" : {
+
+              }
+            },
+            "threshold" : 25,
+            "unit" : "percent",
+            "window" : "utcDay"
+          },
+          {
+            "enabled" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000005",
+            "kind" : "capRemaining",
+            "level" : 1,
+            "scope" : {
+              "key" : {
+                "_0" : "personal"
+              }
+            },
+            "threshold" : 2.5,
+            "unit" : "usd",
+            "window" : "utcDay"
+          },
+          {
+            "enabled" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000006",
+            "kind" : "balance",
+            "level" : 2,
+            "scope" : {
+              "allKeys" : {
+
+              }
+            },
+            "threshold" : 10,
+            "unit" : "usd",
+            "window" : "utcDay"
+          },
+          {
+            "enabled" : false,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000007",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "allKeys" : {
+
+              }
+            },
+            "threshold" : 0,
+            "unit" : "usd",
+            "window" : "utcDay"
+          },
+          {
+            "enabled" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000008",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "key" : {
+                "_0" : "missing"
+              }
+            },
+            "threshold" : 1,
+            "unit" : "usd",
+            "window" : "utcDay"
+          },
+          {
+            "enabled" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000009",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "allKeys" : {
+
+              }
+            },
+            "threshold" : 5,
+            "unit" : "usd",
+            "window" : "last24h"
+          }
+        ],
+        "steps" : [
+          {
+            "balanceUSD" : 10,
+            "keys" : [
+              {
+                "id" : "work",
+                "label" : "Work",
+                "limit" : 100,
+                "limitRemaining" : 25,
+                "limitReset" : "daily",
+                "usageDaily" : 6
+              },
+              {
+                "budget" : {
+                  "limitUSD" : 10,
+                  "remainingUSD" : 2.5,
+                  "resetInterval" : "monthly",
+                  "scope" : "key",
+                  "spendUSD" : 7.5
+                },
+                "id" : "personal",
+                "label" : "Personal",
+                "usageDaily" : 4
+              },
+              {
+                "error" : "Offline",
+                "id" : "failed",
+                "label" : "Failed",
+                "limit" : 10,
+                "limitRemaining" : 0,
+                "usageDaily" : 100
+              },
+              {
+                "id" : "zero",
+                "label" : "Zero",
+                "limit" : 0,
+                "limitRemaining" : 0,
+                "usageDaily" : 0
+              }
+            ],
+            "now" : 1798761599,
+            "rolling" : {
+              "work" : {
+                "last24h" : 4,
+                "lastHour" : 4
+              }
+            }
+          },
+          {
+            "balanceUSD" : 8,
+            "keys" : [
+              {
+                "id" : "work",
+                "label" : "Work",
+                "limit" : 100,
+                "limitRemaining" : 20,
+                "limitReset" : "daily",
+                "usageDaily" : 9
+              },
+              {
+                "budget" : {
+                  "limitUSD" : 10,
+                  "remainingUSD" : 2,
+                  "resetInterval" : "monthly",
+                  "scope" : "key",
+                  "spendUSD" : 8
+                },
+                "id" : "personal",
+                "label" : "Personal",
+                "usageDaily" : 5
+              },
+              {
+                "error" : "Offline",
+                "id" : "failed",
+                "label" : "Failed",
+                "limit" : 10,
+                "limitRemaining" : 0,
+                "usageDaily" : 100
+              },
+              {
+                "id" : "zero",
+                "label" : "Zero",
+                "limit" : 0,
+                "limitRemaining" : 0,
+                "usageDaily" : 0
+              }
+            ],
+            "now" : 1798761599.25,
+            "rolling" : {
+              "work" : {
+                "last24h" : 6,
+                "lastHour" : 6
+              }
+            }
+          },
+          {
+            "balanceUSD" : 8,
+            "keys" : [
+              {
+                "id" : "work",
+                "label" : "Work",
+                "limit" : 100,
+                "limitRemaining" : 20,
+                "limitReset" : "daily",
+                "usageDaily" : 9
+              },
+              {
+                "budget" : {
+                  "limitUSD" : 10,
+                  "remainingUSD" : 2,
+                  "resetInterval" : "monthly",
+                  "scope" : "key",
+                  "spendUSD" : 8
+                },
+                "id" : "personal",
+                "label" : "Personal",
+                "usageDaily" : 5
+              },
+              {
+                "error" : "Offline",
+                "id" : "failed",
+                "label" : "Failed",
+                "limit" : 10,
+                "limitRemaining" : 0,
+                "usageDaily" : 100
+              },
+              {
+                "id" : "zero",
+                "label" : "Zero",
+                "limit" : 0,
+                "limitRemaining" : 0,
+                "usageDaily" : 0
+              }
+            ],
+            "now" : 1798761601,
+            "rolling" : {
+              "work" : {
+                "last24h" : 6,
+                "lastHour" : 6
+              }
+            }
+          },
+          {
+            "balanceUSD" : 20,
+            "keys" : [
+              {
+                "id" : "work",
+                "label" : "Work",
+                "limit" : 100,
+                "limitRemaining" : 40,
+                "limitReset" : "daily",
+                "usageDaily" : 1
+              },
+              {
+                "id" : "personal",
+                "label" : "Personal",
+                "usageDaily" : 2
+              },
+              {
+                "error" : "Offline",
+                "id" : "failed",
+                "label" : "Failed",
+                "limit" : 10,
+                "limitRemaining" : 0,
+                "usageDaily" : 100
+              },
+              {
+                "id" : "zero",
+                "label" : "Zero",
+                "limit" : 0,
+                "limitRemaining" : 0,
+                "usageDaily" : 0
+              }
+            ],
+            "now" : 1798761602,
+            "rolling" : {
+              "work" : {
+                "last24h" : 2,
+                "lastHour" : 2
+              }
+            }
+          },
+          {
+            "balanceUSD" : 9,
+            "keys" : [
+              {
+                "id" : "work",
+                "label" : "Work",
+                "limit" : 100,
+                "limitRemaining" : 20,
+                "limitReset" : "daily",
+                "usageDaily" : 7
+              },
+              {
+                "budget" : {
+                  "limitUSD" : 10,
+                  "remainingUSD" : 2,
+                  "resetInterval" : "monthly",
+                  "scope" : "key",
+                  "spendUSD" : 8
+                },
+                "id" : "personal",
+                "label" : "Personal",
+                "usageDaily" : 5
+              },
+              {
+                "error" : "Offline",
+                "id" : "failed",
+                "label" : "Failed",
+                "limit" : 10,
+                "limitRemaining" : 0,
+                "usageDaily" : 100
+              },
+              {
+                "id" : "zero",
+                "label" : "Zero",
+                "limit" : 0,
+                "limitRemaining" : 0,
+                "usageDaily" : 0
+              }
+            ],
+            "now" : 1798761603,
+            "rolling" : {
+              "work" : {
+                "last24h" : 6,
+                "lastHour" : 6
+              }
+            }
+          },
+          {
+            "keys" : [
+              {
+                "id" : "work",
+                "label" : "Work",
+                "limit" : 100,
+                "limitReset" : "daily",
+                "usageDaily" : 2
+              },
+              {
+                "id" : "personal",
+                "label" : "Personal",
+                "usageDaily" : 1
+              },
+              {
+                "error" : "Offline",
+                "id" : "failed",
+                "label" : "Failed",
+                "limit" : 10,
+                "limitRemaining" : 0,
+                "usageDaily" : 100
+              },
+              {
+                "id" : "zero",
+                "label" : "Zero",
+                "limit" : 0,
+                "limitRemaining" : 0,
+                "usageDaily" : 0
+              }
+            ],
+            "now" : 1798761604,
+            "rolling" : {
+
+            }
+          }
+        ]
+      },
+      "name" : "all scopes, threshold equality, missing data, calendar rollover and re-arm",
+      "out" : {
+        "memory" : {
+          "or|CCCCCCCC-0000-0000-0000-000000000001|all" : {
+            "level" : 0,
+            "window" : 1798761600
+          },
+          "or|CCCCCCCC-0000-0000-0000-000000000002|work" : {
+            "level" : 2
+          },
+          "or|CCCCCCCC-0000-0000-0000-000000000003|work" : {
+            "level" : 1
+          },
+          "or|CCCCCCCC-0000-0000-0000-000000000004|personal" : {
+            "level" : 1,
+            "window" : 1798761600
+          },
+          "or|CCCCCCCC-0000-0000-0000-000000000004|work" : {
+            "level" : 1,
+            "window" : 1798761600
+          },
+          "or|CCCCCCCC-0000-0000-0000-000000000005|personal" : {
+            "level" : 1,
+            "window" : 1798761600
+          },
+          "or|CCCCCCCC-0000-0000-0000-000000000006|balance" : {
+            "level" : 2
+          },
+          "or|CCCCCCCC-0000-0000-0000-000000000009|all" : {
+            "level" : 1
+          }
+        },
+        "steps" : [
+          [
+            {
+              "body" : "$10.00 spent today (UTC) · over $10.00",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000001|all",
+              "level" : 1,
+              "title" : "OpenRouter — all keys"
+            },
+            {
+              "body" : "$4.00 spent in the last hour · over $4.00",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000002|work",
+              "level" : 2,
+              "title" : "OpenRouter — Work"
+            },
+            {
+              "body" : "25% left · below 25%",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000004|work",
+              "level" : 1,
+              "title" : "OpenRouter — Work cap"
+            },
+            {
+              "body" : "25% left · below 25%",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000004|personal",
+              "level" : 1,
+              "title" : "OpenRouter — Personal cap"
+            },
+            {
+              "body" : "$2.50 of $10.00 left · below $2.50",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000005|personal",
+              "level" : 1,
+              "title" : "OpenRouter — Personal cap"
+            },
+            {
+              "body" : "$10.00 left · below $10.00",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000006|balance",
+              "level" : 2,
+              "title" : "OpenRouter — balance"
+            }
+          ],
+          [
+            {
+              "body" : "$6.00 spent in the last 24 hours · over $5.00",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000003|work",
+              "level" : 1,
+              "title" : "OpenRouter — Work"
+            },
+            {
+              "body" : "$6.00 spent in the last 24 hours · over $5.00",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000009|all",
+              "level" : 1,
+              "title" : "OpenRouter — all keys"
+            }
+          ],
+          [
+            {
+              "body" : "$14.00 spent today (UTC) · over $10.00",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000001|all",
+              "level" : 1,
+              "title" : "OpenRouter — all keys"
+            },
+            {
+              "body" : "20% left · below 25%",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000004|work",
+              "level" : 1,
+              "title" : "OpenRouter — Work cap"
+            },
+            {
+              "body" : "20% left · below 25%",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000004|personal",
+              "level" : 1,
+              "title" : "OpenRouter — Personal cap"
+            },
+            {
+              "body" : "$2.00 of $10.00 left · below $2.50",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000005|personal",
+              "level" : 1,
+              "title" : "OpenRouter — Personal cap"
+            }
+          ],
+          [
+
+          ],
+          [
+            {
+              "body" : "$12.00 spent today (UTC) · over $10.00",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000001|all",
+              "level" : 1,
+              "title" : "OpenRouter — all keys"
+            },
+            {
+              "body" : "$6.00 spent in the last hour · over $4.00",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000002|work",
+              "level" : 2,
+              "title" : "OpenRouter — Work"
+            },
+            {
+              "body" : "$6.00 spent in the last 24 hours · over $5.00",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000003|work",
+              "level" : 1,
+              "title" : "OpenRouter — Work"
+            },
+            {
+              "body" : "20% left · below 25%",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000004|work",
+              "level" : 1,
+              "title" : "OpenRouter — Work cap"
+            },
+            {
+              "body" : "$9.00 left · below $10.00",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000006|balance",
+              "level" : 2,
+              "title" : "OpenRouter — balance"
+            },
+            {
+              "body" : "$6.00 spent in the last 24 hours · over $5.00",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000009|all",
+              "level" : 1,
+              "title" : "OpenRouter — all keys"
+            }
+          ],
+          [
+
+          ]
+        ]
+      }
+    }
+  ]
+}

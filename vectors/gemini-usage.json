@@ -1,0 +1,429 @@
+{
+  "about" : "Antigravity quota payloads and CLI exit interpretation.",
+  "cases" : [
+    {
+      "in" : {
+        "json" : "{\"groups\":[{\"name\":\" Gemini Models \",\"buckets\":[{\"window\":\"18000s\",\"remaining_fraction\":0.56,\"reset_time\":\"2026-08-10T23:00:00.123Z\"},{\"id\":\"5-h\",\"remainingFraction\":0.005,\"resetTime\":\"2026-08-10T23:00:00Z\"},{\"window\":\"604800s\",\"remaining_fraction\":0},{\"window\":\"2592000s\",\"remaining_fraction\":1,\"reset_time\":\"2026-08-01T00:00:00Z\"},{\"name\":\"Custom Bundle\",\"remaining_amount\":\"15.5000\"},{\"name\":\"Ignored\",\"disabled\":1,\"remaining_fraction\":0},{}]},{\"name\":\"Claude Models\",\"buckets\":[{\"window\":\"weekly\",\"remaining_fraction\":0.125},{\"window\":\"five_h\",\"remaining_fraction\":0.5},{\"window\":\"monthly\",\"remainingAmount\":12.5},{\"id\":\"unlabelled_kind\",\"remaining_fraction\":true},{\"name\":\"Wrong fraction type\",\"remaining_fraction\":\"0.5\"},{\"name\":\"Invalid fraction fallback\",\"remaining_fraction\":-0.2,\"remaining_amount\":0}]},{\"buckets\":[{\"window\":\"30-d\",\"remaining_fraction\":1.01,\"remaining_amount\":\"-1\"},{\"window\":\"7_d\",\"remaining_fraction\":null,\"remainingFraction\":0,\"remaining_amount\":false},{\"window\":\"session\",\"remaining_amount\":1000000000000}]}]}",
+        "now" : 1786363200,
+        "operation" : "decode"
+      },
+      "name" : "top-level groups and mixed buckets",
+      "out" : {
+        "blockingPercent" : 100,
+        "compact" : [
+          "session|",
+          "weekly_all|",
+          "monthly|"
+        ],
+        "limits" : [
+          {
+            "id" : "session|",
+            "isActive" : true,
+            "kind" : "session",
+            "label" : "Session",
+            "percent" : 99,
+            "resetsAt" : 1786402800,
+            "severity" : "critical",
+            "shortTag" : "5h",
+            "windowLength" : 18000
+          },
+          {
+            "id" : "weekly_all|",
+            "isActive" : true,
+            "kind" : "weekly_all",
+            "label" : "Week",
+            "percent" : 100,
+            "severity" : "critical",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          },
+          {
+            "id" : "monthly|",
+            "isActive" : true,
+            "kind" : "monthly",
+            "label" : "Month",
+            "percent" : 0,
+            "severity" : "normal",
+            "shortTag" : "30d",
+            "windowLength" : 2592000
+          },
+          {
+            "id" : "weekly_scoped|Claude",
+            "isActive" : true,
+            "kind" : "weekly_scoped",
+            "label" : "Week · Claude",
+            "model" : "Claude",
+            "percent" : 88,
+            "severity" : "warning",
+            "shortTag" : "C",
+            "windowLength" : 604800
+          },
+          {
+            "id" : "session_scoped|Claude",
+            "isActive" : true,
+            "kind" : "session_scoped",
+            "label" : "Session · Claude",
+            "model" : "Claude",
+            "percent" : 50,
+            "severity" : "normal",
+            "shortTag" : "5h C",
+            "windowLength" : 18000
+          }
+        ],
+        "notes" : [
+          "Custom Bundle: 15.5000 left. Google sends no percent for it.",
+          "Month · Claude: 12.5 left. Google sends no percent for it.",
+          "Unlabelled Kind · Claude: Google sends no number for it now.",
+          "Wrong Fraction Type · Claude: Google sends no number for it now.",
+          "Invalid Fraction Fallback · Claude: 0 left. Google sends no percent for it.",
+          "Month · Other models: Google sends no number for it now.",
+          "Week · Other models: Google sends no number for it now.",
+          "Session · Other models: Google sends no number for it now."
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 100,
+        "worstSeverity" : "critical"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"answer\":[\"before\",{\"text\":\"{\\\"groups\\\":[{\\\"name\\\":\\\" Gemini Models \\\",\\\"buckets\\\":[{\\\"window\\\":\\\"18000s\\\",\\\"remaining_fraction\\\":0.56,\\\"reset_time\\\":\\\"2026-08-10T23:00:00.123Z\\\"},{\\\"id\\\":\\\"5-h\\\",\\\"remainingFraction\\\":0.005,\\\"resetTime\\\":\\\"2026-08-10T23:00:00Z\\\"},{\\\"window\\\":\\\"604800s\\\",\\\"remaining_fraction\\\":0},{\\\"window\\\":\\\"2592000s\\\",\\\"remaining_fraction\\\":1,\\\"reset_time\\\":\\\"2026-08-01T00:00:00Z\\\"},{\\\"name\\\":\\\"Custom Bundle\\\",\\\"remaining_amount\\\":\\\"15.5000\\\"},{\\\"name\\\":\\\"Ignored\\\",\\\"disabled\\\":1,\\\"remaining_fraction\\\":0},{}]},{\\\"name\\\":\\\"Claude Models\\\",\\\"buckets\\\":[{\\\"window\\\":\\\"weekly\\\",\\\"remaining_fraction\\\":0.125},{\\\"window\\\":\\\"five_h\\\",\\\"remaining_fraction\\\":0.5},{\\\"window\\\":\\\"monthly\\\",\\\"remainingAmount\\\":12.5},{\\\"id\\\":\\\"unlabelled_kind\\\",\\\"remaining_fraction\\\":true},{\\\"name\\\":\\\"Wrong fraction type\\\",\\\"remaining_fraction\\\":\\\"0.5\\\"},{\\\"name\\\":\\\"Invalid fraction fallback\\\",\\\"remaining_fraction\\\":-0.2,\\\"remaining_amount\\\":0}]},{\\\"buckets\\\":[{\\\"window\\\":\\\"30-d\\\",\\\"remaining_fraction\\\":1.01,\\\"remaining_amount\\\":\\\"-1\\\"},{\\\"window\\\":\\\"7_d\\\",\\\"remaining_fraction\\\":null,\\\"remainingFraction\\\":0,\\\"remaining_amount\\\":false},{\\\"window\\\":\\\"session\\\",\\\"remaining_amount\\\":1000000000000}]}]}\"}]}",
+        "now" : 1786363200,
+        "operation" : "decode"
+      },
+      "name" : "wrapped array and nested JSON text",
+      "out" : {
+        "blockingPercent" : 100,
+        "compact" : [
+          "session|",
+          "weekly_all|",
+          "monthly|"
+        ],
+        "limits" : [
+          {
+            "id" : "session|",
+            "isActive" : true,
+            "kind" : "session",
+            "label" : "Session",
+            "percent" : 99,
+            "resetsAt" : 1786402800,
+            "severity" : "critical",
+            "shortTag" : "5h",
+            "windowLength" : 18000
+          },
+          {
+            "id" : "weekly_all|",
+            "isActive" : true,
+            "kind" : "weekly_all",
+            "label" : "Week",
+            "percent" : 100,
+            "severity" : "critical",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          },
+          {
+            "id" : "monthly|",
+            "isActive" : true,
+            "kind" : "monthly",
+            "label" : "Month",
+            "percent" : 0,
+            "severity" : "normal",
+            "shortTag" : "30d",
+            "windowLength" : 2592000
+          },
+          {
+            "id" : "weekly_scoped|Claude",
+            "isActive" : true,
+            "kind" : "weekly_scoped",
+            "label" : "Week · Claude",
+            "model" : "Claude",
+            "percent" : 88,
+            "severity" : "warning",
+            "shortTag" : "C",
+            "windowLength" : 604800
+          },
+          {
+            "id" : "session_scoped|Claude",
+            "isActive" : true,
+            "kind" : "session_scoped",
+            "label" : "Session · Claude",
+            "model" : "Claude",
+            "percent" : 50,
+            "severity" : "normal",
+            "shortTag" : "5h C",
+            "windowLength" : 18000
+          }
+        ],
+        "notes" : [
+          "Custom Bundle: 15.5000 left. Google sends no percent for it.",
+          "Month · Claude: 12.5 left. Google sends no percent for it.",
+          "Unlabelled Kind · Claude: Google sends no number for it now.",
+          "Wrong Fraction Type · Claude: Google sends no number for it now.",
+          "Invalid Fraction Fallback · Claude: 0 left. Google sends no percent for it.",
+          "Month · Other models: Google sends no number for it now.",
+          "Week · Other models: Google sends no number for it now.",
+          "Session · Other models: Google sends no number for it now."
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 100,
+        "worstSeverity" : "critical"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"groups\":[{\"buckets\":[{\"name\":\"Weekly Limit\",\"remaining_amount\":\"5\"}]}]}",
+        "now" : 1786363200,
+        "operation" : "decode"
+      },
+      "name" : "amount only without Gemini group",
+      "out" : {
+        "compact" : [
+
+        ],
+        "limits" : [
+
+        ],
+        "notes" : [
+          "Week · Other models: 5 left. Google sends no percent for it."
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"groups\":[{\"buckets\":[{\"window\":\"month\",\"remaining_amount\":\"1.12345\"}]}]}",
+        "now" : 1786363200,
+        "operation" : "decode"
+      },
+      "name" : "no readable figures",
+      "out" : {
+        "error" : "no readable figures"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"groups\":[{\"buckets\":[{\"window\":\"week\",\"disabled\":true,\"remaining_fraction\":1}]}]}",
+        "now" : 1786363200,
+        "operation" : "decode"
+      },
+      "name" : "disabled buckets do not count",
+      "out" : {
+        "error" : "disabled buckets do not count"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"groups\":[{\"buckets\":{}}]}",
+        "now" : 1786363200,
+        "operation" : "decode"
+      },
+      "name" : "groups with wrong bucket type",
+      "out" : {
+        "error" : "groups with wrong bucket type"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"a\":{\"b\":{\"c\":{\"d\":{\"e\":{\"f\":{\"groups\":[{\"name\":\" Gemini Models \",\"buckets\":[{\"window\":\"18000s\",\"remaining_fraction\":0.56,\"reset_time\":\"2026-08-10T23:00:00.123Z\"},{\"id\":\"5-h\",\"remainingFraction\":0.005,\"resetTime\":\"2026-08-10T23:00:00Z\"},{\"window\":\"604800s\",\"remaining_fraction\":0},{\"window\":\"2592000s\",\"remaining_fraction\":1,\"reset_time\":\"2026-08-01T00:00:00Z\"},{\"name\":\"Custom Bundle\",\"remaining_amount\":\"15.5000\"},{\"name\":\"Ignored\",\"disabled\":1,\"remaining_fraction\":0},{}]},{\"name\":\"Claude Models\",\"buckets\":[{\"window\":\"weekly\",\"remaining_fraction\":0.125},{\"window\":\"five_h\",\"remaining_fraction\":0.5},{\"window\":\"monthly\",\"remainingAmount\":12.5},{\"id\":\"unlabelled_kind\",\"remaining_fraction\":true},{\"name\":\"Wrong fraction type\",\"remaining_fraction\":\"0.5\"},{\"name\":\"Invalid fraction fallback\",\"remaining_fraction\":-0.2,\"remaining_amount\":0}]},{\"buckets\":[{\"window\":\"30-d\",\"remaining_fraction\":1.01,\"remaining_amount\":\"-1\"},{\"window\":\"7_d\",\"remaining_fraction\":null,\"remainingFraction\":0,\"remaining_amount\":false},{\"window\":\"session\",\"remaining_amount\":1000000000000}]}]}}}}}}}",
+        "now" : 1786363200,
+        "operation" : "decode"
+      },
+      "name" : "groups beyond search depth",
+      "out" : {
+        "error" : "groups beyond search depth"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"groups\":[]}",
+        "now" : 1786363200,
+        "operation" : "decode"
+      },
+      "name" : "empty groups",
+      "out" : {
+        "error" : "empty groups"
+      }
+    },
+    {
+      "in" : {
+        "json" : "null",
+        "now" : 1786363200,
+        "operation" : "decode"
+      },
+      "name" : "null root",
+      "out" : {
+        "error" : "null root"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"groups\":[",
+        "now" : 1786363200,
+        "operation" : "decode"
+      },
+      "name" : "half JSON",
+      "out" : {
+        "error" : "half JSON"
+      }
+    },
+    {
+      "in" : {
+        "json" : "",
+        "now" : 1786363200,
+        "operation" : "decode"
+      },
+      "name" : "empty text",
+      "out" : {
+        "error" : "empty text"
+      }
+    },
+    {
+      "in" : {
+        "err" : "sign in",
+        "json" : "{\"groups\":[{\"buckets\":[{\"name\":\"Weekly Limit\",\"remaining_amount\":\"5\"}]}]}",
+        "now" : 1786363200,
+        "operation" : "read",
+        "status" : 0
+      },
+      "name" : "zero exit with valid output",
+      "out" : {
+        "compact" : [
+
+        ],
+        "limits" : [
+
+        ],
+        "notes" : [
+          "Week · Other models: 5 left. Google sends no percent for it."
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "err" : "",
+        "json" : "{",
+        "now" : 1786363200,
+        "operation" : "read",
+        "status" : 0
+      },
+      "name" : "zero exit unreadable output",
+      "out" : {
+        "error" : "zero exit unreadable output",
+        "message" : "Not available: Google's tool sent an answer this version can't read. Check for an update"
+      }
+    },
+    {
+      "in" : {
+        "err" : "sign in",
+        "json" : "{\"groups\":[{\"buckets\":[{\"name\":\"Weekly Limit\",\"remaining_amount\":\"5\"}]}]}",
+        "now" : 1786363200,
+        "operation" : "read",
+        "status" : 2
+      },
+      "name" : "API key exit overrides wording",
+      "out" : {
+        "error" : "API key exit overrides wording",
+        "message" : "Not available: the tool uses an API key, which has no plan limits. Run agy login in Terminal"
+      }
+    },
+    {
+      "in" : {
+        "err" : "Please SIGN IN",
+        "json" : "",
+        "now" : 1786363200,
+        "operation" : "read",
+        "status" : 1
+      },
+      "name" : "sign in wording is case insensitive",
+      "out" : {
+        "error" : "sign in wording is case insensitive",
+        "message" : "Not available: sign in with agy login in Terminal"
+      }
+    },
+    {
+      "in" : {
+        "err" : "Authentication required.",
+        "json" : "",
+        "now" : 1786363200,
+        "operation" : "read",
+        "status" : 1
+      },
+      "name" : "authentication required wording",
+      "out" : {
+        "error" : "authentication required wording",
+        "message" : "Not available: sign in with agy login in Terminal"
+      }
+    },
+    {
+      "in" : {
+        "err" : "Not logged in.",
+        "json" : "",
+        "now" : 1786363200,
+        "operation" : "read",
+        "status" : 3
+      },
+      "name" : "not logged in wording",
+      "out" : {
+        "error" : "not logged in wording",
+        "message" : "Not available: sign in with agy login in Terminal"
+      }
+    },
+    {
+      "in" : {
+        "err" : "Unknown problem",
+        "json" : "{\"groups\":[{\"buckets\":[{\"name\":\"Weekly Limit\",\"remaining_amount\":\"5\"}]}]}",
+        "now" : 1786363200,
+        "operation" : "read",
+        "status" : 42
+      },
+      "name" : "unrecognized stderr",
+      "out" : {
+        "error" : "unrecognized stderr",
+        "message" : "Not available: Google's tool reported an error. Run agy usage in Terminal to see it"
+      }
+    },
+    {
+      "in" : {
+        "err" : "................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................sign in",
+        "json" : "",
+        "now" : 1786363200,
+        "operation" : "read",
+        "status" : 1
+      },
+      "name" : "sign-in wording beyond stderr prefix",
+      "out" : {
+        "error" : "sign-in wording beyond stderr prefix",
+        "message" : "Not available: Google's tool reported an error. Run agy usage in Terminal to see it"
+      }
+    },
+    {
+      "in" : {
+        "error" : "toolMissing",
+        "operation" : "message"
+      },
+      "name" : "CLI setup wording for toolMissing",
+      "out" : "Not available: install Google's Antigravity tool (brew install --cask antigravity-cli)"
+    },
+    {
+      "in" : {
+        "error" : "timedOut",
+        "operation" : "message"
+      },
+      "name" : "CLI setup wording for timedOut",
+      "out" : "Not available: Google's tool took too long. It is asked again at the next check"
+    }
+  ]
+}

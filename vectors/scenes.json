@@ -1,0 +1,3576 @@
+{
+ "about": "Made-up scenes and the reference pictures drawn from them. Format: scenes.md.",
+ "appVersion": "1.25.0",
+ "scenes": {
+  "main": {
+   "accounts": [
+    {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "name": "Work",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000002",
+     "name": "Personal",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-2"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000003",
+     "name": "Client",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-3"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000004",
+     "name": "Side project",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-4"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000005",
+     "name": "OpenAI",
+     "provider": "codex",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.codex"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000006",
+     "name": "Gemini",
+     "provider": "gemini",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.gemini/antigravity-cli"
+      }
+     }
+    }
+   ],
+   "emails": {
+    "00000000-0000-4000-8000-000000000001": "work@example.com",
+    "00000000-0000-4000-8000-000000000002": "personal@example.com",
+    "00000000-0000-4000-8000-000000000003": "client@example.com",
+    "00000000-0000-4000-8000-000000000004": "side@example.com"
+   },
+   "states": {
+    "00000000-0000-4000-8000-000000000001": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 64,
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 41,
+        "resetsIn": 345630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 22,
+        "resetsIn": 345630,
+        "model": "Fable"
+       }
+      ],
+      "spend": {
+       "usedMinor": 21240,
+       "limitMinor": 80000,
+       "exponent": 2,
+       "currency": "USD",
+       "percent": 26,
+       "severity": "normal",
+       "enabled": true
+      },
+      "resets": [
+       {
+        "id": "grant-1",
+        "label": "Limit reset from your plan",
+        "left": 1,
+        "expiresIn": 6307200,
+        "usableNow": true
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000002": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 12,
+        "resetsIn": 14790
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 93,
+        "severity": "warning",
+        "resetsIn": 111630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 84,
+        "severity": "warning",
+        "resetsIn": 111630,
+        "model": "Fable"
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000003": {
+     "state": "needsReauth"
+    },
+    "00000000-0000-4000-8000-000000000004": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 0,
+        "resetsIn": 17250
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 100,
+        "severity": "critical",
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 36,
+        "resetsIn": 9390,
+        "model": "Fable"
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000005": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 37,
+        "resetsIn": 11490,
+        "windowLength": 18000
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 15,
+        "resetsIn": 432030,
+        "windowLength": 604800
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 64,
+        "resetsIn": 432030,
+        "model": "Image Studio",
+        "windowLength": 604800
+       }
+      ],
+      "plan": "team",
+      "creditsLeft": "250",
+      "notes": [
+       "Workspace spending limit: 120 of 400 credits used."
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000006": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 19,
+        "resetsIn": 7890,
+        "windowLength": 18000
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 53,
+        "resetsIn": 324030,
+        "windowLength": 604800
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 31,
+        "resetsIn": 180030,
+        "model": "Claude and GPT",
+        "windowLength": 604800
+       }
+      ]
+     }
+    }
+   },
+   "history": {
+    "00000000-0000-4000-8000-000000000001": {
+     "days": 30,
+     "stepSeconds": 1800
+    },
+    "00000000-0000-4000-8000-000000000002": {
+     "days": 30,
+     "stepSeconds": 1800
+    },
+    "00000000-0000-4000-8000-000000000004": {
+     "days": 30,
+     "stepSeconds": 1800
+    },
+    "00000000-0000-4000-8000-000000000005": {
+     "days": 30,
+     "stepSeconds": 1800
+    },
+    "00000000-0000-4000-8000-000000000006": {
+     "days": 30,
+     "stepSeconds": 1800
+    }
+   },
+   "settings": {
+    "openRouter": {
+     "managementKeyConfigured": true
+    }
+   },
+   "openRouter": {
+    "keys": [
+     {
+      "id": "hash-prod-agent",
+      "source": "managed",
+      "placement": "popover",
+      "lastName": "prod-agent",
+      "lastLabel": "sk-or-v1-c3f...c3f",
+      "counted": true
+     },
+     {
+      "id": "hash-research",
+      "source": "managed",
+      "placement": "menuBar",
+      "lastName": "research",
+      "lastLabel": "sk-or-v1-9a1...9a1",
+      "counted": true
+     },
+     {
+      "id": "hash-ci-runner",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "ci-runner",
+      "lastLabel": "sk-or-v1-77b...77b",
+      "counted": true
+     },
+     {
+      "id": "hash-staging",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "staging",
+      "lastLabel": "sk-or-v1-4d2...4d2",
+      "counted": true
+     },
+     {
+      "id": "hash-eval-batch",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "eval-batch",
+      "lastLabel": "sk-or-v1-e5a...e5a",
+      "counted": true
+     },
+     {
+      "id": "hash-docs-bot",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "docs-bot",
+      "lastLabel": "sk-or-v1-0f9...0f9",
+      "counted": true
+     },
+     {
+      "id": "hash-nightly-etl",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "nightly-etl",
+      "lastLabel": "sk-or-v1-b18...b18",
+      "counted": true
+     },
+     {
+      "id": "hash-support-bot",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "support-bot",
+      "lastLabel": "sk-or-v1-a70...a70",
+      "counted": true
+     },
+     {
+      "id": "hash-demo-app",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "demo-app",
+      "lastLabel": "sk-or-v1-3c6...3c6",
+      "counted": true
+     },
+     {
+      "id": "hash-load-test",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "load-test",
+      "lastLabel": "sk-or-v1-d41...d41",
+      "counted": true
+     },
+     {
+      "id": "hash-my-laptop",
+      "source": "pasted",
+      "placement": "more",
+      "lastName": "my-laptop",
+      "lastLabel": "sk-or-v1-e21...e21",
+      "counted": true
+     }
+    ],
+    "state": {
+     "state": "ok",
+     "keys": [
+      {
+       "id": "hash-prod-agent",
+       "name": "prod-agent",
+       "label": "sk-or-v1-c3f...c3f",
+       "usage": 183.3,
+       "usageDaily": 3.2,
+       "usageWeekly": 18.4,
+       "usageMonthly": 61.1,
+       "limit": 20,
+       "limitRemaining": 8,
+       "limitReset": "daily"
+      },
+      {
+       "id": "hash-research",
+       "name": "research",
+       "label": "sk-or-v1-9a1...9a1",
+       "usage": 29.4,
+       "usageDaily": 0,
+       "usageWeekly": 2.1,
+       "usageMonthly": 9.8
+      },
+      {
+       "id": "hash-ci-runner",
+       "name": "ci-runner",
+       "label": "sk-or-v1-77b...77b",
+       "usage": 42.06,
+       "usageDaily": 0.41,
+       "usageWeekly": 3.9,
+       "usageMonthly": 14.02,
+       "limit": 100,
+       "limitRemaining": 100,
+       "limitReset": null
+      },
+      {
+       "id": "hash-staging",
+       "name": "staging",
+       "label": "sk-or-v1-4d2...4d2",
+       "usage": 3.24,
+       "usageDaily": 1.08,
+       "usageWeekly": 1.08,
+       "usageMonthly": 1.08
+      },
+      {
+       "id": "hash-eval-batch",
+       "name": "eval-batch",
+       "label": "sk-or-v1-e5a...e5a",
+       "usage": 722.25,
+       "usageDaily": 12.5,
+       "usageWeekly": 88.2,
+       "usageMonthly": 240.75,
+       "limit": 300,
+       "limitRemaining": 59.25,
+       "limitReset": "monthly"
+      },
+      {
+       "id": "hash-docs-bot",
+       "name": "docs-bot",
+       "label": "sk-or-v1-0f9...0f9",
+       "usage": 3.6,
+       "usageDaily": 0.02,
+       "usageWeekly": 0.31,
+       "usageMonthly": 1.2
+      },
+      {
+       "id": "hash-nightly-etl",
+       "name": "nightly-etl",
+       "label": "sk-or-v1-b18...b18",
+       "usage": 211.2,
+       "usageDaily": 2.75,
+       "usageWeekly": 19.6,
+       "usageMonthly": 70.4
+      },
+      {
+       "id": "hash-support-bot",
+       "name": "support-bot",
+       "label": "sk-or-v1-a70...a70",
+       "usage": 65.7,
+       "usageDaily": 0.88,
+       "usageWeekly": 5.12,
+       "usageMonthly": 21.9
+      },
+      {
+       "id": "hash-demo-app",
+       "name": "demo-app",
+       "label": "sk-or-v1-3c6...3c6",
+       "usage": 1.5,
+       "usageDaily": 0,
+       "usageWeekly": 0,
+       "usageMonthly": 0.5
+      },
+      {
+       "id": "hash-load-test",
+       "name": "load-test",
+       "label": "sk-or-v1-d41...d41",
+       "usage": 123.0,
+       "usageDaily": 0,
+       "usageWeekly": 41.0,
+       "usageMonthly": 41.0,
+       "limit": 50,
+       "limitRemaining": 9,
+       "limitReset": "weekly"
+      },
+      {
+       "id": "hash-my-laptop",
+       "name": "my-laptop",
+       "label": "sk-or-v1-e21...e21",
+       "usage": 0,
+       "usageDaily": 0,
+       "usageWeekly": 0,
+       "usageMonthly": 0,
+       "error": "Key rejected — paste a new one in Settings"
+      }
+     ],
+     "balance": {
+      "totalCredits": 100,
+      "totalUsage": 57.83
+     }
+    },
+    "activity": {
+     "hash-prod-agent": {
+      "usdByDay": [
+       1.0,
+       3.33,
+       1.83,
+       4.17,
+       2.67,
+       1.17,
+       3.5,
+       2.0,
+       4.33,
+       2.83,
+       1.33,
+       3.67,
+       2.17,
+       4.5,
+       3.0,
+       1.5,
+       3.83,
+       2.33,
+       4.67,
+       3.17,
+       1.67,
+       4.0,
+       2.5,
+       1.0,
+       3.33,
+       1.83,
+       4.17,
+       2.67,
+       1.17,
+       3.5
+      ],
+      "requestsByDay": [
+       40,
+       93,
+       146,
+       199,
+       42,
+       95,
+       148,
+       201,
+       44,
+       97,
+       150,
+       203,
+       46,
+       99,
+       152,
+       205,
+       48,
+       101,
+       154,
+       207,
+       50,
+       103,
+       156,
+       209,
+       52,
+       105,
+       158,
+       211,
+       54,
+       107
+      ],
+      "models": [
+       {
+        "model": "anthropic/claude-sonnet-4.5",
+        "usd": 38.4,
+        "requests": 2100,
+        "promptTokens": 5200000,
+        "completionTokens": 610000,
+        "reasoningTokens": 0
+       },
+       {
+        "model": "openai/gpt-5-mini",
+        "usd": 12.7,
+        "requests": 1800,
+        "promptTokens": 3900000,
+        "completionTokens": 450000,
+        "reasoningTokens": 120000
+       },
+       {
+        "model": "google/gemini-2.5-flash",
+        "usd": 5.1,
+        "requests": 900,
+        "promptTokens": 2100000,
+        "completionTokens": 190000,
+        "reasoningTokens": 0
+       },
+       {
+        "model": "meta-llama/llama-4-maverick",
+        "usd": 2.2,
+        "requests": 310,
+        "promptTokens": 800000,
+        "completionTokens": 90000,
+        "reasoningTokens": 0
+       },
+       {
+        "model": "mistralai/mistral-large",
+        "usd": 1.4,
+        "requests": 120,
+        "promptTokens": 300000,
+        "completionTokens": 40000,
+        "reasoningTokens": 0
+       },
+       {
+        "model": "qwen/qwen3-coder",
+        "usd": 0.9,
+        "requests": 80,
+        "promptTokens": 200000,
+        "completionTokens": 30000,
+        "reasoningTokens": 0
+       },
+       {
+        "model": "deepseek/deepseek-r1",
+        "usd": 0.4,
+        "requests": 30,
+        "promptTokens": 90000,
+        "completionTokens": 15000,
+        "reasoningTokens": 9000
+       }
+      ]
+     }
+    }
+   },
+   "lastRefreshIn": -20
+  },
+  "open-claude": {
+   "base": "main",
+   "ui": {
+    "expanded": [
+     "00000000-0000-4000-8000-000000000001"
+    ],
+    "span": "Day"
+   }
+  },
+  "open-openai": {
+   "base": "main",
+   "ui": {
+    "expanded": [
+     "00000000-0000-4000-8000-000000000005"
+    ],
+    "span": "Week"
+   }
+  },
+  "open-gemini": {
+   "base": "main",
+   "ui": {
+    "expanded": [
+     "00000000-0000-4000-8000-000000000006"
+    ],
+    "span": "Month"
+   }
+  },
+  "open-problem": {
+   "base": "main",
+   "ui": {
+    "expanded": [
+     "00000000-0000-4000-8000-000000000003"
+    ]
+   }
+  },
+  "stale": {
+   "base": "main",
+   "states": {
+    "00000000-0000-4000-8000-000000000002": {
+     "state": "stale",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 12,
+        "resetsIn": 14790
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 93,
+        "severity": "warning",
+        "resetsIn": 111630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 84,
+        "severity": "warning",
+        "resetsIn": 111630,
+        "model": "Fable"
+       }
+      ],
+      "fetchedIn": -720
+     },
+     "error": "Usage API throttled — retrying 14:30"
+    },
+    "00000000-0000-4000-8000-000000000004": {
+     "state": "stale",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 0,
+        "resetsIn": 17250
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 100,
+        "severity": "critical",
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 36,
+        "resetsIn": 9390,
+        "model": "Fable"
+       }
+      ],
+      "fetchedIn": -2700
+     },
+     "error": "Can't reach Anthropic: The request timed out."
+    }
+   },
+   "ui": {
+    "expanded": [
+     "00000000-0000-4000-8000-000000000002"
+    ]
+   }
+  },
+  "offline": {
+   "base": "main",
+   "states": {
+    "00000000-0000-4000-8000-000000000001": {
+     "state": "stale",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 64,
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 41,
+        "resetsIn": 345630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 22,
+        "resetsIn": 345630,
+        "model": "Fable"
+       }
+      ],
+      "spend": {
+       "usedMinor": 21240,
+       "limitMinor": 80000,
+       "exponent": 2,
+       "currency": "USD",
+       "percent": 26,
+       "severity": "normal",
+       "enabled": true
+      },
+      "resets": [
+       {
+        "id": "grant-1",
+        "label": "Limit reset from your plan",
+        "left": 1,
+        "expiresIn": 6307200,
+        "usableNow": true
+       }
+      ],
+      "fetchedIn": -5400
+     },
+     "error": "Can't reach Anthropic: The Internet connection appears to be offline."
+    },
+    "00000000-0000-4000-8000-000000000002": {
+     "state": "stale",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 12,
+        "resetsIn": 14790
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 93,
+        "severity": "warning",
+        "resetsIn": 111630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 84,
+        "severity": "warning",
+        "resetsIn": 111630,
+        "model": "Fable"
+       }
+      ],
+      "fetchedIn": -5400
+     },
+     "error": "Can't reach Anthropic: The Internet connection appears to be offline."
+    },
+    "00000000-0000-4000-8000-000000000004": {
+     "state": "stale",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 0,
+        "resetsIn": 17250
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 100,
+        "severity": "critical",
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 36,
+        "resetsIn": 9390,
+        "model": "Fable"
+       }
+      ],
+      "fetchedIn": -5400
+     },
+     "error": "Can't reach Anthropic: The Internet connection appears to be offline."
+    },
+    "00000000-0000-4000-8000-000000000005": {
+     "state": "stale",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 37,
+        "resetsIn": 11490,
+        "windowLength": 18000
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 15,
+        "resetsIn": 432030,
+        "windowLength": 604800
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 64,
+        "resetsIn": 432030,
+        "model": "Image Studio",
+        "windowLength": 604800
+       }
+      ],
+      "plan": "team",
+      "creditsLeft": "250",
+      "notes": [
+       "Workspace spending limit: 120 of 400 credits used."
+      ],
+      "fetchedIn": -5400
+     },
+     "error": "Can't reach OpenAI: The Internet connection appears to be offline."
+    },
+    "00000000-0000-4000-8000-000000000006": {
+     "state": "stale",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 19,
+        "resetsIn": 7890,
+        "windowLength": 18000
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 53,
+        "resetsIn": 324030,
+        "windowLength": 604800
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 31,
+        "resetsIn": 180030,
+        "model": "Claude and GPT",
+        "windowLength": 604800
+       }
+      ],
+      "fetchedIn": -5400
+     },
+     "error": "Can't reach Google: The Internet connection appears to be offline."
+    },
+    "00000000-0000-4000-8000-000000000003": {
+     "state": "failed",
+     "message": "Can't reach Anthropic: The Internet connection appears to be offline."
+    }
+   },
+   "openRouter": {
+    "keys": [
+     {
+      "id": "hash-prod-agent",
+      "source": "managed",
+      "placement": "popover",
+      "lastName": "prod-agent",
+      "lastLabel": "sk-or-v1-c3f...c3f",
+      "counted": true
+     },
+     {
+      "id": "hash-research",
+      "source": "managed",
+      "placement": "menuBar",
+      "lastName": "research",
+      "lastLabel": "sk-or-v1-9a1...9a1",
+      "counted": true
+     },
+     {
+      "id": "hash-ci-runner",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "ci-runner",
+      "lastLabel": "sk-or-v1-77b...77b",
+      "counted": true
+     },
+     {
+      "id": "hash-staging",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "staging",
+      "lastLabel": "sk-or-v1-4d2...4d2",
+      "counted": true
+     },
+     {
+      "id": "hash-eval-batch",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "eval-batch",
+      "lastLabel": "sk-or-v1-e5a...e5a",
+      "counted": true
+     },
+     {
+      "id": "hash-docs-bot",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "docs-bot",
+      "lastLabel": "sk-or-v1-0f9...0f9",
+      "counted": true
+     },
+     {
+      "id": "hash-nightly-etl",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "nightly-etl",
+      "lastLabel": "sk-or-v1-b18...b18",
+      "counted": true
+     },
+     {
+      "id": "hash-support-bot",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "support-bot",
+      "lastLabel": "sk-or-v1-a70...a70",
+      "counted": true
+     },
+     {
+      "id": "hash-demo-app",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "demo-app",
+      "lastLabel": "sk-or-v1-3c6...3c6",
+      "counted": true
+     },
+     {
+      "id": "hash-load-test",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "load-test",
+      "lastLabel": "sk-or-v1-d41...d41",
+      "counted": true
+     },
+     {
+      "id": "hash-my-laptop",
+      "source": "pasted",
+      "placement": "more",
+      "lastName": "my-laptop",
+      "lastLabel": "sk-or-v1-e21...e21",
+      "counted": true
+     }
+    ],
+    "state": {
+     "state": "stale",
+     "keys": [
+      {
+       "id": "hash-prod-agent",
+       "name": "prod-agent",
+       "label": "sk-or-v1-c3f...c3f",
+       "usage": 183.3,
+       "usageDaily": 3.2,
+       "usageWeekly": 18.4,
+       "usageMonthly": 61.1,
+       "limit": 20,
+       "limitRemaining": 8,
+       "limitReset": "daily"
+      },
+      {
+       "id": "hash-research",
+       "name": "research",
+       "label": "sk-or-v1-9a1...9a1",
+       "usage": 29.4,
+       "usageDaily": 0,
+       "usageWeekly": 2.1,
+       "usageMonthly": 9.8
+      },
+      {
+       "id": "hash-ci-runner",
+       "name": "ci-runner",
+       "label": "sk-or-v1-77b...77b",
+       "usage": 42.06,
+       "usageDaily": 0.41,
+       "usageWeekly": 3.9,
+       "usageMonthly": 14.02,
+       "limit": 100,
+       "limitRemaining": 100,
+       "limitReset": null
+      },
+      {
+       "id": "hash-staging",
+       "name": "staging",
+       "label": "sk-or-v1-4d2...4d2",
+       "usage": 3.24,
+       "usageDaily": 1.08,
+       "usageWeekly": 1.08,
+       "usageMonthly": 1.08
+      },
+      {
+       "id": "hash-eval-batch",
+       "name": "eval-batch",
+       "label": "sk-or-v1-e5a...e5a",
+       "usage": 722.25,
+       "usageDaily": 12.5,
+       "usageWeekly": 88.2,
+       "usageMonthly": 240.75,
+       "limit": 300,
+       "limitRemaining": 59.25,
+       "limitReset": "monthly"
+      },
+      {
+       "id": "hash-docs-bot",
+       "name": "docs-bot",
+       "label": "sk-or-v1-0f9...0f9",
+       "usage": 3.6,
+       "usageDaily": 0.02,
+       "usageWeekly": 0.31,
+       "usageMonthly": 1.2
+      },
+      {
+       "id": "hash-nightly-etl",
+       "name": "nightly-etl",
+       "label": "sk-or-v1-b18...b18",
+       "usage": 211.2,
+       "usageDaily": 2.75,
+       "usageWeekly": 19.6,
+       "usageMonthly": 70.4
+      },
+      {
+       "id": "hash-support-bot",
+       "name": "support-bot",
+       "label": "sk-or-v1-a70...a70",
+       "usage": 65.7,
+       "usageDaily": 0.88,
+       "usageWeekly": 5.12,
+       "usageMonthly": 21.9
+      },
+      {
+       "id": "hash-demo-app",
+       "name": "demo-app",
+       "label": "sk-or-v1-3c6...3c6",
+       "usage": 1.5,
+       "usageDaily": 0,
+       "usageWeekly": 0,
+       "usageMonthly": 0.5
+      },
+      {
+       "id": "hash-load-test",
+       "name": "load-test",
+       "label": "sk-or-v1-d41...d41",
+       "usage": 123.0,
+       "usageDaily": 0,
+       "usageWeekly": 41.0,
+       "usageMonthly": 41.0,
+       "limit": 50,
+       "limitRemaining": 9,
+       "limitReset": "weekly"
+      },
+      {
+       "id": "hash-my-laptop",
+       "name": "my-laptop",
+       "label": "sk-or-v1-e21...e21",
+       "usage": 0,
+       "usageDaily": 0,
+       "usageWeekly": 0,
+       "usageMonthly": 0,
+       "error": "Key rejected — paste a new one in Settings"
+      }
+     ],
+     "balance": {
+      "totalCredits": 100,
+      "totalUsage": 57.83
+     },
+     "fetchedIn": -5400,
+     "error": "Can't reach OpenRouter: offline"
+    }
+   },
+   "lastRefreshIn": -30
+  },
+  "first-load": {
+   "accounts": [
+    {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "name": "Work",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000002",
+     "name": "Personal",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-2"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000003",
+     "name": "Client",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-3"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000004",
+     "name": "Side project",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-4"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000005",
+     "name": "OpenAI",
+     "provider": "codex",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.codex"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000006",
+     "name": "Gemini",
+     "provider": "gemini",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.gemini/antigravity-cli"
+      }
+     }
+    }
+   ],
+   "settings": {
+    "openRouter": {
+     "managementKeyConfigured": true
+    }
+   },
+   "openRouter": {
+    "keys": [
+     {
+      "id": "hash-prod-agent",
+      "source": "managed",
+      "placement": "popover",
+      "lastName": "prod-agent",
+      "lastLabel": "sk-or-v1-c3f...c3f",
+      "counted": true
+     },
+     {
+      "id": "hash-research",
+      "source": "managed",
+      "placement": "menuBar",
+      "lastName": "research",
+      "lastLabel": "sk-or-v1-9a1...9a1",
+      "counted": true
+     },
+     {
+      "id": "hash-ci-runner",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "ci-runner",
+      "lastLabel": "sk-or-v1-77b...77b",
+      "counted": true
+     },
+     {
+      "id": "hash-staging",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "staging",
+      "lastLabel": "sk-or-v1-4d2...4d2",
+      "counted": true
+     },
+     {
+      "id": "hash-eval-batch",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "eval-batch",
+      "lastLabel": "sk-or-v1-e5a...e5a",
+      "counted": true
+     },
+     {
+      "id": "hash-docs-bot",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "docs-bot",
+      "lastLabel": "sk-or-v1-0f9...0f9",
+      "counted": true
+     },
+     {
+      "id": "hash-nightly-etl",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "nightly-etl",
+      "lastLabel": "sk-or-v1-b18...b18",
+      "counted": true
+     },
+     {
+      "id": "hash-support-bot",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "support-bot",
+      "lastLabel": "sk-or-v1-a70...a70",
+      "counted": true
+     },
+     {
+      "id": "hash-demo-app",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "demo-app",
+      "lastLabel": "sk-or-v1-3c6...3c6",
+      "counted": true
+     },
+     {
+      "id": "hash-load-test",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "load-test",
+      "lastLabel": "sk-or-v1-d41...d41",
+      "counted": true
+     },
+     {
+      "id": "hash-my-laptop",
+      "source": "pasted",
+      "placement": "more",
+      "lastName": "my-laptop",
+      "lastLabel": "sk-or-v1-e21...e21",
+      "counted": true
+     }
+    ],
+    "state": {
+     "state": "idle"
+    }
+   },
+   "refreshing": true
+  },
+  "empty": {
+   "lastRefreshIn": -20
+  },
+  "keys": {
+   "base": "main",
+   "anthropic": {
+    "state": "ok",
+    "keys": [
+     {
+      "id": "apikey_prod",
+      "name": "prod-agents",
+      "hint": "sk-ant-api03-wxyz...wxyz",
+      "actualUSD": 11584.69,
+      "estimatedUSD": 470.0,
+      "active": true,
+      "actualByDay": [
+       366.28,
+       285.24,
+       204.21,
+       593.17,
+       512.14,
+       431.1,
+       350.07,
+       269.03,
+       188.0,
+       576.97,
+       495.93,
+       414.9,
+       333.86,
+       252.83,
+       641.79,
+       560.76,
+       479.72,
+       398.69,
+       317.66,
+       236.62,
+       625.59,
+       544.55,
+       463.52,
+       382.48,
+       301.45,
+       220.41,
+       609.38,
+       528.34,
+       0,
+       0
+      ],
+      "estimatedByDay": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       329.0,
+       141.0
+      ],
+      "models": [
+       {
+        "model": "claude-opus-4-1-20250805",
+        "usd": 6371.58,
+        "inputTokens": 170500000.0,
+        "outputTokens": 15400000.000000002,
+        "cacheReadTokens": 1045000000.0000001,
+        "cacheWriteTokens": 55000000.00000001
+       },
+       {
+        "model": "claude-sonnet-4-5-20250929",
+        "usd": 4054.64,
+        "inputTokens": 108500000.0,
+        "outputTokens": 9800000.0,
+        "cacheReadTokens": 665000000.0,
+        "cacheWriteTokens": 35000000.0
+       },
+       {
+        "model": "claude-haiku-4-5-20251001",
+        "usd": 1158.47,
+        "inputTokens": 31000000.0,
+        "outputTokens": 2800000.0,
+        "cacheReadTokens": 190000000.0,
+        "cacheWriteTokens": 10000000.0
+       }
+      ]
+     },
+     {
+      "id": "apikey_2",
+      "name": "eval-runner",
+      "hint": "sk-ant-api03-k3Qa...k3Qa",
+      "actualUSD": 4247.07,
+      "estimatedUSD": 175.0,
+      "active": true,
+      "actualByDay": [
+       202.76,
+       172.59,
+       142.41,
+       112.24,
+       82.07,
+       226.9,
+       196.72,
+       166.55,
+       136.38,
+       106.21,
+       76.03,
+       220.86,
+       190.69,
+       160.52,
+       130.34,
+       100.17,
+       70.0,
+       214.83,
+       184.66,
+       154.48,
+       124.31,
+       94.14,
+       238.97,
+       208.79,
+       178.62,
+       148.45,
+       118.28,
+       88.1,
+       0,
+       0
+      ],
+      "estimatedByDay": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       122.5,
+       52.5
+      ],
+      "models": [
+       {
+        "model": "claude-opus-4-1-20250805",
+        "usd": 2335.89,
+        "inputTokens": 170500000.0,
+        "outputTokens": 15400000.000000002,
+        "cacheReadTokens": 1045000000.0000001,
+        "cacheWriteTokens": 55000000.00000001
+       },
+       {
+        "model": "claude-sonnet-4-5-20250929",
+        "usd": 1486.47,
+        "inputTokens": 108500000.0,
+        "outputTokens": 9800000.0,
+        "cacheReadTokens": 665000000.0,
+        "cacheWriteTokens": 35000000.0
+       },
+       {
+        "model": "claude-haiku-4-5-20251001",
+        "usd": 424.71,
+        "inputTokens": 31000000.0,
+        "outputTokens": 2800000.0,
+        "cacheReadTokens": 190000000.0,
+        "cacheWriteTokens": 10000000.0
+       }
+      ]
+     },
+     {
+      "id": "apikey_3",
+      "name": "ci",
+      "hint": "sk-ant-api03-9fTz...9fTz",
+      "actualUSD": 2389.41,
+      "estimatedUSD": 96.0,
+      "active": true,
+      "actualByDay": [
+       51.64,
+       131.09,
+       114.54,
+       97.99,
+       81.43,
+       64.88,
+       48.33,
+       127.78,
+       111.23,
+       94.68,
+       78.12,
+       61.57,
+       45.02,
+       124.47,
+       107.92,
+       91.37,
+       74.81,
+       58.26,
+       41.71,
+       121.16,
+       104.61,
+       88.06,
+       71.5,
+       54.95,
+       38.4,
+       117.85,
+       101.3,
+       84.74,
+       0,
+       0
+      ],
+      "estimatedByDay": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       67.2,
+       28.8
+      ],
+      "models": [
+       {
+        "model": "claude-opus-4-1-20250805",
+        "usd": 1314.18,
+        "inputTokens": 170500000.0,
+        "outputTokens": 15400000.000000002,
+        "cacheReadTokens": 1045000000.0000001,
+        "cacheWriteTokens": 55000000.00000001
+       },
+       {
+        "model": "claude-sonnet-4-5-20250929",
+        "usd": 836.29,
+        "inputTokens": 108500000.0,
+        "outputTokens": 9800000.0,
+        "cacheReadTokens": 665000000.0,
+        "cacheWriteTokens": 35000000.0
+       },
+       {
+        "model": "claude-haiku-4-5-20251001",
+        "usd": 238.94,
+        "inputTokens": 31000000.0,
+        "outputTokens": 2800000.0,
+        "cacheReadTokens": 190000000.0,
+        "cacheWriteTokens": 10000000.0
+       }
+      ]
+     },
+     {
+      "id": "apikey_4",
+      "name": "old-prototype",
+      "hint": "sk-ant-api03-a1b2...a1b2",
+      "actualUSD": 0.0,
+      "estimatedUSD": 0.0,
+      "active": false,
+      "actualByDay": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0,
+       0
+      ],
+      "estimatedByDay": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0.0,
+       0.0
+      ]
+     }
+    ],
+    "costThroughIn": -129600,
+    "usageThroughIn": -1800
+   },
+   "spendGroups": [
+    {
+     "id": "00000000-0000-4000-8000-000000000101",
+     "name": "Night jobs",
+     "members": [
+      "or:hash-nightly-etl",
+      "or:hash-eval-batch",
+      "an:apikey_2"
+     ],
+     "showsWhenCollapsed": true
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000102",
+     "name": "Production",
+     "members": [
+      "or:hash-prod-agent",
+      "an:apikey_prod",
+      "an:apikey_gone"
+     ],
+     "showsWhenCollapsed": false
+    }
+   ],
+   "anthropicKeyPrefs": {
+    "apikey_prod": {
+     "placement": "popover",
+     "counted": true
+    },
+    "apikey_4": {
+     "placement": "hidden",
+     "counted": false
+    }
+   }
+  },
+  "keys-open": {
+   "base": "keys",
+   "ui": {
+    "collapsed": {
+     "totals": false,
+     "openRouter": false,
+     "anthropic": false
+    },
+    "openKeys": [
+     "total:00000000-0000-4000-8000-000000000101",
+     "hash-prod-agent",
+     "apikey_prod"
+    ]
+   }
+  },
+  "key-openrouter": {
+   "base": "keys",
+   "ui": {
+    "collapsed": {
+     "openRouter": false
+    },
+    "openKeys": [
+     "hash-prod-agent"
+    ]
+   }
+  },
+  "key-anthropic": {
+   "base": "keys",
+   "ui": {
+    "collapsed": {
+     "anthropic": false
+    },
+    "openKeys": [
+     "apikey_prod"
+    ]
+   }
+  },
+  "totals": {
+   "base": "keys",
+   "ui": {
+    "collapsed": {
+     "totals": false
+    },
+    "openKeys": [
+     "total:main"
+    ]
+   }
+  },
+  "keys-calendar": {
+   "base": "keys",
+   "anthropicPeriod": "calendar",
+   "ui": {
+    "collapsed": {
+     "anthropic": false
+    }
+   }
+  },
+  "more": {
+   "base": "main",
+   "accounts": [
+    {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "name": "Work",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000002",
+     "name": "Personal",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-2"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000003",
+     "name": "Client",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-3"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000004",
+     "name": "Side project",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-4"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000005",
+     "name": "OpenAI",
+     "provider": "codex",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.codex"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000006",
+     "name": "Gemini",
+     "provider": "gemini",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.gemini/antigravity-cli"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000007",
+     "name": "Research",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-7"
+      }
+     },
+     "placement": "more"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000008",
+     "name": "Archive",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-8"
+      }
+     },
+     "placement": "more"
+    }
+   ],
+   "states": {
+    "00000000-0000-4000-8000-000000000007": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 3,
+        "resetsIn": 17250
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 18,
+        "resetsIn": 500000
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 9,
+        "resetsIn": 500000,
+        "model": "Fable"
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000008": {
+     "state": "needsSignIn"
+    }
+   }
+  },
+  "long-names": {
+   "base": "main",
+   "accounts": [
+    {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "name": "Personal — evenings and weekend side projects",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-1"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000002",
+     "name": "חשבון העבודה של הצוות",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-2"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000003",
+     "name": "חשבון לקוח — Client Ltd (שלב ב׳)",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-3"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000004",
+     "name": "very.long.address.for.the.client@example.com",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-4"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000005",
+     "name": "OpenAI workspace of the design team",
+     "provider": "codex",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.codex-5"
+      }
+     }
+    }
+   ],
+   "states": {
+    "00000000-0000-4000-8000-000000000001": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 64,
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 41,
+        "resetsIn": 345630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 22,
+        "resetsIn": 345630,
+        "model": "Fable"
+       }
+      ],
+      "spend": {
+       "usedMinor": 21240,
+       "limitMinor": 80000,
+       "exponent": 2,
+       "currency": "USD",
+       "percent": 26,
+       "severity": "normal",
+       "enabled": true
+      },
+      "resets": [
+       {
+        "id": "grant-1",
+        "label": "Limit reset from your plan",
+        "left": 1,
+        "expiresIn": 6307200,
+        "usableNow": true
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000002": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 12,
+        "resetsIn": 14790
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 93,
+        "severity": "warning",
+        "resetsIn": 111630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 84,
+        "severity": "warning",
+        "resetsIn": 111630,
+        "model": "Fable"
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000003": {
+     "state": "needsReauth"
+    },
+    "00000000-0000-4000-8000-000000000004": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 0,
+        "resetsIn": 17250
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 100,
+        "severity": "critical",
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 36,
+        "resetsIn": 9390,
+        "model": "Fable"
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000005": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 37,
+        "resetsIn": 11490,
+        "windowLength": 18000
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 15,
+        "resetsIn": 432030,
+        "windowLength": 604800
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 64,
+        "resetsIn": 432030,
+        "model": "Image Studio",
+        "windowLength": 604800
+       }
+      ],
+      "plan": "team",
+      "creditsLeft": "250",
+      "notes": [
+       "Workspace spending limit: 120 of 400 credits used."
+      ]
+     }
+    }
+   },
+   "openRouter": {
+    "keys": [
+     {
+      "id": "hash-production-backend-europe-west-batch-summaries",
+      "source": "managed",
+      "placement": "popover",
+      "lastName": "production-backend-europe-west-batch-summaries",
+      "lastLabel": "sk-or-v1-c3f...c3f",
+      "counted": true
+     },
+     {
+      "id": "hash-מפתח המחקר של הצוות",
+      "source": "managed",
+      "placement": "popover",
+      "lastName": "מפתח המחקר של הצוות",
+      "lastLabel": "sk-or-v1-9a1...9a1",
+      "counted": true
+     }
+    ],
+    "state": {
+     "state": "ok",
+     "keys": [
+      {
+       "id": "hash-production-backend-europe-west-batch-summaries",
+       "name": "production-backend-europe-west-batch-summaries",
+       "label": "sk-or-v1-c3f...c3f",
+       "usage": 78783.3,
+       "usageDaily": 1203.2,
+       "usageWeekly": 8418.4,
+       "usageMonthly": 26261.1,
+       "limit": 30000,
+       "limitRemaining": 3738.9,
+       "limitReset": "monthly"
+      },
+      {
+       "id": "hash-מפתח המחקר של הצוות",
+       "name": "מפתח המחקר של הצוות",
+       "label": "sk-or-v1-9a1...9a1",
+       "usage": 29.4,
+       "usageDaily": 0,
+       "usageWeekly": 2.1,
+       "usageMonthly": 9.8
+      }
+     ],
+     "balance": {
+      "totalCredits": 100,
+      "totalUsage": 57.83
+     }
+    }
+   }
+  },
+  "one": {
+   "accounts": [
+    {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "name": "Work",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude"
+      }
+     }
+    }
+   ],
+   "states": {
+    "00000000-0000-4000-8000-000000000001": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 64,
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 41,
+        "resetsIn": 345630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 22,
+        "resetsIn": 345630,
+        "model": "Fable"
+       }
+      ],
+      "spend": {
+       "usedMinor": 21240,
+       "limitMinor": 80000,
+       "exponent": 2,
+       "currency": "USD",
+       "percent": 26,
+       "severity": "normal",
+       "enabled": true
+      },
+      "resets": [
+       {
+        "id": "grant-1",
+        "label": "Limit reset from your plan",
+        "left": 1,
+        "expiresIn": 6307200,
+        "usableNow": true
+       }
+      ]
+     }
+    }
+   },
+   "history": {
+    "00000000-0000-4000-8000-000000000001": {
+     "days": 30,
+     "stepSeconds": 1800
+    }
+   },
+   "lastRefreshIn": -20
+  },
+  "twelve": {
+   "accounts": [
+    {
+     "id": "00000000-0000-4000-8000-000000000020",
+     "name": "Work",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-20"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000021",
+     "name": "Personal",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-21"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000022",
+     "name": "Client",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-22"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000023",
+     "name": "Side project",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-23"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000024",
+     "name": "Research",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-24"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000025",
+     "name": "Archive",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-25"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000026",
+     "name": "Team",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-26"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000027",
+     "name": "Support",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-27"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000028",
+     "name": "Demo",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-28"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000029",
+     "name": "Staging",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-29"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000030",
+     "name": "OpenAI",
+     "provider": "codex",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.codex-30"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000031",
+     "name": "Gemini",
+     "provider": "gemini",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.gemini-31"
+      }
+     }
+    }
+   ],
+   "states": {
+    "00000000-0000-4000-8000-000000000020": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 64,
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 41,
+        "resetsIn": 345630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 22,
+        "resetsIn": 345630,
+        "model": "Fable"
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000021": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 12,
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 93,
+        "severity": "warning",
+        "resetsIn": 345630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 84,
+        "severity": "warning",
+        "resetsIn": 345630,
+        "model": "Fable"
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000022": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 0,
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 100,
+        "severity": "critical",
+        "resetsIn": 345630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 36,
+        "resetsIn": 345630,
+        "model": "Fable"
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000023": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 3,
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 18,
+        "resetsIn": 345630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 9,
+        "resetsIn": 345630,
+        "model": "Fable"
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000024": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 45,
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 52,
+        "resetsIn": 345630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 30,
+        "resetsIn": 345630,
+        "model": "Fable"
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000025": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 0,
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 0,
+        "resetsIn": 345630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 0,
+        "resetsIn": 345630,
+        "model": "Fable"
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000026": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 88,
+        "severity": "warning",
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 61,
+        "resetsIn": 345630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 44,
+        "resetsIn": 345630,
+        "model": "Fable"
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000027": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 27,
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 35,
+        "resetsIn": 345630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 12,
+        "resetsIn": 345630,
+        "model": "Fable"
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000028": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 100,
+        "severity": "critical",
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 70,
+        "resetsIn": 345630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 66,
+        "resetsIn": 345630,
+        "model": "Fable"
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000029": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 51,
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 22,
+        "resetsIn": 345630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 17,
+        "resetsIn": 345630,
+        "model": "Fable"
+       }
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000030": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 37,
+        "resetsIn": 11490,
+        "windowLength": 18000
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 15,
+        "resetsIn": 432030,
+        "windowLength": 604800
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 64,
+        "resetsIn": 432030,
+        "model": "Image Studio",
+        "windowLength": 604800
+       }
+      ],
+      "plan": "team",
+      "creditsLeft": "250",
+      "notes": [
+       "Workspace spending limit: 120 of 400 credits used."
+      ]
+     }
+    },
+    "00000000-0000-4000-8000-000000000031": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 19,
+        "resetsIn": 7890,
+        "windowLength": 18000
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 53,
+        "resetsIn": 324030,
+        "windowLength": 604800
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 31,
+        "resetsIn": 180030,
+        "model": "Claude and GPT",
+        "windowLength": 604800
+       }
+      ]
+     }
+    }
+   },
+   "lastRefreshIn": -20
+  },
+  "look-traffic": {
+   "base": "main",
+   "settings": {
+    "openRouter": {
+     "managementKeyConfigured": true
+    },
+    "look": {
+     "barColor": "traffic",
+     "barThickness": 6,
+     "popoverGlyph": true
+    }
+   }
+  },
+  "look-segmented": {
+   "base": "main",
+   "settings": {
+    "openRouter": {
+     "managementKeyConfigured": true
+    },
+    "look": {
+     "barStyle": "segmented",
+     "barThickness": 6,
+     "order": "blockedLast",
+     "dimBlocked": true
+    }
+   }
+  },
+  "look-inline": {
+   "base": "main",
+   "settings": {
+    "openRouter": {
+     "managementKeyConfigured": true
+    },
+    "look": {
+     "resetPlacement": "inline",
+     "popoverWidth": 560,
+     "nameWidth": 110,
+     "chevron": "always"
+    }
+   }
+  },
+  "look-nostripe": {
+   "base": "main",
+   "settings": {
+    "openRouter": {
+     "managementKeyConfigured": true
+    },
+    "look": {
+     "providerStripe": false,
+     "providerLogo": false,
+     "barLabels": false,
+     "cardRadius": 6
+    }
+   }
+  },
+  "set-accounts": {
+   "base": "main",
+   "settings": {
+    "openRouter": {
+     "managementKeyConfigured": true
+    },
+    "ntfyDefaultTopic": "example-alerts"
+   }
+  },
+  "set-accounts-own": {
+   "base": "main",
+   "accounts": [
+    {
+     "id": "00000000-0000-4000-8000-000000000009",
+     "name": "side@example.com",
+     "provider": "claude",
+     "kind": {
+      "remote": {}
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "name": "Work",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000002",
+     "name": "Personal",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-2"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000005",
+     "name": "OpenAI",
+     "provider": "codex",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.codex"
+      }
+     }
+    }
+   ],
+   "states": {
+    "00000000-0000-4000-8000-000000000009": {
+     "state": "ok",
+     "snapshot": {
+      "limits": [
+       {
+        "kind": "session",
+        "percent": 10,
+        "resetsIn": 9390
+       },
+       {
+        "kind": "weekly_all",
+        "percent": 20,
+        "resetsIn": 345630
+       },
+       {
+        "kind": "weekly_scoped",
+        "percent": 5,
+        "resetsIn": 345630,
+        "model": "Fable"
+       }
+      ]
+     }
+    }
+   },
+   "emails": {
+    "00000000-0000-4000-8000-000000000009": "side@example.com",
+    "00000000-0000-4000-8000-000000000001": "work@example.com",
+    "00000000-0000-4000-8000-000000000002": "personal@example.com"
+   }
+  },
+  "set-openrouter": {
+   "base": "main",
+   "openRouter": {
+    "keys": [
+     {
+      "id": "hash-prod-agent",
+      "source": "managed",
+      "placement": "popover",
+      "lastName": "prod-agent",
+      "lastLabel": "sk-or-v1-c3f...c3f",
+      "counted": true
+     },
+     {
+      "id": "hash-research",
+      "source": "managed",
+      "placement": "menuBar",
+      "lastName": "research",
+      "lastLabel": "sk-or-v1-9a1...9a1",
+      "counted": true
+     },
+     {
+      "id": "hash-eval-batch",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "eval-batch",
+      "lastLabel": "sk-or-v1-e5a...e5a",
+      "counted": true
+     },
+     {
+      "id": "hash-my-laptop",
+      "source": "pasted",
+      "placement": "more",
+      "lastName": "my-laptop",
+      "lastLabel": "sk-or-v1-e21...e21",
+      "counted": true
+     }
+    ],
+    "state": {
+     "state": "ok",
+     "keys": [
+      {
+       "id": "hash-prod-agent",
+       "name": "prod-agent",
+       "label": "sk-or-v1-c3f...c3f",
+       "usage": 183.3,
+       "usageDaily": 3.2,
+       "usageWeekly": 18.4,
+       "usageMonthly": 61.1,
+       "limit": 20,
+       "limitRemaining": 8,
+       "limitReset": "daily"
+      },
+      {
+       "id": "hash-research",
+       "name": "research",
+       "label": "sk-or-v1-9a1...9a1",
+       "usage": 29.4,
+       "usageDaily": 0,
+       "usageWeekly": 2.1,
+       "usageMonthly": 9.8
+      },
+      {
+       "id": "hash-eval-batch",
+       "name": "eval-batch",
+       "label": "sk-or-v1-e5a...e5a",
+       "usage": 722.25,
+       "usageDaily": 12.5,
+       "usageWeekly": 88.2,
+       "usageMonthly": 240.75,
+       "limit": 300,
+       "limitRemaining": 59.25,
+       "limitReset": "monthly"
+      },
+      {
+       "id": "hash-my-laptop",
+       "name": "my-laptop",
+       "label": "sk-or-v1-e21...e21",
+       "usage": 0,
+       "usageDaily": 0,
+       "usageWeekly": 0,
+       "usageMonthly": 0,
+       "error": "Key rejected — paste a new one in Settings"
+      }
+     ],
+     "balance": {
+      "totalCredits": 100,
+      "totalUsage": 57.83
+     }
+    }
+   },
+   "spendRules": [
+    {
+     "id": "00000000-0000-4000-8000-000000000201",
+     "enabled": true,
+     "kind": "spend",
+     "scope": {
+      "allKeys": {}
+     },
+     "window": "utcWeek",
+     "unit": "usd",
+     "threshold": 20,
+     "level": 1
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000202",
+     "enabled": true,
+     "kind": "spend",
+     "scope": {
+      "eachKey": {}
+     },
+     "window": "lastHour",
+     "unit": "usd",
+     "threshold": 5,
+     "level": 1
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000203",
+     "enabled": true,
+     "kind": "capRemaining",
+     "scope": {
+      "key": {
+       "_0": "hash-prod-agent"
+      }
+     },
+     "window": "utcDay",
+     "unit": "percent",
+     "threshold": 10,
+     "level": 2
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000204",
+     "enabled": false,
+     "kind": "balance",
+     "scope": {
+      "allKeys": {}
+     },
+     "window": "utcDay",
+     "unit": "usd",
+     "threshold": 10,
+     "level": 1
+    }
+   ]
+  },
+  "set-openrouter-empty": {},
+  "set-anthropic": {
+   "base": "keys"
+  },
+  "set-anthropic-off": {
+   "base": "main"
+  },
+  "set-keys": {
+   "base": "keys",
+   "openRouter": {
+    "keys": [
+     {
+      "id": "hash-prod-agent",
+      "source": "managed",
+      "placement": "popover",
+      "lastName": "prod-agent",
+      "lastLabel": "sk-or-v1-c3f...c3f",
+      "counted": true
+     },
+     {
+      "id": "hash-research",
+      "source": "managed",
+      "placement": "menuBar",
+      "lastName": "research",
+      "lastLabel": "sk-or-v1-9a1...9a1",
+      "counted": true
+     },
+     {
+      "id": "hash-eval-batch",
+      "source": "managed",
+      "placement": "more",
+      "lastName": "eval-batch",
+      "lastLabel": "sk-or-v1-e5a...e5a",
+      "counted": true
+     },
+     {
+      "id": "hash-my-laptop",
+      "source": "pasted",
+      "placement": "more",
+      "lastName": "my-laptop",
+      "lastLabel": "sk-or-v1-e21...e21",
+      "counted": true
+     }
+    ],
+    "state": {
+     "state": "ok",
+     "keys": [
+      {
+       "id": "hash-prod-agent",
+       "name": "prod-agent",
+       "label": "sk-or-v1-c3f...c3f",
+       "usage": 183.3,
+       "usageDaily": 3.2,
+       "usageWeekly": 18.4,
+       "usageMonthly": 61.1,
+       "limit": 20,
+       "limitRemaining": 8,
+       "limitReset": "daily"
+      },
+      {
+       "id": "hash-research",
+       "name": "research",
+       "label": "sk-or-v1-9a1...9a1",
+       "usage": 29.4,
+       "usageDaily": 0,
+       "usageWeekly": 2.1,
+       "usageMonthly": 9.8
+      },
+      {
+       "id": "hash-eval-batch",
+       "name": "eval-batch",
+       "label": "sk-or-v1-e5a...e5a",
+       "usage": 722.25,
+       "usageDaily": 12.5,
+       "usageWeekly": 88.2,
+       "usageMonthly": 240.75,
+       "limit": 300,
+       "limitRemaining": 59.25,
+       "limitReset": "monthly"
+      },
+      {
+       "id": "hash-my-laptop",
+       "name": "my-laptop",
+       "label": "sk-or-v1-e21...e21",
+       "usage": 0,
+       "usageDaily": 0,
+       "usageWeekly": 0,
+       "usageMonthly": 0,
+       "error": "Key rejected — paste a new one in Settings"
+      }
+     ],
+     "balance": {
+      "totalCredits": 100,
+      "totalUsage": 57.83
+     }
+    }
+   },
+   "spendGroups": [
+    {
+     "id": "00000000-0000-4000-8000-000000000101",
+     "name": "Night jobs",
+     "members": [
+      "or:hash-eval-batch",
+      "an:apikey_2"
+     ],
+     "showsWhenCollapsed": true
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000102",
+     "name": "Production",
+     "members": [
+      "or:hash-prod-agent",
+      "an:apikey_prod",
+      "an:apikey_gone"
+     ],
+     "showsWhenCollapsed": false
+    }
+   ]
+  },
+  "set-general": {
+   "base": "main",
+   "settings": {
+    "openRouter": {
+     "managementKeyConfigured": true
+    },
+    "ntfyDefaultTopic": "example-alerts"
+   }
+  },
+  "sheets": {
+   "base": "set-keys",
+   "settings": {
+    "openRouter": {
+     "managementKeyConfigured": true
+    },
+    "ntfyDefaultTopic": "example-alerts"
+   },
+   "spendRules": [
+    {
+     "id": "00000000-0000-4000-8000-000000000201",
+     "enabled": true,
+     "kind": "spend",
+     "scope": {
+      "allKeys": {}
+     },
+     "window": "utcWeek",
+     "unit": "usd",
+     "threshold": 20,
+     "level": 1
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000202",
+     "enabled": true,
+     "kind": "spend",
+     "scope": {
+      "eachKey": {}
+     },
+     "window": "lastHour",
+     "unit": "usd",
+     "threshold": 5,
+     "level": 1
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000203",
+     "enabled": true,
+     "kind": "capRemaining",
+     "scope": {
+      "key": {
+       "_0": "hash-prod-agent"
+      }
+     },
+     "window": "utcDay",
+     "unit": "percent",
+     "threshold": 10,
+     "level": 2
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000204",
+     "enabled": false,
+     "kind": "balance",
+     "scope": {
+      "allKeys": {}
+     },
+     "window": "utcDay",
+     "unit": "usd",
+     "threshold": 10,
+     "level": 1
+    }
+   ],
+   "accounts": [
+    {
+     "id": "00000000-0000-4000-8000-000000000009",
+     "name": "side@example.com",
+     "provider": "claude",
+     "kind": {
+      "remote": {}
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "name": "Work",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000002",
+     "name": "Personal",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-2"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000003",
+     "name": "Client",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-3"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000004",
+     "name": "Side project",
+     "provider": "claude",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.claude-4"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000005",
+     "name": "OpenAI",
+     "provider": "codex",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.codex"
+      }
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000006",
+     "name": "Gemini",
+     "provider": "gemini",
+     "kind": {
+      "local": {
+       "configDirPath": "/home/example/.gemini/antigravity-cli"
+      }
+     }
+    }
+   ]
+  },
+  "sheets-local": {
+   "base": "sheets"
+  }
+ },
+ "alerts": {
+  "warning": {
+   "accountName": "Work",
+   "key": "session|",
+   "title": "Work — Session",
+   "body": "85% used",
+   "level": "warning",
+   "gauge": {
+    "percent": 85,
+    "threshold": 80,
+    "resetsIn": 4350
+   }
+  },
+  "critical": {
+   "accountName": "Personal",
+   "key": "weekly_all|",
+   "title": "Personal — Week",
+   "body": "97% used",
+   "level": "critical",
+   "gauge": {
+    "percent": 97,
+    "threshold": 95,
+    "resetsIn": 213000
+   }
+  },
+  "money": {
+   "accountName": "Work",
+   "key": "spendBurst",
+   "title": "Work — extra usage",
+   "body": "$4.10 just used · $212.40 of $800.00 this month",
+   "level": "warning",
+   "gauge": {
+    "percent": 26,
+    "value": "$212.40",
+    "limit": "$800.00",
+    "note": "$4.10 just used"
+   }
+  },
+  "plain": {
+   "accountName": "OpenRouter",
+   "key": "or",
+   "title": "OpenRouter — spend this week",
+   "body": "$21.40 spent this week · over $20.00",
+   "level": "warning"
+  },
+  "long": {
+   "accountName": "OpenRouter",
+   "key": "or",
+   "title": "OpenRouter — production-backend-europe-west cap",
+   "body": "$1,204.10 spent this week · over $1,000.00 · the key stops at its cap of $1,500.00, which resets on Monday",
+   "level": "warning"
+  },
+  "openai": {
+   "accountName": "OpenAI",
+   "key": "session|",
+   "title": "OpenAI — Session",
+   "body": "80% used",
+   "level": "warning",
+   "gauge": {
+    "percent": 80,
+    "threshold": 80,
+    "resetsIn": 3930
+   }
+  }
+ },
+ "pictures": [
+  {
+   "name": "panel-main",
+   "view": "panel",
+   "scene": "main"
+  },
+  {
+   "name": "panel-open-claude",
+   "view": "panel",
+   "scene": "open-claude"
+  },
+  {
+   "name": "panel-open-openai",
+   "view": "panel",
+   "scene": "open-openai"
+  },
+  {
+   "name": "panel-open-gemini",
+   "view": "panel",
+   "scene": "open-gemini"
+  },
+  {
+   "name": "panel-open-problem",
+   "view": "panel",
+   "scene": "open-problem"
+  },
+  {
+   "name": "panel-stale",
+   "view": "panel",
+   "scene": "stale"
+  },
+  {
+   "name": "panel-keys-open",
+   "view": "panel",
+   "scene": "keys-open"
+  },
+  {
+   "name": "panel-key-openrouter",
+   "view": "panel",
+   "scene": "key-openrouter"
+  },
+  {
+   "name": "panel-key-anthropic",
+   "view": "panel",
+   "scene": "key-anthropic"
+  },
+  {
+   "name": "panel-totals",
+   "view": "panel",
+   "scene": "totals"
+  },
+  {
+   "name": "panel-keys-calendar",
+   "view": "panel",
+   "scene": "keys-calendar"
+  },
+  {
+   "name": "panel-empty",
+   "view": "panel",
+   "scene": "empty"
+  },
+  {
+   "name": "panel-first-load",
+   "view": "panel",
+   "scene": "first-load"
+  },
+  {
+   "name": "panel-offline",
+   "view": "panel",
+   "scene": "offline"
+  },
+  {
+   "name": "panel-long-names",
+   "view": "panel",
+   "scene": "long-names"
+  },
+  {
+   "name": "panel-one",
+   "view": "panel",
+   "scene": "one"
+  },
+  {
+   "name": "panel-twelve",
+   "view": "panel",
+   "scene": "twelve",
+   "scrolls": true
+  },
+  {
+   "name": "panel-more",
+   "view": "more",
+   "scene": "more"
+  },
+  {
+   "name": "panel-look-traffic",
+   "view": "panel",
+   "scene": "look-traffic"
+  },
+  {
+   "name": "panel-look-segmented",
+   "view": "panel",
+   "scene": "look-segmented"
+  },
+  {
+   "name": "panel-look-inline",
+   "view": "panel",
+   "scene": "look-inline"
+  },
+  {
+   "name": "panel-look-nostripe",
+   "view": "panel",
+   "scene": "look-nostripe"
+  },
+  {
+   "name": "settings-accounts",
+   "view": "settings",
+   "scene": "set-accounts",
+   "page": "Accounts",
+   "height": 720
+  },
+  {
+   "name": "settings-accounts-own-login",
+   "view": "settings",
+   "scene": "set-accounts-own",
+   "page": "Accounts",
+   "height": 760
+  },
+  {
+   "name": "settings-openrouter",
+   "view": "settings",
+   "scene": "set-openrouter",
+   "page": "OpenRouter",
+   "height": 900
+  },
+  {
+   "name": "settings-openrouter-empty",
+   "view": "settings",
+   "scene": "set-openrouter-empty",
+   "page": "OpenRouter",
+   "height": 660
+  },
+  {
+   "name": "settings-anthropic",
+   "view": "settings",
+   "scene": "set-anthropic",
+   "page": "Anthropic API"
+  },
+  {
+   "name": "settings-anthropic-off",
+   "view": "settings",
+   "scene": "set-anthropic-off",
+   "page": "Anthropic API"
+  },
+  {
+   "name": "settings-api-keys",
+   "view": "settings",
+   "scene": "set-keys",
+   "page": "API Keys",
+   "height": 760
+  },
+  {
+   "name": "settings-alerts",
+   "view": "settings",
+   "scene": "set-general",
+   "page": "Alerts",
+   "height": 900
+  },
+  {
+   "name": "settings-alert-style",
+   "view": "settings",
+   "scene": "set-general",
+   "page": "Alert Style"
+  },
+  {
+   "name": "settings-appearance-top",
+   "view": "settings",
+   "scene": "set-general",
+   "page": "Appearance"
+  },
+  {
+   "name": "settings-appearance-scrolled",
+   "view": "settings",
+   "scene": "set-general",
+   "page": "Appearance",
+   "scroll": "bottom"
+  },
+  {
+   "name": "settings-appearance-whole",
+   "view": "settings",
+   "scene": "set-general",
+   "page": "Appearance",
+   "height": 2500
+  },
+  {
+   "name": "settings-general",
+   "view": "settings",
+   "scene": "set-general",
+   "page": "General",
+   "height": 900
+  },
+  {
+   "name": "settings-about",
+   "view": "settings",
+   "scene": "set-general",
+   "page": "About"
+  },
+  {
+   "name": "sheet-add-claude",
+   "view": "sheet",
+   "scene": "sheets",
+   "sheet": "addClaude",
+   "args": {
+    "profiles": [
+     {
+      "path": "/home/example/.claude",
+      "email": "work@example.com",
+      "status": "live"
+     },
+     {
+      "path": "/home/example/.claude-personal",
+      "email": "personal@example.com",
+      "status": "live"
+     },
+     {
+      "path": "/home/example/.claude-team",
+      "email": "team@example.com",
+      "status": "none"
+     },
+     {
+      "path": "/home/example/.claude-ci",
+      "status": "stale"
+     }
+    ],
+    "added": [
+     "/home/example/.claude"
+    ]
+   }
+  },
+  {
+   "name": "sheet-add-claude-running",
+   "view": "sheet",
+   "scene": "sheets",
+   "sheet": "addClaude",
+   "args": {
+    "profiles": [
+     {
+      "path": "/home/example/.claude",
+      "email": "work@example.com",
+      "status": "live"
+     },
+     {
+      "path": "/home/example/.claude-personal",
+      "email": "personal@example.com",
+      "status": "live"
+     },
+     {
+      "path": "/home/example/.claude-team",
+      "email": "team@example.com",
+      "status": "none"
+     },
+     {
+      "path": "/home/example/.claude-ci",
+      "status": "stale"
+     }
+    ],
+    "added": [
+     "/home/example/.claude"
+    ],
+    "running": true,
+    "url": "https://claude.ai/oauth/authorize"
+   }
+  },
+  {
+   "name": "sheet-add-gemini",
+   "view": "sheet",
+   "scene": "sheets",
+   "sheet": "addGemini"
+  },
+  {
+   "name": "sheet-add-gemini-problem",
+   "view": "sheet",
+   "scene": "sheets",
+   "sheet": "addGemini",
+   "args": {
+    "problem": "Not available: sign in with agy login in Terminal"
+   }
+  },
+  {
+   "name": "sheet-add-other",
+   "view": "sheet",
+   "scene": "sheets",
+   "sheet": "addOther"
+  },
+  {
+   "name": "sheet-sign-in-again",
+   "view": "sheet",
+   "scene": "sheets",
+   "sheet": "signInAgain",
+   "args": {
+    "accountId": "00000000-0000-4000-8000-000000000009"
+   }
+  },
+  {
+   "name": "sheet-sign-in-again-local",
+   "view": "sheet",
+   "scene": "sheets",
+   "sheet": "signInAgain",
+   "args": {
+    "accountId": "00000000-0000-4000-8000-000000000003"
+   }
+  },
+  {
+   "name": "sheet-rename",
+   "view": "sheet",
+   "scene": "sheets",
+   "sheet": "rename",
+   "args": {
+    "accountId": "00000000-0000-4000-8000-000000000001"
+   }
+  },
+  {
+   "name": "sheet-add-key",
+   "view": "sheet",
+   "scene": "sheets",
+   "sheet": "addKey"
+  },
+  {
+   "name": "sheet-rule-spend",
+   "view": "sheet",
+   "scene": "sheets",
+   "sheet": "rule"
+  },
+  {
+   "name": "sheet-rule-cap",
+   "view": "sheet",
+   "scene": "sheets",
+   "sheet": "rule",
+   "args": {
+    "ruleId": "00000000-0000-4000-8000-000000000203"
+   }
+  },
+  {
+   "name": "sheet-total",
+   "view": "sheet",
+   "scene": "sheets",
+   "sheet": "total",
+   "args": {
+    "groupId": "00000000-0000-4000-8000-000000000102"
+   }
+  },
+  {
+   "name": "popup-meter-warning",
+   "view": "popup",
+   "style": "meter",
+   "alerts": [
+    "warning"
+   ]
+  },
+  {
+   "name": "popup-meter-critical",
+   "view": "popup",
+   "style": "meter",
+   "alerts": [
+    "critical"
+   ]
+  },
+  {
+   "name": "popup-meter-money",
+   "view": "popup",
+   "style": "meter",
+   "alerts": [
+    "money"
+   ]
+  },
+  {
+   "name": "popup-hairline",
+   "view": "popup",
+   "style": "hairline",
+   "alerts": [
+    "critical"
+   ]
+  },
+  {
+   "name": "popup-capsule-closed",
+   "view": "popup",
+   "style": "capsule",
+   "alerts": [
+    "long"
+   ]
+  },
+  {
+   "name": "popup-capsule-open",
+   "view": "popup",
+   "style": "capsule",
+   "alerts": [
+    "long"
+   ],
+   "open": []
+  },
+  {
+   "name": "popup-island",
+   "view": "popup",
+   "style": "island",
+   "alerts": [
+    "warning"
+   ]
+  },
+  {
+   "name": "popup-group",
+   "view": "group",
+   "alerts": [
+    "warning",
+    "money",
+    "critical",
+    "openai",
+    "plain"
+   ]
+  },
+  {
+   "name": "popup-group-open",
+   "view": "group",
+   "alerts": [
+    "warning",
+    "money",
+    "critical",
+    "openai",
+    "plain"
+   ],
+   "open": [
+    "openai"
+   ]
+  }
+ ]
+}

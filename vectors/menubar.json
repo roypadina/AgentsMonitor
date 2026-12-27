@@ -1,0 +1,5590 @@
+{
+  "about" : "Menu-bar numbers, marks, extra usage, and OpenRouter display.",
+  "cases" : [
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Personal",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "codex",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Client",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "gemini",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Hidden",
+            "ntfyEnabled" : false,
+            "placement" : "hidden",
+            "provider" : "claude",
+            "showInMenuBar" : false
+          }
+        ],
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "all",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "higher",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : true,
+        "now" : 1786363200,
+        "operation" : "menuBarModel",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 80,
+              "compact" : [
+                "session|",
+                "weekly_all|",
+                "weekly_scoped|Work"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 15,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                },
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 80,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                },
+                {
+                  "id" : "weekly_scoped|Work",
+                  "isActive" : true,
+                  "kind" : "weekly_scoped",
+                  "label" : "Week · Work",
+                  "model" : "Work",
+                  "percent" : 100,
+                  "severity" : "critical",
+                  "shortTag" : "W",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$1.50",
+                "usedCompact" : "$2",
+                "usedFormatted" : "$1.50",
+                "usedMinor" : 150
+              },
+              "worstPercent" : 100,
+              "worstSeverity" : "critical"
+            }
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 70,
+              "compact" : [
+                "weekly_all|"
+              ],
+              "limits" : [
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 70,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "EUR",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "€8.00",
+                "usedCompact" : "€8",
+                "usedFormatted" : "€8.00",
+                "usedMinor" : 800
+              },
+              "worstPercent" : 70,
+              "worstSeverity" : "normal"
+            }
+          },
+          "CCCCCCCC-0000-0000-0000-000000000003" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 90,
+              "compact" : [
+                "monthly|"
+              ],
+              "limits" : [
+                {
+                  "id" : "monthly|",
+                  "isActive" : true,
+                  "kind" : "monthly",
+                  "label" : "Month",
+                  "percent" : 90,
+                  "severity" : "normal",
+                  "shortTag" : "30d",
+                  "windowLength" : 2592000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$6.25",
+                "usedCompact" : "$6",
+                "usedFormatted" : "$6.25",
+                "usedMinor" : 625
+              },
+              "worstPercent" : 90,
+              "worstSeverity" : "normal"
+            }
+          },
+          "DDDDDDDD-0000-0000-0000-000000000004" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 1,
+              "compact" : [
+                "session|"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 1,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$9.99",
+                "usedCompact" : "$10",
+                "usedFormatted" : "$9.99",
+                "usedMinor" : 999
+              },
+              "worstPercent" : 1,
+              "worstSeverity" : "normal"
+            }
+          }
+        }
+      },
+      "name" : "number and marks from higher",
+      "out" : {
+        "extras" : [
+          "$8"
+        ],
+        "marks" : [
+          {
+            "followed" : false,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "name" : "Work",
+            "percent" : 80,
+            "provider" : "claude",
+            "severity" : "normal"
+          },
+          {
+            "followed" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "name" : "Personal",
+            "percent" : 70,
+            "provider" : "codex",
+            "severity" : "normal"
+          },
+          {
+            "followed" : false,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "name" : "Client",
+            "percent" : 90,
+            "provider" : "gemini",
+            "severity" : "normal"
+          }
+        ],
+        "number" : 70,
+        "numberAccount" : "Personal",
+        "text" : "70% · $8"
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Personal",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "codex",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Client",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "gemini",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Hidden",
+            "ntfyEnabled" : false,
+            "placement" : "hidden",
+            "provider" : "claude",
+            "showInMenuBar" : false
+          }
+        ],
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "all",
+          "markSize" : 11,
+          "markSource" : "session",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "session",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : true,
+        "now" : 1786363200,
+        "operation" : "menuBarModel",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 80,
+              "compact" : [
+                "session|",
+                "weekly_all|",
+                "weekly_scoped|Work"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 15,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                },
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 80,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                },
+                {
+                  "id" : "weekly_scoped|Work",
+                  "isActive" : true,
+                  "kind" : "weekly_scoped",
+                  "label" : "Week · Work",
+                  "model" : "Work",
+                  "percent" : 100,
+                  "severity" : "critical",
+                  "shortTag" : "W",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$1.50",
+                "usedCompact" : "$2",
+                "usedFormatted" : "$1.50",
+                "usedMinor" : 150
+              },
+              "worstPercent" : 100,
+              "worstSeverity" : "critical"
+            }
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 70,
+              "compact" : [
+                "weekly_all|"
+              ],
+              "limits" : [
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 70,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "EUR",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "€8.00",
+                "usedCompact" : "€8",
+                "usedFormatted" : "€8.00",
+                "usedMinor" : 800
+              },
+              "worstPercent" : 70,
+              "worstSeverity" : "normal"
+            }
+          },
+          "CCCCCCCC-0000-0000-0000-000000000003" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 90,
+              "compact" : [
+                "monthly|"
+              ],
+              "limits" : [
+                {
+                  "id" : "monthly|",
+                  "isActive" : true,
+                  "kind" : "monthly",
+                  "label" : "Month",
+                  "percent" : 90,
+                  "severity" : "normal",
+                  "shortTag" : "30d",
+                  "windowLength" : 2592000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$6.25",
+                "usedCompact" : "$6",
+                "usedFormatted" : "$6.25",
+                "usedMinor" : 625
+              },
+              "worstPercent" : 90,
+              "worstSeverity" : "normal"
+            }
+          },
+          "DDDDDDDD-0000-0000-0000-000000000004" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 1,
+              "compact" : [
+                "session|"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 1,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$9.99",
+                "usedCompact" : "$10",
+                "usedFormatted" : "$9.99",
+                "usedMinor" : 999
+              },
+              "worstPercent" : 1,
+              "worstSeverity" : "normal"
+            }
+          }
+        }
+      },
+      "name" : "number and marks from session",
+      "out" : {
+        "extras" : [
+          "$8"
+        ],
+        "marks" : [
+          {
+            "followed" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "name" : "Work",
+            "percent" : 15,
+            "provider" : "claude",
+            "severity" : "normal"
+          },
+          {
+            "followed" : false,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "name" : "Personal",
+            "percent" : 70,
+            "provider" : "codex",
+            "severity" : "normal"
+          },
+          {
+            "followed" : false,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "name" : "Client",
+            "percent" : 90,
+            "provider" : "gemini",
+            "severity" : "normal"
+          }
+        ],
+        "number" : 15,
+        "numberAccount" : "Work",
+        "text" : "15% · $8"
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Personal",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "codex",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Client",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "gemini",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Hidden",
+            "ntfyEnabled" : false,
+            "placement" : "hidden",
+            "provider" : "claude",
+            "showInMenuBar" : false
+          }
+        ],
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "all",
+          "markSize" : 11,
+          "markSource" : "week",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "week",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : true,
+        "now" : 1786363200,
+        "operation" : "menuBarModel",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 80,
+              "compact" : [
+                "session|",
+                "weekly_all|",
+                "weekly_scoped|Work"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 15,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                },
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 80,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                },
+                {
+                  "id" : "weekly_scoped|Work",
+                  "isActive" : true,
+                  "kind" : "weekly_scoped",
+                  "label" : "Week · Work",
+                  "model" : "Work",
+                  "percent" : 100,
+                  "severity" : "critical",
+                  "shortTag" : "W",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$1.50",
+                "usedCompact" : "$2",
+                "usedFormatted" : "$1.50",
+                "usedMinor" : 150
+              },
+              "worstPercent" : 100,
+              "worstSeverity" : "critical"
+            }
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 70,
+              "compact" : [
+                "weekly_all|"
+              ],
+              "limits" : [
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 70,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "EUR",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "€8.00",
+                "usedCompact" : "€8",
+                "usedFormatted" : "€8.00",
+                "usedMinor" : 800
+              },
+              "worstPercent" : 70,
+              "worstSeverity" : "normal"
+            }
+          },
+          "CCCCCCCC-0000-0000-0000-000000000003" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 90,
+              "compact" : [
+                "monthly|"
+              ],
+              "limits" : [
+                {
+                  "id" : "monthly|",
+                  "isActive" : true,
+                  "kind" : "monthly",
+                  "label" : "Month",
+                  "percent" : 90,
+                  "severity" : "normal",
+                  "shortTag" : "30d",
+                  "windowLength" : 2592000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$6.25",
+                "usedCompact" : "$6",
+                "usedFormatted" : "$6.25",
+                "usedMinor" : 625
+              },
+              "worstPercent" : 90,
+              "worstSeverity" : "normal"
+            }
+          },
+          "DDDDDDDD-0000-0000-0000-000000000004" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 1,
+              "compact" : [
+                "session|"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 1,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$9.99",
+                "usedCompact" : "$10",
+                "usedFormatted" : "$9.99",
+                "usedMinor" : 999
+              },
+              "worstPercent" : 1,
+              "worstSeverity" : "normal"
+            }
+          }
+        }
+      },
+      "name" : "number and marks from week",
+      "out" : {
+        "extras" : [
+          "$8"
+        ],
+        "marks" : [
+          {
+            "followed" : false,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "name" : "Work",
+            "percent" : 80,
+            "provider" : "claude",
+            "severity" : "normal"
+          },
+          {
+            "followed" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "name" : "Personal",
+            "percent" : 70,
+            "provider" : "codex",
+            "severity" : "normal"
+          },
+          {
+            "followed" : false,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "name" : "Client",
+            "percent" : 90,
+            "provider" : "gemini",
+            "severity" : "normal"
+          }
+        ],
+        "number" : 70,
+        "numberAccount" : "Personal",
+        "text" : "70% · $8"
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Personal",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "codex",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Client",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "gemini",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Hidden",
+            "ntfyEnabled" : false,
+            "placement" : "hidden",
+            "provider" : "claude",
+            "showInMenuBar" : false
+          }
+        ],
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "all",
+          "markSize" : 11,
+          "markSource" : "all",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "all",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : true,
+        "now" : 1786363200,
+        "operation" : "menuBarModel",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 80,
+              "compact" : [
+                "session|",
+                "weekly_all|",
+                "weekly_scoped|Work"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 15,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                },
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 80,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                },
+                {
+                  "id" : "weekly_scoped|Work",
+                  "isActive" : true,
+                  "kind" : "weekly_scoped",
+                  "label" : "Week · Work",
+                  "model" : "Work",
+                  "percent" : 100,
+                  "severity" : "critical",
+                  "shortTag" : "W",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$1.50",
+                "usedCompact" : "$2",
+                "usedFormatted" : "$1.50",
+                "usedMinor" : 150
+              },
+              "worstPercent" : 100,
+              "worstSeverity" : "critical"
+            }
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 70,
+              "compact" : [
+                "weekly_all|"
+              ],
+              "limits" : [
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 70,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "EUR",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "€8.00",
+                "usedCompact" : "€8",
+                "usedFormatted" : "€8.00",
+                "usedMinor" : 800
+              },
+              "worstPercent" : 70,
+              "worstSeverity" : "normal"
+            }
+          },
+          "CCCCCCCC-0000-0000-0000-000000000003" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 90,
+              "compact" : [
+                "monthly|"
+              ],
+              "limits" : [
+                {
+                  "id" : "monthly|",
+                  "isActive" : true,
+                  "kind" : "monthly",
+                  "label" : "Month",
+                  "percent" : 90,
+                  "severity" : "normal",
+                  "shortTag" : "30d",
+                  "windowLength" : 2592000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$6.25",
+                "usedCompact" : "$6",
+                "usedFormatted" : "$6.25",
+                "usedMinor" : 625
+              },
+              "worstPercent" : 90,
+              "worstSeverity" : "normal"
+            }
+          },
+          "DDDDDDDD-0000-0000-0000-000000000004" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 1,
+              "compact" : [
+                "session|"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 1,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$9.99",
+                "usedCompact" : "$10",
+                "usedFormatted" : "$9.99",
+                "usedMinor" : 999
+              },
+              "worstPercent" : 1,
+              "worstSeverity" : "normal"
+            }
+          }
+        }
+      },
+      "name" : "number and marks from all",
+      "out" : {
+        "extras" : [
+          "$8"
+        ],
+        "marks" : [
+          {
+            "followed" : false,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "name" : "Work",
+            "percent" : 100,
+            "provider" : "claude",
+            "severity" : "normal"
+          },
+          {
+            "followed" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "name" : "Personal",
+            "percent" : 70,
+            "provider" : "codex",
+            "severity" : "normal"
+          },
+          {
+            "followed" : false,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "name" : "Client",
+            "percent" : 90,
+            "provider" : "gemini",
+            "severity" : "normal"
+          }
+        ],
+        "number" : 70,
+        "numberAccount" : "Personal",
+        "text" : "70% · $8"
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Personal",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "codex",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Client",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "gemini",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Hidden",
+            "ntfyEnabled" : false,
+            "placement" : "hidden",
+            "provider" : "claude",
+            "showInMenuBar" : false
+          }
+        ],
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "claude",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "worst",
+          "numberGlyph" : false,
+          "numberSource" : "higher",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : false,
+        "now" : 1786363200,
+        "operation" : "menuBarModel",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 80,
+              "compact" : [
+                "session|",
+                "weekly_all|",
+                "weekly_scoped|Work"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 15,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                },
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 80,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                },
+                {
+                  "id" : "weekly_scoped|Work",
+                  "isActive" : true,
+                  "kind" : "weekly_scoped",
+                  "label" : "Week · Work",
+                  "model" : "Work",
+                  "percent" : 100,
+                  "severity" : "critical",
+                  "shortTag" : "W",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$1.50",
+                "usedCompact" : "$2",
+                "usedFormatted" : "$1.50",
+                "usedMinor" : 150
+              },
+              "worstPercent" : 100,
+              "worstSeverity" : "critical"
+            }
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 70,
+              "compact" : [
+                "weekly_all|"
+              ],
+              "limits" : [
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 70,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "EUR",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "€8.00",
+                "usedCompact" : "€8",
+                "usedFormatted" : "€8.00",
+                "usedMinor" : 800
+              },
+              "worstPercent" : 70,
+              "worstSeverity" : "normal"
+            }
+          },
+          "CCCCCCCC-0000-0000-0000-000000000003" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 90,
+              "compact" : [
+                "monthly|"
+              ],
+              "limits" : [
+                {
+                  "id" : "monthly|",
+                  "isActive" : true,
+                  "kind" : "monthly",
+                  "label" : "Month",
+                  "percent" : 90,
+                  "severity" : "normal",
+                  "shortTag" : "30d",
+                  "windowLength" : 2592000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$6.25",
+                "usedCompact" : "$6",
+                "usedFormatted" : "$6.25",
+                "usedMinor" : 625
+              },
+              "worstPercent" : 90,
+              "worstSeverity" : "normal"
+            }
+          },
+          "DDDDDDDD-0000-0000-0000-000000000004" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 1,
+              "compact" : [
+                "session|"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 1,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$9.99",
+                "usedCompact" : "$10",
+                "usedFormatted" : "$9.99",
+                "usedMinor" : 999
+              },
+              "worstPercent" : 1,
+              "worstSeverity" : "normal"
+            }
+          }
+        }
+      },
+      "name" : "follow worst with Claude-only marks",
+      "out" : {
+        "extras" : [
+
+        ],
+        "marks" : [
+          {
+            "followed" : false,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "name" : "Work",
+            "percent" : 80,
+            "provider" : "claude",
+            "severity" : "normal"
+          }
+        ],
+        "number" : 90,
+        "numberAccount" : "Client",
+        "text" : "90%"
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Personal",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "codex",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Client",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "gemini",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Hidden",
+            "ntfyEnabled" : false,
+            "placement" : "hidden",
+            "provider" : "claude",
+            "showInMenuBar" : false
+          }
+        ],
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "claude",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "local",
+          "numberGlyph" : false,
+          "numberSource" : "higher",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : false,
+        "now" : 1786363200,
+        "operation" : "menuBarModel",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 80,
+              "compact" : [
+                "session|",
+                "weekly_all|",
+                "weekly_scoped|Work"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 15,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                },
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 80,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                },
+                {
+                  "id" : "weekly_scoped|Work",
+                  "isActive" : true,
+                  "kind" : "weekly_scoped",
+                  "label" : "Week · Work",
+                  "model" : "Work",
+                  "percent" : 100,
+                  "severity" : "critical",
+                  "shortTag" : "W",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$1.50",
+                "usedCompact" : "$2",
+                "usedFormatted" : "$1.50",
+                "usedMinor" : 150
+              },
+              "worstPercent" : 100,
+              "worstSeverity" : "critical"
+            }
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 70,
+              "compact" : [
+                "weekly_all|"
+              ],
+              "limits" : [
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 70,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "EUR",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "€8.00",
+                "usedCompact" : "€8",
+                "usedFormatted" : "€8.00",
+                "usedMinor" : 800
+              },
+              "worstPercent" : 70,
+              "worstSeverity" : "normal"
+            }
+          },
+          "CCCCCCCC-0000-0000-0000-000000000003" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 90,
+              "compact" : [
+                "monthly|"
+              ],
+              "limits" : [
+                {
+                  "id" : "monthly|",
+                  "isActive" : true,
+                  "kind" : "monthly",
+                  "label" : "Month",
+                  "percent" : 90,
+                  "severity" : "normal",
+                  "shortTag" : "30d",
+                  "windowLength" : 2592000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$6.25",
+                "usedCompact" : "$6",
+                "usedFormatted" : "$6.25",
+                "usedMinor" : 625
+              },
+              "worstPercent" : 90,
+              "worstSeverity" : "normal"
+            }
+          },
+          "DDDDDDDD-0000-0000-0000-000000000004" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 1,
+              "compact" : [
+                "session|"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 1,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$9.99",
+                "usedCompact" : "$10",
+                "usedFormatted" : "$9.99",
+                "usedMinor" : 999
+              },
+              "worstPercent" : 1,
+              "worstSeverity" : "normal"
+            }
+          }
+        }
+      },
+      "name" : "follow local with Claude-only marks",
+      "out" : {
+        "extras" : [
+
+        ],
+        "marks" : [
+          {
+            "followed" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "name" : "Work",
+            "percent" : 80,
+            "provider" : "claude",
+            "severity" : "normal"
+          }
+        ],
+        "number" : 80,
+        "numberAccount" : "Work",
+        "text" : "80%"
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Personal",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "codex",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Client",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "gemini",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Hidden",
+            "ntfyEnabled" : false,
+            "placement" : "hidden",
+            "provider" : "claude",
+            "showInMenuBar" : false
+          }
+        ],
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "claude",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "BBBBBBBB-0000-0000-0000-000000000002",
+          "numberGlyph" : false,
+          "numberSource" : "higher",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : false,
+        "now" : 1786363200,
+        "operation" : "menuBarModel",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 80,
+              "compact" : [
+                "session|",
+                "weekly_all|",
+                "weekly_scoped|Work"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 15,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                },
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 80,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                },
+                {
+                  "id" : "weekly_scoped|Work",
+                  "isActive" : true,
+                  "kind" : "weekly_scoped",
+                  "label" : "Week · Work",
+                  "model" : "Work",
+                  "percent" : 100,
+                  "severity" : "critical",
+                  "shortTag" : "W",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$1.50",
+                "usedCompact" : "$2",
+                "usedFormatted" : "$1.50",
+                "usedMinor" : 150
+              },
+              "worstPercent" : 100,
+              "worstSeverity" : "critical"
+            }
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 70,
+              "compact" : [
+                "weekly_all|"
+              ],
+              "limits" : [
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 70,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "EUR",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "€8.00",
+                "usedCompact" : "€8",
+                "usedFormatted" : "€8.00",
+                "usedMinor" : 800
+              },
+              "worstPercent" : 70,
+              "worstSeverity" : "normal"
+            }
+          },
+          "CCCCCCCC-0000-0000-0000-000000000003" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 90,
+              "compact" : [
+                "monthly|"
+              ],
+              "limits" : [
+                {
+                  "id" : "monthly|",
+                  "isActive" : true,
+                  "kind" : "monthly",
+                  "label" : "Month",
+                  "percent" : 90,
+                  "severity" : "normal",
+                  "shortTag" : "30d",
+                  "windowLength" : 2592000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$6.25",
+                "usedCompact" : "$6",
+                "usedFormatted" : "$6.25",
+                "usedMinor" : 625
+              },
+              "worstPercent" : 90,
+              "worstSeverity" : "normal"
+            }
+          },
+          "DDDDDDDD-0000-0000-0000-000000000004" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 1,
+              "compact" : [
+                "session|"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 1,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$9.99",
+                "usedCompact" : "$10",
+                "usedFormatted" : "$9.99",
+                "usedMinor" : 999
+              },
+              "worstPercent" : 1,
+              "worstSeverity" : "normal"
+            }
+          }
+        }
+      },
+      "name" : "follow BBBBBBBB-0000-0000-0000-000000000002 with Claude-only marks",
+      "out" : {
+        "extras" : [
+
+        ],
+        "marks" : [
+          {
+            "followed" : false,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "name" : "Work",
+            "percent" : 80,
+            "provider" : "claude",
+            "severity" : "normal"
+          }
+        ],
+        "number" : 70,
+        "numberAccount" : "Personal",
+        "text" : "70%"
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Personal",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "codex",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Client",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "gemini",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Hidden",
+            "ntfyEnabled" : false,
+            "placement" : "hidden",
+            "provider" : "claude",
+            "showInMenuBar" : false
+          }
+        ],
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "claude",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "DDDDDDDD-0000-0000-0000-000000000004",
+          "numberGlyph" : false,
+          "numberSource" : "higher",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : false,
+        "now" : 1786363200,
+        "operation" : "menuBarModel",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 80,
+              "compact" : [
+                "session|",
+                "weekly_all|",
+                "weekly_scoped|Work"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 15,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                },
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 80,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                },
+                {
+                  "id" : "weekly_scoped|Work",
+                  "isActive" : true,
+                  "kind" : "weekly_scoped",
+                  "label" : "Week · Work",
+                  "model" : "Work",
+                  "percent" : 100,
+                  "severity" : "critical",
+                  "shortTag" : "W",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$1.50",
+                "usedCompact" : "$2",
+                "usedFormatted" : "$1.50",
+                "usedMinor" : 150
+              },
+              "worstPercent" : 100,
+              "worstSeverity" : "critical"
+            }
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 70,
+              "compact" : [
+                "weekly_all|"
+              ],
+              "limits" : [
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 70,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "EUR",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "€8.00",
+                "usedCompact" : "€8",
+                "usedFormatted" : "€8.00",
+                "usedMinor" : 800
+              },
+              "worstPercent" : 70,
+              "worstSeverity" : "normal"
+            }
+          },
+          "CCCCCCCC-0000-0000-0000-000000000003" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 90,
+              "compact" : [
+                "monthly|"
+              ],
+              "limits" : [
+                {
+                  "id" : "monthly|",
+                  "isActive" : true,
+                  "kind" : "monthly",
+                  "label" : "Month",
+                  "percent" : 90,
+                  "severity" : "normal",
+                  "shortTag" : "30d",
+                  "windowLength" : 2592000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$6.25",
+                "usedCompact" : "$6",
+                "usedFormatted" : "$6.25",
+                "usedMinor" : 625
+              },
+              "worstPercent" : 90,
+              "worstSeverity" : "normal"
+            }
+          },
+          "DDDDDDDD-0000-0000-0000-000000000004" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 1,
+              "compact" : [
+                "session|"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 1,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$9.99",
+                "usedCompact" : "$10",
+                "usedFormatted" : "$9.99",
+                "usedMinor" : 999
+              },
+              "worstPercent" : 1,
+              "worstSeverity" : "normal"
+            }
+          }
+        }
+      },
+      "name" : "follow DDDDDDDD-0000-0000-0000-000000000004 with Claude-only marks",
+      "out" : {
+        "extras" : [
+
+        ],
+        "marks" : [
+          {
+            "followed" : false,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "name" : "Work",
+            "percent" : 80,
+            "provider" : "claude",
+            "severity" : "normal"
+          }
+        ],
+        "number" : 70,
+        "numberAccount" : "Personal",
+        "text" : "70%"
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Personal",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "codex",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Client",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "gemini",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Hidden",
+            "ntfyEnabled" : false,
+            "placement" : "hidden",
+            "provider" : "claude",
+            "showInMenuBar" : false
+          }
+        ],
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "none",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "worst",
+          "numberGlyph" : false,
+          "numberSource" : "higher",
+          "numberVisible" : "fromWarn",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : false,
+        "now" : 1786363200,
+        "operation" : "menuBarModel",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 80,
+              "compact" : [
+                "session|",
+                "weekly_all|",
+                "weekly_scoped|Work"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 15,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                },
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 80,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                },
+                {
+                  "id" : "weekly_scoped|Work",
+                  "isActive" : true,
+                  "kind" : "weekly_scoped",
+                  "label" : "Week · Work",
+                  "model" : "Work",
+                  "percent" : 100,
+                  "severity" : "critical",
+                  "shortTag" : "W",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$1.50",
+                "usedCompact" : "$2",
+                "usedFormatted" : "$1.50",
+                "usedMinor" : 150
+              },
+              "worstPercent" : 100,
+              "worstSeverity" : "critical"
+            }
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 70,
+              "compact" : [
+                "weekly_all|"
+              ],
+              "limits" : [
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 70,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "EUR",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "€8.00",
+                "usedCompact" : "€8",
+                "usedFormatted" : "€8.00",
+                "usedMinor" : 800
+              },
+              "worstPercent" : 70,
+              "worstSeverity" : "normal"
+            }
+          },
+          "CCCCCCCC-0000-0000-0000-000000000003" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 90,
+              "compact" : [
+                "monthly|"
+              ],
+              "limits" : [
+                {
+                  "id" : "monthly|",
+                  "isActive" : true,
+                  "kind" : "monthly",
+                  "label" : "Month",
+                  "percent" : 90,
+                  "severity" : "normal",
+                  "shortTag" : "30d",
+                  "windowLength" : 2592000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$6.25",
+                "usedCompact" : "$6",
+                "usedFormatted" : "$6.25",
+                "usedMinor" : 625
+              },
+              "worstPercent" : 90,
+              "worstSeverity" : "normal"
+            }
+          },
+          "DDDDDDDD-0000-0000-0000-000000000004" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 1,
+              "compact" : [
+                "session|"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 1,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$9.99",
+                "usedCompact" : "$10",
+                "usedFormatted" : "$9.99",
+                "usedMinor" : 999
+              },
+              "worstPercent" : 1,
+              "worstSeverity" : "normal"
+            }
+          }
+        }
+      },
+      "name" : "show number from warn when following worst",
+      "out" : {
+        "extras" : [
+
+        ],
+        "marks" : [
+
+        ],
+        "number" : 90,
+        "numberAccount" : "Client",
+        "text" : "90%"
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Personal",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "codex",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Client",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "gemini",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Hidden",
+            "ntfyEnabled" : false,
+            "placement" : "hidden",
+            "provider" : "claude",
+            "showInMenuBar" : false
+          }
+        ],
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "none",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "higher",
+          "numberVisible" : "fromWarn",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : false,
+        "now" : 1786363200,
+        "operation" : "menuBarModel",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 80,
+              "compact" : [
+                "session|",
+                "weekly_all|",
+                "weekly_scoped|Work"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 15,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                },
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 80,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                },
+                {
+                  "id" : "weekly_scoped|Work",
+                  "isActive" : true,
+                  "kind" : "weekly_scoped",
+                  "label" : "Week · Work",
+                  "model" : "Work",
+                  "percent" : 100,
+                  "severity" : "critical",
+                  "shortTag" : "W",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$1.50",
+                "usedCompact" : "$2",
+                "usedFormatted" : "$1.50",
+                "usedMinor" : 150
+              },
+              "worstPercent" : 100,
+              "worstSeverity" : "critical"
+            }
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 70,
+              "compact" : [
+                "weekly_all|"
+              ],
+              "limits" : [
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 70,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "EUR",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "€8.00",
+                "usedCompact" : "€8",
+                "usedFormatted" : "€8.00",
+                "usedMinor" : 800
+              },
+              "worstPercent" : 70,
+              "worstSeverity" : "normal"
+            }
+          },
+          "CCCCCCCC-0000-0000-0000-000000000003" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 90,
+              "compact" : [
+                "monthly|"
+              ],
+              "limits" : [
+                {
+                  "id" : "monthly|",
+                  "isActive" : true,
+                  "kind" : "monthly",
+                  "label" : "Month",
+                  "percent" : 90,
+                  "severity" : "normal",
+                  "shortTag" : "30d",
+                  "windowLength" : 2592000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$6.25",
+                "usedCompact" : "$6",
+                "usedFormatted" : "$6.25",
+                "usedMinor" : 625
+              },
+              "worstPercent" : 90,
+              "worstSeverity" : "normal"
+            }
+          },
+          "DDDDDDDD-0000-0000-0000-000000000004" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 1,
+              "compact" : [
+                "session|"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 1,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$9.99",
+                "usedCompact" : "$10",
+                "usedFormatted" : "$9.99",
+                "usedMinor" : 999
+              },
+              "worstPercent" : 1,
+              "worstSeverity" : "normal"
+            }
+          }
+        }
+      },
+      "name" : "show number from warn when following room",
+      "out" : {
+        "extras" : [
+
+        ],
+        "marks" : [
+
+        ],
+        "text" : ""
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Personal",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "codex",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Client",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "gemini",
+            "showInMenuBar" : true
+          }
+        ],
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "all",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "local",
+          "numberGlyph" : false,
+          "numberSource" : "higher",
+          "numberVisible" : "never",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : true,
+        "now" : 1786363200,
+        "operation" : "menuBarModel",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 80,
+              "compact" : [
+                "session|",
+                "weekly_all|",
+                "weekly_scoped|Work"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 15,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                },
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 80,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                },
+                {
+                  "id" : "weekly_scoped|Work",
+                  "isActive" : true,
+                  "kind" : "weekly_scoped",
+                  "label" : "Week · Work",
+                  "model" : "Work",
+                  "percent" : 100,
+                  "severity" : "critical",
+                  "shortTag" : "W",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$1.50",
+                "usedCompact" : "$2",
+                "usedFormatted" : "$1.50",
+                "usedMinor" : 150
+              },
+              "worstPercent" : 100,
+              "worstSeverity" : "critical"
+            }
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 70,
+              "compact" : [
+                "weekly_all|"
+              ],
+              "limits" : [
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 70,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "EUR",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "€8.00",
+                "usedCompact" : "€8",
+                "usedFormatted" : "€8.00",
+                "usedMinor" : 800
+              },
+              "worstPercent" : 70,
+              "worstSeverity" : "normal"
+            }
+          },
+          "CCCCCCCC-0000-0000-0000-000000000003" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 90,
+              "compact" : [
+                "monthly|"
+              ],
+              "limits" : [
+                {
+                  "id" : "monthly|",
+                  "isActive" : true,
+                  "kind" : "monthly",
+                  "label" : "Month",
+                  "percent" : 90,
+                  "severity" : "normal",
+                  "shortTag" : "30d",
+                  "windowLength" : 2592000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$6.25",
+                "usedCompact" : "$6",
+                "usedFormatted" : "$6.25",
+                "usedMinor" : 625
+              },
+              "worstPercent" : 90,
+              "worstSeverity" : "normal"
+            }
+          },
+          "DDDDDDDD-0000-0000-0000-000000000004" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 1,
+              "compact" : [
+                "session|"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 1,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$9.99",
+                "usedCompact" : "$10",
+                "usedFormatted" : "$9.99",
+                "usedMinor" : 999
+              },
+              "worstPercent" : 1,
+              "worstSeverity" : "normal"
+            }
+          }
+        }
+      },
+      "name" : "hidden number still marks followed account when no local Claude is visible",
+      "out" : {
+        "extras" : [
+          "€8"
+        ],
+        "marks" : [
+          {
+            "followed" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "name" : "Personal",
+            "percent" : 70,
+            "provider" : "codex",
+            "severity" : "normal"
+          },
+          {
+            "followed" : false,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "name" : "Client",
+            "percent" : 90,
+            "provider" : "gemini",
+            "severity" : "normal"
+          }
+        ],
+        "text" : "€8"
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Personal",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "codex",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Client",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "gemini",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Hidden",
+            "ntfyEnabled" : false,
+            "placement" : "hidden",
+            "provider" : "claude",
+            "showInMenuBar" : false
+          }
+        ],
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "all",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "higher",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : true,
+        "now" : 1786363200,
+        "operation" : "menuBarModel",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "kind" : "idle"
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002" : {
+            "kind" : "needsReauth"
+          },
+          "CCCCCCCC-0000-0000-0000-000000000003" : {
+            "error" : "Offline",
+            "kind" : "failed"
+          }
+        }
+      },
+      "name" : "idle, auth and failure leave empty model",
+      "out" : {
+        "extras" : [
+
+        ],
+        "marks" : [
+
+        ],
+        "text" : ""
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Personal",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "codex",
+            "showInMenuBar" : true
+          }
+        ],
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "all",
+          "markSize" : 11,
+          "markSource" : "week",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "week",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : true,
+        "now" : 1786363200,
+        "operation" : "menuBarModel",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 35,
+              "compact" : [
+                "session|"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 35,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : false,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "Off",
+                "usedCompact" : "$1",
+                "usedFormatted" : "$1.00",
+                "usedMinor" : 100
+              },
+              "worstPercent" : 35,
+              "worstSeverity" : "normal"
+            }
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "compact" : [
+                "workspace_limit|"
+              ],
+              "limits" : [
+                {
+                  "id" : "workspace_limit|",
+                  "isActive" : true,
+                  "kind" : "workspace_limit",
+                  "label" : "Workspace Limit",
+                  "percent" : 75,
+                  "severity" : "normal",
+                  "shortTag" : "WL",
+                  "windowLength" : 0
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$0.00",
+                "usedCompact" : "$0",
+                "usedFormatted" : "$0.00",
+                "usedMinor" : 0
+              },
+              "worstPercent" : 75,
+              "worstSeverity" : "normal"
+            }
+          }
+        }
+      },
+      "name" : "Claude missing requested limit and Codex scoped fallback",
+      "out" : {
+        "extras" : [
+
+        ],
+        "marks" : [
+          {
+            "followed" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "name" : "Personal",
+            "percent" : 75,
+            "provider" : "codex",
+            "severity" : "normal"
+          }
+        ],
+        "number" : 75,
+        "numberAccount" : "Personal",
+        "text" : "75%"
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Personal",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "codex",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Client",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "gemini",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Hidden",
+            "ntfyEnabled" : false,
+            "placement" : "hidden",
+            "provider" : "claude",
+            "showInMenuBar" : false
+          }
+        ],
+        "fetchedAgeSeconds" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : 3590,
+          "BBBBBBBB-0000-0000-0000-000000000002" : 3610,
+          "CCCCCCCC-0000-0000-0000-000000000003" : 7200
+        },
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "all",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "higher",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : false,
+        "note" : "Build fetchedAt from the current clock minus the stated age. Output contains only clock-independent display fields.",
+        "now" : 1786363200,
+        "operation" : "menuBarModel",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "error" : "Offline",
+            "kind" : "stale",
+            "snapshot" : {
+              "blockingPercent" : 42,
+              "compact" : [
+                "session|"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 42,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$0.00",
+                "usedCompact" : "$0",
+                "usedFormatted" : "$0.00",
+                "usedMinor" : 0
+              },
+              "worstPercent" : 42,
+              "worstSeverity" : "normal"
+            }
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002" : {
+            "error" : "Offline",
+            "kind" : "stale",
+            "snapshot" : {
+              "blockingPercent" : 5,
+              "compact" : [
+                "weekly_all|"
+              ],
+              "limits" : [
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 5,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$0.00",
+                "usedCompact" : "$0",
+                "usedFormatted" : "$0.00",
+                "usedMinor" : 0
+              },
+              "worstPercent" : 5,
+              "worstSeverity" : "normal"
+            }
+          },
+          "CCCCCCCC-0000-0000-0000-000000000003" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 80,
+              "compact" : [
+                "monthly|"
+              ],
+              "limits" : [
+                {
+                  "id" : "monthly|",
+                  "isActive" : true,
+                  "kind" : "monthly",
+                  "label" : "Month",
+                  "percent" : 80,
+                  "severity" : "normal",
+                  "shortTag" : "30d",
+                  "windowLength" : 2592000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$0.00",
+                "usedCompact" : "$0",
+                "usedFormatted" : "$0.00",
+                "usedMinor" : 0
+              },
+              "worstPercent" : 80,
+              "worstSeverity" : "normal"
+            }
+          }
+        }
+      },
+      "name" : "stale one-hour cutoff keeps recent state and removes old state",
+      "out" : {
+        "extras" : [
+
+        ],
+        "marks" : [
+          {
+            "followed" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "name" : "Work",
+            "percent" : 42,
+            "provider" : "claude",
+            "severity" : "normal"
+          },
+          {
+            "followed" : false,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "name" : "Client",
+            "percent" : 80,
+            "provider" : "gemini",
+            "severity" : "normal"
+          }
+        ],
+        "number" : 42,
+        "numberAccount" : "Work",
+        "text" : "42%"
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Personal",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "codex",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Client",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "gemini",
+            "showInMenuBar" : true
+          }
+        ],
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "all",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "higher",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : true,
+        "now" : 1786363200,
+        "operation" : "menuBarModel",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 25,
+              "compact" : [
+                "session|"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 25,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "EUR",
+                "enabled" : true,
+                "exponent" : 3,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "€0.40",
+                "usedCompact" : "€0",
+                "usedFormatted" : "€0.40",
+                "usedMinor" : 400
+              },
+              "worstPercent" : 25,
+              "worstSeverity" : "normal"
+            }
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 65,
+              "compact" : [
+                "weekly_all|"
+              ],
+              "limits" : [
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 65,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "EUR",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "€2.50",
+                "usedCompact" : "€2",
+                "usedFormatted" : "€2.50",
+                "usedMinor" : 250
+              },
+              "worstPercent" : 65,
+              "worstSeverity" : "normal"
+            }
+          },
+          "CCCCCCCC-0000-0000-0000-000000000003" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 55,
+              "compact" : [
+                "session|"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 55,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$9.00",
+                "usedCompact" : "$9",
+                "usedFormatted" : "$9.00",
+                "usedMinor" : 900
+              },
+              "worstPercent" : 55,
+              "worstSeverity" : "normal"
+            }
+          }
+        }
+      },
+      "name" : "spend uses first enabled currency and exponent",
+      "out" : {
+        "extras" : [
+          "€2"
+        ],
+        "marks" : [
+          {
+            "followed" : false,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "name" : "Personal",
+            "percent" : 65,
+            "provider" : "codex",
+            "severity" : "normal"
+          },
+          {
+            "followed" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "name" : "Work",
+            "percent" : 25,
+            "provider" : "claude",
+            "severity" : "normal"
+          },
+          {
+            "followed" : false,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "name" : "Client",
+            "percent" : 55,
+            "provider" : "gemini",
+            "severity" : "normal"
+          }
+        ],
+        "number" : 25,
+        "numberAccount" : "Work",
+        "text" : "25% · €2"
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          }
+        ],
+        "balance" : {
+          "totalCredits" : 100,
+          "totalUsage" : 57.5
+        },
+        "configs" : [
+          {
+            "counted" : true,
+            "id" : "work",
+            "nickname" : "Work 2",
+            "placement" : "menuBar",
+            "source" : "managed"
+          },
+          {
+            "counted" : true,
+            "id" : "personal",
+            "nickname" : "Personal 1",
+            "placement" : "menuBar",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "plain",
+            "nickname" : "Plain",
+            "placement" : "menuBar",
+            "source" : "managed"
+          },
+          {
+            "counted" : true,
+            "id" : "failed",
+            "nickname" : "Failed",
+            "placement" : "menuBar",
+            "source" : "pasted"
+          },
+          {
+            "counted" : true,
+            "id" : "hidden",
+            "nickname" : "Hidden",
+            "placement" : "more",
+            "source" : "managed"
+          },
+          {
+            "counted" : true,
+            "id" : "missing",
+            "nickname" : "Missing 8",
+            "placement" : "menuBar",
+            "source" : "managed"
+          }
+        ],
+        "keys" : [
+          {
+            "id" : "work",
+            "label" : "Work",
+            "limit" : 100,
+            "limitRemaining" : 20,
+            "usage" : 0,
+            "usageDaily" : 15,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "personal",
+            "label" : "Personal",
+            "usage" : 0,
+            "usageDaily" : 4.75,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "plain",
+            "label" : "Plain",
+            "usage" : 5,
+            "usageDaily" : 1.234,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "hidden",
+            "label" : "Hidden",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "error" : "Offline",
+            "id" : "failed",
+            "label" : "Failed",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          }
+        ],
+        "now" : 1786363200,
+        "operation" : "openRouter",
+        "rules" : [
+          {
+            "enabled" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "eachKey" : {
+
+              }
+            },
+            "threshold" : 10,
+            "unit" : "usd",
+            "window" : "utcDay"
+          },
+          {
+            "enabled" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "key" : {
+                "_0" : "personal"
+              }
+            },
+            "threshold" : 4,
+            "unit" : "usd",
+            "window" : "utcDay"
+          },
+          {
+            "enabled" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "allKeys" : {
+
+              }
+            },
+            "threshold" : 0.01,
+            "unit" : "usd",
+            "window" : "utcDay"
+          },
+          {
+            "enabled" : false,
+            "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "eachKey" : {
+
+              }
+            },
+            "threshold" : 0.01,
+            "unit" : "usd",
+            "window" : "utcDay"
+          },
+          {
+            "enabled" : true,
+            "id" : "EEEEEEEE-0000-0000-0000-000000000005",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "eachKey" : {
+
+              }
+            },
+            "threshold" : 0,
+            "unit" : "usd",
+            "window" : "utcDay"
+          }
+        ],
+        "showBalance" : true,
+        "state" : "ok",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 80,
+              "compact" : [
+                "session|",
+                "weekly_all|",
+                "weekly_scoped|Work"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 15,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                },
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 80,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                },
+                {
+                  "id" : "weekly_scoped|Work",
+                  "isActive" : true,
+                  "kind" : "weekly_scoped",
+                  "label" : "Week · Work",
+                  "model" : "Work",
+                  "percent" : 100,
+                  "severity" : "critical",
+                  "shortTag" : "W",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$1.50",
+                "usedCompact" : "$2",
+                "usedFormatted" : "$1.50",
+                "usedMinor" : 150
+              },
+              "worstPercent" : 100,
+              "worstSeverity" : "critical"
+            }
+          }
+        }
+      },
+      "name" : "cap before rule ratio, collisions and unavailable rows",
+      "out" : {
+        "menuBarText" : "80% · o1 80% · o2 100% · o3 12% · $42",
+        "percent" : {
+          "hidden" : 90,
+          "personal" : 100,
+          "plain" : 12,
+          "work" : 80
+        },
+        "summary" : "balance $42.50 · 6 keys",
+        "tags" : {
+          "failed" : "o4",
+          "hidden" : "o5",
+          "missing" : "o6",
+          "personal" : "o2",
+          "plain" : "o3",
+          "work" : "o1"
+        },
+        "texts" : [
+          "o1 80%",
+          "o2 100%",
+          "o3 12%",
+          "$42"
+        ]
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+
+        ],
+        "balance" : {
+          "totalCredits" : 100,
+          "totalUsage" : 57.5
+        },
+        "configs" : [
+          {
+            "counted" : true,
+            "id" : "plain",
+            "nickname" : "Plain",
+            "placement" : "menuBar",
+            "source" : "managed"
+          }
+        ],
+        "keys" : [
+          {
+            "id" : "work",
+            "label" : "Work",
+            "limit" : 100,
+            "limitRemaining" : 20,
+            "usage" : 0,
+            "usageDaily" : 15,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "personal",
+            "label" : "Personal",
+            "usage" : 0,
+            "usageDaily" : 4.75,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "plain",
+            "label" : "Plain",
+            "usage" : 5,
+            "usageDaily" : 1.234,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "hidden",
+            "label" : "Hidden",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "error" : "Offline",
+            "id" : "failed",
+            "label" : "Failed",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          }
+        ],
+        "now" : 1786363200,
+        "operation" : "openRouter",
+        "rules" : [
+
+        ],
+        "showBalance" : false,
+        "state" : "ok",
+        "states" : {
+
+        }
+      },
+      "name" : "lone uncapped key without account has no tag",
+      "out" : {
+        "menuBarText" : "$1.23",
+        "percent" : {
+
+        },
+        "summary" : "1 key",
+        "tags" : {
+          "plain" : "o"
+        },
+        "texts" : [
+          "$1.23"
+        ]
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          }
+        ],
+        "balance" : {
+          "totalCredits" : 100,
+          "totalUsage" : 57.5
+        },
+        "configs" : [
+          {
+            "counted" : true,
+            "id" : "work",
+            "nickname" : "Work 2",
+            "placement" : "menuBar",
+            "source" : "managed"
+          }
+        ],
+        "keys" : [
+          {
+            "id" : "work",
+            "label" : "Work",
+            "limit" : 100,
+            "limitRemaining" : 20,
+            "usage" : 0,
+            "usageDaily" : 15,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "personal",
+            "label" : "Personal",
+            "usage" : 0,
+            "usageDaily" : 4.75,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "plain",
+            "label" : "Plain",
+            "usage" : 5,
+            "usageDaily" : 1.234,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "hidden",
+            "label" : "Hidden",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "error" : "Offline",
+            "id" : "failed",
+            "label" : "Failed",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          }
+        ],
+        "now" : 1786363200,
+        "operation" : "openRouter",
+        "rules" : [
+
+        ],
+        "showBalance" : false,
+        "state" : "ok",
+        "states" : {
+          "AAAAAAAA-0000-0000-0000-000000000001" : {
+            "kind" : "ok",
+            "snapshot" : {
+              "blockingPercent" : 80,
+              "compact" : [
+                "session|",
+                "weekly_all|",
+                "weekly_scoped|Work"
+              ],
+              "limits" : [
+                {
+                  "id" : "session|",
+                  "isActive" : true,
+                  "kind" : "session",
+                  "label" : "Session",
+                  "percent" : 15,
+                  "severity" : "normal",
+                  "shortTag" : "5h",
+                  "windowLength" : 18000
+                },
+                {
+                  "id" : "weekly_all|",
+                  "isActive" : true,
+                  "kind" : "weekly_all",
+                  "label" : "Week",
+                  "percent" : 80,
+                  "severity" : "normal",
+                  "shortTag" : "7d",
+                  "windowLength" : 604800
+                },
+                {
+                  "id" : "weekly_scoped|Work",
+                  "isActive" : true,
+                  "kind" : "weekly_scoped",
+                  "label" : "Week · Work",
+                  "model" : "Work",
+                  "percent" : 100,
+                  "severity" : "critical",
+                  "shortTag" : "W",
+                  "windowLength" : 604800
+                }
+              ],
+              "notes" : [
+
+              ],
+              "resets" : [
+
+              ],
+              "spend" : {
+                "currency" : "USD",
+                "enabled" : true,
+                "exponent" : 2,
+                "percent" : 0,
+                "severity" : "normal",
+                "statusLabel" : "$1.50",
+                "usedCompact" : "$2",
+                "usedFormatted" : "$1.50",
+                "usedMinor" : 150
+              },
+              "worstPercent" : 100,
+              "worstSeverity" : "critical"
+            }
+          }
+        }
+      },
+      "name" : "lone key with account keeps tag",
+      "out" : {
+        "menuBarText" : "80% · o2 80%",
+        "percent" : {
+          "work" : 80
+        },
+        "summary" : "1 key",
+        "tags" : {
+          "work" : "o2"
+        },
+        "texts" : [
+          "o2 80%"
+        ]
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+
+        ],
+        "balance" : {
+          "totalCredits" : 100,
+          "totalUsage" : 57.5
+        },
+        "configs" : [
+
+        ],
+        "fetchedAgeSeconds" : 30,
+        "keys" : [
+          {
+            "id" : "work",
+            "label" : "Work",
+            "limit" : 100,
+            "limitRemaining" : 20,
+            "usage" : 0,
+            "usageDaily" : 15,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "personal",
+            "label" : "Personal",
+            "usage" : 0,
+            "usageDaily" : 4.75,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "plain",
+            "label" : "Plain",
+            "usage" : 5,
+            "usageDaily" : 1.234,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "hidden",
+            "label" : "Hidden",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "error" : "Offline",
+            "id" : "failed",
+            "label" : "Failed",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          }
+        ],
+        "note" : "Build snapshot or sample times from the current clock minus the stated ages. Output has no clock text.",
+        "now" : 1786363200,
+        "operation" : "openRouter",
+        "rules" : [
+
+        ],
+        "showBalance" : true,
+        "state" : "stale",
+        "states" : {
+
+        }
+      },
+      "name" : "fresh stale state still shows balance",
+      "out" : {
+        "menuBarText" : "$42",
+        "percent" : {
+
+        },
+        "summary" : "balance $42.50",
+        "tags" : {
+
+        },
+        "texts" : [
+          "$42"
+        ]
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+
+        ],
+        "balance" : {
+          "totalCredits" : 100,
+          "totalUsage" : 57.5
+        },
+        "configs" : [
+          {
+            "counted" : true,
+            "id" : "work",
+            "nickname" : "Work 2",
+            "placement" : "menuBar",
+            "source" : "managed"
+          }
+        ],
+        "fetchedAgeSeconds" : 3700,
+        "keys" : [
+          {
+            "id" : "work",
+            "label" : "Work",
+            "limit" : 100,
+            "limitRemaining" : 20,
+            "usage" : 0,
+            "usageDaily" : 15,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "personal",
+            "label" : "Personal",
+            "usage" : 0,
+            "usageDaily" : 4.75,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "plain",
+            "label" : "Plain",
+            "usage" : 5,
+            "usageDaily" : 1.234,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "hidden",
+            "label" : "Hidden",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "error" : "Offline",
+            "id" : "failed",
+            "label" : "Failed",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          }
+        ],
+        "note" : "Build snapshot or sample times from the current clock minus the stated ages. Output has no clock text.",
+        "now" : 1786363200,
+        "operation" : "openRouter",
+        "rules" : [
+          {
+            "enabled" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "eachKey" : {
+
+              }
+            },
+            "threshold" : 10,
+            "unit" : "usd",
+            "window" : "utcDay"
+          },
+          {
+            "enabled" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "key" : {
+                "_0" : "personal"
+              }
+            },
+            "threshold" : 4,
+            "unit" : "usd",
+            "window" : "utcDay"
+          },
+          {
+            "enabled" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "allKeys" : {
+
+              }
+            },
+            "threshold" : 0.01,
+            "unit" : "usd",
+            "window" : "utcDay"
+          },
+          {
+            "enabled" : false,
+            "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "eachKey" : {
+
+              }
+            },
+            "threshold" : 0.01,
+            "unit" : "usd",
+            "window" : "utcDay"
+          },
+          {
+            "enabled" : true,
+            "id" : "EEEEEEEE-0000-0000-0000-000000000005",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "eachKey" : {
+
+              }
+            },
+            "threshold" : 0,
+            "unit" : "usd",
+            "window" : "utcDay"
+          }
+        ],
+        "showBalance" : true,
+        "state" : "stale",
+        "states" : {
+
+        }
+      },
+      "name" : "old stale state has no menu bar texts",
+      "out" : {
+        "menuBarText" : "",
+        "percent" : {
+          "work" : 80
+        },
+        "summary" : "balance $42.50 · 1 key",
+        "tags" : {
+          "work" : "o2"
+        },
+        "texts" : [
+
+        ]
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+
+        ],
+        "balance" : {
+          "totalCredits" : 100,
+          "totalUsage" : 57.5
+        },
+        "configs" : [
+
+        ],
+        "keys" : [
+          {
+            "id" : "work",
+            "label" : "Work",
+            "limit" : 100,
+            "limitRemaining" : 20,
+            "usage" : 0,
+            "usageDaily" : 15,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "personal",
+            "label" : "Personal",
+            "usage" : 0,
+            "usageDaily" : 4.75,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "plain",
+            "label" : "Plain",
+            "usage" : 5,
+            "usageDaily" : 1.234,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "hidden",
+            "label" : "Hidden",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "error" : "Offline",
+            "id" : "failed",
+            "label" : "Failed",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          }
+        ],
+        "now" : 1786363200,
+        "operation" : "openRouter",
+        "rules" : [
+
+        ],
+        "showBalance" : false,
+        "state" : "idle",
+        "states" : {
+
+        }
+      },
+      "name" : "idle OpenRouter",
+      "out" : {
+        "menuBarText" : "",
+        "percent" : {
+
+        },
+        "summary" : "checking…",
+        "tags" : {
+
+        },
+        "texts" : [
+
+        ]
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+
+        ],
+        "balance" : {
+          "totalCredits" : 100,
+          "totalUsage" : 57.5
+        },
+        "configs" : [
+          {
+            "counted" : true,
+            "id" : "work",
+            "nickname" : "Work 2",
+            "placement" : "menuBar",
+            "source" : "managed"
+          }
+        ],
+        "keys" : [
+          {
+            "id" : "work",
+            "label" : "Work",
+            "limit" : 100,
+            "limitRemaining" : 20,
+            "usage" : 0,
+            "usageDaily" : 15,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "personal",
+            "label" : "Personal",
+            "usage" : 0,
+            "usageDaily" : 4.75,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "plain",
+            "label" : "Plain",
+            "usage" : 5,
+            "usageDaily" : 1.234,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "hidden",
+            "label" : "Hidden",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "error" : "Offline",
+            "id" : "failed",
+            "label" : "Failed",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          }
+        ],
+        "now" : 1786363200,
+        "operation" : "openRouter",
+        "rules" : [
+
+        ],
+        "showBalance" : false,
+        "state" : "failed",
+        "states" : {
+
+        }
+      },
+      "name" : "failed OpenRouter summary shortens first clause",
+      "out" : {
+        "menuBarText" : "",
+        "percent" : {
+
+        },
+        "summary" : "can't read",
+        "tags" : {
+          "work" : "o2"
+        },
+        "texts" : [
+
+        ]
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+
+        ],
+        "balance" : {
+          "totalCredits" : 100,
+          "totalUsage" : 57.5
+        },
+        "configs" : [
+          {
+            "counted" : true,
+            "id" : "personal",
+            "nickname" : "Personal 1",
+            "placement" : "menuBar",
+            "source" : "pasted"
+          }
+        ],
+        "keys" : [
+          {
+            "id" : "work",
+            "label" : "Work",
+            "limit" : 100,
+            "limitRemaining" : 20,
+            "usage" : 0,
+            "usageDaily" : 15,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "personal",
+            "label" : "Personal",
+            "usage" : 0,
+            "usageDaily" : 4.75,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "plain",
+            "label" : "Plain",
+            "usage" : 5,
+            "usageDaily" : 1.234,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "hidden",
+            "label" : "Hidden",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "error" : "Offline",
+            "id" : "failed",
+            "label" : "Failed",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          }
+        ],
+        "managementError" : "Management key expired — update it",
+        "now" : 1786363200,
+        "operation" : "openRouter",
+        "rules" : [
+
+        ],
+        "showBalance" : true,
+        "state" : "ok",
+        "states" : {
+
+        }
+      },
+      "name" : "management error summary with healthy pasted key",
+      "out" : {
+        "menuBarText" : "$4.75 · $42",
+        "percent" : {
+
+        },
+        "summary" : "management key expired",
+        "tags" : {
+          "personal" : "o1"
+        },
+        "texts" : [
+          "$4.75",
+          "$42"
+        ]
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+
+        ],
+        "balance" : {
+          "totalCredits" : 100,
+          "totalUsage" : 57.5
+        },
+        "configs" : [
+
+        ],
+        "keys" : [
+          {
+            "id" : "work",
+            "label" : "Work",
+            "limit" : 100,
+            "limitRemaining" : 20,
+            "usage" : 0,
+            "usageDaily" : 15,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "personal",
+            "label" : "Personal",
+            "usage" : 0,
+            "usageDaily" : 4.75,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "plain",
+            "label" : "Plain",
+            "usage" : 5,
+            "usageDaily" : 1.234,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "hidden",
+            "label" : "Hidden",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "error" : "Offline",
+            "id" : "failed",
+            "label" : "Failed",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          }
+        ],
+        "now" : 1786363200,
+        "operation" : "openRouter",
+        "rules" : [
+
+        ],
+        "showBalance" : false,
+        "state" : "ok",
+        "states" : {
+
+        }
+      },
+      "name" : "empty open router summary without balance",
+      "out" : {
+        "menuBarText" : "",
+        "percent" : {
+
+        },
+        "summary" : "",
+        "tags" : {
+
+        },
+        "texts" : [
+
+        ]
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+
+        ],
+        "balance" : {
+          "totalCredits" : 100,
+          "totalUsage" : 57.5
+        },
+        "configs" : [
+          {
+            "counted" : true,
+            "id" : "plain",
+            "nickname" : "Plain",
+            "placement" : "menuBar",
+            "source" : "managed"
+          },
+          {
+            "counted" : true,
+            "id" : "personal",
+            "nickname" : "Personal 1",
+            "placement" : "menuBar",
+            "source" : "pasted"
+          }
+        ],
+        "keys" : [
+          {
+            "id" : "work",
+            "label" : "Work",
+            "limit" : 100,
+            "limitRemaining" : 20,
+            "usage" : 0,
+            "usageDaily" : 15,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "personal",
+            "label" : "Personal",
+            "usage" : 0,
+            "usageDaily" : 4.75,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "plain",
+            "label" : "Plain",
+            "usage" : 5,
+            "usageDaily" : 1.234,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "id" : "hidden",
+            "label" : "Hidden",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          },
+          {
+            "error" : "Offline",
+            "id" : "failed",
+            "label" : "Failed",
+            "usage" : 0,
+            "usageDaily" : 9,
+            "usageMonthly" : 0,
+            "usageWeekly" : 0
+          }
+        ],
+        "note" : "Build snapshot or sample times from the current clock minus the stated ages. Output has no clock text.",
+        "now" : 1786363200,
+        "operation" : "openRouter",
+        "rules" : [
+          {
+            "enabled" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "eachKey" : {
+
+              }
+            },
+            "threshold" : 8,
+            "unit" : "usd",
+            "window" : "lastHour"
+          },
+          {
+            "enabled" : true,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : "capRemaining",
+            "level" : 1,
+            "scope" : {
+              "eachKey" : {
+
+              }
+            },
+            "threshold" : 10,
+            "unit" : "usd",
+            "window" : "utcDay"
+          }
+        ],
+        "sampleAges" : {
+          "plain" : [
+            3700,
+            60
+          ]
+        },
+        "sampleUsage" : 2,
+        "showBalance" : false,
+        "state" : "ok",
+        "states" : {
+
+        }
+      },
+      "name" : "rolling rule ratio and missing history fallback",
+      "out" : {
+        "menuBarText" : "o 38% · o1 $4.75",
+        "percent" : {
+          "plain" : 38
+        },
+        "summary" : "2 keys",
+        "tags" : {
+          "personal" : "o1",
+          "plain" : "o"
+        },
+        "texts" : [
+          "o 38%",
+          "o1 $4.75"
+        ]
+      }
+    }
+  ]
+}

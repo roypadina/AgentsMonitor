@@ -1,0 +1,2414 @@
+{
+  "about" : "Account alerts per poll and de-duplication memory after each sequence.",
+  "cases" : [
+    {
+      "in" : {
+        "steps" : [
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "blockingPercent" : 80,
+                "compact" : [
+                  "session|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "session|",
+                    "isActive" : true,
+                    "kind" : "session",
+                    "label" : "Session",
+                    "percent" : 80,
+                    "resetsAt" : 1786366800,
+                    "severity" : "normal",
+                    "shortTag" : "5h",
+                    "windowLength" : 18000
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 80,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363210,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "blockingPercent" : 82,
+                "compact" : [
+                  "session|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "session|",
+                    "isActive" : true,
+                    "kind" : "session",
+                    "label" : "Session",
+                    "percent" : 82,
+                    "resetsAt" : 1786366802,
+                    "severity" : "normal",
+                    "shortTag" : "5h",
+                    "windowLength" : 18000
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 82,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363220,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "blockingPercent" : 82,
+                "compact" : [
+                  "session|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "session|",
+                    "isActive" : true,
+                    "kind" : "session",
+                    "label" : "Session",
+                    "percent" : 82,
+                    "resetsAt" : 1786366919,
+                    "severity" : "normal",
+                    "shortTag" : "5h",
+                    "windowLength" : 18000
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 82,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363230,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "blockingPercent" : 82,
+                "compact" : [
+                  "session|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "session|",
+                    "isActive" : true,
+                    "kind" : "session",
+                    "label" : "Session",
+                    "percent" : 82,
+                    "resetsAt" : 1786366920,
+                    "severity" : "normal",
+                    "shortTag" : "5h",
+                    "windowLength" : 18000
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 82,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363240,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "blockingPercent" : 79,
+                "compact" : [
+                  "session|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "session|",
+                    "isActive" : true,
+                    "kind" : "session",
+                    "label" : "Session",
+                    "percent" : 79,
+                    "resetsAt" : 1786366920,
+                    "severity" : "normal",
+                    "shortTag" : "5h",
+                    "windowLength" : 18000
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 79,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363250,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "blockingPercent" : 80,
+                "compact" : [
+                  "session|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "session|",
+                    "isActive" : true,
+                    "kind" : "session",
+                    "label" : "Session",
+                    "percent" : 80,
+                    "resetsAt" : 1786366920,
+                    "severity" : "normal",
+                    "shortTag" : "5h",
+                    "windowLength" : 18000
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 80,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363260,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "blockingPercent" : 95,
+                "compact" : [
+                  "session|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "session|",
+                    "isActive" : true,
+                    "kind" : "session",
+                    "label" : "Session",
+                    "percent" : 95,
+                    "resetsAt" : 1786366920,
+                    "severity" : "normal",
+                    "shortTag" : "5h",
+                    "windowLength" : 18000
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 95,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363270,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "blockingPercent" : 95,
+                "compact" : [
+                  "session|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "session|",
+                    "isActive" : true,
+                    "kind" : "session",
+                    "label" : "Session",
+                    "percent" : 95,
+                    "severity" : "normal",
+                    "shortTag" : "5h",
+                    "windowLength" : 18000
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 95,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363280,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "blockingPercent" : 95,
+                "compact" : [
+                  "session|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "session|",
+                    "isActive" : true,
+                    "kind" : "session",
+                    "label" : "Session",
+                    "percent" : 95,
+                    "severity" : "normal",
+                    "shortTag" : "5h",
+                    "windowLength" : 18000
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 95,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          }
+        ]
+      },
+      "name" : "warning, jitter, new window, fall, rise and critical",
+      "out" : {
+        "memory" : {
+          "AAAAAAAA-0000-0000-0000-000000000001|session|" : {
+            "level" : 2
+          }
+        },
+        "steps" : [
+          [
+            {
+              "body" : "80% used",
+              "gauge" : {
+                "percent" : 80,
+                "resetsAt" : 1786366800,
+                "threshold" : 80
+              },
+              "key" : "session|",
+              "level" : 1,
+              "title" : "Work — Session"
+            }
+          ],
+          [
+
+          ],
+          [
+
+          ],
+          [
+            {
+              "body" : "82% used",
+              "gauge" : {
+                "percent" : 82,
+                "resetsAt" : 1786366920,
+                "threshold" : 80
+              },
+              "key" : "session|",
+              "level" : 1,
+              "title" : "Work — Session"
+            }
+          ],
+          [
+
+          ],
+          [
+            {
+              "body" : "80% used",
+              "gauge" : {
+                "percent" : 80,
+                "resetsAt" : 1786366920,
+                "threshold" : 80
+              },
+              "key" : "session|",
+              "level" : 1,
+              "title" : "Work — Session"
+            }
+          ],
+          [
+            {
+              "body" : "95% used",
+              "gauge" : {
+                "percent" : 95,
+                "resetsAt" : 1786366920,
+                "threshold" : 95
+              },
+              "key" : "session|",
+              "level" : 2,
+              "title" : "Work — Session"
+            }
+          ],
+          [
+            {
+              "body" : "95% used",
+              "gauge" : {
+                "percent" : 95,
+                "threshold" : 95
+              },
+              "key" : "session|",
+              "level" : 2,
+              "title" : "Work — Session"
+            }
+          ],
+          [
+
+          ]
+        ]
+      }
+    },
+    {
+      "in" : {
+        "steps" : [
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+                  "claude|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "claude|",
+                    "isActive" : true,
+                    "kind" : "claude",
+                    "label" : "Claude",
+                    "percent" : 72,
+                    "resetsAt" : 1786366800,
+                    "severity" : "critical",
+                    "shortTag" : "C",
+                    "windowLength" : 0
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 72,
+                "worstSeverity" : "critical"
+              }
+            },
+            "thresholds" : {
+              "critical" : 99,
+              "warning" : 85
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "codex",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+                  "codex|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "codex|",
+                    "isActive" : true,
+                    "kind" : "codex",
+                    "label" : "Codex",
+                    "percent" : 72,
+                    "resetsAt" : 1786366800,
+                    "severity" : "critical",
+                    "shortTag" : "C",
+                    "windowLength" : 0
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 72,
+                "worstSeverity" : "critical"
+              }
+            },
+            "thresholds" : {
+              "critical" : 99,
+              "warning" : 85
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "openrouter",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+                  "openrouter|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "openrouter|",
+                    "isActive" : true,
+                    "kind" : "openrouter",
+                    "label" : "Openrouter",
+                    "percent" : 72,
+                    "resetsAt" : 1786366800,
+                    "severity" : "critical",
+                    "shortTag" : "O",
+                    "windowLength" : 0
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 72,
+                "worstSeverity" : "critical"
+              }
+            },
+            "thresholds" : {
+              "critical" : 99,
+              "warning" : 85
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "gemini",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+                  "gemini|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "gemini|",
+                    "isActive" : true,
+                    "kind" : "gemini",
+                    "label" : "Gemini",
+                    "percent" : 72,
+                    "resetsAt" : 1786366800,
+                    "severity" : "critical",
+                    "shortTag" : "G",
+                    "windowLength" : 0
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 72,
+                "worstSeverity" : "critical"
+              }
+            },
+            "thresholds" : {
+              "critical" : 99,
+              "warning" : 85
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+                  "weekly_scoped|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "weekly_scoped|",
+                    "isActive" : true,
+                    "kind" : "weekly_scoped",
+                    "label" : "Week",
+                    "percent" : 65,
+                    "resetsAt" : 1786366800,
+                    "severity" : "warning",
+                    "shortTag" : "7d",
+                    "windowLength" : 604800
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 65,
+                "worstSeverity" : "warning"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Personal",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "codex",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "blockingPercent" : 86,
+                "compact" : [
+                  "weekly_all|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "weekly_all|",
+                    "isActive" : true,
+                    "kind" : "weekly_all",
+                    "label" : "Week",
+                    "percent" : 86,
+                    "resetsAt" : 1786366800,
+                    "severity" : "normal",
+                    "shortTag" : "7d",
+                    "windowLength" : 604800
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 86,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 99,
+              "warning" : 85
+            }
+          }
+        ]
+      },
+      "name" : "Claude server grades, while other providers use thresholds",
+      "out" : {
+        "memory" : {
+          "AAAAAAAA-0000-0000-0000-000000000001|claude|" : {
+            "level" : 2,
+            "window" : 1786366800
+          },
+          "AAAAAAAA-0000-0000-0000-000000000001|codex|" : {
+            "level" : 0,
+            "window" : 1786366800
+          },
+          "AAAAAAAA-0000-0000-0000-000000000001|gemini|" : {
+            "level" : 0,
+            "window" : 1786366800
+          },
+          "AAAAAAAA-0000-0000-0000-000000000001|openrouter|" : {
+            "level" : 0,
+            "window" : 1786366800
+          },
+          "AAAAAAAA-0000-0000-0000-000000000001|weekly_scoped|" : {
+            "level" : 1,
+            "window" : 1786366800
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002|weekly_all|" : {
+            "level" : 1,
+            "window" : 1786366800
+          }
+        },
+        "steps" : [
+          [
+            {
+              "body" : "72% used",
+              "gauge" : {
+                "percent" : 72,
+                "resetsAt" : 1786366800,
+                "threshold" : 99
+              },
+              "key" : "claude|",
+              "level" : 2,
+              "title" : "Work — Claude"
+            }
+          ],
+          [
+
+          ],
+          [
+
+          ],
+          [
+
+          ],
+          [
+            {
+              "body" : "65% used",
+              "gauge" : {
+                "percent" : 65,
+                "resetsAt" : 1786366800,
+                "threshold" : 80
+              },
+              "key" : "weekly_scoped|",
+              "level" : 1,
+              "title" : "Work — Week"
+            }
+          ],
+          [
+            {
+              "body" : "86% used",
+              "gauge" : {
+                "percent" : 86,
+                "resetsAt" : 1786366800,
+                "threshold" : 85
+              },
+              "key" : "weekly_all|",
+              "level" : 1,
+              "title" : "Personal — Week"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "in" : {
+        "steps" : [
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Personal",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "codex",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "blockingPercent" : 96,
+                "compact" : [
+                  "session|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "session|",
+                    "isActive" : true,
+                    "kind" : "session",
+                    "label" : "Session",
+                    "percent" : 96,
+                    "resetsAt" : 1786366800,
+                    "severity" : "normal",
+                    "shortTag" : "5h",
+                    "windowLength" : 18000
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 96,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Personal",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "codex",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "blockingPercent" : 96,
+                "compact" : [
+                  "weekly_all|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "weekly_all|",
+                    "isActive" : true,
+                    "kind" : "weekly_all",
+                    "label" : "Week",
+                    "percent" : 96,
+                    "resetsAt" : 1786366801,
+                    "severity" : "normal",
+                    "shortTag" : "7d",
+                    "windowLength" : 604800
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 96,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Personal",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "codex",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "blockingPercent" : 96,
+                "compact" : [
+                  "monthly|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "monthly|",
+                    "isActive" : true,
+                    "kind" : "monthly",
+                    "label" : "Month",
+                    "percent" : 96,
+                    "resetsAt" : 1786366900,
+                    "severity" : "normal",
+                    "shortTag" : "30d",
+                    "windowLength" : 2592000
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 96,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Personal",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "codex",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "blockingPercent" : 96,
+                "compact" : [
+                  "monthly|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "monthly|",
+                    "isActive" : true,
+                    "kind" : "monthly",
+                    "label" : "Month",
+                    "percent" : 96,
+                    "resetsAt" : 1786367200,
+                    "severity" : "normal",
+                    "shortTag" : "30d",
+                    "windowLength" : 2592000
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 96,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          }
+        ]
+      },
+      "name" : "Codex session carries into week and month within tolerance",
+      "out" : {
+        "memory" : {
+          "BBBBBBBB-0000-0000-0000-000000000002|monthly|" : {
+            "level" : 2,
+            "window" : 1786367200
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002|session|" : {
+            "level" : 2,
+            "window" : 1786366800
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002|weekly_all|" : {
+            "level" : 2,
+            "window" : 1786366800
+          }
+        },
+        "steps" : [
+          [
+            {
+              "body" : "96% used",
+              "gauge" : {
+                "percent" : 96,
+                "resetsAt" : 1786366800,
+                "threshold" : 95
+              },
+              "key" : "session|",
+              "level" : 2,
+              "title" : "Personal — Session"
+            }
+          ],
+          [
+
+          ],
+          [
+
+          ],
+          [
+            {
+              "body" : "96% used",
+              "gauge" : {
+                "percent" : 96,
+                "resetsAt" : 1786367200,
+                "threshold" : 95
+              },
+              "key" : "monthly|",
+              "level" : 2,
+              "title" : "Personal — Month"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "in" : {
+        "steps" : [
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Personal",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "codex",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "blockingPercent" : 96,
+                "compact" : [
+                  "session|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "session|",
+                    "isActive" : true,
+                    "kind" : "session",
+                    "label" : "Session",
+                    "percent" : 96,
+                    "severity" : "normal",
+                    "shortTag" : "5h",
+                    "windowLength" : 18000
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 96,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Personal",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "codex",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "blockingPercent" : 96,
+                "compact" : [
+                  "weekly_all|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "weekly_all|",
+                    "isActive" : true,
+                    "kind" : "weekly_all",
+                    "label" : "Week",
+                    "percent" : 96,
+                    "severity" : "normal",
+                    "shortTag" : "7d",
+                    "windowLength" : 604800
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 96,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          }
+        ]
+      },
+      "name" : "Codex session without reset does not carry into week",
+      "out" : {
+        "memory" : {
+          "BBBBBBBB-0000-0000-0000-000000000002|session|" : {
+            "level" : 2
+          },
+          "BBBBBBBB-0000-0000-0000-000000000002|weekly_all|" : {
+            "level" : 2
+          }
+        },
+        "steps" : [
+          [
+            {
+              "body" : "96% used",
+              "gauge" : {
+                "percent" : 96,
+                "threshold" : 95
+              },
+              "key" : "session|",
+              "level" : 2,
+              "title" : "Personal — Session"
+            }
+          ],
+          [
+            {
+              "body" : "96% used",
+              "gauge" : {
+                "percent" : 96,
+                "threshold" : 95
+              },
+              "key" : "weekly_all|",
+              "level" : 2,
+              "title" : "Personal — Week"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "in" : {
+        "steps" : [
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "idle"
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "notLoggedIn"
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "keychainDenied"
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "needsReauth"
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "needsCredentialsRepaste"
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "rateLimited",
+              "until" : 1786363260
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "error" : "Offline",
+              "kind" : "failed"
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "error" : "Offline",
+              "kind" : "stale",
+              "snapshot" : {
+                "blockingPercent" : 100,
+                "compact" : [
+                  "session|"
+                ],
+                "limits" : [
+                  {
+                    "id" : "session|",
+                    "isActive" : true,
+                    "kind" : "session",
+                    "label" : "Session",
+                    "percent" : 100,
+                    "severity" : "critical",
+                    "shortTag" : "5h",
+                    "windowLength" : 18000
+                  }
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "worstPercent" : 100,
+                "worstSeverity" : "critical"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          }
+        ]
+      },
+      "name" : "every non-live state skips alerting",
+      "out" : {
+        "memory" : {
+
+        },
+        "steps" : [
+          [
+
+          ],
+          [
+
+          ],
+          [
+
+          ],
+          [
+
+          ],
+          [
+
+          ],
+          [
+
+          ],
+          [
+
+          ],
+          [
+
+          ]
+        ]
+      }
+    },
+    {
+      "in" : {
+        "steps" : [
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+
+                ],
+                "limits" : [
+
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "spend" : {
+                  "currency" : "USD",
+                  "enabled" : true,
+                  "exponent" : 2,
+                  "limitFormatted" : "$10.00",
+                  "limitMinor" : 1000,
+                  "percent" : 20,
+                  "severity" : "normal",
+                  "statusLabel" : "$1.00",
+                  "usedCompact" : "$1",
+                  "usedFormatted" : "$1.00",
+                  "usedMinor" : 100
+                },
+                "worstPercent" : 20,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363205,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+
+                ],
+                "limits" : [
+
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "spend" : {
+                  "currency" : "USD",
+                  "enabled" : true,
+                  "exponent" : 2,
+                  "limitFormatted" : "$10.00",
+                  "limitMinor" : 1000,
+                  "percent" : 20,
+                  "severity" : "normal",
+                  "statusLabel" : "$1.20",
+                  "usedCompact" : "$1",
+                  "usedFormatted" : "$1.20",
+                  "usedMinor" : 120
+                },
+                "worstPercent" : 20,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363210,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+
+                ],
+                "limits" : [
+
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "spend" : {
+                  "currency" : "USD",
+                  "enabled" : true,
+                  "exponent" : 2,
+                  "limitFormatted" : "$10.00",
+                  "limitMinor" : 1000,
+                  "percent" : 20,
+                  "severity" : "normal",
+                  "statusLabel" : "$1.20",
+                  "usedCompact" : "$1",
+                  "usedFormatted" : "$1.20",
+                  "usedMinor" : 120
+                },
+                "worstPercent" : 20,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363300,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+
+                ],
+                "limits" : [
+
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "spend" : {
+                  "currency" : "USD",
+                  "enabled" : true,
+                  "exponent" : 2,
+                  "limitFormatted" : "$10.00",
+                  "limitMinor" : 1000,
+                  "percent" : 20,
+                  "severity" : "normal",
+                  "statusLabel" : "$1.30",
+                  "usedCompact" : "$1",
+                  "usedFormatted" : "$1.30",
+                  "usedMinor" : 130
+                },
+                "worstPercent" : 20,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786365100,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+
+                ],
+                "limits" : [
+
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "spend" : {
+                  "currency" : "USD",
+                  "enabled" : true,
+                  "exponent" : 2,
+                  "limitFormatted" : "$10.00",
+                  "limitMinor" : 1000,
+                  "percent" : 20,
+                  "severity" : "normal",
+                  "statusLabel" : "$1.50",
+                  "usedCompact" : "$2",
+                  "usedFormatted" : "$1.50",
+                  "usedMinor" : 150
+                },
+                "worstPercent" : 20,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786365110,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+
+                ],
+                "limits" : [
+
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "spend" : {
+                  "currency" : "USD",
+                  "enabled" : true,
+                  "exponent" : 2,
+                  "limitFormatted" : "$10.00",
+                  "limitMinor" : 1000,
+                  "percent" : 20,
+                  "severity" : "normal",
+                  "statusLabel" : "$0.10",
+                  "usedCompact" : "$0",
+                  "usedFormatted" : "$0.10",
+                  "usedMinor" : 10
+                },
+                "worstPercent" : 20,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786365120,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+
+                ],
+                "limits" : [
+
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "spend" : {
+                  "currency" : "USD",
+                  "enabled" : true,
+                  "exponent" : 2,
+                  "limitFormatted" : "$10.00",
+                  "limitMinor" : 1000,
+                  "percent" : 95,
+                  "severity" : "normal",
+                  "statusLabel" : "$0.20",
+                  "usedCompact" : "$0",
+                  "usedFormatted" : "$0.20",
+                  "usedMinor" : 20
+                },
+                "worstPercent" : 95,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          }
+        ]
+      },
+      "name" : "extra usage baseline, burst, flat, continued, re-armed at 30 minutes, fall and restart",
+      "out" : {
+        "memory" : {
+          "AAAAAAAA-0000-0000-0000-000000000001|spend|" : {
+            "level" : 2
+          },
+          "AAAAAAAA-0000-0000-0000-000000000001|spendWatch" : {
+            "lastIncreaseAt" : 1786365120,
+            "level" : 0,
+            "usedMinor" : 20
+          }
+        },
+        "steps" : [
+          [
+
+          ],
+          [
+            {
+              "body" : "$0.20 just used · $1.20 of $10.00 this month",
+              "gauge" : {
+                "limit" : "$10.00",
+                "note" : "$0.20 just used",
+                "percent" : 20,
+                "value" : "$1.20"
+              },
+              "key" : "spendBurst",
+              "level" : 1,
+              "title" : "Work — extra usage started"
+            }
+          ],
+          [
+
+          ],
+          [
+
+          ],
+          [
+            {
+              "body" : "$0.20 just used · $1.50 of $10.00 this month",
+              "gauge" : {
+                "limit" : "$10.00",
+                "note" : "$0.20 just used",
+                "percent" : 20,
+                "value" : "$1.50"
+              },
+              "key" : "spendBurst",
+              "level" : 1,
+              "title" : "Work — extra usage started"
+            }
+          ],
+          [
+
+          ],
+          [
+            {
+              "body" : "95% used",
+              "gauge" : {
+                "percent" : 95,
+                "threshold" : 95
+              },
+              "key" : "spend|",
+              "level" : 2,
+              "title" : "Work — Spend"
+            },
+            {
+              "body" : "$0.10 just used · $0.20 of $10.00 this month",
+              "gauge" : {
+                "limit" : "$10.00",
+                "note" : "$0.10 just used",
+                "percent" : 95,
+                "value" : "$0.20"
+              },
+              "key" : "spendBurst",
+              "level" : 1,
+              "title" : "Work — extra usage started"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "in" : {
+        "steps" : [
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363200,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+
+                ],
+                "limits" : [
+
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "spend" : {
+                  "currency" : "USD",
+                  "enabled" : true,
+                  "exponent" : 2,
+                  "percent" : 20,
+                  "severity" : "normal",
+                  "statusLabel" : "$1.00",
+                  "usedCompact" : "$1",
+                  "usedFormatted" : "$1.00",
+                  "usedMinor" : 100
+                },
+                "worstPercent" : 0,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786363210,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+
+                ],
+                "limits" : [
+
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "spend" : {
+                  "currency" : "USD",
+                  "enabled" : true,
+                  "exponent" : 2,
+                  "percent" : 20,
+                  "severity" : "normal",
+                  "statusLabel" : "$2.00",
+                  "usedCompact" : "$2",
+                  "usedFormatted" : "$2.00",
+                  "usedMinor" : 200
+                },
+                "worstPercent" : 0,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786365010,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+
+                ],
+                "limits" : [
+
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "spend" : {
+                  "currency" : "USD",
+                  "enabled" : false,
+                  "exponent" : 2,
+                  "limitFormatted" : "$10.00",
+                  "limitMinor" : 1000,
+                  "percent" : 20,
+                  "severity" : "normal",
+                  "statusLabel" : "Off",
+                  "usedCompact" : "$3",
+                  "usedFormatted" : "$3.00",
+                  "usedMinor" : 300
+                },
+                "worstPercent" : 0,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : false,
+            "now" : 1786365020,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+
+                ],
+                "limits" : [
+
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "spend" : {
+                  "currency" : "USD",
+                  "enabled" : true,
+                  "exponent" : 2,
+                  "limitFormatted" : "$10.00",
+                  "limitMinor" : 1000,
+                  "percent" : 95,
+                  "severity" : "normal",
+                  "statusLabel" : "$4.00",
+                  "usedCompact" : "$4",
+                  "usedFormatted" : "$4.00",
+                  "usedMinor" : 400
+                },
+                "worstPercent" : 95,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          },
+          {
+            "account" : {
+              "desktopAlerts" : true,
+              "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+              "kind" : {
+                "remote" : {
+
+                }
+              },
+              "name" : "Work",
+              "ntfyEnabled" : false,
+              "placement" : "menuBar",
+              "provider" : "claude",
+              "showInMenuBar" : true
+            },
+            "extraUsageAlerts" : true,
+            "now" : 1786365030,
+            "state" : {
+              "kind" : "ok",
+              "snapshot" : {
+                "compact" : [
+
+                ],
+                "limits" : [
+
+                ],
+                "notes" : [
+
+                ],
+                "resets" : [
+
+                ],
+                "spend" : {
+                  "currency" : "USD",
+                  "enabled" : true,
+                  "exponent" : 2,
+                  "percent" : 20,
+                  "severity" : "normal",
+                  "statusLabel" : "$5.00",
+                  "usedCompact" : "$5",
+                  "usedFormatted" : "$5.00",
+                  "usedMinor" : 500
+                },
+                "worstPercent" : 0,
+                "worstSeverity" : "normal"
+              }
+            },
+            "thresholds" : {
+              "critical" : 95,
+              "warning" : 80
+            }
+          }
+        ]
+      },
+      "name" : "no cap, disabled spend, and switched-off burst alerts",
+      "out" : {
+        "memory" : {
+          "AAAAAAAA-0000-0000-0000-000000000001|spend|" : {
+            "level" : 2
+          },
+          "AAAAAAAA-0000-0000-0000-000000000001|spendWatch" : {
+            "lastIncreaseAt" : 1786365030,
+            "level" : 0,
+            "usedMinor" : 500
+          }
+        },
+        "steps" : [
+          [
+
+          ],
+          [
+            {
+              "body" : "$1.00 just used · $2.00 this month",
+              "key" : "spendBurst",
+              "level" : 1,
+              "title" : "Work — extra usage started"
+            }
+          ],
+          [
+
+          ],
+          [
+            {
+              "body" : "95% used",
+              "gauge" : {
+                "percent" : 95,
+                "threshold" : 95
+              },
+              "key" : "spend|",
+              "level" : 2,
+              "title" : "Work — Spend"
+            }
+          ],
+          [
+            {
+              "body" : "$3.00 just used · $5.00 this month",
+              "key" : "spendBurst",
+              "level" : 1,
+              "title" : "Work — extra usage started"
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

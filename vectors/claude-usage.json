@@ -1,0 +1,918 @@
+{
+  "about" : "Claude usage payloads decoded by UsageSnapshot.decode.",
+  "cases" : [
+    {
+      "in" : {
+        "json" : "{\n    \"five_hour\": {\n        \"utilization\": 18.0,\n        \"resets_at\": \"2026-08-10T21:20:00.345684+00:00\",\n        \"limit_dollars\": null,\n        \"used_dollars\": null,\n        \"remaining_dollars\": null\n    },\n    \"seven_day\": {\n        \"utilization\": 81.0,\n        \"resets_at\": \"2026-08-12T19:00:00.345706+00:00\",\n        \"limit_dollars\": null,\n        \"used_dollars\": null,\n        \"remaining_dollars\": null\n    },\n    \"seven_day_oauth_apps\": null,\n    \"seven_day_opus\": null,\n    \"seven_day_sonnet\": null,\n    \"seven_day_cowork\": null,\n    \"seven_day_omelette\": null,\n    \"tangelo\": null,\n    \"iguana_necktie\": null,\n    \"omelette_promotional\": null,\n    \"nimbus_quill\": {\n        \"utilization\": 0.0,\n        \"resets_at\": null,\n        \"limit_dollars\": null,\n        \"used_dollars\": null,\n        \"remaining_dollars\": null\n    },\n    \"cinder_cove\": null,\n    \"amber_ladder\": null,\n    \"extra_usage\": {\n        \"is_enabled\": true,\n        \"monthly_limit\": 80000,\n        \"used_credits\": 72860.0,\n        \"utilization\": 91.07499999999999,\n        \"currency\": \"USD\",\n        \"decimal_places\": 2,\n        \"disabled_reason\": null,\n        \"user_disabled\": false,\n        \"spend_limit_reached\": false,\n        \"credits_ever_enabled\": true,\n        \"daily\": null,\n        \"weekly\": null\n    },\n    \"limits\": [\n        {\n            \"kind\": \"session\",\n            \"group\": \"session\",\n            \"percent\": 18,\n            \"severity\": \"normal\",\n            \"resets_at\": \"2026-08-10T21:20:00.345684+00:00\",\n            \"scope\": null,\n            \"is_active\": false\n        },\n        {\n            \"kind\": \"weekly_all\",\n            \"group\": \"weekly\",\n            \"percent\": 81,\n            \"severity\": \"warning\",\n            \"resets_at\": \"2026-08-12T19:00:00.345706+00:00\",\n            \"scope\": null,\n            \"is_active\": false\n        },\n        {\n            \"kind\": \"weekly_scoped\",\n            \"group\": \"weekly\",\n            \"percent\": 95,\n            \"severity\": \"critical\",\n            \"resets_at\": \"2026-08-12T18:59:59.345890+00:00\",\n            \"scope\": {\n                \"model\": {\n                    \"id\": null,\n                    \"display_name\": \"Fable\"\n                },\n                \"surface\": null\n            },\n            \"is_active\": true\n        }\n    ],\n    \"spend\": {\n        \"used\": {\n            \"amount_minor\": 72860,\n            \"currency\": \"USD\",\n            \"exponent\": 2\n        },\n        \"limit\": {\n            \"amount_minor\": 80000,\n            \"currency\": \"USD\",\n            \"exponent\": 2\n        },\n        \"percent\": 91,\n        \"severity\": \"critical\",\n        \"enabled\": true,\n        \"disabled_reason\": null,\n        \"cap\": {\n            \"money\": null,\n            \"credits\": {\n                \"amount_minor\": 80000,\n                \"exponent\": 2\n            }\n        },\n        \"balance\": null,\n        \"auto_reload\": null,\n        \"disclaimer\": \"Usage credits cover you when you hit your plan limits. [Learn more](https://support.claude.com/articles/12429409)\",\n        \"can_purchase_credits\": false,\n        \"can_toggle\": false\n    },\n    \"member_dashboard_available\": false\n}\n",
+        "now" : 1786363200
+      },
+      "name" : "usage_with_spend",
+      "out" : {
+        "blockingPercent" : 81,
+        "compact" : [
+          "session|",
+          "weekly_all|",
+          "weekly_scoped|Fable"
+        ],
+        "limits" : [
+          {
+            "group" : "session",
+            "id" : "session|",
+            "isActive" : false,
+            "kind" : "session",
+            "label" : "Session",
+            "percent" : 18,
+            "resetsAt" : 1786396800.345,
+            "severity" : "normal",
+            "shortTag" : "5h",
+            "windowLength" : 18000
+          },
+          {
+            "group" : "weekly",
+            "id" : "weekly_all|",
+            "isActive" : false,
+            "kind" : "weekly_all",
+            "label" : "Week",
+            "percent" : 81,
+            "resetsAt" : 1786561200.345,
+            "severity" : "warning",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          },
+          {
+            "group" : "weekly",
+            "id" : "weekly_scoped|Fable",
+            "isActive" : true,
+            "kind" : "weekly_scoped",
+            "label" : "Week · Fable",
+            "model" : "Fable",
+            "percent" : 95,
+            "resetsAt" : 1786561199.345,
+            "severity" : "critical",
+            "shortTag" : "F",
+            "windowLength" : 604800
+          }
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "spend" : {
+          "currency" : "USD",
+          "enabled" : true,
+          "exponent" : 2,
+          "limitFormatted" : "$800.00",
+          "limitMinor" : 80000,
+          "percent" : 91,
+          "severity" : "critical",
+          "statusLabel" : "$728.60",
+          "usedCompact" : "$729",
+          "usedFormatted" : "$728.60",
+          "usedMinor" : 72860
+        },
+        "worstPercent" : 95,
+        "worstSeverity" : "critical"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\n    \"five_hour\": {\n        \"utilization\": 13.0,\n        \"resets_at\": \"2026-08-10T23:00:00.655549+00:00\",\n        \"limit_dollars\": null,\n        \"used_dollars\": null,\n        \"remaining_dollars\": null\n    },\n    \"seven_day\": {\n        \"utilization\": 10.0,\n        \"resets_at\": \"2026-08-15T06:00:00.655575+00:00\",\n        \"limit_dollars\": null,\n        \"used_dollars\": null,\n        \"remaining_dollars\": null\n    },\n    \"seven_day_oauth_apps\": null,\n    \"seven_day_opus\": null,\n    \"seven_day_sonnet\": null,\n    \"seven_day_cowork\": null,\n    \"seven_day_omelette\": null,\n    \"tangelo\": null,\n    \"iguana_necktie\": null,\n    \"omelette_promotional\": null,\n    \"nimbus_quill\": {\n        \"utilization\": 0.0,\n        \"resets_at\": null,\n        \"limit_dollars\": null,\n        \"used_dollars\": null,\n        \"remaining_dollars\": null\n    },\n    \"cinder_cove\": null,\n    \"amber_ladder\": null,\n    \"extra_usage\": {\n        \"is_enabled\": true,\n        \"monthly_limit\": null,\n        \"used_credits\": 0.0,\n        \"utilization\": null,\n        \"currency\": \"USD\",\n        \"decimal_places\": 2,\n        \"disabled_reason\": null,\n        \"user_disabled\": false,\n        \"spend_limit_reached\": false,\n        \"credits_ever_enabled\": true,\n        \"daily\": null,\n        \"weekly\": null\n    },\n    \"limits\": [\n        {\n            \"kind\": \"session\",\n            \"group\": \"session\",\n            \"percent\": 13,\n            \"severity\": \"normal\",\n            \"resets_at\": \"2026-08-10T23:00:00.655549+00:00\",\n            \"scope\": null,\n            \"is_active\": true\n        },\n        {\n            \"kind\": \"weekly_all\",\n            \"group\": \"weekly\",\n            \"percent\": 10,\n            \"severity\": \"normal\",\n            \"resets_at\": \"2026-08-15T06:00:00.655575+00:00\",\n            \"scope\": null,\n            \"is_active\": false\n        },\n        {\n            \"kind\": \"weekly_scoped\",\n            \"group\": \"weekly\",\n            \"percent\": 10,\n            \"severity\": \"normal\",\n            \"resets_at\": \"2026-08-15T06:00:00.655802+00:00\",\n            \"scope\": {\n                \"model\": {\n                    \"id\": null,\n                    \"display_name\": \"Fable\"\n                },\n                \"surface\": null\n            },\n            \"is_active\": false\n        }\n    ],\n    \"spend\": {\n        \"used\": {\n            \"amount_minor\": 0,\n            \"currency\": \"USD\",\n            \"exponent\": 2\n        },\n        \"limit\": null,\n        \"percent\": 0,\n        \"severity\": \"normal\",\n        \"enabled\": true,\n        \"disabled_reason\": null,\n        \"cap\": null,\n        \"balance\": null,\n        \"auto_reload\": null,\n        \"disclaimer\": \"Usage credits cover you when you hit your plan limits. [Learn more](https://support.claude.com/articles/12429409)\",\n        \"can_purchase_credits\": false,\n        \"can_toggle\": false\n    },\n    \"member_dashboard_available\": false\n}\n",
+        "now" : 1786363200
+      },
+      "name" : "usage_team_no_spend",
+      "out" : {
+        "blockingPercent" : 13,
+        "compact" : [
+          "session|",
+          "weekly_all|",
+          "weekly_scoped|Fable"
+        ],
+        "limits" : [
+          {
+            "group" : "session",
+            "id" : "session|",
+            "isActive" : true,
+            "kind" : "session",
+            "label" : "Session",
+            "percent" : 13,
+            "resetsAt" : 1786402800.655,
+            "severity" : "normal",
+            "shortTag" : "5h",
+            "windowLength" : 18000
+          },
+          {
+            "group" : "weekly",
+            "id" : "weekly_all|",
+            "isActive" : false,
+            "kind" : "weekly_all",
+            "label" : "Week",
+            "percent" : 10,
+            "resetsAt" : 1786773600.655,
+            "severity" : "normal",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          },
+          {
+            "group" : "weekly",
+            "id" : "weekly_scoped|Fable",
+            "isActive" : false,
+            "kind" : "weekly_scoped",
+            "label" : "Week · Fable",
+            "model" : "Fable",
+            "percent" : 10,
+            "resetsAt" : 1786773600.655,
+            "severity" : "normal",
+            "shortTag" : "F",
+            "windowLength" : 604800
+          }
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "spend" : {
+          "currency" : "USD",
+          "enabled" : true,
+          "exponent" : 2,
+          "percent" : 0,
+          "severity" : "normal",
+          "statusLabel" : "$0.00",
+          "usedCompact" : "$0",
+          "usedFormatted" : "$0.00",
+          "usedMinor" : 0
+        },
+        "worstPercent" : 13,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\n    \"five_hour\": {\n        \"utilization\": 100.0,\n        \"resets_at\": \"2026-08-10T14:00:00+00:00\"\n    },\n    \"seven_day\": {\n        \"utilization\": 50.0,\n        \"resets_at\": \"2026-08-12T19:00:00+00:00\"\n    },\n    \"extra_usage\": {\n        \"is_enabled\": false,\n        \"monthly_limit\": null,\n        \"used_credits\": null,\n        \"utilization\": null,\n        \"currency\": \"USD\",\n        \"decimal_places\": 2,\n        \"disabled_reason\": \"out_of_credits\",\n        \"user_disabled\": false,\n        \"spend_limit_reached\": false,\n        \"credits_can_pay\": \"no\",\n        \"credits_ever_enabled\": true\n    },\n    \"limits\": [\n        {\n            \"kind\": \"session\",\n            \"group\": \"session\",\n            \"percent\": 100,\n            \"severity\": \"critical\",\n            \"resets_at\": \"2026-08-10T14:00:00+00:00\",\n            \"scope\": null,\n            \"is_active\": true\n        },\n        {\n            \"kind\": \"weekly_all\",\n            \"group\": \"weekly\",\n            \"percent\": 50,\n            \"severity\": \"normal\",\n            \"resets_at\": \"2026-08-12T19:00:00+00:00\",\n            \"scope\": null,\n            \"is_active\": false\n        }\n    ],\n    \"spend\": {\n        \"used\": {\n            \"amount_minor\": 0,\n            \"currency\": \"USD\",\n            \"exponent\": 2\n        },\n        \"limit\": null,\n        \"percent\": 0,\n        \"severity\": \"normal\",\n        \"enabled\": false,\n        \"disabled_reason\": \"out_of_credits\",\n        \"cap\": null,\n        \"balance\": null,\n        \"auto_reload\": null,\n        \"can_purchase_credits\": false,\n        \"can_toggle\": false\n    }\n}\n",
+        "now" : 1786363200
+      },
+      "name" : "usage_extra_out_of_credits",
+      "out" : {
+        "blockingPercent" : 100,
+        "compact" : [
+          "session|",
+          "weekly_all|"
+        ],
+        "limits" : [
+          {
+            "group" : "session",
+            "id" : "session|",
+            "isActive" : true,
+            "kind" : "session",
+            "label" : "Session",
+            "percent" : 100,
+            "resetsAt" : 1786370400,
+            "severity" : "critical",
+            "shortTag" : "5h",
+            "windowLength" : 18000
+          },
+          {
+            "group" : "weekly",
+            "id" : "weekly_all|",
+            "isActive" : false,
+            "kind" : "weekly_all",
+            "label" : "Week",
+            "percent" : 50,
+            "resetsAt" : 1786561200,
+            "severity" : "normal",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          }
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "spend" : {
+          "currency" : "USD",
+          "disabledReason" : "out_of_credits",
+          "enabled" : false,
+          "exponent" : 2,
+          "percent" : 0,
+          "severity" : "normal",
+          "statusLabel" : "Off · out of credits",
+          "usedCompact" : "$0",
+          "usedFormatted" : "$0.00",
+          "usedMinor" : 0
+        },
+        "worstPercent" : 100,
+        "worstSeverity" : "critical"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\n  \"five_hour\": {\n    \"utilization\": 12.0,\n    \"utilization_precise\": 11.9,\n    \"resets_at\": \"2026-12-14T11:50:00.477851+00:00\",\n    \"limit_dollars\": null,\n    \"used_dollars\": null,\n    \"remaining_dollars\": null,\n    \"locked_reason\": null\n  },\n  \"seven_day\": {\n    \"utilization\": 53.0,\n    \"utilization_precise\": 52.1,\n    \"resets_at\": \"2026-12-16T19:00:00.477871+00:00\",\n    \"limit_dollars\": null,\n    \"used_dollars\": null,\n    \"remaining_dollars\": null,\n    \"locked_reason\": null\n  },\n  \"cedar_ember\": {\n    \"eligible\": true,\n    \"ineligible_reason\": null,\n    \"at_limit\": false,\n    \"exhausted\": [],\n    \"grants\": [\n      {\n        \"id\": \"launch-2610-fable\",\n        \"label\": \"New model launch: one Fable reset for Max, Team Premium and Enterprise Premium\",\n        \"resets_total\": 1,\n        \"resets_left\": 0,\n        \"starts_at\": \"2026-11-09T18:00:00+00:00\",\n        \"ends_at\": \"2027-03-09T07:59:00+00:00\",\n        \"clears\": [\n          \"five_hour\",\n          \"seven_day_overage_included\"\n        ],\n        \"paused\": false,\n        \"usable_now\": false,\n        \"use_requires_limit\": false,\n        \"type\": \"full\",\n        \"unavailable_reason\": \"unavailable\",\n        \"gives_back_weekly\": true\n      },\n      {\n        \"id\": \"launch-2610-fable-12mo\",\n        \"label\": \"New model launch: one more Fable reset at 12 months' tenure\",\n        \"resets_total\": 1,\n        \"resets_left\": 0,\n        \"starts_at\": \"2026-11-09T18:00:00+00:00\",\n        \"ends_at\": \"2027-03-09T07:59:00+00:00\",\n        \"clears\": [\n          \"five_hour\",\n          \"seven_day_overage_included\"\n        ],\n        \"paused\": false,\n        \"usable_now\": false,\n        \"use_requires_limit\": false,\n        \"type\": \"full\",\n        \"unavailable_reason\": \"unavailable\",\n        \"gives_back_weekly\": true\n      },\n      {\n        \"id\": \"launch-2610-fable-6mo\",\n        \"label\": \"New model launch: one more Fable reset at 6 months' tenure\",\n        \"resets_total\": 1,\n        \"resets_left\": 1,\n        \"starts_at\": \"2026-11-09T18:00:00+00:00\",\n        \"ends_at\": \"2027-03-09T07:59:00+00:00\",\n        \"clears\": [\n          \"five_hour\",\n          \"seven_day_overage_included\"\n        ],\n        \"paused\": false,\n        \"usable_now\": true,\n        \"use_requires_limit\": false,\n        \"type\": \"full\",\n        \"unavailable_reason\": null,\n        \"gives_back_weekly\": true\n      }\n    ],\n    \"next_grant_id\": \"launch-2610-fable-6mo\",\n    \"weekly_resets_at\": \"2026-12-16T19:00:00+00:00\",\n    \"cooldown_until\": null,\n    \"paused_held\": false\n  }\n}\n",
+        "now" : 1786363200
+      },
+      "name" : "usage_limit_resets",
+      "out" : {
+        "compact" : [
+          "five_hour|",
+          "seven_day|"
+        ],
+        "limits" : [
+          {
+            "id" : "five_hour|",
+            "isActive" : false,
+            "kind" : "five_hour",
+            "label" : "Session",
+            "percent" : 12,
+            "resetsAt" : 1797249000.477,
+            "severity" : "normal",
+            "shortTag" : "5h",
+            "windowLength" : 18000
+          },
+          {
+            "id" : "seven_day|",
+            "isActive" : false,
+            "kind" : "seven_day",
+            "label" : "Week",
+            "percent" : 53,
+            "resetsAt" : 1797447600.477,
+            "severity" : "normal",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          }
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+          {
+            "expiresAt" : 1804579140,
+            "id" : "launch-2610-fable-6mo",
+            "label" : "New model launch: one more Fable reset at 6 months' tenure",
+            "left" : 1,
+            "usableNow" : true
+          }
+        ],
+        "worstPercent" : 53,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{}",
+        "now" : 1786363200
+      },
+      "name" : "empty object",
+      "out" : {
+        "compact" : [
+
+        ],
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"limits\":[",
+        "now" : 1786363200
+      },
+      "name" : "half JSON",
+      "out" : {
+        "error" : "half JSON"
+      }
+    },
+    {
+      "in" : {
+        "json" : "",
+        "now" : 1786363200
+      },
+      "name" : "empty text",
+      "out" : {
+        "error" : "empty text"
+      }
+    },
+    {
+      "in" : {
+        "json" : "[]",
+        "now" : 1786363200
+      },
+      "name" : "array root",
+      "out" : {
+        "error" : "array root"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"limits\":[],\"five_hour\":{\"utilization\":100,\"resets_at\":null}}",
+        "now" : 1786363200
+      },
+      "name" : "empty limits override legacy",
+      "out" : {
+        "compact" : [
+
+        ],
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"limits\":[1],\"five_hour\":{\"utilization\":12.5,\"resets_at\":null},\"seven_day\":{\"utilization\":true,\"resets_at\":1},\"a_model\":{\"utilization\":-5,\"resets_at\":\"2026-08-10T00:00:00Z\"},\"missing_reset\":{\"utilization\":90},\"string_number\":{\"utilization\":\"8\",\"resets_at\":null},\"extra_usage\":{\"is_enabled\":true}}",
+        "now" : 1786363200
+      },
+      "name" : "wrong limits type falls back",
+      "out" : {
+        "compact" : [
+          "five_hour|",
+          "seven_day|",
+          "a_model|"
+        ],
+        "limits" : [
+          {
+            "id" : "a_model|",
+            "isActive" : false,
+            "kind" : "a_model",
+            "label" : "A Model",
+            "percent" : 0,
+            "severity" : "normal",
+            "shortTag" : "AM",
+            "windowLength" : 0
+          },
+          {
+            "id" : "five_hour|",
+            "isActive" : false,
+            "kind" : "five_hour",
+            "label" : "Session",
+            "percent" : 13,
+            "severity" : "normal",
+            "shortTag" : "5h",
+            "windowLength" : 18000
+          },
+          {
+            "id" : "seven_day|",
+            "isActive" : false,
+            "kind" : "seven_day",
+            "label" : "Week",
+            "percent" : 1,
+            "severity" : "normal",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          }
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 13,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"limits\":null,\"five_hour\":{\"utilization\":130,\"resets_at\":\"2026-08-10T23:00:00Z\"},\"seven_day\":{\"utilization\":50,\"resets_at\":\"2026-08-12T23:00:00.123Z\"}}",
+        "now" : 1786363200
+      },
+      "name" : "null limits with legacy aliases",
+      "out" : {
+        "compact" : [
+          "five_hour|",
+          "seven_day|"
+        ],
+        "limits" : [
+          {
+            "id" : "five_hour|",
+            "isActive" : false,
+            "kind" : "five_hour",
+            "label" : "Session",
+            "percent" : 100,
+            "resetsAt" : 1786402800,
+            "severity" : "normal",
+            "shortTag" : "5h",
+            "windowLength" : 18000
+          },
+          {
+            "id" : "seven_day|",
+            "isActive" : false,
+            "kind" : "seven_day",
+            "label" : "Week",
+            "percent" : 50,
+            "resetsAt" : 1786575600.1229999,
+            "severity" : "normal",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          }
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 100,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"limits\":[{\"kind\":\"monthly\",\"percent\":100.5},{\"kind\":\"weekly_scoped\",\"percent\":90,\"scope\":{\"model\":{\"display_name\":\"Fable\"}}},{\"kind\":\"weekly_scoped\",\"percent\":20,\"scope\":{\"model\":{\"display_name\":\"Sonnet\"}}},{\"kind\":\"code_review\",\"percent\":true,\"is_active\":1},{\"kind\":\"weekly_all\",\"percent\":-4,\"severity\":\"unknown\"},{\"kind\":\"session\",\"percent\":12.5,\"group\":\"short\",\"severity\":\"warning\",\"resets_at\":\"2026-08-10T23:00:00.123Z\",\"is_active\":true},{\"kind\":\"unknown_kind\",\"scope\":{\"model\":{\"display_name\":\"Other\"}},\"percent\":\"12\",\"resets_at\":\"yesterday\"},{\"kind\":5},{}]}",
+        "now" : 1786363200
+      },
+      "name" : "mixed rows and compact order",
+      "out" : {
+        "blockingPercent" : 100,
+        "compact" : [
+          "session|",
+          "weekly_all|",
+          "monthly|"
+        ],
+        "limits" : [
+          {
+            "id" : "monthly|",
+            "isActive" : false,
+            "kind" : "monthly",
+            "label" : "Month",
+            "percent" : 100,
+            "severity" : "normal",
+            "shortTag" : "30d",
+            "windowLength" : 2592000
+          },
+          {
+            "id" : "weekly_scoped|Fable",
+            "isActive" : false,
+            "kind" : "weekly_scoped",
+            "label" : "Week · Fable",
+            "model" : "Fable",
+            "percent" : 90,
+            "severity" : "normal",
+            "shortTag" : "F",
+            "windowLength" : 604800
+          },
+          {
+            "id" : "weekly_scoped|Sonnet",
+            "isActive" : false,
+            "kind" : "weekly_scoped",
+            "label" : "Week · Sonnet",
+            "model" : "Sonnet",
+            "percent" : 20,
+            "severity" : "normal",
+            "shortTag" : "S",
+            "windowLength" : 604800
+          },
+          {
+            "id" : "code_review|",
+            "isActive" : true,
+            "kind" : "code_review",
+            "label" : "Code Review",
+            "percent" : 1,
+            "severity" : "normal",
+            "shortTag" : "CR",
+            "windowLength" : 0
+          },
+          {
+            "id" : "weekly_all|",
+            "isActive" : false,
+            "kind" : "weekly_all",
+            "label" : "Week",
+            "percent" : 0,
+            "severity" : "normal",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          },
+          {
+            "group" : "short",
+            "id" : "session|",
+            "isActive" : true,
+            "kind" : "session",
+            "label" : "Session",
+            "percent" : 13,
+            "resetsAt" : 1786402800.1229999,
+            "severity" : "warning",
+            "shortTag" : "5h",
+            "windowLength" : 18000
+          },
+          {
+            "id" : "unknown_kind|Other",
+            "isActive" : false,
+            "kind" : "unknown_kind",
+            "label" : "Unknown Kind · Other",
+            "model" : "Other",
+            "percent" : 0,
+            "severity" : "normal",
+            "shortTag" : "UK",
+            "windowLength" : 0
+          }
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 100,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"limits\":[{\"kind\":\"extra_bucket\",\"percent\":3},{\"kind\":\"code_review\",\"percent\":5},{\"kind\":\"weekly_scoped\",\"percent\":2},{\"kind\":\"weekly_scoped\",\"percent\":8,\"scope\":{\"model\":{\"display_name\":\"Fable\"}}},{\"kind\":\"spend\",\"percent\":1}]}",
+        "now" : 1786363200
+      },
+      "name" : "compact picks fuller model then review and first unknown",
+      "out" : {
+        "compact" : [
+          "weekly_scoped|Fable",
+          "code_review|",
+          "extra_bucket|"
+        ],
+        "limits" : [
+          {
+            "id" : "extra_bucket|",
+            "isActive" : false,
+            "kind" : "extra_bucket",
+            "label" : "Extra Bucket",
+            "percent" : 3,
+            "severity" : "normal",
+            "shortTag" : "EB",
+            "windowLength" : 0
+          },
+          {
+            "id" : "code_review|",
+            "isActive" : false,
+            "kind" : "code_review",
+            "label" : "Code Review",
+            "percent" : 5,
+            "severity" : "normal",
+            "shortTag" : "CR",
+            "windowLength" : 0
+          },
+          {
+            "id" : "weekly_scoped|",
+            "isActive" : false,
+            "kind" : "weekly_scoped",
+            "label" : "Week",
+            "percent" : 2,
+            "severity" : "normal",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          },
+          {
+            "id" : "weekly_scoped|Fable",
+            "isActive" : false,
+            "kind" : "weekly_scoped",
+            "label" : "Week · Fable",
+            "model" : "Fable",
+            "percent" : 8,
+            "severity" : "normal",
+            "shortTag" : "F",
+            "windowLength" : 604800
+          },
+          {
+            "id" : "spend|",
+            "isActive" : false,
+            "kind" : "spend",
+            "label" : "Spend",
+            "percent" : 1,
+            "severity" : "normal",
+            "shortTag" : "S",
+            "windowLength" : 0
+          }
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 8,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"limits\":[{\"kind\":\"session_scoped\",\"scope\":false,\"resets_at\":\"2026-08-09T12:00:00Z\"},{\"kind\":\"monthly_scoped\",\"scope\":{\"model\":{\"display_name\":\"Work\"}}},{\"kind\":\"weekly_scoped\",\"scope\":{\"model\":{\"display_name\":\"\"}}},{\"kind\":\"weekly_scoped\",\"percent\":null,\"is_active\":\"true\"},{\"kind\":\"odd\",\"group\":1,\"severity\":false}]}",
+        "now" : 1786363200
+      },
+      "name" : "scoped aliases, bad scope and expired reset",
+      "out" : {
+        "compact" : [
+          "weekly_scoped|",
+          "session_scoped|",
+          "monthly_scoped|Work"
+        ],
+        "limits" : [
+          {
+            "id" : "session_scoped|",
+            "isActive" : false,
+            "kind" : "session_scoped",
+            "label" : "Session · other",
+            "percent" : 0,
+            "severity" : "normal",
+            "shortTag" : "5h ",
+            "windowLength" : 18000
+          },
+          {
+            "id" : "monthly_scoped|Work",
+            "isActive" : false,
+            "kind" : "monthly_scoped",
+            "label" : "Month · Work",
+            "model" : "Work",
+            "percent" : 0,
+            "severity" : "normal",
+            "shortTag" : "30d W",
+            "windowLength" : 2592000
+          },
+          {
+            "id" : "weekly_scoped|",
+            "isActive" : false,
+            "kind" : "weekly_scoped",
+            "label" : "Week · ",
+            "model" : "",
+            "percent" : 0,
+            "severity" : "normal",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          },
+          {
+            "id" : "weekly_scoped|",
+            "isActive" : false,
+            "kind" : "weekly_scoped",
+            "label" : "Week",
+            "percent" : 0,
+            "severity" : "normal",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          },
+          {
+            "id" : "odd|",
+            "isActive" : false,
+            "kind" : "odd",
+            "label" : "Odd",
+            "percent" : 0,
+            "severity" : "normal",
+            "shortTag" : "O",
+            "windowLength" : 0
+          }
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"limits\":[{\"kind\":\"session\",\"percent\":79.5,\"severity\":\"critical\"}],\"spend\":{\"used\":{\"amount_minor\":8050.9,\"currency\":\"EUR\",\"exponent\":2},\"limit\":{\"amount_minor\":10000},\"percent\":80,\"severity\":\"warning\",\"enabled\":true,\"disabled_reason\":\"out_of_credits\"}}",
+        "now" : 1786363200
+      },
+      "name" : "tie uses higher severity and enabled spend ignores reason",
+      "out" : {
+        "blockingPercent" : 80,
+        "compact" : [
+          "session|"
+        ],
+        "limits" : [
+          {
+            "id" : "session|",
+            "isActive" : false,
+            "kind" : "session",
+            "label" : "Session",
+            "percent" : 80,
+            "severity" : "critical",
+            "shortTag" : "5h",
+            "windowLength" : 18000
+          }
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "spend" : {
+          "currency" : "EUR",
+          "enabled" : true,
+          "exponent" : 2,
+          "limitFormatted" : "€100.00",
+          "limitMinor" : 10000,
+          "percent" : 80,
+          "severity" : "warning",
+          "statusLabel" : "€80.50",
+          "usedCompact" : "€80",
+          "usedFormatted" : "€80.50",
+          "usedMinor" : 8050
+        },
+        "worstPercent" : 80,
+        "worstSeverity" : "critical"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"spend\":{\"used\":{\"amount_minor\":\"40\",\"currency\":false,\"exponent\":null},\"limit\":{\"amount_minor\":\"100\"},\"percent\":\"75\",\"severity\":\"other\",\"enabled\":\"true\",\"disabled_reason\":\"other\"}}",
+        "now" : 1786363200
+      },
+      "name" : "spend defaults and unknown disabled reason",
+      "out" : {
+        "compact" : [
+
+        ],
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "spend" : {
+          "currency" : "USD",
+          "disabledReason" : "other",
+          "enabled" : false,
+          "exponent" : 2,
+          "percent" : 0,
+          "severity" : "normal",
+          "statusLabel" : "Off",
+          "usedCompact" : "$0",
+          "usedFormatted" : "$0.00",
+          "usedMinor" : 0
+        },
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"spend\":{\"used\":{\"amount_minor\":true},\"limit\":{\"amount_minor\":false},\"percent\":101,\"enabled\":1}}",
+        "now" : 1786363200
+      },
+      "name" : "boolean minor units and numeric enabled",
+      "out" : {
+        "compact" : [
+
+        ],
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "spend" : {
+          "currency" : "USD",
+          "enabled" : true,
+          "exponent" : 2,
+          "limitFormatted" : "$0.00",
+          "limitMinor" : 0,
+          "percent" : 100,
+          "severity" : "normal",
+          "statusLabel" : "$0.01",
+          "usedCompact" : "$0",
+          "usedFormatted" : "$0.01",
+          "usedMinor" : 1
+        },
+        "worstPercent" : 100,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"spend\":true,\"cedar_ember\":{\"grants\":[null]}}",
+        "now" : 1786363200
+      },
+      "name" : "scalar spend and malformed grants",
+      "out" : {
+        "compact" : [
+
+        ],
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"spend\":{\"used\":{\"amount_minor\":0,\"currency\":\"JPY\",\"exponent\":0},\"limit\":{\"amount_minor\":0},\"enabled\":true},\"limits\":[{\"kind\":\"session\",\"resets_at\":\"2026-08-10T12:00:00Z\"}]}",
+        "now" : 1786363200
+      },
+      "name" : "enabled zero JPY with zero cap and default severity",
+      "out" : {
+        "blockingPercent" : 0,
+        "compact" : [
+          "session|"
+        ],
+        "limits" : [
+          {
+            "id" : "session|",
+            "isActive" : false,
+            "kind" : "session",
+            "label" : "Session",
+            "percent" : 0,
+            "severity" : "normal",
+            "shortTag" : "5h",
+            "windowLength" : 18000
+          }
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "spend" : {
+          "currency" : "JPY",
+          "enabled" : true,
+          "exponent" : 0,
+          "limitFormatted" : "¥0",
+          "limitMinor" : 0,
+          "percent" : 0,
+          "severity" : "normal",
+          "statusLabel" : "¥0",
+          "usedCompact" : "¥0",
+          "usedFormatted" : "¥0",
+          "usedMinor" : 0
+        },
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"cedar_ember\":{\"grants\":[{\"id\":\"undated\",\"resets_left\":true,\"usable_now\":1},{\"id\":\"late\",\"resets_left\":2,\"ends_at\":\"2027-03-01T00:00:00Z\",\"usable_now\":true,\"paused\":true},{\"id\":\"early\",\"label\":\"Work\",\"resets_left\":1,\"ends_at\":\"2026-08-01T00:00:00.123Z\",\"usable_now\":true},{\"id\":\"empty\",\"resets_left\":0},{\"id\":\"wrong\",\"resets_left\":\"1\"},{\"resets_left\":2}]}}",
+        "now" : 1786363200
+      },
+      "name" : "grant sorting, pause, defaults and value types",
+      "out" : {
+        "compact" : [
+
+        ],
+        "limits" : [
+
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+          {
+            "expiresAt" : 1785542400.1229999,
+            "id" : "early",
+            "label" : "Work",
+            "left" : 1,
+            "usableNow" : true
+          },
+          {
+            "expiresAt" : 1803859200,
+            "id" : "late",
+            "label" : "Limit reset",
+            "left" : 2,
+            "usableNow" : false
+          },
+          {
+            "id" : "undated",
+            "label" : "Limit reset",
+            "left" : 1,
+            "usableNow" : true
+          }
+        ],
+        "worstPercent" : 0,
+        "worstSeverity" : "normal"
+      }
+    }
+  ]
+}

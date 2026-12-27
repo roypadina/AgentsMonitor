@@ -1,0 +1,1295 @@
+{
+  "about" : "History JSON lines, seed snapshots, projection, calendar spend and poll timing.",
+  "cases" : [
+    {
+      "in" : {
+        "lines" : "{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"p\":{\"Session\":20},\"r\":{\"Session\":1786370800.2},\"t\":1786190400}\n{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"p\":{\"Session\":80},\"r\":{\"Session\":1786370800.8},\"t\":1786363190}\n{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"p\":{\"Session\":81,\"Week\":44},\"r\":{\"Session\":1786370800.5999999},\"t\":1786363191}\n{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"p\":{\"Session\":82},\"r\":{\"Session\":1786370800.3,\"Week\":1786370802},\"t\":1786363192}\n{\"id\":\"BBBBBBBB-0000-0000-0000-000000000002\",\"p\":{\"Session\":83},\"r\":{\"Session\":1786370800.2},\"t\":1786363193}\n{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"p\":{\"Session\":91},\"r\":{\"Session\":1787659200},\"t\":1786363200}\n{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"p\":{\"Session\":94},\"r\":{\"Session\":1786449600},\"t\":1786363200}\n{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"p\":{\"Session\":95},\"r\":{\"Session\":1787572800},\"t\":1786363200}\n{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"p\":{\"Session\":96},\"t\":1786363200}\n\n{\nnull\n",
+        "operation" : "load",
+        "since" : 1786363190
+      },
+      "name" : "reads JSON lines, relabels old windows before cutoff and keeps existing labels",
+      "out" : [
+        {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "p" : {
+            "Week" : 80
+          },
+          "r" : {
+            "Week" : 1786370800.8
+          },
+          "t" : 1786363190
+        },
+        {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "p" : {
+            "Session" : 81,
+            "Week" : 44
+          },
+          "r" : {
+            "Session" : 1786370800.5999999
+          },
+          "t" : 1786363191
+        },
+        {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "p" : {
+            "Session" : 82
+          },
+          "r" : {
+            "Session" : 1786370800.3,
+            "Week" : 1786370802
+          },
+          "t" : 1786363192
+        },
+        {
+          "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+          "p" : {
+            "Session" : 83
+          },
+          "r" : {
+            "Session" : 1786370800.2
+          },
+          "t" : 1786363193
+        },
+        {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "p" : {
+            "Month" : 91
+          },
+          "r" : {
+            "Month" : 1787659200
+          },
+          "t" : 1786363200
+        },
+        {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "p" : {
+            "Session" : 94
+          },
+          "r" : {
+            "Session" : 1786449600
+          },
+          "t" : 1786363200
+        },
+        {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "p" : {
+            "Week" : 95
+          },
+          "r" : {
+            "Week" : 1787572800
+          },
+          "t" : 1786363200
+        },
+        {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "p" : {
+            "Session" : 96
+          },
+          "t" : 1786363200
+        }
+      ]
+    },
+    {
+      "in" : {
+        "operation" : "load",
+        "since" : 1786363200
+      },
+      "name" : "absent history file",
+      "out" : [
+
+      ]
+    },
+    {
+      "in" : {
+        "operation" : "snapshot",
+        "sample" : {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "p" : {
+            "Code Review" : 4,
+            "Month" : 94,
+            "Month · Work" : -5,
+            "Other Window · A · B" : 8,
+            "Session" : 20,
+            "Session · Work" : 101,
+            "Week" : 75,
+            "Week · Fable" : 95
+          },
+          "r" : {
+            "Session" : 1786363195,
+            "Week" : 1786368200
+          },
+          "spend" : 75,
+          "t" : 1786363200
+        }
+      },
+      "name" : "restore labels, inferred kinds, local severity and historical reset",
+      "out" : {
+        "blockingPercent" : 94,
+        "compact" : [
+          "session|",
+          "weekly_all|",
+          "monthly|"
+        ],
+        "limits" : [
+          {
+            "id" : "session|",
+            "isActive" : true,
+            "kind" : "session",
+            "label" : "Session",
+            "percent" : 20,
+            "resetsAt" : 1786363195,
+            "severity" : "normal",
+            "shortTag" : "5h",
+            "windowLength" : 18000
+          },
+          {
+            "id" : "weekly_all|",
+            "isActive" : true,
+            "kind" : "weekly_all",
+            "label" : "Week",
+            "percent" : 75,
+            "resetsAt" : 1786368200,
+            "severity" : "warning",
+            "shortTag" : "7d",
+            "windowLength" : 604800
+          },
+          {
+            "id" : "monthly|",
+            "isActive" : true,
+            "kind" : "monthly",
+            "label" : "Month",
+            "percent" : 94,
+            "severity" : "warning",
+            "shortTag" : "30d",
+            "windowLength" : 2592000
+          },
+          {
+            "id" : "weekly_scoped|Fable",
+            "isActive" : true,
+            "kind" : "weekly_scoped",
+            "label" : "Week · Fable",
+            "model" : "Fable",
+            "percent" : 95,
+            "severity" : "critical",
+            "shortTag" : "F",
+            "windowLength" : 604800
+          },
+          {
+            "id" : "code_review|",
+            "isActive" : true,
+            "kind" : "code_review",
+            "label" : "Code Review",
+            "percent" : 4,
+            "severity" : "normal",
+            "shortTag" : "CR",
+            "windowLength" : 0
+          },
+          {
+            "id" : "monthly_scoped|Work",
+            "isActive" : true,
+            "kind" : "monthly_scoped",
+            "label" : "Month · Work",
+            "model" : "Work",
+            "percent" : 0,
+            "severity" : "normal",
+            "shortTag" : "30d W",
+            "windowLength" : 2592000
+          },
+          {
+            "id" : "other_window|A · B",
+            "isActive" : true,
+            "kind" : "other_window",
+            "label" : "Other Window · A · B",
+            "model" : "A · B",
+            "percent" : 8,
+            "severity" : "normal",
+            "shortTag" : "OW",
+            "windowLength" : 0
+          },
+          {
+            "id" : "session_scoped|Work",
+            "isActive" : true,
+            "kind" : "session_scoped",
+            "label" : "Session · Work",
+            "model" : "Work",
+            "percent" : 100,
+            "severity" : "critical",
+            "shortTag" : "5h W",
+            "windowLength" : 18000
+          }
+        ],
+        "notes" : [
+
+        ],
+        "resets" : [
+
+        ],
+        "worstPercent" : 100,
+        "worstSeverity" : "critical"
+      }
+    },
+    {
+      "in" : {
+        "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+        "now" : 1786363200,
+        "operation" : "append",
+        "snapshot" : {
+          "blockingPercent" : 94,
+          "compact" : [
+            "session|",
+            "weekly_all|",
+            "monthly|"
+          ],
+          "limits" : [
+            {
+              "id" : "session|",
+              "isActive" : true,
+              "kind" : "session",
+              "label" : "Session",
+              "percent" : 20,
+              "resetsAt" : 1786363195,
+              "severity" : "normal",
+              "shortTag" : "5h",
+              "windowLength" : 18000
+            },
+            {
+              "id" : "weekly_all|",
+              "isActive" : true,
+              "kind" : "weekly_all",
+              "label" : "Week",
+              "percent" : 75,
+              "resetsAt" : 1786368200,
+              "severity" : "warning",
+              "shortTag" : "7d",
+              "windowLength" : 604800
+            },
+            {
+              "id" : "monthly|",
+              "isActive" : true,
+              "kind" : "monthly",
+              "label" : "Month",
+              "percent" : 94,
+              "severity" : "warning",
+              "shortTag" : "30d",
+              "windowLength" : 2592000
+            },
+            {
+              "id" : "weekly_scoped|Fable",
+              "isActive" : true,
+              "kind" : "weekly_scoped",
+              "label" : "Week · Fable",
+              "model" : "Fable",
+              "percent" : 95,
+              "severity" : "critical",
+              "shortTag" : "F",
+              "windowLength" : 604800
+            },
+            {
+              "id" : "code_review|",
+              "isActive" : true,
+              "kind" : "code_review",
+              "label" : "Code Review",
+              "percent" : 4,
+              "severity" : "normal",
+              "shortTag" : "CR",
+              "windowLength" : 0
+            },
+            {
+              "id" : "monthly_scoped|Work",
+              "isActive" : true,
+              "kind" : "monthly_scoped",
+              "label" : "Month · Work",
+              "model" : "Work",
+              "percent" : 0,
+              "severity" : "normal",
+              "shortTag" : "30d W",
+              "windowLength" : 2592000
+            },
+            {
+              "id" : "other_window|A · B",
+              "isActive" : true,
+              "kind" : "other_window",
+              "label" : "Other Window · A · B",
+              "model" : "A · B",
+              "percent" : 8,
+              "severity" : "normal",
+              "shortTag" : "OW",
+              "windowLength" : 0
+            },
+            {
+              "id" : "session_scoped|Work",
+              "isActive" : true,
+              "kind" : "session_scoped",
+              "label" : "Session · Work",
+              "model" : "Work",
+              "percent" : 100,
+              "severity" : "critical",
+              "shortTag" : "5h W",
+              "windowLength" : 18000
+            }
+          ],
+          "notes" : [
+
+          ],
+          "resets" : [
+
+          ],
+          "spend" : {
+            "currency" : "USD",
+            "enabled" : true,
+            "exponent" : 2,
+            "percent" : 0,
+            "severity" : "normal",
+            "statusLabel" : "$0.50",
+            "usedCompact" : "$0",
+            "usedFormatted" : "$0.50",
+            "usedMinor" : 50
+          },
+          "worstPercent" : 100,
+          "worstSeverity" : "critical"
+        }
+      },
+      "name" : "writes one sample with reset epochs and enabled spend",
+      "out" : {
+        "finalNewline" : true,
+        "line" : "{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"p\":{\"Code Review\":4,\"Month\":94,\"Month · Work\":0,\"Other Window · A · B\":8,\"Session\":20,\"Session · Work\":100,\"Week\":75,\"Week · Fable\":95},\"r\":{\"Session\":1786363195,\"Week\":1786368200},\"spend\":50,\"t\":1786363200}\n"
+      }
+    },
+    {
+      "in" : {
+        "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+        "now" : 1786363200,
+        "operation" : "sample",
+        "snapshot" : {
+          "compact" : [
+
+          ],
+          "limits" : [
+
+          ],
+          "notes" : [
+
+          ],
+          "resets" : [
+
+          ],
+          "spend" : {
+            "currency" : "USD",
+            "enabled" : false,
+            "exponent" : 2,
+            "percent" : 0,
+            "severity" : "normal",
+            "statusLabel" : "Off",
+            "usedCompact" : "$0",
+            "usedFormatted" : "$0.50",
+            "usedMinor" : 50
+          },
+          "worstPercent" : 0,
+          "worstSeverity" : "normal"
+        }
+      },
+      "name" : "sample omits disabled spend and empty resets",
+      "out" : {
+        "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+        "p" : {
+
+        },
+        "t" : 1786363200
+      }
+    },
+    {
+      "in" : {
+        "cache" : {
+          "body" : "{\"limits\":[{\"kind\":\"session\",\"percent\":44,\"resets_at\":\"2026-08-10T23:00:00Z\"}]}",
+          "fetched_at" : 1786363190
+        },
+        "latest" : {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "p" : {
+            "Session" : 80
+          },
+          "r" : {
+            "Session" : 1786363700
+          },
+          "t" : 1786363190
+        },
+        "now" : 1786363200,
+        "operation" : "lastKnownSnapshot"
+      },
+      "name" : "selected cache ties history timestamp",
+      "out" : {
+        "fetchedAt" : 1786363190,
+        "snapshot" : {
+          "blockingPercent" : 44,
+          "compact" : [
+            "session|"
+          ],
+          "limits" : [
+            {
+              "id" : "session|",
+              "isActive" : false,
+              "kind" : "session",
+              "label" : "Session",
+              "percent" : 44,
+              "resetsAt" : 1786402800,
+              "severity" : "normal",
+              "shortTag" : "5h",
+              "windowLength" : 18000
+            }
+          ],
+          "notes" : [
+
+          ],
+          "resets" : [
+
+          ],
+          "worstPercent" : 44,
+          "worstSeverity" : "normal"
+        }
+      }
+    },
+    {
+      "in" : {
+        "cache" : {
+          "body" : "{\"limits\":[{\"kind\":\"weekly_all\",\"percent\":44}]}",
+          "fetched_at" : 1786363189
+        },
+        "latest" : {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "p" : {
+            "Session" : 80
+          },
+          "r" : {
+            "Session" : 1786363700
+          },
+          "t" : 1786363190
+        },
+        "now" : 1786363200,
+        "operation" : "lastKnownSnapshot"
+      },
+      "name" : "older cache ignored",
+      "out" : {
+        "fetchedAt" : 1786363190,
+        "snapshot" : {
+          "blockingPercent" : 80,
+          "compact" : [
+            "session|"
+          ],
+          "limits" : [
+            {
+              "id" : "session|",
+              "isActive" : true,
+              "kind" : "session",
+              "label" : "Session",
+              "percent" : 80,
+              "resetsAt" : 1786363700,
+              "severity" : "warning",
+              "shortTag" : "5h",
+              "windowLength" : 18000
+            }
+          ],
+          "notes" : [
+
+          ],
+          "resets" : [
+
+          ],
+          "worstPercent" : 80,
+          "worstSeverity" : "warning"
+        }
+      }
+    },
+    {
+      "in" : {
+        "cache" : {
+          "body" : "{",
+          "fetched_at" : 1786363199
+        },
+        "latest" : {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "p" : {
+            "Session" : 80
+          },
+          "r" : {
+            "Session" : 1786363700
+          },
+          "t" : 1786363190
+        },
+        "now" : 1786363200,
+        "operation" : "lastKnownSnapshot"
+      },
+      "name" : "damaged newer cache falls back",
+      "out" : {
+        "fetchedAt" : 1786363190,
+        "snapshot" : {
+          "blockingPercent" : 80,
+          "compact" : [
+            "session|"
+          ],
+          "limits" : [
+            {
+              "id" : "session|",
+              "isActive" : true,
+              "kind" : "session",
+              "label" : "Session",
+              "percent" : 80,
+              "resetsAt" : 1786363700,
+              "severity" : "warning",
+              "shortTag" : "5h",
+              "windowLength" : 18000
+            }
+          ],
+          "notes" : [
+
+          ],
+          "resets" : [
+
+          ],
+          "worstPercent" : 80,
+          "worstSeverity" : "warning"
+        }
+      }
+    },
+    {
+      "in" : {
+        "cache" : {
+          "body" : "{}"
+        },
+        "latest" : {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "p" : {
+            "Session" : 80
+          },
+          "r" : {
+            "Session" : 1786363700
+          },
+          "t" : 1786363190
+        },
+        "now" : 1786363200,
+        "operation" : "lastKnownSnapshot"
+      },
+      "name" : "cache without timestamp falls back",
+      "out" : {
+        "fetchedAt" : 1786363190,
+        "snapshot" : {
+          "blockingPercent" : 80,
+          "compact" : [
+            "session|"
+          ],
+          "limits" : [
+            {
+              "id" : "session|",
+              "isActive" : true,
+              "kind" : "session",
+              "label" : "Session",
+              "percent" : 80,
+              "resetsAt" : 1786363700,
+              "severity" : "warning",
+              "shortTag" : "5h",
+              "windowLength" : 18000
+            }
+          ],
+          "notes" : [
+
+          ],
+          "resets" : [
+
+          ],
+          "worstPercent" : 80,
+          "worstSeverity" : "warning"
+        }
+      }
+    },
+    {
+      "in" : {
+        "latest" : {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "p" : {
+            "Unknown" : 10
+          },
+          "t" : 1785758400
+        },
+        "now" : 1786363200,
+        "operation" : "lastKnownSnapshot"
+      },
+      "name" : "seed age exactly seven days expires",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "latest" : {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "p" : {
+            "Session" : 80
+          },
+          "t" : 1786341600
+        },
+        "now" : 1786363200,
+        "operation" : "lastKnownSnapshot"
+      },
+      "name" : "length without reset expires",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "latest" : {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "p" : {
+            "Session" : 99,
+            "Unknown" : 40,
+            "Week" : 70
+          },
+          "r" : {
+            "Session" : 1786363200,
+            "Week" : 1786363700
+          },
+          "t" : 1786341600
+        },
+        "now" : 1786363200,
+        "operation" : "lastKnownSnapshot"
+      },
+      "name" : "drops reset at now and keeps unknown window and future week",
+      "out" : {
+        "fetchedAt" : 1786341600,
+        "snapshot" : {
+          "blockingPercent" : 70,
+          "compact" : [
+            "weekly_all|",
+            "unknown|"
+          ],
+          "limits" : [
+            {
+              "id" : "weekly_all|",
+              "isActive" : true,
+              "kind" : "weekly_all",
+              "label" : "Week",
+              "percent" : 70,
+              "resetsAt" : 1786363700,
+              "severity" : "normal",
+              "shortTag" : "7d",
+              "windowLength" : 604800
+            },
+            {
+              "id" : "unknown|",
+              "isActive" : true,
+              "kind" : "unknown",
+              "label" : "Unknown",
+              "percent" : 40,
+              "severity" : "normal",
+              "shortTag" : "U",
+              "windowLength" : 0
+            }
+          ],
+          "notes" : [
+
+          ],
+          "resets" : [
+
+          ],
+          "worstPercent" : 70,
+          "worstSeverity" : "normal"
+        }
+      }
+    },
+    {
+      "in" : {
+        "cache" : {
+          "body" : "{\"spend\":{\"enabled\":true}}",
+          "fetched_at" : 1786363199
+        },
+        "now" : 1786363200,
+        "operation" : "lastKnownSnapshot"
+      },
+      "name" : "spend-only cache is a usable seed",
+      "out" : {
+        "fetchedAt" : 1786363199,
+        "snapshot" : {
+          "compact" : [
+
+          ],
+          "limits" : [
+
+          ],
+          "notes" : [
+
+          ],
+          "resets" : [
+
+          ],
+          "spend" : {
+            "currency" : "USD",
+            "enabled" : true,
+            "exponent" : 2,
+            "percent" : 0,
+            "severity" : "normal",
+            "statusLabel" : "$0.00",
+            "usedCompact" : "$0",
+            "usedFormatted" : "$0.00",
+            "usedMinor" : 0
+          },
+          "worstPercent" : 0,
+          "worstSeverity" : "normal"
+        }
+      }
+    },
+    {
+      "in" : {
+        "now" : 1786363200,
+        "operation" : "lastKnownSnapshot"
+      },
+      "name" : "no cache or history",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "limit" : {
+          "id" : "session|",
+          "isActive" : true,
+          "kind" : "session",
+          "label" : "Session",
+          "percent" : 80,
+          "resetsAt" : 1786365200,
+          "severity" : "normal",
+          "shortTag" : "5h",
+          "windowLength" : 18000
+        },
+        "now" : 1786363200,
+        "operation" : "projectedFull",
+        "points" : [
+          {
+            "date" : 1786361200,
+            "percent" : 10
+          },
+          {
+            "date" : 1786362200,
+            "percent" : 40
+          },
+          {
+            "date" : 1786363200,
+            "percent" : 80
+          }
+        ]
+      },
+      "name" : "pace reaches full before reset",
+      "out" : {
+        "date" : 1786363771.4285715
+      }
+    },
+    {
+      "in" : {
+        "limit" : {
+          "id" : "session|",
+          "isActive" : true,
+          "kind" : "session",
+          "label" : "Session",
+          "percent" : 80,
+          "resetsAt" : 1786365200,
+          "severity" : "normal",
+          "shortTag" : "5h",
+          "windowLength" : 18000
+        },
+        "now" : 1786363200,
+        "operation" : "projectedFull",
+        "points" : [
+          {
+            "date" : 1786359000,
+            "percent" : 10
+          },
+          {
+            "date" : 1786359200,
+            "percent" : 40
+          },
+          {
+            "date" : 1786363200,
+            "percent" : 80
+          }
+        ]
+      },
+      "name" : "first sample must be within observation window",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "limit" : {
+          "id" : "session|",
+          "isActive" : true,
+          "kind" : "session",
+          "label" : "Session",
+          "percent" : 80,
+          "resetsAt" : 1786379700,
+          "severity" : "normal",
+          "shortTag" : "5h",
+          "windowLength" : 18000
+        },
+        "now" : 1786363200,
+        "operation" : "projectedFull",
+        "points" : [
+          {
+            "date" : 1786360200,
+            "percent" : 2
+          },
+          {
+            "date" : 1786362200,
+            "percent" : 40
+          },
+          {
+            "date" : 1786363200,
+            "percent" : 80
+          },
+          {
+            "date" : 1786363250,
+            "percent" : 99
+          }
+        ]
+      },
+      "name" : "points from past window and future are discarded",
+      "out" : {
+        "date" : 1786363700
+      }
+    },
+    {
+      "in" : {
+        "limit" : {
+          "id" : "session|",
+          "isActive" : true,
+          "kind" : "session",
+          "label" : "Session",
+          "percent" : 80,
+          "resetsAt" : 1786365200,
+          "severity" : "normal",
+          "shortTag" : "5h",
+          "windowLength" : 18000
+        },
+        "now" : 1786363200,
+        "operation" : "projectedFull",
+        "points" : [
+          {
+            "date" : 1786361400,
+            "percent" : 90
+          },
+          {
+            "date" : 1786363200,
+            "percent" : 80
+          }
+        ]
+      },
+      "name" : "flat or dropping pace",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "limit" : {
+          "id" : "session|",
+          "isActive" : true,
+          "kind" : "session",
+          "label" : "Session",
+          "percent" : 80,
+          "resetsAt" : 1786365200,
+          "severity" : "normal",
+          "shortTag" : "5h",
+          "windowLength" : 18000
+        },
+        "now" : 1786363200,
+        "operation" : "projectedFull",
+        "points" : [
+          {
+            "date" : 1786362301,
+            "percent" : 40
+          },
+          {
+            "date" : 1786363200,
+            "percent" : 80
+          }
+        ]
+      },
+      "name" : "short pace span",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "limit" : {
+          "id" : "session|",
+          "isActive" : true,
+          "kind" : "session",
+          "label" : "Session",
+          "percent" : 80,
+          "resetsAt" : 1786365200,
+          "severity" : "normal",
+          "shortTag" : "5h",
+          "windowLength" : 18000
+        },
+        "now" : 1786363200,
+        "operation" : "projectedFull",
+        "points" : [
+          {
+            "date" : 1786361400,
+            "percent" : 79
+          },
+          {
+            "date" : 1786363200,
+            "percent" : 80
+          }
+        ]
+      },
+      "name" : "full after reset",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "limit" : {
+          "id" : "session|",
+          "isActive" : true,
+          "kind" : "session",
+          "label" : "Session",
+          "percent" : 80,
+          "severity" : "normal",
+          "shortTag" : "5h",
+          "windowLength" : 18000
+        },
+        "now" : 1786363200,
+        "operation" : "projectedFull",
+        "points" : [
+          {
+            "date" : 1786361400,
+            "percent" : 40
+          },
+          {
+            "date" : 1786363200,
+            "percent" : 80
+          }
+        ]
+      },
+      "name" : "no reset",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "limit" : {
+          "id" : "session|",
+          "isActive" : true,
+          "kind" : "session",
+          "label" : "Session",
+          "percent" : 80,
+          "resetsAt" : 1786365200,
+          "severity" : "normal",
+          "shortTag" : "5h",
+          "windowLength" : 0
+        },
+        "now" : 1786363200,
+        "operation" : "projectedFull",
+        "points" : [
+          {
+            "date" : 1786361400,
+            "percent" : 40
+          },
+          {
+            "date" : 1786363200,
+            "percent" : 80
+          }
+        ]
+      },
+      "name" : "unknown window length",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "limit" : {
+          "id" : "session|",
+          "isActive" : true,
+          "kind" : "session",
+          "label" : "Session",
+          "percent" : 100,
+          "resetsAt" : 1786365200,
+          "severity" : "normal",
+          "shortTag" : "5h",
+          "windowLength" : 18000
+        },
+        "now" : 1786363200,
+        "operation" : "projectedFull",
+        "points" : [
+          {
+            "date" : 1786361400,
+            "percent" : 40
+          },
+          {
+            "date" : 1786363200,
+            "percent" : 100
+          }
+        ]
+      },
+      "name" : "already full",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "limit" : {
+          "id" : "session|",
+          "isActive" : true,
+          "kind" : "session",
+          "label" : "Session",
+          "percent" : 80,
+          "resetsAt" : 1786364200,
+          "severity" : "normal",
+          "shortTag" : "5h",
+          "windowLength" : 18000
+        },
+        "now" : 1786363200,
+        "operation" : "projectedFull",
+        "points" : [
+          {
+            "date" : 1786362200,
+            "percent" : 60
+          },
+          {
+            "date" : 1786363200,
+            "percent" : 80
+          }
+        ]
+      },
+      "name" : "full exactly at reset",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "calendar" : "gregorian",
+        "days" : 3,
+        "now" : 1773057600,
+        "operation" : "extraUsage",
+        "samples" : [
+          {
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "p" : {
+
+            },
+            "spend" : 100,
+            "t" : 1772341200
+          },
+          {
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "p" : {
+
+            },
+            "spend" : 110,
+            "t" : 1772859600
+          },
+          {
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "p" : {
+
+            },
+            "spend" : 150,
+            "t" : 1772946000
+          },
+          {
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "p" : {
+
+            },
+            "t" : 1772947000
+          },
+          {
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "p" : {
+
+            },
+            "spend" : 20,
+            "t" : 1773028800
+          },
+          {
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "p" : {
+
+            },
+            "spend" : 28,
+            "t" : 1773057600
+          },
+          {
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "p" : {
+
+            },
+            "spend" : 5,
+            "t" : 1775016000
+          }
+        ],
+        "timeZone" : "America/New_York"
+      },
+      "name" : "calendar spend across spring DST, nil sample and counter drop",
+      "out" : {
+        "daily" : [
+          10,
+          40,
+          28
+        ],
+        "monthly" : [
+          {
+            "minor" : 150,
+            "month" : 1772341200
+          },
+          {
+            "minor" : 5,
+            "month" : 1775016000
+          }
+        ]
+      }
+    },
+    {
+      "in" : {
+        "calendar" : "gregorian",
+        "days" : 2,
+        "now" : 1773057600,
+        "operation" : "extraUsage",
+        "samples" : [
+
+        ],
+        "timeZone" : "America/New_York"
+      },
+      "name" : "empty spend history fills days with zero",
+      "out" : {
+        "daily" : [
+          0,
+          0
+        ],
+        "monthly" : [
+
+        ]
+      }
+    },
+    {
+      "in" : {
+        "now" : 1786363200,
+        "operation" : "nextPollDelay",
+        "pollSeconds" : 300,
+        "resets" : [
+          1786363199,
+          1786363200
+        ]
+      },
+      "name" : "no future resets",
+      "out" : 300
+    },
+    {
+      "in" : {
+        "now" : 1786363200,
+        "operation" : "nextPollDelay",
+        "pollSeconds" : 0,
+        "resets" : [
+
+        ]
+      },
+      "name" : "poll minimum is one",
+      "out" : 1
+    },
+    {
+      "in" : {
+        "now" : 1786363200,
+        "operation" : "nextPollDelay",
+        "pollSeconds" : 300,
+        "resets" : [
+          1786363200.25,
+          1786363250
+        ]
+      },
+      "name" : "cache floor near reset",
+      "out" : 185
+    },
+    {
+      "in" : {
+        "now" : 1786363200,
+        "operation" : "nextPollDelay",
+        "pollSeconds" : 600,
+        "resets" : [
+          1786363500.25,
+          1786363460.25
+        ]
+      },
+      "name" : "ceil and fifteen second grace",
+      "out" : 276
+    },
+    {
+      "in" : {
+        "now" : 1786363200,
+        "operation" : "nextPollDelay",
+        "pollSeconds" : 200,
+        "resets" : [
+          1786363600
+        ]
+      },
+      "name" : "normal poll wins over late reset",
+      "out" : 200
+    },
+    {
+      "in" : {
+        "now" : 1786363200,
+        "operation" : "nextPollDelay",
+        "pollSeconds" : 30,
+        "resets" : [
+          1786363201
+        ]
+      },
+      "name" : "normal poll can be below cache floor",
+      "out" : 30
+    },
+    {
+      "in" : {
+        "actions" : [
+          "advance",
+          "advance",
+          "advance",
+          "advance",
+          "advance",
+          "reset",
+          "advance"
+        ],
+        "operation" : "backoff"
+      },
+      "name" : "backoff saturates and resets",
+      "out" : [
+        {
+          "delay" : 180
+        },
+        {
+          "delay" : 360
+        },
+        {
+          "delay" : 720
+        },
+        {
+          "delay" : 900
+        },
+        {
+          "delay" : 900
+        },
+        {
+
+        },
+        {
+          "delay" : 180
+        }
+      ]
+    }
+  ]
+}

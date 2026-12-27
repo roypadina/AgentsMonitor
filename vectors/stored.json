@@ -1,0 +1,1487 @@
+{
+  "about" : "Stored Codable data, migrations, backup and shared-cache decisions.",
+  "cases" : [
+    {
+      "in" : {
+        "json" : "{}",
+        "type" : "Settings"
+      },
+      "name" : "default settings",
+      "out" : {
+        "alertsEnabled" : true,
+        "alertStyles" : {
+
+        },
+        "criticalAlerts" : true,
+        "extraUsageAlerts" : true,
+        "groupAlwaysExpanded" : false,
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "all",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "higher",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : false,
+        "ntfyDefaultTopic" : "",
+        "ntfyServer" : "https://ntfy.sh",
+        "openRouter" : {
+          "balancePlacement" : "more",
+          "desktopAlerts" : true,
+          "managementKeyConfigured" : false,
+          "ntfyEnabled" : false
+        },
+        "pollSeconds" : 300,
+        "providerBadge" : "iconAndName",
+        "providerColors" : true,
+        "soundEnabled" : true,
+        "thresholds" : {
+          "critical" : 95,
+          "warning" : 80
+        },
+        "toastEnabled" : true,
+        "warningAlerts" : true
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"pollSeconds\":60,\"thresholds\":{\"warning\":65,\"critical\":99},\"ntfyServer\":\"https://example.com\",\"ntfyDefaultTopic\":\"work\",\"menuBarMetric\":\"session\",\"showPercentInMenuBar\":false,\"menuBarBlockedDot\":false}",
+        "type" : "Settings"
+      },
+      "name" : "old session metric and hidden number and marks",
+      "out" : {
+        "alertsEnabled" : true,
+        "alertStyles" : {
+
+        },
+        "criticalAlerts" : true,
+        "extraUsageAlerts" : true,
+        "groupAlwaysExpanded" : false,
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "none",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "session",
+          "numberVisible" : "never",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : false,
+        "ntfyDefaultTopic" : "work",
+        "ntfyServer" : "https://example.com",
+        "openRouter" : {
+          "balancePlacement" : "more",
+          "desktopAlerts" : true,
+          "managementKeyConfigured" : false,
+          "ntfyEnabled" : false
+        },
+        "pollSeconds" : 60,
+        "providerBadge" : "iconAndName",
+        "providerColors" : true,
+        "soundEnabled" : true,
+        "thresholds" : {
+          "critical" : 99,
+          "warning" : 65
+        },
+        "toastEnabled" : true,
+        "warningAlerts" : true
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"look\":null,\"menuBarMetric\":\"weekly\"}",
+        "type" : "Settings"
+      },
+      "name" : "old weekly metric",
+      "out" : {
+        "alertsEnabled" : true,
+        "alertStyles" : {
+
+        },
+        "criticalAlerts" : true,
+        "extraUsageAlerts" : true,
+        "groupAlwaysExpanded" : false,
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "all",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "week",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : false,
+        "ntfyDefaultTopic" : "",
+        "ntfyServer" : "https://ntfy.sh",
+        "openRouter" : {
+          "balancePlacement" : "more",
+          "desktopAlerts" : true,
+          "managementKeyConfigured" : false,
+          "ntfyEnabled" : false
+        },
+        "pollSeconds" : 300,
+        "providerBadge" : "iconAndName",
+        "providerColors" : true,
+        "soundEnabled" : true,
+        "thresholds" : {
+          "critical" : 95,
+          "warning" : 80
+        },
+        "toastEnabled" : true,
+        "warningAlerts" : true
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"look\":12,\"menuBarMetric\":\"modelScoped\"}",
+        "type" : "Settings"
+      },
+      "name" : "old model metric with broken look",
+      "out" : {
+        "alertsEnabled" : true,
+        "alertStyles" : {
+
+        },
+        "criticalAlerts" : true,
+        "extraUsageAlerts" : true,
+        "groupAlwaysExpanded" : false,
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "all",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "all",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : false,
+        "ntfyDefaultTopic" : "",
+        "ntfyServer" : "https://ntfy.sh",
+        "openRouter" : {
+          "balancePlacement" : "more",
+          "desktopAlerts" : true,
+          "managementKeyConfigured" : false,
+          "ntfyEnabled" : false
+        },
+        "pollSeconds" : 300,
+        "providerBadge" : "iconAndName",
+        "providerColors" : true,
+        "soundEnabled" : true,
+        "thresholds" : {
+          "critical" : 95,
+          "warning" : 80
+        },
+        "toastEnabled" : true,
+        "warningAlerts" : true
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"look\":{\"cards\":2,\"numberVisible\":\"always\"},\"showPercentInMenuBar\":false,\"alertStyles\":{\"warning\":\"meter\",\"critical\":\"future\",\"unknown\":\"meter\"},\"openRouter\":{\"managementKeyConfigured\":true,\"balancePlacement\":\"popover\"},\"extraUsageAlerts\":false}",
+        "type" : "Settings"
+      },
+      "name" : "modern look over legacy and unknown alert case dropped",
+      "out" : {
+        "alertsEnabled" : true,
+        "alertStyles" : {
+          "critical" : "future",
+          "warning" : "meter"
+        },
+        "criticalAlerts" : true,
+        "extraUsageAlerts" : false,
+        "groupAlwaysExpanded" : false,
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "all",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "higher",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : false,
+        "ntfyDefaultTopic" : "",
+        "ntfyServer" : "https://ntfy.sh",
+        "openRouter" : {
+          "balancePlacement" : "popover",
+          "desktopAlerts" : true,
+          "managementKeyConfigured" : true,
+          "ntfyEnabled" : false
+        },
+        "pollSeconds" : 300,
+        "providerBadge" : "iconAndName",
+        "providerColors" : true,
+        "soundEnabled" : true,
+        "thresholds" : {
+          "critical" : 95,
+          "warning" : 80
+        },
+        "toastEnabled" : true,
+        "warningAlerts" : true
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"alertStyles\":{\"warning\":1},\"menuBarMetric\":\"worst\"}",
+        "type" : "Settings"
+      },
+      "name" : "wrong alert styles ignored",
+      "out" : {
+        "alertsEnabled" : true,
+        "alertStyles" : {
+
+        },
+        "criticalAlerts" : true,
+        "extraUsageAlerts" : true,
+        "groupAlwaysExpanded" : false,
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "all",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "higher",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : false,
+        "ntfyDefaultTopic" : "",
+        "ntfyServer" : "https://ntfy.sh",
+        "openRouter" : {
+          "balancePlacement" : "more",
+          "desktopAlerts" : true,
+          "managementKeyConfigured" : false,
+          "ntfyEnabled" : false
+        },
+        "pollSeconds" : 300,
+        "providerBadge" : "iconAndName",
+        "providerColors" : true,
+        "soundEnabled" : true,
+        "thresholds" : {
+          "critical" : 95,
+          "warning" : 80
+        },
+        "toastEnabled" : true,
+        "warningAlerts" : true
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"pollSeconds\":null,\"thresholds\":null,\"providerBadge\":null}",
+        "type" : "Settings"
+      },
+      "name" : "null optional settings default",
+      "out" : {
+        "alertsEnabled" : true,
+        "alertStyles" : {
+
+        },
+        "criticalAlerts" : true,
+        "extraUsageAlerts" : true,
+        "groupAlwaysExpanded" : false,
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "all",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "higher",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : false,
+        "ntfyDefaultTopic" : "",
+        "ntfyServer" : "https://ntfy.sh",
+        "openRouter" : {
+          "balancePlacement" : "more",
+          "desktopAlerts" : true,
+          "managementKeyConfigured" : false,
+          "ntfyEnabled" : false
+        },
+        "pollSeconds" : 300,
+        "providerBadge" : "iconAndName",
+        "providerColors" : true,
+        "soundEnabled" : true,
+        "thresholds" : {
+          "critical" : 95,
+          "warning" : 80
+        },
+        "toastEnabled" : true,
+        "warningAlerts" : true
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"toastEnabled\":1}",
+        "type" : "Settings"
+      },
+      "name" : "wrong setting type fails",
+      "out" : {
+        "error" : "wrong setting type fails"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"thresholds\":{\"warning\":75}}",
+        "type" : "Settings"
+      },
+      "name" : "incomplete thresholds fail",
+      "out" : {
+        "error" : "incomplete thresholds fail"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{",
+        "type" : "Settings"
+      },
+      "name" : "damaged settings JSON fails",
+      "out" : {
+        "error" : "damaged settings JSON fails"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"popoverWidth\":380,\"cardGap\":8,\"cardPadding\":9,\"cardRadius\":8}",
+        "type" : "Look"
+      },
+      "name" : "old default card sizing migrates",
+      "out" : {
+        "barColor" : "mono",
+        "barLabels" : true,
+        "barStyle" : "outlined",
+        "barThickness" : 4,
+        "blockedAt" : 100,
+        "captionColor" : "tertiary",
+        "captionSize" : 11,
+        "cardGap" : 6,
+        "cardPadding" : 11,
+        "cardRadius" : 15,
+        "cards" : 2,
+        "chevron" : "onHover",
+        "detailEmail" : true,
+        "detailExtraUsage" : true,
+        "detailLimits" : true,
+        "detailPace" : true,
+        "detailResetDate" : true,
+        "detailSparklines" : true,
+        "dimBlocked" : false,
+        "expandOne" : true,
+        "markBlocked" : "solid",
+        "markColor" : "steps",
+        "markFollowed" : "none",
+        "markGap" : 4,
+        "markProviderGap" : false,
+        "markScope" : "all",
+        "markSize" : 11,
+        "markSource" : "higher",
+        "markStyle" : "bar",
+        "nameWidth" : 120,
+        "numberFollows" : "room",
+        "numberGlyph" : false,
+        "numberSource" : "higher",
+        "numberVisible" : "always",
+        "order" : "listed",
+        "percentSize" : 11,
+        "popoverGlyph" : false,
+        "popoverWidth" : 420,
+        "providerLogo" : true,
+        "providerStripe" : true,
+        "resetFormat" : "smart",
+        "resetPlacement" : "underBar",
+        "resetPrefix" : "none",
+        "warnFrom" : 75
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"cardGap\":7,\"cardPadding\":4,\"cardRadius\":11}",
+        "type" : "Look"
+      },
+      "name" : "old custom card sizing survives",
+      "out" : {
+        "barColor" : "mono",
+        "barLabels" : true,
+        "barStyle" : "outlined",
+        "barThickness" : 4,
+        "blockedAt" : 100,
+        "captionColor" : "tertiary",
+        "captionSize" : 11,
+        "cardGap" : 7,
+        "cardPadding" : 4,
+        "cardRadius" : 11,
+        "cards" : 2,
+        "chevron" : "onHover",
+        "detailEmail" : true,
+        "detailExtraUsage" : true,
+        "detailLimits" : true,
+        "detailPace" : true,
+        "detailResetDate" : true,
+        "detailSparklines" : true,
+        "dimBlocked" : false,
+        "expandOne" : true,
+        "markBlocked" : "solid",
+        "markColor" : "steps",
+        "markFollowed" : "none",
+        "markGap" : 4,
+        "markProviderGap" : false,
+        "markScope" : "all",
+        "markSize" : 11,
+        "markSource" : "higher",
+        "markStyle" : "bar",
+        "nameWidth" : 120,
+        "numberFollows" : "room",
+        "numberGlyph" : false,
+        "numberSource" : "higher",
+        "numberVisible" : "always",
+        "order" : "listed",
+        "percentSize" : 11,
+        "popoverGlyph" : false,
+        "popoverWidth" : 500,
+        "providerLogo" : true,
+        "providerStripe" : true,
+        "resetFormat" : "smart",
+        "resetPlacement" : "underBar",
+        "resetPrefix" : "none",
+        "warnFrom" : 75
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"cards\":2,\"cardGap\":8,\"cardPadding\":9,\"cardRadius\":8,\"numberVisible\":\"future\",\"markSize\":\"11\",\"expandOne\":1,\"numberGlyph\":true,\"markScope\":\"claude\"}",
+        "type" : "Look"
+      },
+      "name" : "modern cards preserve old dimensions and default bad fields",
+      "out" : {
+        "barColor" : "mono",
+        "barLabels" : true,
+        "barStyle" : "outlined",
+        "barThickness" : 4,
+        "blockedAt" : 100,
+        "captionColor" : "tertiary",
+        "captionSize" : 11,
+        "cardGap" : 8,
+        "cardPadding" : 9,
+        "cardRadius" : 8,
+        "cards" : 2,
+        "chevron" : "onHover",
+        "detailEmail" : true,
+        "detailExtraUsage" : true,
+        "detailLimits" : true,
+        "detailPace" : true,
+        "detailResetDate" : true,
+        "detailSparklines" : true,
+        "dimBlocked" : false,
+        "expandOne" : true,
+        "markBlocked" : "solid",
+        "markColor" : "steps",
+        "markFollowed" : "none",
+        "markGap" : 4,
+        "markProviderGap" : false,
+        "markScope" : "claude",
+        "markSize" : 11,
+        "markSource" : "higher",
+        "markStyle" : "bar",
+        "nameWidth" : 120,
+        "numberFollows" : "room",
+        "numberGlyph" : true,
+        "numberSource" : "higher",
+        "numberVisible" : "always",
+        "order" : "listed",
+        "percentSize" : 11,
+        "popoverGlyph" : false,
+        "popoverWidth" : 500,
+        "providerLogo" : true,
+        "providerStripe" : true,
+        "resetFormat" : "smart",
+        "resetPlacement" : "underBar",
+        "resetPrefix" : "none",
+        "warnFrom" : 75
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"cards\":null,\"cardGap\":8,\"cardPadding\":9,\"cardRadius\":8}",
+        "type" : "Look"
+      },
+      "name" : "null cards still count as present",
+      "out" : {
+        "barColor" : "mono",
+        "barLabels" : true,
+        "barStyle" : "outlined",
+        "barThickness" : 4,
+        "blockedAt" : 100,
+        "captionColor" : "tertiary",
+        "captionSize" : 11,
+        "cardGap" : 8,
+        "cardPadding" : 9,
+        "cardRadius" : 8,
+        "cards" : 2,
+        "chevron" : "onHover",
+        "detailEmail" : true,
+        "detailExtraUsage" : true,
+        "detailLimits" : true,
+        "detailPace" : true,
+        "detailResetDate" : true,
+        "detailSparklines" : true,
+        "dimBlocked" : false,
+        "expandOne" : true,
+        "markBlocked" : "solid",
+        "markColor" : "steps",
+        "markFollowed" : "none",
+        "markGap" : 4,
+        "markProviderGap" : false,
+        "markScope" : "all",
+        "markSize" : 11,
+        "markSource" : "higher",
+        "markStyle" : "bar",
+        "nameWidth" : 120,
+        "numberFollows" : "room",
+        "numberGlyph" : false,
+        "numberSource" : "higher",
+        "numberVisible" : "always",
+        "order" : "listed",
+        "percentSize" : 11,
+        "popoverGlyph" : false,
+        "popoverWidth" : 500,
+        "providerLogo" : true,
+        "providerStripe" : true,
+        "resetFormat" : "smart",
+        "resetPlacement" : "underBar",
+        "resetPrefix" : "none",
+        "warnFrom" : 75
+      }
+    },
+    {
+      "in" : {
+        "json" : "[]",
+        "type" : "Look"
+      },
+      "name" : "non-object look fails",
+      "out" : {
+        "error" : "non-object look fails"
+      }
+    },
+    {
+      "in" : {
+        "json" : "[{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"name\":\"Work\",\"kind\":{\"local\":{\"configDirPath\":\"/profiles/work\"}},\"showInMenuBar\":false},{\"id\":\"BBBBBBBB-0000-0000-0000-000000000002\",\"name\":\"Personal\",\"kind\":{\"remote\":{}},\"provider\":\"codex\",\"placement\":\"more\",\"showInMenuBar\":true,\"ntfyEnabled\":true,\"ntfyTopicOverride\":\"personal\",\"desktopAlerts\":false,\"loginEmail\":\"client@example.com\"}]",
+        "type" : "Array<Account>"
+      },
+      "name" : "valid accounts, both kinds and legacy fields",
+      "out" : [
+        {
+          "desktopAlerts" : true,
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "kind" : {
+            "local" : {
+              "configDirPath" : "/profiles/work"
+            }
+          },
+          "name" : "Work",
+          "ntfyEnabled" : false,
+          "placement" : "popover",
+          "provider" : "claude",
+          "showInMenuBar" : false
+        },
+        {
+          "desktopAlerts" : false,
+          "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+          "kind" : {
+            "remote" : {
+
+            }
+          },
+          "loginEmail" : "client@example.com",
+          "name" : "Personal",
+          "ntfyEnabled" : true,
+          "ntfyTopicOverride" : "personal",
+          "placement" : "more",
+          "provider" : "codex",
+          "showInMenuBar" : false
+        }
+      ]
+    },
+    {
+      "in" : {
+        "json" : "[{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"name\":\"Work\",\"kind\":{\"remote\":{}},\"provider\":null,\"placement\":null}]",
+        "type" : "Array<Account>"
+      },
+      "name" : "old account without legacy show switch defaults to menu bar",
+      "out" : [
+        {
+          "desktopAlerts" : true,
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "kind" : {
+            "remote" : {
+
+            }
+          },
+          "name" : "Work",
+          "ntfyEnabled" : false,
+          "placement" : "menuBar",
+          "provider" : "claude",
+          "showInMenuBar" : true
+        }
+      ]
+    },
+    {
+      "in" : {
+        "json" : "[{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"name\":\"Work\",\"kind\":{\"local\":{\"configDirPath\":\"/profiles/work\"}},\"showInMenuBar\":false},{\"id\":\"BBBBBBBB-0000-0000-0000-000000000002\",\"name\":\"Personal\",\"kind\":{\"remote\":{}},\"provider\":\"codex\",\"placement\":\"more\",\"showInMenuBar\":true,\"ntfyEnabled\":true,\"ntfyTopicOverride\":\"personal\",\"desktopAlerts\":false,\"loginEmail\":\"client@example.com\"}]",
+        "missing" : false,
+        "operation" : "decodeAccountsAndBackup",
+        "type" : "[Account]"
+      },
+      "name" : "clean accounts do not produce backup",
+      "out" : {
+        "value" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "popover",
+            "provider" : "claude",
+            "showInMenuBar" : false
+          },
+          {
+            "desktopAlerts" : false,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "loginEmail" : "client@example.com",
+            "name" : "Personal",
+            "ntfyEnabled" : true,
+            "ntfyTopicOverride" : "personal",
+            "placement" : "more",
+            "provider" : "codex",
+            "showInMenuBar" : false
+          }
+        ]
+      }
+    },
+    {
+      "in" : {
+        "json" : "[{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"name\":\"Work\",\"kind\":{\"local\":{\"configDirPath\":\"/profiles/work\"}},\"showInMenuBar\":false},{\"name\":\"Broken\"},{\"id\":\"BBBBBBBB-0000-0000-0000-000000000002\",\"name\":\"Personal\",\"kind\":{\"remote\":{}},\"provider\":\"codex\",\"placement\":\"more\",\"showInMenuBar\":true,\"ntfyEnabled\":true,\"ntfyTopicOverride\":\"personal\",\"desktopAlerts\":false,\"loginEmail\":\"client@example.com\"}]",
+        "missing" : false,
+        "operation" : "decodeAccountsAndBackup",
+        "type" : "[Account]"
+      },
+      "name" : "unreadable account skipped and backed up",
+      "out" : {
+        "unreadableBackup" : "[{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"name\":\"Work\",\"kind\":{\"local\":{\"configDirPath\":\"/profiles/work\"}},\"showInMenuBar\":false},{\"name\":\"Broken\"},{\"id\":\"BBBBBBBB-0000-0000-0000-000000000002\",\"name\":\"Personal\",\"kind\":{\"remote\":{}},\"provider\":\"codex\",\"placement\":\"more\",\"showInMenuBar\":true,\"ntfyEnabled\":true,\"ntfyTopicOverride\":\"personal\",\"desktopAlerts\":false,\"loginEmail\":\"client@example.com\"}]",
+        "value" : [
+          {
+            "desktopAlerts" : true,
+            "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/profiles/work"
+              }
+            },
+            "name" : "Work",
+            "ntfyEnabled" : false,
+            "placement" : "popover",
+            "provider" : "claude",
+            "showInMenuBar" : false
+          },
+          {
+            "desktopAlerts" : false,
+            "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "loginEmail" : "client@example.com",
+            "name" : "Personal",
+            "ntfyEnabled" : true,
+            "ntfyTopicOverride" : "personal",
+            "placement" : "more",
+            "provider" : "codex",
+            "showInMenuBar" : false
+          }
+        ]
+      }
+    },
+    {
+      "in" : {
+        "json" : "{",
+        "missing" : false,
+        "operation" : "decodeAccountsAndBackup",
+        "type" : "[Account]"
+      },
+      "name" : "unreadable accounts blob backed up",
+      "out" : {
+        "unreadableBackup" : "{"
+      }
+    },
+    {
+      "in" : {
+        "json" : "[]",
+        "missing" : false,
+        "operation" : "decodeAccountsAndBackup",
+        "type" : "[Account]"
+      },
+      "name" : "empty accounts list",
+      "out" : {
+        "value" : [
+
+        ]
+      }
+    },
+    {
+      "in" : {
+        "json" : "[null,1]",
+        "missing" : false,
+        "operation" : "decodeAccountsAndBackup",
+        "type" : "[Account]"
+      },
+      "name" : "all entries unreadable",
+      "out" : {
+        "unreadableBackup" : "[null,1]",
+        "value" : [
+
+        ]
+      }
+    },
+    {
+      "in" : {
+        "json" : "",
+        "missing" : true,
+        "operation" : "decodeAccountsAndBackup",
+        "type" : "[Account]"
+      },
+      "name" : "missing accounts blob",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "json" : "[{\"id\":\"work\",\"source\":\"managed\",\"nickname\":\"Work\",\"lastName\":\"Previous\",\"lastLabel\":\"Example…1234\"},{\"id\":\"pasted:BBBBBBBB-0000-0000-0000-000000000002\",\"source\":\"pasted\",\"placement\":\"hidden\",\"counted\":false}]",
+        "type" : "Array<OpenRouterKeyConfig>"
+      },
+      "name" : "managed and pasted config defaults",
+      "out" : [
+        {
+          "counted" : true,
+          "id" : "work",
+          "lastLabel" : "Example…1234",
+          "lastName" : "Previous",
+          "nickname" : "Work",
+          "placement" : "more",
+          "source" : "managed"
+        },
+        {
+          "counted" : false,
+          "id" : "pasted:BBBBBBBB-0000-0000-0000-000000000002",
+          "placement" : "hidden",
+          "source" : "pasted"
+        }
+      ]
+    },
+    {
+      "in" : {
+        "json" : "[{\"id\":\"work\",\"source\":\"managed\",\"counted\":1,\"placement\":null}]",
+        "type" : "Array<OpenRouterKeyConfig>"
+      },
+      "name" : "bad counted defaults narrowly",
+      "out" : [
+        {
+          "counted" : true,
+          "id" : "work",
+          "placement" : "more",
+          "source" : "managed"
+        }
+      ]
+    },
+    {
+      "in" : {
+        "json" : "[{\"id\":\"work\",\"source\":\"managed\",\"placement\":\"future\"}]",
+        "type" : "Array<OpenRouterKeyConfig>"
+      },
+      "name" : "unknown placement fails key list",
+      "out" : {
+        "error" : "unknown placement fails key list"
+      }
+    },
+    {
+      "in" : {
+        "json" : "[{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"scope\":{\"allKeys\":{}}},{\"id\":\"BBBBBBBB-0000-0000-0000-000000000002\",\"scope\":{\"eachKey\":{}},\"kind\":\"capRemaining\",\"unit\":\"percent\",\"threshold\":12.5,\"level\":2},{\"id\":\"CCCCCCCC-0000-0000-0000-000000000003\",\"scope\":{\"key\":{\"_0\":\"work\"}},\"kind\":\"spend\",\"window\":\"lastHour\",\"enabled\":false}]",
+        "type" : "Array<SpendRule>"
+      },
+      "name" : "all rule scopes and defaults",
+      "out" : [
+        {
+          "enabled" : true,
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "kind" : "spend",
+          "level" : 1,
+          "scope" : {
+            "allKeys" : {
+
+            }
+          },
+          "threshold" : 10,
+          "unit" : "usd",
+          "window" : "utcDay"
+        },
+        {
+          "enabled" : true,
+          "id" : "BBBBBBBB-0000-0000-0000-000000000002",
+          "kind" : "capRemaining",
+          "level" : 2,
+          "scope" : {
+            "eachKey" : {
+
+            }
+          },
+          "threshold" : 12.5,
+          "unit" : "percent",
+          "window" : "utcDay"
+        },
+        {
+          "enabled" : false,
+          "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+          "kind" : "spend",
+          "level" : 1,
+          "scope" : {
+            "key" : {
+              "_0" : "work"
+            }
+          },
+          "threshold" : 10,
+          "unit" : "usd",
+          "window" : "lastHour"
+        }
+      ]
+    },
+    {
+      "in" : {
+        "json" : "[{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"scope\":null,\"kind\":null,\"threshold\":null}]",
+        "type" : "Array<SpendRule>"
+      },
+      "name" : "rule null defaults with fixed ID",
+      "out" : [
+        {
+          "enabled" : true,
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "kind" : "spend",
+          "level" : 1,
+          "scope" : {
+            "allKeys" : {
+
+            }
+          },
+          "threshold" : 10,
+          "unit" : "usd",
+          "window" : "utcDay"
+        }
+      ]
+    },
+    {
+      "in" : {
+        "json" : "[{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"threshold\":\"10\"}]",
+        "type" : "Array<SpendRule>"
+      },
+      "name" : "rule numeric string fails",
+      "out" : {
+        "error" : "rule numeric string fails"
+      }
+    },
+    {
+      "in" : {
+        "json" : "[{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"name\":\"Work\",\"members\":[\"or:pasted:BBBBBBBB-0000-0000-0000-000000000002\",\"an:missing\",\"or:\",\"unknown:x\",\"broken\",\"an:missing\"],\"showsWhenCollapsed\":false}]",
+        "type" : "Array<SpendGroup>"
+      },
+      "name" : "group skips unrecognized refs and preserves duplicate and missing ids",
+      "out" : [
+        {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "members" : [
+            "or:pasted:BBBBBBBB-0000-0000-0000-000000000002",
+            "an:missing",
+            "an:missing"
+          ],
+          "name" : "Work",
+          "showsWhenCollapsed" : false
+        }
+      ]
+    },
+    {
+      "in" : {
+        "json" : "[{\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"name\":null,\"members\":[\"an:work\",1],\"showsWhenCollapsed\":1}]",
+        "type" : "Array<SpendGroup>"
+      },
+      "name" : "group broken fields fall back",
+      "out" : [
+        {
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "members" : [
+
+          ],
+          "name" : "Total",
+          "showsWhenCollapsed" : true
+        }
+      ]
+    },
+    {
+      "in" : {
+        "json" : "{\"placement\":\"menuBar\",\"counted\":false}",
+        "type" : "KeyPrefs"
+      },
+      "name" : "Anthropic menu placement migrates to popover",
+      "out" : {
+        "counted" : false,
+        "placement" : "popover"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"placement\":\"future\",\"counted\":1}",
+        "type" : "KeyPrefs"
+      },
+      "name" : "bad key prefs default",
+      "out" : {
+        "counted" : true,
+        "placement" : "more"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{}",
+        "type" : "KeyPrefs"
+      },
+      "name" : "empty key prefs",
+      "out" : {
+        "counted" : true,
+        "placement" : "more"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"t\":1786363200.25,\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"p\":{\"Session\":22,\"Week\":81},\"spend\":109,\"r\":{\"Week\":1786663200.5}}",
+        "type" : "UsageSample"
+      },
+      "name" : "usage sample with spend and resets",
+      "out" : {
+        "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+        "p" : {
+          "Session" : 22,
+          "Week" : 81
+        },
+        "r" : {
+          "Week" : 1786663200.5
+        },
+        "spend" : 109,
+        "t" : 1786363200.25
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"t\":1786363200,\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"p\":{\"Session\":25}}",
+        "type" : "UsageSample"
+      },
+      "name" : "old usage sample without resets or spend",
+      "out" : {
+        "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+        "p" : {
+          "Session" : 25
+        },
+        "t" : 1786363200
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"t\":1,\"id\":\"AAAAAAAA-0000-0000-0000-000000000001\",\"p\":{\"Week\":true}}",
+        "type" : "UsageSample"
+      },
+      "name" : "bad usage sample percent",
+      "out" : {
+        "error" : "bad usage sample percent"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"t\":1786363200.25,\"id\":\"work\",\"u\":8.125}",
+        "type" : "OpenRouterSample"
+      },
+      "name" : "OpenRouter sample",
+      "out" : {
+        "id" : "work",
+        "t" : 1786363200.25,
+        "u" : 8.125
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"t\":1786363200,\"id\":\"work\",\"u\":null}",
+        "type" : "OpenRouterSample"
+      },
+      "name" : "OpenRouter sample missing usage",
+      "out" : {
+        "error" : "OpenRouter sample missing usage"
+      }
+    },
+    {
+      "in" : {
+        "initialJson" : "{}",
+        "json" : "{\"AAAAAAAA-0000-0000-0000-000000000001|session|\":{\"level\":1,\"window\":805000000.25}}",
+        "type" : "AlertMemory"
+      },
+      "name" : "old alert memory",
+      "out" : {
+        "AAAAAAAA-0000-0000-0000-000000000001|session|" : {
+          "level" : 1,
+          "window" : 805000000.25
+        }
+      }
+    },
+    {
+      "in" : {
+        "initialJson" : "{\"AAAAAAAA-0000-0000-0000-000000000001|session|\":{\"level\":1,\"window\":805000000.25}}",
+        "json" : "{\"AAAAAAAA-0000-0000-0000-000000000001|spendWatch\":{\"level\":0,\"usedMinor\":42,\"lastIncreaseAt\":805000000.5}}",
+        "type" : "AlertMemory"
+      },
+      "name" : "spend watch date uses reference epoch",
+      "out" : {
+        "AAAAAAAA-0000-0000-0000-000000000001|spendWatch" : {
+          "lastIncreaseAt" : 805000000.5,
+          "level" : 0,
+          "usedMinor" : 42
+        }
+      }
+    },
+    {
+      "in" : {
+        "initialJson" : "{\"AAAAAAAA-0000-0000-0000-000000000001|session|\":{\"level\":1,\"window\":805000000.25}}",
+        "json" : "{\"bad\":{\"level\":8}}",
+        "type" : "AlertMemory"
+      },
+      "name" : "bad alert memory leaves prior entries",
+      "out" : {
+        "AAAAAAAA-0000-0000-0000-000000000001|session|" : {
+          "level" : 1,
+          "window" : 805000000.25
+        }
+      }
+    },
+    {
+      "in" : {
+        "initialJson" : "{}",
+        "json" : "{\"work\":{\"level\":0,\"window\":null,\"usedMinor\":null,\"lastIncreaseAt\":null}}",
+        "type" : "AlertMemory"
+      },
+      "name" : "null optional alert memory fields are omitted",
+      "out" : {
+        "work" : {
+          "level" : 0
+        }
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"fetched_at\":1786363200.125,\"body\":\"{\\\"limits\\\":[]}\",\"throttled_until\":null}",
+        "type" : "Entry"
+      },
+      "name" : "shared cache re-encodes epoch fields",
+      "out" : {
+        "body" : "{\"limits\":[]}",
+        "fetched_at" : 1786363200.125
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"fetched_at\":1786363021,\"body\":\"{\\\"limits\\\":[]}\"}",
+        "now" : 1786363200,
+        "operation" : "decide",
+        "type" : "SharedUsageCache.Entry"
+      },
+      "name" : "young cache body",
+      "out" : {
+        "decide" : {
+          "body" : "{\"limits\":[]}",
+          "kind" : "use"
+        },
+        "value" : {
+          "body" : "{\"limits\":[]}",
+          "fetched_at" : 1786363021
+        }
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"fetched_at\":1786363020,\"body\":\"{}\",\"throttled_until\":1786363200}",
+        "now" : 1786363200,
+        "operation" : "decide",
+        "type" : "SharedUsageCache.Entry"
+      },
+      "name" : "cache age boundary fetches",
+      "out" : {
+        "decide" : {
+          "kind" : "fetch"
+        },
+        "value" : {
+          "body" : "{}",
+          "fetched_at" : 1786363020,
+          "throttled_until" : 1786363200
+        }
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"fetched_at\":1,\"body\":\"{}\",\"throttled_until\":1786363210}",
+        "now" : 1786363200,
+        "operation" : "decide",
+        "type" : "SharedUsageCache.Entry"
+      },
+      "name" : "throttle serves old body",
+      "out" : {
+        "decide" : {
+          "body" : "{}",
+          "kind" : "use"
+        },
+        "value" : {
+          "body" : "{}",
+          "fetched_at" : 1,
+          "throttled_until" : 1786363210
+        }
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"body\":null,\"throttled_until\":1786363210}",
+        "now" : 1786363200,
+        "operation" : "decide",
+        "type" : "SharedUsageCache.Entry"
+      },
+      "name" : "throttle without body parks caller",
+      "out" : {
+        "decide" : {
+          "kind" : "throttled"
+        },
+        "value" : {
+          "throttled_until" : 1786363210
+        }
+      }
+    },
+    {
+      "in" : {
+        "json" : "{}",
+        "now" : 1786363200,
+        "operation" : "decide",
+        "type" : "SharedUsageCache.Entry"
+      },
+      "name" : "cache missing fields fetches",
+      "out" : {
+        "decide" : {
+          "kind" : "fetch"
+        },
+        "value" : {
+
+        }
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"body\":true}",
+        "now" : 1786363200,
+        "operation" : "decide",
+        "type" : "SharedUsageCache.Entry"
+      },
+      "name" : "cache wrong types fetch",
+      "out" : {
+        "decide" : {
+          "kind" : "fetch"
+        },
+        "value" : {
+          "error" : "cache wrong types fetch"
+        }
+      }
+    },
+    {
+      "in" : {
+        "json" : "{",
+        "now" : 1786363200,
+        "operation" : "decide",
+        "type" : "SharedUsageCache.Entry"
+      },
+      "name" : "cache truncated fetches",
+      "out" : {
+        "decide" : {
+          "kind" : "fetch"
+        },
+        "value" : {
+          "error" : "cache truncated fetches"
+        }
+      }
+    }
+  ]
+}

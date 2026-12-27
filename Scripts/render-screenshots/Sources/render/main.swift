@@ -13,6 +13,7 @@ import PadinaDesignSystem
 // `render redesign`: the 1.23 cards popover, menu bar, API graph and Settings › Appearance, into build/redesign (gitignored).
 // `render accounts`: Settings › Accounts (both login kinds), Add Claude Account and Sign in again, into build/accounts (gitignored).
 // `render keys`: the API key cards (Anthropic API, OpenRouter), closed and open, into build/keys (gitignored).
+// `render scenes <folder>`: the Windows twin's reference pictures from vectors/scenes.json (Scenes.swift, vectors/scenes.md).
 // `render live`: real toasts on screen from a fixed script (Live.swift); runs until killed.
 if CommandLine.arguments.dropFirst().first == "live" { MainActor.assumeIsolated { runLive() } }
 let guideOnly = CommandLine.arguments.dropFirst().first == "guide"
@@ -26,7 +27,8 @@ let providersOnly = CommandLine.arguments.dropFirst().first == "providers"
 if CommandLine.arguments.dropFirst().first == "settingsdump" { _ = NSApplication.shared; MainActor.assumeIsolated { dumpSettings(to: CommandLine.arguments[2]) }; exit(0) }
 let settingsOnly = CommandLine.arguments.dropFirst().first == "settings"
 let accountsOnly = CommandLine.arguments.dropFirst().first == "accounts"
-let outDir = URL(fileURLWithPath: guideOnly
+let scenesOnly = CommandLine.arguments.dropFirst().first == "scenes"
+let outDir = URL(fileURLWithPath: scenesOnly ? CommandLine.arguments[2] : guideOnly
     ? ProcessInfo.processInfo.environment["RENDER_GUIDE"] ?? NSTemporaryDirectory() + "guide-renders/AgentsMonitor"
     : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : resetsOnly ? "build/reset-times" : redesignOnly ? "build/redesign" : keysOnly ? "build/keys" : emptyOnly ? "build/empty-popover" : accountsOnly ? "build/accounts" : providersOnly ? "build/providers" : settingsOnly ? ProcessInfo.processInfo.environment["RENDER_SETTINGS"] ?? "build/settings" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
 try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
@@ -84,6 +86,11 @@ final class ActiveWindow: NSWindow {
         render(GuideView(model: model, close: {}), size: CGSize(width: 560, height: 520), name: "\(prefix)-\(page.id)", dark: false)
         render(GuideView(model: model, close: {}), size: CGSize(width: 560, height: 520), name: "\(prefix)-\(page.id)-dark")
     }
+}
+
+if scenesOnly {
+    MainActor.assumeIsolated { renderScenes() }
+    exit(0)
 }
 
 if guideOnly {

@@ -1,0 +1,1135 @@
+{
+  "about" : "OpenRouter payloads, caps, money display and UTC windows.",
+  "cases" : [
+    {
+      "in" : {
+        "json" : "{\"data\":[\n {\"hash\":\"a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90\",\"name\":\"prod-agent\",\"label\":\"sk-or-v1-abc...c3f\",\"disabled\":false,\"limit\":20,\"limit_remaining\":8,\"limit_reset\":\"daily\",\"include_byok_in_limit\":false,\"usage\":61.1,\"usage_daily\":3.2,\"usage_weekly\":18.4,\"usage_monthly\":61.1,\"created_at\":\"2026-01-05T10:00:00.000Z\",\"updated_at\":\"2026-10-30T08:15:00.000Z\",\"expires_at\":null},\n {\"hash\":\"b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1\",\"name\":\"research\",\"label\":\"sk-or-v1-def...9a1\",\"disabled\":false,\"limit\":null,\"limit_remaining\":null,\"limit_reset\":null,\"include_byok_in_limit\":false,\"usage\":9.8,\"usage_daily\":0.4,\"usage_weekly\":2.1,\"usage_monthly\":9.8,\"created_at\":\"2026-02-11T10:00:00Z\",\"updated_at\":\"2026-10-29T08:15:00Z\",\"expires_at\":null},\n {\"hash\":\"c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2\",\"name\":\"ci-runner\",\"label\":\"sk-or-v1-123...77b\",\"disabled\":false,\"limit\":100,\"limit_remaining\":100,\"limit_reset\":null,\"include_byok_in_limit\":false,\"usage\":0,\"usage_daily\":0,\"usage_weekly\":0,\"usage_monthly\":0,\"created_at\":\"2026-03-01T10:00:00Z\",\"updated_at\":\"2026-03-01T10:00:00Z\",\"expires_at\":\"2030-01-01T00:00:00Z\"}\n]}\n",
+        "now" : 1798761599,
+        "operation" : "keyList"
+      },
+      "name" : "managed keys fixture",
+      "out" : [
+        {
+          "capPercent" : 60,
+          "capRemaining" : 8,
+          "capResetsAt" : 1798761600,
+          "capSeverity" : "normal",
+          "capTotal" : 20,
+          "id" : "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "label" : "sk-or-v1-abc...c3f",
+          "limit" : 20,
+          "limitRemaining" : 8,
+          "limitReset" : "daily",
+          "name" : "prod-agent",
+          "usage" : 61.100000000000001,
+          "usageDaily" : 3.2000000000000002,
+          "usageMonthly" : 61.100000000000001,
+          "usageWeekly" : 18.399999999999999
+        },
+        {
+          "capSeverity" : "normal",
+          "id" : "b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1",
+          "label" : "sk-or-v1-def...9a1",
+          "name" : "research",
+          "usage" : 9.8000000000000007,
+          "usageDaily" : 0.40000000000000002,
+          "usageMonthly" : 9.8000000000000007,
+          "usageWeekly" : 2.1000000000000001
+        },
+        {
+          "capPercent" : 0,
+          "capRemaining" : 100,
+          "capSeverity" : "normal",
+          "capTotal" : 100,
+          "expiresAt" : 1893456000,
+          "id" : "c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2",
+          "label" : "sk-or-v1-123...77b",
+          "limit" : 100,
+          "limitRemaining" : 100,
+          "name" : "ci-runner",
+          "usage" : 0,
+          "usageDaily" : 0,
+          "usageMonthly" : 0,
+          "usageWeekly" : 0
+        }
+      ]
+    },
+    {
+      "in" : {
+        "json" : "{\"keys\":[{\"hash\":\"work\",\"label\":\"Work\",\"expires_at\":\"2020-01-01T00:00:00Z\",\"usage\":true},{\"hash\":12,\"label\":\"bad\"},{\"hash\":\"unlabelled\"}]}",
+        "now" : 1798761599,
+        "operation" : "keyList"
+      },
+      "name" : "legacy keys list skips missing hash and label",
+      "out" : [
+        {
+          "capSeverity" : "normal",
+          "id" : "work",
+          "label" : "Work",
+          "usage" : 1,
+          "usageDaily" : 0,
+          "usageMonthly" : 0,
+          "usageWeekly" : 0
+        }
+      ]
+    },
+    {
+      "in" : {
+        "json" : "{\"data\":[{},null]}",
+        "now" : 1798761599,
+        "operation" : "keyList"
+      },
+      "name" : "mixed item types fail list cast",
+      "out" : {
+        "error" : "mixed item types fail list cast"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"data\":null,\"keys\":[]}",
+        "now" : 1798761599,
+        "operation" : "keyList"
+      },
+      "name" : "null data falls back to keys",
+      "out" : [
+
+      ]
+    },
+    {
+      "in" : {
+        "json" : "{}",
+        "now" : 1798761599,
+        "operation" : "keyList"
+      },
+      "name" : "missing list",
+      "out" : {
+        "error" : "missing list"
+      }
+    },
+    {
+      "in" : {
+        "json" : "",
+        "now" : 1798761599,
+        "operation" : "keyList"
+      },
+      "name" : "empty list text",
+      "out" : {
+        "error" : "empty list text"
+      }
+    },
+    {
+      "in" : {
+        "id" : "pasted:AAAAAAAA-0000-0000-0000-000000000001",
+        "json" : "{\"data\":{\"label\":\"sk-or-v1-abc...123\",\"limit\":null,\"limit_reset\":null,\"limit_remaining\":null,\"include_byok_in_limit\":false,\"usage\":12.5,\"usage_daily\":0.4,\"usage_weekly\":3.1,\"usage_monthly\":12.5,\"is_free_tier\":false,\n \"budgets\":[{\"scope\":\"api_key\",\"limit_usd\":50,\"spend_usd\":12.5,\"remaining_usd\":37.5,\"reset_interval\":\"monthly\",\"resets_at\":\"2026-12-01T00:00:00Z\",\"include_byok\":false}],\n \"effective_budget\":{\"scope\":\"api_key\",\"limit_usd\":50,\"spend_usd\":12.5,\"remaining_usd\":37.5,\"reset_interval\":\"monthly\",\"resets_at\":\"2026-12-01T00:00:00Z\",\"include_byok\":false},\n \"free_model_daily_requests\":{\"used\":0,\"limit\":50,\"remaining\":50}}}\n",
+        "now" : 1798761599,
+        "operation" : "key"
+      },
+      "name" : "effective budget fixture with past reset still present",
+      "out" : {
+        "budget" : {
+          "limitUSD" : 50,
+          "remainingUSD" : 37.5,
+          "resetInterval" : "monthly",
+          "resetsAt" : 1796083200,
+          "scope" : "api_key",
+          "spendUSD" : 12.5
+        },
+        "capPercent" : 25,
+        "capRemaining" : 37.5,
+        "capResetsAt" : 1796083200,
+        "capSeverity" : "normal",
+        "capTotal" : 50,
+        "id" : "pasted:AAAAAAAA-0000-0000-0000-000000000001",
+        "label" : "sk-or-v1-abc...123",
+        "usage" : 12.5,
+        "usageDaily" : 0.40000000000000002,
+        "usageMonthly" : 12.5,
+        "usageWeekly" : 3.1000000000000001
+      }
+    },
+    {
+      "in" : {
+        "id" : "pasted:AAAAAAAA-0000-0000-0000-000000000001",
+        "json" : "{\"data\":{\"name\":\"Work\",\"label\":\"Example\",\"expires_at\":\"2027-01-02T00:00:00.125Z\",\"limit\":200,\"limit_remaining\":49,\"limit_reset\":\"weekly\",\"effective_budget\":{\"scope\":\"key\",\"limit_usd\":100,\"remaining_usd\":99,\"spend_usd\":1,\"reset_interval\":\"daily\",\"resets_at\":\"2027-01-01T00:00:00.500Z\"}}}",
+        "now" : 1798761599,
+        "operation" : "key"
+      },
+      "name" : "raw cap beats budget amounts and budget reset beats calendar",
+      "out" : {
+        "budget" : {
+          "limitUSD" : 100,
+          "remainingUSD" : 99,
+          "resetInterval" : "daily",
+          "resetsAt" : 1798761600.5,
+          "scope" : "key",
+          "spendUSD" : 1
+        },
+        "capPercent" : 76,
+        "capRemaining" : 49,
+        "capResetsAt" : 1798761600.5,
+        "capSeverity" : "warning",
+        "capTotal" : 200,
+        "expiresAt" : 1798848000.125,
+        "id" : "pasted:AAAAAAAA-0000-0000-0000-000000000001",
+        "label" : "Example",
+        "limit" : 200,
+        "limitRemaining" : 49,
+        "limitReset" : "weekly",
+        "name" : "Work",
+        "usage" : 0,
+        "usageDaily" : 0,
+        "usageMonthly" : 0,
+        "usageWeekly" : 0
+      }
+    },
+    {
+      "in" : {
+        "id" : "pasted:AAAAAAAA-0000-0000-0000-000000000001",
+        "json" : "{\"data\":{\"limit\":100,\"effective_budget\":{\"limit_usd\":50,\"spend_usd\":49,\"remaining_usd\":-5},\"limit_reset\":\"monthly\"}}",
+        "now" : 1798761599,
+        "operation" : "key"
+      },
+      "name" : "mixed cap fields and default budget scope",
+      "out" : {
+        "budget" : {
+          "limitUSD" : 50,
+          "remainingUSD" : -5,
+          "scope" : "",
+          "spendUSD" : 49
+        },
+        "capPercent" : 100,
+        "capRemaining" : -5,
+        "capResetsAt" : 1798761600,
+        "capSeverity" : "critical",
+        "capTotal" : 100,
+        "id" : "pasted:AAAAAAAA-0000-0000-0000-000000000001",
+        "label" : "",
+        "limit" : 100,
+        "limitReset" : "monthly",
+        "usage" : 0,
+        "usageDaily" : 0,
+        "usageMonthly" : 0,
+        "usageWeekly" : 0
+      }
+    },
+    {
+      "in" : {
+        "id" : "pasted:AAAAAAAA-0000-0000-0000-000000000001",
+        "json" : "{\"data\":{\"limit\":10,\"limit_remaining\":12,\"limit_reset\":\"daily\"}}",
+        "now" : 1798761599,
+        "operation" : "key"
+      },
+      "name" : "remaining above total clamps to zero",
+      "out" : {
+        "capPercent" : 0,
+        "capRemaining" : 12,
+        "capResetsAt" : 1798761600,
+        "capSeverity" : "normal",
+        "capTotal" : 10,
+        "id" : "pasted:AAAAAAAA-0000-0000-0000-000000000001",
+        "label" : "",
+        "limit" : 10,
+        "limitRemaining" : 12,
+        "limitReset" : "daily",
+        "usage" : 0,
+        "usageDaily" : 0,
+        "usageMonthly" : 0,
+        "usageWeekly" : 0
+      }
+    },
+    {
+      "in" : {
+        "id" : "pasted:AAAAAAAA-0000-0000-0000-000000000001",
+        "json" : "{\"data\":{\"limit\":0,\"limit_remaining\":1,\"usage_daily\":\"0.4\",\"usage_weekly\":false,\"usage_monthly\":null,\"label\":2,\"expires_at\":\"bad\",\"limit_reset\":\"other\",\"effective_budget\":{\"limit_usd\":1,\"remaining_usd\":\"0\"}}}",
+        "now" : 1798761599,
+        "operation" : "key"
+      },
+      "name" : "zero cap, bad budget and wrong types",
+      "out" : {
+        "capRemaining" : 1,
+        "capSeverity" : "normal",
+        "capTotal" : 0,
+        "id" : "pasted:AAAAAAAA-0000-0000-0000-000000000001",
+        "label" : "",
+        "limit" : 0,
+        "limitRemaining" : 1,
+        "limitReset" : "other",
+        "usage" : 0,
+        "usageDaily" : 0,
+        "usageMonthly" : 0,
+        "usageWeekly" : 0
+      }
+    },
+    {
+      "in" : {
+        "id" : "pasted:AAAAAAAA-0000-0000-0000-000000000001",
+        "json" : "{\"data\":{\"limit\":1,\"limit_reset\":\"weekly\"}}",
+        "now" : 1798761599,
+        "operation" : "key"
+      },
+      "name" : "missing remaining and weekly reset",
+      "out" : {
+        "capResetsAt" : 1799020800,
+        "capSeverity" : "normal",
+        "capTotal" : 1,
+        "id" : "pasted:AAAAAAAA-0000-0000-0000-000000000001",
+        "label" : "",
+        "limit" : 1,
+        "limitReset" : "weekly",
+        "usage" : 0,
+        "usageDaily" : 0,
+        "usageMonthly" : 0,
+        "usageWeekly" : 0
+      }
+    },
+    {
+      "in" : {
+        "id" : "pasted:AAAAAAAA-0000-0000-0000-000000000001",
+        "json" : "{\"data\":null}",
+        "now" : 1798761599,
+        "operation" : "key"
+      },
+      "name" : "missing data object",
+      "out" : {
+        "error" : "missing data object"
+      }
+    },
+    {
+      "in" : {
+        "id" : "pasted:AAAAAAAA-0000-0000-0000-000000000001",
+        "json" : "{\"data\":{",
+        "now" : 1798761599,
+        "operation" : "key"
+      },
+      "name" : "half key JSON",
+      "out" : {
+        "error" : "half key JSON"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"data\":{\"total_credits\":100,\"total_usage\":57.83}}\n",
+        "now" : 1798761599,
+        "operation" : "credits"
+      },
+      "name" : "credits fixture",
+      "out" : {
+        "totalCredits" : 100,
+        "totalUsage" : 57.829999999999998,
+        "usd" : 42.170000000000002
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"data\":{\"total_credits\":true,\"total_usage\":2.5}}",
+        "now" : 1798761599,
+        "operation" : "credits"
+      },
+      "name" : "negative balance and boolean amount",
+      "out" : {
+        "totalCredits" : 1,
+        "totalUsage" : 2.5,
+        "usd" : -1.5
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"data\":{\"total_credits\":\"3\",\"total_usage\":0}}",
+        "now" : 1798761599,
+        "operation" : "credits"
+      },
+      "name" : "string cannot stand for a credit amount",
+      "out" : {
+        "error" : "string cannot stand for a credit amount"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"data\":{\"total_usage\":null}}",
+        "now" : 1798761599,
+        "operation" : "credits"
+      },
+      "name" : "missing credits amount",
+      "out" : {
+        "error" : "missing credits amount"
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"data\":[{\"date\":\"2026-12-30T07:00:00Z\",\"model\":\"Model B\",\"usage\":1,\"byok_usage_inference\":0.25,\"requests\":2,\"prompt_tokens\":8,\"completion_tokens\":4,\"reasoning_tokens\":1},{\"date\":\"2026-12-30\",\"model\":\"Model B\",\"usage\":0.75,\"requests\":true,\"prompt_tokens\":\"8\"},{\"date\":\"2026-12-30\",\"model\":\"Model A\",\"usage\":2,\"requests\":1.5},{\"date\":\"2026-12-31\",\"usage\":0.5},{\"date\":\"bad\",\"model\":\"ignored\",\"usage\":99},{\"date\":null},{\"date\":\"2026-11-01\",\"model\":\"Model C\",\"usage\":\"2\"}]}",
+        "now" : 1798761599,
+        "operation" : "activity"
+      },
+      "name" : "models include today but day series stops yesterday",
+      "out" : {
+        "completionTokens" : 4,
+        "days" : [
+          {
+            "day" : 1796083200,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796169600,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796256000,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796342400,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796428800,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796515200,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796601600,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796688000,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796774400,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796860800,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796947200,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797033600,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797120000,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797206400,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797292800,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797379200,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797465600,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797552000,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797638400,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797724800,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797811200,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797897600,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797984000,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1798070400,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1798156800,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1798243200,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1798329600,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1798416000,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1798502400,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1798588800,
+            "requests" : 4,
+            "usd" : 4
+          }
+        ],
+        "models" : [
+          {
+            "completionTokens" : 0,
+            "model" : "Model A",
+            "promptTokens" : 0,
+            "reasoningTokens" : 0,
+            "requests" : 1,
+            "usd" : 2
+          },
+          {
+            "completionTokens" : 4,
+            "model" : "Model B",
+            "promptTokens" : 8,
+            "reasoningTokens" : 1,
+            "requests" : 3,
+            "usd" : 2
+          },
+          {
+            "completionTokens" : 0,
+            "model" : "unknown",
+            "promptTokens" : 0,
+            "reasoningTokens" : 0,
+            "requests" : 0,
+            "usd" : 0.5
+          },
+          {
+            "completionTokens" : 0,
+            "model" : "Model C",
+            "promptTokens" : 0,
+            "reasoningTokens" : 0,
+            "requests" : 0,
+            "usd" : 0
+          }
+        ],
+        "promptTokens" : 8,
+        "reasoningTokens" : 1,
+        "requests" : 4,
+        "usd" : 4
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"data\":[]}",
+        "now" : 1798761599,
+        "operation" : "activity"
+      },
+      "name" : "empty activity still has thirty days",
+      "out" : {
+        "completionTokens" : 0,
+        "days" : [
+          {
+            "day" : 1796083200,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796169600,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796256000,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796342400,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796428800,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796515200,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796601600,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796688000,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796774400,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796860800,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1796947200,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797033600,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797120000,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797206400,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797292800,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797379200,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797465600,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797552000,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797638400,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797724800,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797811200,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797897600,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1797984000,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1798070400,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1798156800,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1798243200,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1798329600,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1798416000,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1798502400,
+            "requests" : 0,
+            "usd" : 0
+          },
+          {
+            "day" : 1798588800,
+            "requests" : 0,
+            "usd" : 0
+          }
+        ],
+        "models" : [
+
+        ],
+        "promptTokens" : 0,
+        "reasoningTokens" : 0,
+        "requests" : 0,
+        "usd" : 0
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"data\":{}}",
+        "now" : 1798761599,
+        "operation" : "activity"
+      },
+      "name" : "activity has wrong list type",
+      "out" : {
+        "error" : "activity has wrong list type"
+      }
+    },
+    {
+      "in" : {
+        "operation" : "format",
+        "usd" : 0
+      },
+      "name" : "format USD 0.0",
+      "out" : {
+        "compact" : "$0.00",
+        "usd" : "$0.00"
+      }
+    },
+    {
+      "in" : {
+        "operation" : "format",
+        "usd" : 0.0050000000000000001
+      },
+      "name" : "format USD 0.005",
+      "out" : {
+        "compact" : "$0.00",
+        "usd" : "$0.00"
+      }
+    },
+    {
+      "in" : {
+        "operation" : "format",
+        "usd" : 1.2350000000000001
+      },
+      "name" : "format USD 1.235",
+      "out" : {
+        "compact" : "$1.24",
+        "usd" : "$1.24"
+      }
+    },
+    {
+      "in" : {
+        "operation" : "format",
+        "usd" : 99.994
+      },
+      "name" : "format USD 99.994",
+      "out" : {
+        "compact" : "$99.99",
+        "usd" : "$99.99"
+      }
+    },
+    {
+      "in" : {
+        "operation" : "format",
+        "usd" : 99.995000000000005
+      },
+      "name" : "format USD 99.995",
+      "out" : {
+        "compact" : "$100",
+        "usd" : "$100.00"
+      }
+    },
+    {
+      "in" : {
+        "operation" : "format",
+        "usd" : 99.995999999999995
+      },
+      "name" : "format USD 99.996",
+      "out" : {
+        "compact" : "$100",
+        "usd" : "$100.00"
+      }
+    },
+    {
+      "in" : {
+        "operation" : "format",
+        "usd" : 100
+      },
+      "name" : "format USD 100.0",
+      "out" : {
+        "compact" : "$100",
+        "usd" : "$100.00"
+      }
+    },
+    {
+      "in" : {
+        "operation" : "format",
+        "usd" : 100.5
+      },
+      "name" : "format USD 100.5",
+      "out" : {
+        "compact" : "$100",
+        "usd" : "$100.50"
+      }
+    },
+    {
+      "in" : {
+        "operation" : "format",
+        "usd" : -99.995000000000005
+      },
+      "name" : "format USD -99.995",
+      "out" : {
+        "compact" : "-$100",
+        "usd" : "-$100.00"
+      }
+    },
+    {
+      "in" : {
+        "operation" : "format",
+        "usd" : -1234.5050000000001
+      },
+      "name" : "format USD -1234.505",
+      "out" : {
+        "compact" : "-$1,235",
+        "usd" : "-$1,234.50"
+      }
+    },
+    {
+      "in" : {
+        "interval" : "daily",
+        "now" : 1798415999,
+        "operation" : "window"
+      },
+      "name" : "Sunday before Monday, daily",
+      "out" : {
+        "reset" : 1798416000,
+        "start" : 1798329600
+      }
+    },
+    {
+      "in" : {
+        "interval" : "weekly",
+        "now" : 1798415999,
+        "operation" : "window"
+      },
+      "name" : "Sunday before Monday, weekly",
+      "out" : {
+        "reset" : 1798416000,
+        "start" : 1797811200
+      }
+    },
+    {
+      "in" : {
+        "interval" : "monthly",
+        "now" : 1798415999,
+        "operation" : "window"
+      },
+      "name" : "Sunday before Monday, monthly",
+      "out" : {
+        "reset" : 1798761600,
+        "start" : 1796083200
+      }
+    },
+    {
+      "in" : {
+        "interval" : "unknown",
+        "now" : 1798415999,
+        "operation" : "window"
+      },
+      "name" : "Sunday before Monday, unknown",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "now" : 1798415999,
+        "operation" : "window"
+      },
+      "name" : "Sunday before Monday, missing interval",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "interval" : "daily",
+        "now" : 1798416000,
+        "operation" : "window"
+      },
+      "name" : "Monday starts new week, daily",
+      "out" : {
+        "reset" : 1798502400,
+        "start" : 1798416000
+      }
+    },
+    {
+      "in" : {
+        "interval" : "weekly",
+        "now" : 1798416000,
+        "operation" : "window"
+      },
+      "name" : "Monday starts new week, weekly",
+      "out" : {
+        "reset" : 1799020800,
+        "start" : 1798416000
+      }
+    },
+    {
+      "in" : {
+        "interval" : "monthly",
+        "now" : 1798416000,
+        "operation" : "window"
+      },
+      "name" : "Monday starts new week, monthly",
+      "out" : {
+        "reset" : 1798761600,
+        "start" : 1796083200
+      }
+    },
+    {
+      "in" : {
+        "interval" : "unknown",
+        "now" : 1798416000,
+        "operation" : "window"
+      },
+      "name" : "Monday starts new week, unknown",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "now" : 1798416000,
+        "operation" : "window"
+      },
+      "name" : "Monday starts new week, missing interval",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "interval" : "daily",
+        "now" : 1798761599,
+        "operation" : "window"
+      },
+      "name" : "last second of year, daily",
+      "out" : {
+        "reset" : 1798761600,
+        "start" : 1798675200
+      }
+    },
+    {
+      "in" : {
+        "interval" : "weekly",
+        "now" : 1798761599,
+        "operation" : "window"
+      },
+      "name" : "last second of year, weekly",
+      "out" : {
+        "reset" : 1799020800,
+        "start" : 1798416000
+      }
+    },
+    {
+      "in" : {
+        "interval" : "monthly",
+        "now" : 1798761599,
+        "operation" : "window"
+      },
+      "name" : "last second of year, monthly",
+      "out" : {
+        "reset" : 1798761600,
+        "start" : 1796083200
+      }
+    },
+    {
+      "in" : {
+        "interval" : "unknown",
+        "now" : 1798761599,
+        "operation" : "window"
+      },
+      "name" : "last second of year, unknown",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "now" : 1798761599,
+        "operation" : "window"
+      },
+      "name" : "last second of year, missing interval",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "interval" : "daily",
+        "now" : 1798761600,
+        "operation" : "window"
+      },
+      "name" : "new year, daily",
+      "out" : {
+        "reset" : 1798848000,
+        "start" : 1798761600
+      }
+    },
+    {
+      "in" : {
+        "interval" : "weekly",
+        "now" : 1798761600,
+        "operation" : "window"
+      },
+      "name" : "new year, weekly",
+      "out" : {
+        "reset" : 1799020800,
+        "start" : 1798416000
+      }
+    },
+    {
+      "in" : {
+        "interval" : "monthly",
+        "now" : 1798761600,
+        "operation" : "window"
+      },
+      "name" : "new year, monthly",
+      "out" : {
+        "reset" : 1801440000,
+        "start" : 1798761600
+      }
+    },
+    {
+      "in" : {
+        "interval" : "unknown",
+        "now" : 1798761600,
+        "operation" : "window"
+      },
+      "name" : "new year, unknown",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "now" : 1798761600,
+        "operation" : "window"
+      },
+      "name" : "new year, missing interval",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "interval" : "daily",
+        "now" : 1835481599,
+        "operation" : "window"
+      },
+      "name" : "leap-day end, daily",
+      "out" : {
+        "reset" : 1835481600,
+        "start" : 1835395200
+      }
+    },
+    {
+      "in" : {
+        "interval" : "weekly",
+        "now" : 1835481599,
+        "operation" : "window"
+      },
+      "name" : "leap-day end, weekly",
+      "out" : {
+        "reset" : 1835913600,
+        "start" : 1835308800
+      }
+    },
+    {
+      "in" : {
+        "interval" : "monthly",
+        "now" : 1835481599,
+        "operation" : "window"
+      },
+      "name" : "leap-day end, monthly",
+      "out" : {
+        "reset" : 1835481600,
+        "start" : 1832976000
+      }
+    },
+    {
+      "in" : {
+        "interval" : "unknown",
+        "now" : 1835481599,
+        "operation" : "window"
+      },
+      "name" : "leap-day end, unknown",
+      "out" : {
+
+      }
+    },
+    {
+      "in" : {
+        "now" : 1835481599,
+        "operation" : "window"
+      },
+      "name" : "leap-day end, missing interval",
+      "out" : {
+
+      }
+    }
+  ]
+}
