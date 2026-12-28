@@ -237,7 +237,7 @@ public enum KeychainService {
         return p
     }
 
-    private static func sha256HexPrefix(_ s: String, length: Int) -> String {
+    static func sha256HexPrefix(_ s: String, length: Int) -> String {
         let digest = SHA256.hash(data: Data(s.utf8))
         let hex = digest.map { String(format: "%02x", $0) }.joined()
         return String(hex.prefix(length))

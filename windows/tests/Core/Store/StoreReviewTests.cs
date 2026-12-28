@@ -236,4 +236,34 @@ public sealed partial class StoreSmokeTests
         await Until(() => store.AccountEmails.GetValueOrDefault(account.Id) == "new@example.com");
         await store.Stop();
     });
+
+    [Fact]
+    public Task AnotherPersonInAFolderNeverSeesTheOldNumbers() => OneThread.Run(async () =>
+    {
+        using var dirs = new TestDirs();
+        var home = dirs.Home();
+        var request = new Requests();
+        var account = new Account { Name = "Work", Kind = new AccountKind.Local(Path.Combine(home.UserHome, "work")) };
+        string? signedIn = "old@example.com";
+        var store = new AppStore(home, request, request, new MemorySecrets(), new TestClock(Now), () => [account], _ => signedIn);
+        await store.Start();
+        store.StopPolling();
+        await Answer(store, request, At(80, Now));
+        await Until(() => store.AccountEmails.ContainsKey(account.Id));
+
+        async Task<AccountState?> FailedCheck(string? email)
+        {
+            signedIn = email;
+            _ = store.Refresh(force: true);
+            var call = await request.NextClaude();
+            await Until(() => store.AccountEmails.GetValueOrDefault(account.Id) == email);
+            call.Reply.SetException(new UsageException(UsageFault.Http, 500));
+            await Until(() => !store.IsRefreshing);
+            return store.States.GetValueOrDefault(account.Id);
+        }
+        Assert.IsType<AccountState.Stale>(await FailedCheck(null));  // unreadable for a moment
+        Assert.IsType<AccountState.Stale>(await FailedCheck("Old@example.com"));
+        Assert.IsType<AccountState.Failed>(await FailedCheck("new@example.com"));
+        await store.Stop();
+    });
 }

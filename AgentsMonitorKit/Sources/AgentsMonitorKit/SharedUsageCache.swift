@@ -5,7 +5,7 @@ import Foundation
 /// and each extra caller lengthens the 429 window, so there is one file per config dir:
 ///
 ///     ~/Library/Caches/<bundle id>/<config-dir-name>.usage.json
-///     {"fetched_at": <epoch s>, "body": "<raw 200 response>" | null, "throttled_until": <epoch s>}
+///     {"fetched_at": <epoch s>, "body": "<raw 200 response>" | null, "throttled_until": <epoch s>, "owner": "<hash>"}
 ///
 /// A body younger than `minAge` is reused instead of fetched, unless one of its limits has started
 /// again since; a 429 parks every reader until `Retry-After` has passed. The directory is created on first write.
@@ -20,6 +20,8 @@ enum SharedUsageCache {
         var fetched_at: Double?
         var body: String?
         var throttled_until: Double?
+        /// Whose answer it is: a short hash, not on files of 1.25.0 and before.
+        var owner: String?
     }
 
     enum Decision: Equatable {
@@ -34,8 +36,13 @@ enum SharedUsageCache {
             .appendingPathComponent(Bundle.main.bundleIdentifier ?? "com.roy.agentsmonitor", isDirectory: true)
     }
 
-    static func file(configDir: String, in dir: URL = directory()) -> URL {
-        let name = URL(fileURLWithPath: configDir).standardizedFileURL.lastPathComponent
+    static func file(configDir: String, in dir: URL = directory(), home: String = NSHomeDirectory()) -> URL {
+        let folder = URL(fileURLWithPath: configDir).standardizedFileURL
+        var name = folder.lastPathComponent
+        // Only the folders right in the home folder have names of their own: another one could share its name with one of them.
+        if folder.deletingLastPathComponent().path != URL(fileURLWithPath: home).standardizedFileURL.path {
+            name += "-" + KeychainService.sha256HexPrefix(folder.path, length: 8)
+        }
         return dir.appendingPathComponent("\(name).usage.json")
     }
 
@@ -56,6 +63,16 @@ enum SharedUsageCache {
     private static func startedAgain(_ body: String, fetched: Double, now: Date) -> Bool {
         let snapshot = try? UsageSnapshot.decode(Data(body.utf8), fetchedAt: Date(timeIntervalSince1970: fetched))
         return snapshot?.limits.contains { $0.resetsAt.map { $0 <= now } ?? false } ?? false
+    }
+
+    /// Who a request is for, as a short hash: the folder's email, else the login itself (unknown is not the same as another unknown one).
+    static func owner(email: String?, token: String) -> String {
+        KeychainService.sha256HexPrefix(email?.lowercased() ?? "token " + token, length: 16)
+    }
+
+    /// What is saved for this owner. Nothing when the folder has another person's login now; a file of an older version names nobody and counts.
+    static func read(_ url: URL, owner: String?) -> Entry? {
+        read(url).flatMap { $0.owner == nil || $0.owner == owner ? $0 : nil }
     }
 
     static func read(_ url: URL) -> Entry? {

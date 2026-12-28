@@ -26,11 +26,11 @@ public struct UsageClient: Sendable {
     }
 
     /// `sharedFile` (local accounts): go through `SharedUsageCache` so this app and any other
-    /// local poller of the same account make one request per window between them.
-    public func fetch(accessToken: String, sharedFile: URL? = nil) async throws -> UsageSnapshot {
-        guard let sharedFile else { return try await fetchNetwork(accessToken: accessToken, sharedFile: nil) }
+    /// local poller of the same account make one request per window between them. `owner`: whose login it is (`SharedUsageCache.owner`).
+    public func fetch(accessToken: String, sharedFile: URL? = nil, owner: String? = nil) async throws -> UsageSnapshot {
+        guard let sharedFile else { return try await fetchNetwork(accessToken: accessToken, sharedFile: nil, owner: nil) }
         for _ in 0..<20 {   // up to ~10s while another reader's request is in flight
-            let saved = SharedUsageCache.read(sharedFile)
+            let saved = SharedUsageCache.read(sharedFile, owner: owner)
             switch SharedUsageCache.decide(saved) {
             case .use(let body):
                 return try Self.decode(Data(body.utf8), fetchedAt: Date(timeIntervalSince1970: saved?.fetched_at ?? 0))
@@ -44,13 +44,13 @@ public struct UsageClient: Sendable {
                     continue
                 }
                 defer { SharedUsageCache.unlock(sharedFile) }
-                return try await fetchNetwork(accessToken: accessToken, sharedFile: sharedFile)
+                return try await fetchNetwork(accessToken: accessToken, sharedFile: sharedFile, owner: owner)
             }
         }
         throw UsageError.rateLimited
     }
 
-    private func fetchNetwork(accessToken: String, sharedFile: URL?) async throws -> UsageSnapshot {
+    private func fetchNetwork(accessToken: String, sharedFile: URL?, owner: String?) async throws -> UsageSnapshot {
         var request = URLRequest(url: Self.endpoint)
         request.httpMethod = "GET"
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
@@ -79,7 +79,8 @@ public struct UsageClient: Sendable {
         case 429:
             Self.log.error("usage endpoint 429 rate-limited")
             if let sharedFile {
-                var entry = SharedUsageCache.read(sharedFile) ?? .init()
+                var entry = SharedUsageCache.read(sharedFile, owner: owner) ?? .init()
+                entry.owner = owner
                 let retry = http.value(forHTTPHeaderField: "Retry-After").flatMap(TimeInterval.init)
                 entry.throttled_until = Date().timeIntervalSince1970 + min(retry ?? SharedUsageCache.defaultRetryAfter, SharedUsageCache.maxRetryAfter)
                 SharedUsageCache.write(entry, to: sharedFile)
@@ -92,7 +93,7 @@ public struct UsageClient: Sendable {
 
         let snapshot = try Self.decode(data)
         if let sharedFile, let body = String(data: data, encoding: .utf8) {
-            SharedUsageCache.write(.init(fetched_at: Date().timeIntervalSince1970, body: body, throttled_until: 0),
+            SharedUsageCache.write(.init(fetched_at: Date().timeIntervalSince1970, body: body, throttled_until: 0, owner: owner),
                                    to: sharedFile)
         }
         return snapshot

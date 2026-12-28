@@ -978,8 +978,8 @@ final class SharedUsageCacheTests: XCTestCase {
 
     func testFileNameMatchesClaudeUsageScript() {
         let dir = URL(fileURLWithPath: "/tmp/x")
-        XCTAssertEqual(C.file(configDir: "/Users/r/.claude-work2/", in: dir).lastPathComponent, ".claude-work2.usage.json")
-        XCTAssertEqual(C.file(configDir: "/Users/r/.claude", in: dir).lastPathComponent, ".claude.usage.json")
+        XCTAssertEqual(C.file(configDir: "/Users/r/.claude-work2/", in: dir, home: "/Users/r").lastPathComponent, ".claude-work2.usage.json")
+        XCTAssertEqual(C.file(configDir: "/Users/r/.claude", in: dir, home: "/Users/r").lastPathComponent, ".claude.usage.json")
     }
 
     func testFreshBodyIsReusedStaleBodyRefetched() {

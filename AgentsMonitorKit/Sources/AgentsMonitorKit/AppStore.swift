@@ -135,7 +135,11 @@ public final class AppStore {
     private var backoffState: [UUID: BackoffLadder] = [:]
     var rateLimitedUntil: [UUID: Date] = [:]
     /// Last good snapshot per account, kept so a transient failure never blanks the rows.
-    private var lastSnapshot: [UUID: UsageSnapshot] = [:]
+    var lastSnapshot: [UUID: UsageSnapshot] = [:]
+    /// Counts up when an account gets another sign-in: an answer that was asked for before that is dropped.
+    private var loginVersions: [UUID: Int] = [:]
+    /// The last email seen per account, also while its file can't be read.
+    private var knownEmails: [UUID: String] = [:]
     private var pollTask: Task<Void, Never>?
     var usageHistory = UsageHistory()
     /// Where the usage-check count and the alert memory live (a test passes a suite of its own).
@@ -202,7 +206,8 @@ public final class AppStore {
         for account in accounts where lastSnapshot[account.id] == nil {
             var cache: SharedUsageCache.Entry?
             if account.provider == .claude, case .local(let path) = account.kind {
-                cache = SharedUsageCache.read(SharedUsageCache.file(configDir: path))
+                cache = SharedUsageCache.read(SharedUsageCache.file(configDir: path),
+                                              owner: KeychainService.claudeEmail(configDir: path).map { SharedUsageCache.owner(email: $0, token: "") })
             }
             lastSnapshot[account.id] = Self.lastKnownSnapshot(cache: cache, latest: history[account.id]?.last)
         }
@@ -308,6 +313,32 @@ public final class AppStore {
         accounts = rest
     }
 
+    /// Saves the new account list. `changed`: added, or with another sign-in. Their old numbers and pauses are forgotten;
+    /// follow it with `refresh(force: true)`.
+    public func setAccounts(_ list: [Account], changed: [UUID] = []) {
+        replaceAccounts(with: list, changed: changed)
+        save()
+    }
+
+    func replaceAccounts(with list: [Account], changed: [UUID] = []) {
+        let removed = accounts.map(\.id).filter { id in !list.contains { $0.id == id } }
+        accounts = list
+        for id in removed + changed {
+            loginVersions[id, default: 0] += 1
+            (backoffState[id], rateLimitedUntil[id], lastSnapshot[id], knownEmails[id]) = (nil, nil, nil, nil)
+            states[id] = changed.contains(id) ? .idle : nil
+        }
+    }
+
+    /// The emails as read for this check. Another person in a profile folder: the last numbers are not theirs.
+    func noteEmails(_ emails: [UUID: String]) {
+        accountEmails = emails
+        for (id, email) in emails {
+            if let known = knownEmails[id], known.caseInsensitiveCompare(email) != .orderedSame { lastSnapshot[id] = nil }
+            knownEmails[id] = email
+        }
+    }
+
     public func save() {
         // Settings edits must reach the live engine — otherwise a threshold or toggle change
         // only takes effect after a relaunch. Every Settings control routes through save().
@@ -351,9 +382,10 @@ public final class AppStore {
         defer { isRefreshing = false; lastRefresh = Date() }
         countedCheck = false
 
-        accountEmails = Self.accountEmails(for: accounts, readFolderEmail: { KeychainService.claudeEmail(configDir: $0) })
+        noteEmails(Self.accountEmails(for: accounts, readFolderEmail: { KeychainService.claudeEmail(configDir: $0) }))
 
         let now = Date()
+        let versions = loginVersions
         var toFetch: [Account] = []
         for account in accounts {
             // Further ahead than any pause: written while the clock was wrong.
@@ -388,7 +420,7 @@ public final class AppStore {
             return collected
         }
 
-        apply(results, now: now)
+        apply(results.filter { versions[$0.0] == loginVersions[$0.0] }, now: now)
         applyOpenRouter(await openRouter, now: now)
         await refreshAnthropicSpend(now: now)
         saveAlertMemory()
@@ -706,7 +738,8 @@ public final class AppStore {
                     return try await usageClient.fetch(accessToken: token)
                 }
                 return try await usageClient.fetch(accessToken: token,
-                                                   sharedFile: SharedUsageCache.file(configDir: configDirPath))
+                                                   sharedFile: SharedUsageCache.file(configDir: configDirPath),
+                                                   owner: SharedUsageCache.owner(email: KeychainService.claudeEmail(configDir: configDirPath), token: token))
             case .codex:
                 guard case .local(let configDirPath) = account.kind else {
                     throw CredentialError.notFound

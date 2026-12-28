@@ -22,6 +22,8 @@ public sealed partial class AppStore : IAccountList
     private readonly Dictionary<Guid, BackoffLadder> backoffState = [];
     private readonly Dictionary<Guid, DateTimeOffset> rateLimitedUntil = [];
     private readonly Dictionary<Guid, UsageSnapshot> lastSnapshot = [];
+    /// <summary>The last email seen per account, also while its file can't be read.</summary>
+    private readonly Dictionary<Guid, string> knownEmails = [];
     private readonly HashSet<Task> accountSaves = [];
     private readonly AlertEngine alertEngine = new();
 
@@ -238,6 +240,7 @@ public sealed partial class AppStore : IAccountList
             backoffState.Remove(account.Id);
             rateLimitedUntil.Remove(account.Id);
             lastSnapshot.Remove(account.Id);
+            knownEmails.Remove(account.Id);
         }
 
         if (!Accounts.Equals(next) || replaced.Count > 0)
@@ -325,6 +328,10 @@ public sealed partial class AppStore : IAccountList
         {
             if (emailReads.GetValueOrDefault(id) != read) continue;
             emails = email is null ? emails.Remove(id) : emails.SetItem(id, email);
+            if (email is null) continue;
+            // Another person in a profile folder: the last numbers are not theirs.
+            if (knownEmails.GetValueOrDefault(id) is { } known && !known.Equals(email, StringComparison.OrdinalIgnoreCase)) lastSnapshot.Remove(id);
+            knownEmails[id] = email;
         }
         if (emails == AccountEmails) return;
         AccountEmails = emails;
