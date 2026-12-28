@@ -30,7 +30,7 @@ if (Get-Ours) {
         [void]$quit.Set()
         $quit.Dispose()
         # It may be renewing a login, which the server gives only once: up to a minute. Ending it then could sign that account out.
-        for ($i = 0; $i -lt 650 -and (Get-Ours); $i++) { Start-Sleep -Milliseconds 100 }
+        for ($i = 0; $i -lt 750 -and (Get-Ours); $i++) { Start-Sleep -Milliseconds 100 }
     }
     # Not heard, or it hangs.
     foreach ($process in Get-Ours) {

@@ -105,12 +105,12 @@ internal static class SignInAgainSheet
             paste ? Instructions(account is null) : null, editor, error);
         var sheet = AccountSheet.Build(Title(account), intro, body, [.. buttons],
             titleFont: account is null ? PDFont.Headline with { Weight = PDFont.Sentence.Weight } : null);
-        sheet.Unloaded += (_, _) =>
+        KeySettingsControls.WhenClosed(sheet, () =>
         {
             closed.Cancel();
             flow?.Cancel();  // the title bar's X too
             editor?.Clear();
-        };
+        });
         return sheet;
     }
 

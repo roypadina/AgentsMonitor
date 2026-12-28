@@ -301,7 +301,7 @@ internal static class OpenRouterPage
         var sheet = new PDSetupSheet("Add OpenRouter Key",
             "The key is checked once against openrouter.ai, then stored encrypted for your Windows account.",
             new PDGroup("", key.Line, nickname), [Cancel(close), add], leading: progress);
-        sheet.Unloaded += (_, _) => closed.Cancel();
+        WhenClosed(sheet, closed.Cancel);
         return sheet;
     }
 }

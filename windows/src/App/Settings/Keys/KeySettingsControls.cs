@@ -56,6 +56,19 @@ internal static class KeySettingsControls
         (VisualTreeHelper.GetParent(list) as UIElement)?.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = UIElement.MouseWheelEvent });
     };
 
+    /// <summary>Once, when the sheet's window is closed. Not Unloaded: Windows' change between light and dark raises that too.</summary>
+    public static void WhenClosed(FrameworkElement sheet, Action run)
+    {
+        sheet.Loaded += Hook;
+
+        void Hook(object sender, RoutedEventArgs e)
+        {
+            if (Window.GetWindow(sheet) is not { } window) return;
+            sheet.Loaded -= Hook;
+            window.Closed += (_, _) => run();
+        }
+    }
+
     /// <summary>Typing goes into the first field of a sheet at once, as on the Mac.</summary>
     public static void FocusFirstField(Window sheet) => sheet.ContentRendered += (_, _) =>
     {

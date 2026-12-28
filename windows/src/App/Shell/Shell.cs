@@ -76,9 +76,10 @@ internal sealed class Shell : IAlertChannels
         await Store.Start();
         if (ending is not null) return;
         ready = true;
-        if (whenReady is { } wanted) wanted();
+        // Posted: a window that can't be drawn then ends in the log, not this start and every later one.
+        if (whenReady is { } wanted) _ = Dispatcher.CurrentDispatcher.BeginInvoke(wanted);
         // Windows hides new tray icons, so the first time the panel shows itself.
-        else if (!silent && Json.Bool(Kept(ShownKey)) != true) ShowPanel(firstStart: true);
+        else if (!silent && Json.Bool(Kept(ShownKey)) != true) _ = Dispatcher.CurrentDispatcher.BeginInvoke(() => ShowPanel(firstStart: true));
         if (!silent) Keep(ShownKey, true);
     }
 
