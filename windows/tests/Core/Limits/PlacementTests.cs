@@ -115,7 +115,7 @@ public sealed class PlacementTests
     {
         public bool InFront => throw new InvalidOperationException();
         public Task<int?> Choose(string title, string text, IReadOnlyList<string> options) => throw new InvalidOperationException();
-        public Task<bool> Ask(string title, string text, string yes) => throw new InvalidOperationException();
+        public Task<bool> Ask(string title, string text, string yes, bool danger) => throw new InvalidOperationException();
         public Task Tell(string title, string text) => throw new InvalidOperationException();
     }
 }

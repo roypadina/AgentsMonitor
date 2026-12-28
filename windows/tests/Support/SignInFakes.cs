@@ -143,7 +143,7 @@ public sealed class TestQuestions : IQuestions
     public List<(string Title, string Text)> Asked { get; } = [];
     public List<(string Title, string Text)> Told { get; } = [];
     public Task<int?> Choose(string title, string text, IReadOnlyList<string> options) { Choices.Add((title, options)); return Task.FromResult(Pick(options)); }
-    public Task<bool> Ask(string title, string text, string yes) { Asked.Add((title, text)); return Task.FromResult(Answer); }
+    public Task<bool> Ask(string title, string text, string yes, bool danger) { Asked.Add((title, text)); return Task.FromResult(Answer); }
     public Task Tell(string title, string text) { Told.Add((title, text)); return Task.CompletedTask; }
 }
 

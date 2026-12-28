@@ -134,14 +134,14 @@ internal sealed record LiveFocus(FrameworkElement Element, string Id, string Nam
         }
         root.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
-            // A refresh in the background must not pull focus into this section.
-            if (!root.IsVisible || Keyboard.FocusedElement is FrameworkElement current &&
-                (root.IsAncestorOf(current) || current is not Window && current.IsVisible && current != Element))
-                return;
-            if (root.IsAncestorOf(Element) && Element.Focus()) return;
-            var target = Descendants(root).OfType<FrameworkElement>().FirstOrDefault(e => e.Focusable && e.IsEnabled && e.IsVisible &&
+            if (!root.IsVisible) return;
+            var target = root.IsAncestorOf(Element) ? Element : Descendants(root).OfType<FrameworkElement>().FirstOrDefault(e => e.Focusable && e.IsEnabled && e.IsVisible &&
                 (Id.Length > 0 ? AutomationProperties.GetAutomationId(e) == Id : Name.Length > 0 && AutomationProperties.GetName(e) == Name));
-            target?.Focus();
+            // A refresh in the background must not pull focus into this section. A list that got the focus itself, because its row went, passes it on.
+            if (target is null || Keyboard.FocusedElement is FrameworkElement current && current is not Window && current != Element && !current.IsAncestorOf(target) &&
+                (root.IsAncestorOf(current) || current.IsVisible))
+                return;
+            target.Focus();
         });
     }
 

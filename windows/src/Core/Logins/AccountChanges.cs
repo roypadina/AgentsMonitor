@@ -174,7 +174,7 @@ public sealed class AccountChanges(AppHome home, LoginFiles files, ClaudeProfile
     {
         if (!await questions.Ask($"Remove “{account.Name}”?", account.IsLocal
             ? "It leaves the panel and the tray. Its sign-in on this PC stays, so you can add it again."
-            : "Agents Monitor also deletes the login it keeps for this account. To add it again, you sign in again.", "Remove")) return;
+            : "Agents Monitor also deletes the login it keeps for this account. To add it again, you sign in again.", "Remove", danger: !account.IsLocal)) return;
         if (Current(account.Id) is null) return;
         var saved = await list.Keep([.. list.Accounts.Where(a => a.Id != account.Id)], [account.Id]);
         // Also when the list can't be saved now: an account without its login is safer than a login without an account.

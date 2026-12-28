@@ -176,6 +176,37 @@ public sealed class ShellFrameTests
     });
 
     [Fact]
+    public Task AListWhoseRowsAreMadeAgainKeepsTheKeyboardOnTheSameRow() => WpfHost.Run(async () =>
+    {
+        using var scene = Scenes.Load();
+        var list = new ListBox();
+        var live = new Live<int>(scene.Store, () => scene.Store.Settings.PollSeconds, _ =>
+        {
+            list.Items.Clear();
+            for (var i = 0; i < 3; i++)
+            {
+                var row = new ListBoxItem { Content = $"row {i}" };
+                System.Windows.Automation.AutomationProperties.SetAutomationId(row, $"row-{i}");
+                list.Items.Add(row);
+            }
+            return new Border { Child = new ContentControl { Content = "x" } };
+        });
+        using var shown = Hidden(new StackPanel { Children = { live, list } });
+        await WpfHost.Settle();
+        var rows = (FrameworkElement)list.Parent;
+        ((ListBoxItem)list.Items[1]).Focus();
+        Assert.SkipWhen(Keyboard.FocusedElement is null, "no keyboard in a session without a screen");
+        var place = LiveFocus.Capture(rows);
+        Assert.NotNull(place);
+        scene.Store.Settings = scene.Store.Settings with { PollSeconds = 60 };
+        await WpfHost.Settle();
+        list.Focus();
+        place.Restore(rows);
+        await WpfHost.Settle();
+        Assert.Same(list.Items[1], Keyboard.FocusedElement);
+    });
+
+    [Fact]
     public Task LiveFollowsWhatIsOpenInThePanel() => WpfHost.Run(async () =>
     {
         using var scene = Scenes.Load();

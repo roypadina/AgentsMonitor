@@ -8,8 +8,8 @@ public interface IQuestions
 {
     /// <summary>A list to pick from, the first one selected, "Continue" and "Cancel". The picked place, null = Cancel. Names can repeat.</summary>
     Task<int?> Choose(string title, string text, IReadOnlyList<string> options);
-    /// <summary>`yes` is the button that does it, beside "Cancel".</summary>
-    Task<bool> Ask(string title, string text, string yes);
+    /// <summary>`yes` is the button that does it, beside "Cancel". `danger`: it can't be undone, so Enter cancels.</summary>
+    Task<bool> Ask(string title, string text, string yes, bool danger = false);
     /// <summary>Only "OK".</summary>
     Task Tell(string title, string text);
     /// <summary>Whether Agents Monitor is the app in front.</summary>
