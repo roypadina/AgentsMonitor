@@ -81,7 +81,7 @@ public struct UsageClient: Sendable {
             if let sharedFile {
                 var entry = SharedUsageCache.read(sharedFile) ?? .init()
                 let retry = http.value(forHTTPHeaderField: "Retry-After").flatMap(TimeInterval.init)
-                entry.throttled_until = Date().timeIntervalSince1970 + (retry ?? SharedUsageCache.defaultRetryAfter)
+                entry.throttled_until = Date().timeIntervalSince1970 + min(retry ?? SharedUsageCache.defaultRetryAfter, SharedUsageCache.maxRetryAfter)
                 SharedUsageCache.write(entry, to: sharedFile)
             }
             throw UsageError.rateLimited     // feeds the backoff ladder

@@ -112,7 +112,7 @@ public static class SharedUsageCache
         if (Make(name)) return true;
         try
         {
-            if (!Directory.Exists(name) || now - Directory.GetLastWriteTimeUtc(name) <= LockStale) return false;
+            if (!Directory.Exists(name) || (now - Directory.GetLastWriteTimeUtc(name)).Duration() <= LockStale) return false;
             Directory.Delete(name, true);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }

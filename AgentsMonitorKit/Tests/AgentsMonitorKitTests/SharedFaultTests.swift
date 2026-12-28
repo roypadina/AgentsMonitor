@@ -18,6 +18,14 @@ final class StubProtocol: URLProtocol, @unchecked Sendable {
         return URLSession(configuration: config)
     }
 
+    static func body(of request: URLRequest) -> String {
+        guard let stream = request.httpBodyStream else { return String(decoding: request.httpBody ?? Data(), as: UTF8.self) }
+        stream.open(); defer { stream.close() }
+        var bytes = [UInt8](repeating: 0, count: 65536), all = Data()
+        while case let n = stream.read(&bytes, maxLength: bytes.count), n > 0 { all.append(contentsOf: bytes[..<n]) }
+        return String(decoding: all, as: UTF8.self)
+    }
+
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {

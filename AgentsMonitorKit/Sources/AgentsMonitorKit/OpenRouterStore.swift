@@ -106,7 +106,7 @@ extension AppStore {
         else { return }
         switch openRouterActivity[keyId] {
         case .loading?: return
-        case .ok(let activity)?: if now.timeIntervalSince(activity.fetchedAt) < Self.activityTTL { return }
+        case .ok(let activity)?: if isWithin(Self.activityTTL, of: activity.fetchedAt, now: now) { return }
         default: break
         }
         let previous = openRouterActivity[keyId]
@@ -171,6 +171,7 @@ extension AppStore {
         let cutoff = now.timeIntervalSince1970 - Double(OpenRouterHistory.keepDays) * 86400
         var newSamples: [OpenRouterSample] = []
         for key in keys where key.error == nil {
+            openRouterSamples[key.id] = openRouterSamples[key.id].map { Self.upToNow($0, now: now, \.t) }  // the clock was set back
             guard Self.shouldSample(last: openRouterSamples[key.id]?.last, usage: key.usage, now: now) else { continue }
             let sample = OpenRouterSample(t: now.timeIntervalSince1970, id: key.id, u: key.usage)
             newSamples.append(sample)
@@ -435,7 +436,7 @@ extension AppStore {
         let snapshot: OpenRouterSnapshot
         switch openRouterState {
         case .ok(let live): snapshot = live
-        case .stale(let old, _) where Date().timeIntervalSince(old.fetchedAt) < Self.menuBarMaxAge: snapshot = old
+        case .stale(let old, _) where isWithin(Self.menuBarMaxAge, of: old.fetchedAt, now: Date()): snapshot = old
         default: return []
         }
         let shown = openRouterKeys.filter { $0.placement.showsInMenuBar }

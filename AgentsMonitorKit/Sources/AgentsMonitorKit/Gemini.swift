@@ -44,7 +44,7 @@ public actor GeminiUsageClient {
         if let running { return await running.value }
         if !fresh, let last {
             let hold = (try? last.result.get()) == nil ? Self.holdFailed : Self.holdGood
-            if now.timeIntervalSince(last.at) < hold { return last.result }
+            if isWithin(hold, of: last.at, now: now) { return last.result }
         }
         let task = Task { await run() }
         running = task

@@ -201,7 +201,7 @@ public struct AlertEngine {
         }
 
         let delta = spend.usedMinor - lastUsed
-        let isNewBurst = stored.lastIncreaseAt.map { now.timeIntervalSince($0) >= Self.spendBurstIdle } ?? true
+        let isNewBurst = stored.lastIncreaseAt.map { !isWithin(Self.spendBurstIdle, of: $0, now: now) } ?? true
         memory[key] = MemoryEntry(level: .none, window: nil, usedMinor: spend.usedMinor, lastIncreaseAt: now)
         guard isNewBurst else { return nil }
 

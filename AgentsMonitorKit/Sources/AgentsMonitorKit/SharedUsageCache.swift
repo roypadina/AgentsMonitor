@@ -12,6 +12,8 @@ import Foundation
 enum SharedUsageCache {
     static let minAge: TimeInterval = 180
     static let defaultRetryAfter: TimeInterval = 900
+    /// No pause is longer, whatever the server says.
+    static let maxRetryAfter: TimeInterval = 86400
     static let lockStale: TimeInterval = 30
 
     struct Entry: Codable, Equatable {
@@ -40,10 +42,11 @@ enum SharedUsageCache {
     static func decide(_ entry: Entry?, now: Date = Date()) -> Decision {
         let t = now.timeIntervalSince1970
         let body = entry?.body
-        if t < (entry?.throttled_until ?? 0) {
+        // Further ahead than any pause: written while the clock was wrong.
+        if let until = entry?.throttled_until, t < until, until - t <= maxRetryAfter {
             return body == nil ? .throttled : .lastKnown
         }
-        if let body, let fetched = entry?.fetched_at, t - fetched < minAge, !startedAgain(body, fetched: fetched, now: now) {
+        if let body, let fetched = entry?.fetched_at, abs(t - fetched) < minAge, !startedAgain(body, fetched: fetched, now: now) {
             return .use(body)
         }
         return .fetch
@@ -77,7 +80,7 @@ enum SharedUsageCache {
         try? fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         if (try? fm.createDirectory(at: lock, withIntermediateDirectories: false)) != nil { return true }
         if let made = (try? fm.attributesOfItem(atPath: lock.path))?[.modificationDate] as? Date,
-           now.timeIntervalSince(made) > lockStale {
+           abs(now.timeIntervalSince(made)) > lockStale {
             try? fm.removeItem(at: lock)
             return (try? fm.createDirectory(at: lock, withIntermediateDirectories: false)) != nil
         }

@@ -9,7 +9,7 @@ extension AppStore {
     /// Every `AnthropicSpend.pollInterval` (or at once with `force`), off the main poll's cadence:
     /// the cost data only moves hourly and lands 4–24 h late.
     func refreshAnthropicSpend(now: Date, force: Bool = false) async {
-        if !force, let last = anthropicSpendFetchedAt, now.timeIntervalSince(last) < AnthropicSpend.pollInterval { return }
+        if !force, let last = anthropicSpendFetchedAt, isWithin(AnthropicSpend.pollInterval, of: last, now: now) { return }
         anthropicSpendFetchedAt = now
         // Connected = an Admin key is in the Keychain (Settings › Anthropic API, or `security add-generic-password -s AgentsMonitor-anthropic-admin`).
         let key: String
@@ -39,7 +39,7 @@ extension AppStore {
 
     /// The Refresh button: fetch now instead of waiting out the 15-minute interval, at most once a minute.
     public func refreshAnthropicSpendNow() async {
-        if let last = anthropicSpendFetchedAt, Date().timeIntervalSince(last) < 60 { return }
+        if let last = anthropicSpendFetchedAt, isWithin(60, of: last, now: Date()) { return }
         await refreshAnthropicSpend(now: Date(), force: true)
     }
 

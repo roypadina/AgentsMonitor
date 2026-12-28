@@ -17,16 +17,36 @@ public enum CredentialError: Error, Equatable {
     case notFound            // -> .notLoggedIn
     case denied              // consent refused; 30-min negative cache
     case badPayload
-    case refreshFailed(Int)  // -> .needsCredentialsRepaste (remote only)
+    case refreshFailed(Int)  // the server refused the login for good, or it can't renew itself (-1) -> .needsCredentialsRepaste (remote only)
+}
+
+/// Where logins are read and kept: the Keychain, or a test's own box.
+public struct LoginItems: Sendable {
+    var read: @Sendable (String) throws -> Data
+    var write: @Sendable (Data, String) throws -> Void
+    var delete: @Sendable (String) -> Bool
+
+    public static let keychain = LoginItems(read: { try KeychainService.readPayload(service: $0) },
+                                            write: { try KeychainService.writeOwnedPayload($0, service: $1) },
+                                            delete: { KeychainService.deleteOwnedPayload(service: $0) })
 }
 
 /// Local vs remote policy. Local credentials are owned by Claude Code on this Mac and are
 /// **never** refreshed here — refreshing would consume the CLI's single-use refresh token
 /// and force it to `/login` (ccsync:1012). Remote credentials are owned by us; we refresh
-/// and write the rotated lineage back before returning.
+/// and write the rotated lineage back before returning. A renewal uses up the saved refresh token, so its
+/// answer is the only copy of the login: it runs to its end whoever stops waiting, and what the Keychain
+/// doesn't take is kept in memory and saved later. All use of one account's login goes through one store.
 public actor CredentialStore {
     private let session: URLSession
     private var negativeCacheUntil: [UUID: Date] = [:]
+    /// A renewed login the Keychain did not take yet: the only copy, the saved one is used up.
+    private var unsaved: [UUID: Data] = [:]
+    /// The renewal under way, one per login.
+    private var renewals: [UUID: Task<String, Error>] = [:]
+    /// The token handed out last, and the one a login got when the server had refused it before its time.
+    private var given: [UUID: String] = [:]
+    private var renewedEarly: [UUID: String] = [:]
 
     private static let oauthRefreshURL = URL(string: "https://platform.claude.com/v1/oauth/token")!
     private static let defaultOAuthClientID = "9d1c250a-e61b-44d9-88ed-5944d1962f5e"
@@ -34,11 +54,22 @@ public actor CredentialStore {
     private static let log = Logger(subsystem: "com.roy.agentsmonitor", category: "credentials")
     private static let negativeCacheDuration: TimeInterval = 30 * 60
 
+    private let items: LoginItems
+    /// How long a usage check waits for a renewal.
+    private let patience: TimeInterval
+
     public init(session: URLSession = .shared) {
-        self.session = session
+        self.init(session: session, items: .keychain)
     }
 
-    public func accessToken(for account: Account) async throws -> String {
+    init(session: URLSession, items: LoginItems, patience: TimeInterval = 10) {
+        self.session = session
+        self.items = items
+        self.patience = patience
+    }
+
+    /// `after401`: the server refused the token handed out last.
+    public func accessToken(for account: Account, after401: Bool = false) async throws -> String {
         if account.provider == .codex {
             guard case .local(let configDirPath) = account.kind else {
                 // Remote (pasted-credentials) accounts are a Claude-only path — the Codex token
@@ -49,13 +80,13 @@ public actor CredentialStore {
         }
         switch account.kind {
         case .local(let configDirPath):
-            if let until = negativeCacheUntil[account.id], until > Date() {
+            if let until = negativeCacheUntil[account.id], isWithin(Self.negativeCacheDuration, of: until.addingTimeInterval(-Self.negativeCacheDuration), now: Date()) {
                 throw CredentialError.denied
             }
             do {
                 var payloads: [Data] = []
                 for service in KeychainService.serviceNames(forConfigDir: configDirPath) {
-                    do { payloads.append(try KeychainService.readPayload(service: service)) }
+                    do { payloads.append(try items.read(service)) }
                     catch CredentialError.notFound { continue }
                 }
                 guard let data = Self.freshestLogin(payloads) else { throw CredentialError.notFound }
@@ -74,50 +105,120 @@ public actor CredentialStore {
             }
 
         case .remote:
-            let service = KeychainService.ownedServiceName(accountId: account.id)
-            let data: Data
-            do {
-                data = try KeychainService.readPayload(service: service)
-            } catch CredentialError.notFound {
-                // Pre-rename item name. Migrate it across rather than making the user re-paste.
-                let legacy = try KeychainService.readPayload(
-                    service: KeychainService.legacyOwnedServiceName(accountId: account.id))
-                try KeychainService.writeOwnedPayload(legacy, service: service)
-                Self.log.info("migrated remote credentials for \(account.name, privacy: .public) to the new keychain item")
-                data = legacy
-            }
-
-            guard let rawExpiresAt = Self.rawExpiresAt(from: data) else {
-                // No expiry info in the payload = assume valid (mirrors ccsync).
-                guard let token = Self.accessToken(from: data) else { throw CredentialError.badPayload }
-                return token
-            }
-            let expirySeconds = Self.expiresAtSeconds(rawExpiresAt: rawExpiresAt)
-            if Date().timeIntervalSince1970 < expirySeconds - Self.refreshLeewaySeconds {
-                guard let token = Self.accessToken(from: data) else { throw CredentialError.badPayload }
-                return token
-            }
-
-            guard let refreshToken = Self.refreshToken(from: data) else {
-                Self.log.error("remote \(account.name, privacy: .public): payload has no refreshToken")
-                throw CredentialError.refreshFailed(-1)
-            }
-            Self.log.info("remote \(account.name, privacy: .public): token expired, running refresh grant")
-            let refreshed = try await performRefresh(refreshToken: refreshToken)
-            guard let merged = Self.mergeCredentials(cliJSON: data, refreshed: refreshed) else {
-                throw CredentialError.badPayload
-            }
-            try KeychainService.writeOwnedPayload(merged, service: service)
-            guard let token = Self.accessToken(from: merged) else { throw CredentialError.badPayload }
-            return token
+            return try await ownLogin(account, after401: after401)
         }
     }
 
+    private func ownLogin(_ account: Account, after401: Bool) async throws -> String {
+        let id = account.id
+        if let running = renewals[id] { return try await waiting(for: running) }
+        saveLate(id)
+        let data = try unsaved[id] ?? savedLogin(account)
+        guard let token = Self.accessToken(from: data) else { throw CredentialError.badPayload }
+        // Renewed while the clock ran ahead, a login claims to last longer than it does. The server's word counts, once per login.
+        let refused = after401 && token == given[id] && token != renewedEarly[id]
+        // No expiry info in the payload = assume valid (mirrors ccsync).
+        let expiry = Self.rawExpiresAt(from: data).map(Self.expiresAtSeconds(rawExpiresAt:)) ?? .infinity
+        if !refused, Date().timeIntervalSince1970 < expiry - Self.refreshLeewaySeconds {
+            given[id] = token
+            return token
+        }
+
+        guard let refreshToken = Self.refreshToken(from: data), !refreshToken.isEmpty else {
+            Self.log.error("remote \(account.name, privacy: .public): payload has no refreshToken")
+            throw CredentialError.refreshFailed(-1)
+        }
+        // A Keychain that takes the login as it is will take the new one. If not, better an old login than a new one lost.
+        if unsaved[id] == nil {
+            do { try items.write(data, KeychainService.ownedServiceName(accountId: id)) } catch { throw CredentialError.denied }
+        }
+        Self.log.info("remote \(account.name, privacy: .public): token \(refused ? "refused" : "expired", privacy: .public), running refresh grant")
+        let renewal = Task { try await renew(id, data, refreshToken, early: refused) }
+        renewals[id] = renewal
+        return try await waiting(for: renewal)
+    }
+
+    private func savedLogin(_ account: Account) throws -> Data {
+        let service = KeychainService.ownedServiceName(accountId: account.id)
+        do {
+            return try items.read(service)
+        } catch CredentialError.notFound {
+            // Pre-rename item name. Migrate it across rather than making the user re-paste.
+            let legacy = try items.read(KeychainService.legacyOwnedServiceName(accountId: account.id))
+            try items.write(legacy, service)
+            Self.log.info("migrated remote credentials for \(account.name, privacy: .public) to the new keychain item")
+            return legacy
+        }
+    }
+
+    private func renew(_ id: UUID, _ data: Data, _ refreshToken: String, early: Bool) async throws -> String {
+        defer { renewals[id] = nil }
+        let refreshed = try await performRefresh(refreshToken: refreshToken)
+        // From here on the saved login is used up: into memory first, so that nothing that goes wrong with the Keychain loses the new one.
+        guard let merged = Self.mergeCredentials(cliJSON: data, refreshed: refreshed) else { throw CredentialError.badPayload }
+        unsaved[id] = merged
+        saveLate(id)
+        given[id] = refreshed.access_token
+        if early { renewedEarly[id] = refreshed.access_token }
+        return refreshed.access_token
+    }
+
+    private func saveLate(_ id: UUID) {
+        guard let data = unsaved[id] else { return }
+        do {
+            try items.write(data, KeychainService.ownedServiceName(accountId: id))
+            unsaved[id] = nil
+        } catch {  // tried again at the next check; until then it is used from memory
+            Self.log.error("remote \(id, privacy: .public): the keychain didn't take the renewed login, keeping it in memory")
+        }
+    }
+
+    /// The renewal's token, or a failed check after `patience`; the renewal goes on.
+    private func waiting(for renewal: Task<String, Error>) async throws -> String {
+        let patience = self.patience
+        let first = FirstAnswer()
+        return try await withCheckedThrowingContinuation { continuation in
+            Task { first.resume(continuation, with: await renewal.result) }
+            Task {
+                try? await Task.sleep(nanoseconds: UInt64(patience * 1_000_000_000))
+                first.resume(continuation, with: .failure(UsageError.transport("timed out")))
+            }
+        }
+    }
+
+    /// A renewal under way ends before its login is replaced or deleted: it would save itself over that.
+    private func settled(_ id: UUID) async {
+        while let running = renewals[id] { _ = await running.result }
+    }
+
     /// Validates the pasted blob parses and carries an access token, then stores it in our
-    /// own keychain item. Never touches `UserDefaults`, never logs the payload.
-    public func storeRemoteCredentials(_ json: Data, accountId: UUID) throws {
-        guard Self.accessToken(from: json) != nil else { throw CredentialError.badPayload }
-        try KeychainService.writeOwnedPayload(json, service: KeychainService.ownedServiceName(accountId: accountId))
+    /// own keychain item. Never touches `UserDefaults`, never logs the payload. With nothing overwritten it throws
+    /// `badPayload` when there is no access token, or when the login can't renew itself but would replace one (`replacing`).
+    public func storeRemoteCredentials(_ json: Data, accountId: UUID, replacing: Bool = false) async throws {
+        guard Self.accessToken(from: json)?.isEmpty == false, !replacing || Self.canRenew(json) else { throw CredentialError.badPayload }
+        await settled(accountId)
+        try items.write(json, KeychainService.ownedServiceName(accountId: accountId))
+        (unsaved[accountId], given[accountId], renewedEarly[accountId]) = (nil, nil, nil)
+    }
+
+    /// The login has a token to renew itself with.
+    public static func canRenew(_ login: Data) -> Bool { refreshToken(from: login)?.isEmpty == false }
+
+    /// Which of these accounts already has this login (by the token that renews it, else the access token).
+    public func holder(of login: Data, among accounts: [UUID]) -> UUID? {
+        let field = Self.canRenew(login) ? Self.refreshToken(from:) : Self.accessToken(from:)
+        guard let token = field(login) else { return nil }
+        return accounts.first { id in
+            // Can't be read: nothing to compare with.
+            (unsaved[id] ?? (try? items.read(KeychainService.ownedServiceName(accountId: id)))).flatMap(field) == token
+        }
+    }
+
+    /// Deletes the account's own login; true when nothing is left.
+    public func remove(accountId: UUID) async -> Bool {
+        await settled(accountId)
+        (unsaved[accountId], given[accountId], renewedEarly[accountId]) = (nil, nil, nil)
+        return items.delete(KeychainService.ownedServiceName(accountId: accountId))
     }
 
     public func clearNegativeCache(accountId: UUID) {
@@ -131,8 +232,27 @@ public actor CredentialStore {
         let refresh_token: String?
         let expires_in: Int
         let token_type: String?
+
+        init(access_token: String, refresh_token: String?, expires_in: Int, token_type: String?) {
+            (self.access_token, self.refresh_token, self.expires_in, self.token_type) = (access_token, refresh_token, expires_in, token_type)
+        }
+
+        /// Only the access token has to be there. Without a readable end time the new login still counts, as run out:
+        /// it renews itself at the next check instead of being lost.
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            access_token = try c.decode(String.self, forKey: .access_token)
+            guard !access_token.isEmpty else { throw DecodingError.dataCorruptedError(forKey: .access_token, in: c, debugDescription: "empty") }
+            let next = try? c.decodeIfPresent(String.self, forKey: .refresh_token)
+            refresh_token = next?.isEmpty == false ? next : nil
+            let seconds = (try? c.decodeIfPresent(Double.self, forKey: .expires_in)) ?? 0
+            expires_in = seconds.isFinite && abs(seconds) < 1e10 ? Int(seconds) : 0
+            token_type = try? c.decodeIfPresent(String.self, forKey: .token_type)
+        }
+        private enum CodingKeys: String, CodingKey { case access_token, refresh_token, expires_in, token_type }
     }
 
+    /// `CredentialError` = the server refused the token. Everything else says nothing about it.
     private func performRefresh(refreshToken: String) async throws -> RefreshResponse {
         let clientId = ProcessInfo.processInfo.environment["CLAUDE_CODE_OAUTH_CLIENT_ID"] ?? Self.defaultOAuthClientID
         var components = URLComponents()
@@ -145,13 +265,22 @@ public actor CredentialStore {
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.httpBody = Data((components.percentEncodedQuery ?? "").utf8)
-        request.timeoutInterval = 10
+        request.timeoutInterval = 60  // longer than a check waits: see `waiting`
 
-        let (data, response) = try await session.data(for: request)
-        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-            throw CredentialError.refreshFailed((response as? HTTPURLResponse)?.statusCode ?? -1)
+        let data: Data, response: URLResponse
+        do { (data, response) = try await session.data(for: request) } catch { throw UsageError.unreachable(error) }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        switch status {
+        case 200:
+            do { return try JSONDecoder().decode(RefreshResponse.self, from: data) }
+            catch { throw UsageError.decode("renewal") }  // a hotel's sign-in page, for one
+        case 429: throw UsageError.rateLimited
+        // Only these two are the server's word on the login, and only in its own words. A 403, or a page instead of JSON, may be a firewall's.
+        case 400, 401:
+            guard (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["error"] != nil else { throw UsageError.http(status) }
+            throw CredentialError.refreshFailed(status)
+        default: throw UsageError.http(status)
         }
-        return try JSONDecoder().decode(RefreshResponse.self, from: data)
     }
 
     // MARK: - Pure helpers (unit-tested without network or keychain)
@@ -217,5 +346,16 @@ public actor CredentialStore {
         guard let root = try? JSONSerialization.jsonObject(with: cliJSON) as? [String: Any],
               let oauth = root["claudeAiOauth"] as? [String: Any] else { return nil }
         return oauth[key]
+    }
+}
+
+/// The first of two answers wins.
+private final class FirstAnswer: @unchecked Sendable {
+    private let lock = NSLock()
+    private var answered = false
+
+    func resume(_ continuation: CheckedContinuation<String, Error>, with result: Result<String, Error>) {
+        guard lock.withLock({ defer { answered = true }; return !answered }) else { return }
+        continuation.resume(with: result)
     }
 }

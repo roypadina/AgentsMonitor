@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 namespace AgentsMonitor.Tests.Logins;
@@ -254,6 +255,33 @@ public sealed class SignInRulesTests : IDisposable
         Assert.Equal("a@example.com", await app.Profiles.Email(dir, stop: Stop));
         Made.File(Path.Combine(dir, ".claude.json"), Made.Profile("other@example.com"));
         Assert.Equal("other@example.com", await app.Profiles.Email(dir, stop: Stop));
+    }
+
+    /// <summary>Renewed while the clock ran ahead, a login claims to last longer than it does.</summary>
+    [Fact]
+    public async Task aLoginRefusedBeforeItsTimeIsRenewedOnce()
+    {
+        var server = Server((200, Renewed), (400, "{\"error\":\"invalid_grant\"}"));
+        var (app, account, name) = Expired(server);
+        app.Secrets.Inner.Write(name, Encoding.UTF8.GetBytes(Made.Login("access-1", "refresh-1", 4_000_000_000)));
+        Assert.Equal("access-1", (await app.Credentials.For(account, after401: false, Stop)).Token);
+        Assert.Equal("access-2", (await app.Credentials.For(account, after401: true, Stop)).Token);
+        Assert.Contains("refresh-2", Stored(app, name));
+        // Refused again although it is new: something else is wrong, renewing at every check won't help.
+        Assert.Equal("access-2", (await app.Credentials.For(account, after401: true, Stop)).Token);
+        Assert.Single(server.Requests);
+    }
+
+    [Fact]
+    public async Task aNewLoginIsTriedBeforeItIsRenewed()
+    {
+        var server = Server((200, Renewed));
+        var (app, account, name) = Expired(server);
+        app.Secrets.Inner.Write(name, Encoding.UTF8.GetBytes(Made.Login("access-1", "refresh-1", 4_000_000_000)));
+        await app.Credentials.For(account, after401: false, Stop);
+        await app.Credentials.Store((JsonObject)Json.Parse(Made.Login("access-9", "refresh-9", 4_000_000_000))!, account.Id, replacing: true);
+        Assert.Equal("access-9", (await app.Credentials.For(account, after401: true, Stop)).Token);
+        Assert.Empty(server.Requests);
     }
 
     [Fact]

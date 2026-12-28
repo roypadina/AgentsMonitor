@@ -37,6 +37,8 @@ public sealed class CredentialStore(ClaudeProfiles profiles, ISecretStore secret
         public byte[]? Unsaved;
         /// <summary>The refresh token the server refused, as a hash, and its answer.</summary>
         public (string Hash, int Status)? Refused;
+        /// <summary>The access token handed out last, and the one the login got when the server had refused it before its time.</summary>
+        public string? Given, RenewedEarly;
     }
 
     private readonly ConcurrentDictionary<Guid, Own> own = [];
@@ -63,7 +65,7 @@ public sealed class CredentialStore(ClaudeProfiles profiles, ISecretStore secret
         (Provider.Claude, AccountKind.Local l) => Local(l.ConfigDirPath, profiles.Login, after401, stop),
         (Provider.Codex, AccountKind.Local l) => Local(l.ConfigDirPath, profiles.CodexLogin, after401, stop),
         // A renewal that has begun goes on to its end when the caller stops waiting: its answer is the only copy of the new login.
-        (Provider.Claude, AccountKind.Remote) => Waiting(OwnLogin(account.Id, stop), stop),
+        (Provider.Claude, AccountKind.Remote) => Waiting(OwnLogin(account.Id, after401, stop), stop),
         _ => throw new CredentialException(CredentialFault.NotFound),
     }, stop);
 
@@ -101,7 +103,7 @@ public sealed class CredentialStore(ClaudeProfiles profiles, ISecretStore secret
         catch (TimeoutException) { throw new UsageException(UsageFault.Transport, detail: "timed out"); }
     }
 
-    private async Task<Credential> OwnLogin(Guid id, CancellationToken stop)
+    private async Task<Credential> OwnLogin(Guid id, bool after401, CancellationToken stop)
     {
         var o = own.GetOrAdd(id, _ => new());
         await o.Gate.WaitAsync(stop);
@@ -110,8 +112,14 @@ public sealed class CredentialStore(ClaudeProfiles profiles, ISecretStore secret
             SaveLate(id, o);
             var data = o.Unsaved ?? secrets.Read(SecretName(id));
             if (Field(data, "accessToken") is not { } token) throw new CredentialException(CredentialFault.BadPayload);
+            // Renewed while the clock ran ahead, a login claims to last longer than it does. The server's word counts, once per login.
+            var early = after401 && token == o.Given && token != o.RenewedEarly;
             // No expiry info in the login = assume valid.
-            if (Json.Num(OAuth(data), "expiresAt") is not { } raw || Json.Epoch(clock.GetUtcNow() + Leeway) < ExpiresAtSeconds(raw)) return new(token);
+            if (!early && (Json.Num(OAuth(data), "expiresAt") is not { } raw || Json.Epoch(clock.GetUtcNow() + Leeway) < ExpiresAtSeconds(raw)))
+            {
+                o.Given = token;
+                return new(token);
+            }
 
             if (Field(data, "refreshToken") is not { Length: > 0 } refresh) throw new CredentialException(CredentialFault.RefreshFailed, -1);
             var hash = Paths.HashOf(refresh);
@@ -125,6 +133,8 @@ public sealed class CredentialStore(ClaudeProfiles profiles, ISecretStore secret
             // From here on the old refresh token is used up: `Unsaved` before the write, so that nothing that goes wrong there loses the new one.
             o.Unsaved = MergeCredentials(data, answer, clock.GetUtcNow());
             SaveLate(id, o);
+            o.Given = answer.AccessToken;
+            if (early) o.RenewedEarly = answer.AccessToken;
             return new(answer.AccessToken);
         }
         finally { o.Gate.Release(); }
@@ -155,7 +165,7 @@ public sealed class CredentialStore(ClaudeProfiles profiles, ISecretStore secret
         try
         {
             secrets.Write(SecretName(accountId), data);
-            (o.Unsaved, o.Refused) = (null, null);
+            (o.Unsaved, o.Refused, o.Given, o.RenewedEarly) = (null, null, null, null);
         }
         finally { o.Gate.Release(); }
     });

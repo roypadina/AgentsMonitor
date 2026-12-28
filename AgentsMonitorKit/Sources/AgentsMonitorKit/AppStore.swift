@@ -112,7 +112,7 @@ public final class AppStore {
     /// Per managed key, fetched when its card opens (OpenRouterStore.swift).
     public var openRouterActivity: [String: OpenRouterActivityState] = [:]
     let openRouterClient = OpenRouterClient()
-    let openRouterHistory = OpenRouterHistory()
+    var openRouterHistory = OpenRouterHistory()
     // Anthropic API spend (logic in AnthropicSpendStore.swift).
     public var anthropicSpend: AnthropicSpendState = .off
     var anthropicSpendFetchedAt: Date?
@@ -123,7 +123,8 @@ public final class AppStore {
     public var spendGroups: [SpendGroup] = []
     public var anthropicPeriod: AnthropicPeriod = .last30Days
 
-    private let credentialStore = CredentialStore()
+    /// The app's only one: it alone knows of a renewal under way.
+    public let credentialStore = CredentialStore()
     private let usageClient = UsageClient()
     var codexClient = CodexUsageClient()
     var geminiClient = GeminiUsageClient()
@@ -132,7 +133,7 @@ public final class AppStore {
     private var countedCheck = false
     var alertEngine = AlertEngine()
     private var backoffState: [UUID: BackoffLadder] = [:]
-    private var rateLimitedUntil: [UUID: Date] = [:]
+    var rateLimitedUntil: [UUID: Date] = [:]
     /// Last good snapshot per account, kept so a transient failure never blanks the rows.
     private var lastSnapshot: [UUID: UsageSnapshot] = [:]
     private var pollTask: Task<Void, Never>?
@@ -196,7 +197,7 @@ public final class AppStore {
         save()
 
         usageHistory.prune(before: Date().addingTimeInterval(-Double(UsageHistory.keepDays) * 86400))
-        history = Dictionary(grouping: usageHistory.load(since: Self.historyStart), by: \.id)
+        history = Dictionary(grouping: Self.upToNow(usageHistory.load(since: Self.historyStart), now: Date(), \.t), by: \.id)
         // So a first poll that fails after a relaunch still shows numbers (as .stale).
         for account in accounts where lastSnapshot[account.id] == nil {
             var cache: SharedUsageCache.Entry?
@@ -208,7 +209,7 @@ public final class AppStore {
 
         let openRouterStart = Date().addingTimeInterval(-Double(OpenRouterHistory.keepDays) * 86400)
         openRouterHistory.prune(before: openRouterStart)
-        openRouterSamples = Dictionary(grouping: openRouterHistory.load(since: openRouterStart), by: \.id)
+        openRouterSamples = Dictionary(grouping: Self.upToNow(openRouterHistory.load(since: openRouterStart), now: Date(), \.t), by: \.id)
     }
 
     /// The newer of the shared cache's last body (full detail) and the last history sample
@@ -228,6 +229,11 @@ public final class AppStore {
         }
         if limits.isEmpty && old.spend == nil { return nil }
         return UsageSnapshot(limits: limits, spend: old.spend, fetchedAt: old.fetchedAt)
+    }
+
+    /// Without the samples of the future, written while the clock was wrong: they would keep new ones out.
+    nonisolated static func upToNow<T>(_ samples: [T], now: Date, _ t: (T) -> Double) -> [T] {
+        samples.filter { t($0) <= now.timeIntervalSince1970 }
     }
 
     static let maxSeedAge: TimeInterval = 7 * 86400
@@ -332,7 +338,7 @@ public final class AppStore {
         }
         // Floor between polls: the Refresh button, a wake-up and the poll timer can otherwise
         // land on top of each other and spend three requests per account for one screenful.
-        if !force, let last = lastRefresh, Date().timeIntervalSince(last) < Self.minRefreshInterval { return }
+        if !force, let last = lastRefresh, isWithin(Self.minRefreshInterval, of: last, now: Date()) { return }
         await poll()
         while refreshPending {
             refreshPending = false
@@ -350,7 +356,8 @@ public final class AppStore {
         let now = Date()
         var toFetch: [Account] = []
         for account in accounts {
-            if let until = rateLimitedUntil[account.id], until > now {
+            // Further ahead than any pause: written while the clock was wrong.
+            if let until = rateLimitedUntil[account.id], until > now, until.timeIntervalSince(now) <= BackoffLadder.longest {
                 states[account.id] = Self.preservingSnapshot(.rateLimited(until: until),
                                                              last: lastSnapshot[account.id])
             } else if account.provider == .gemini {
@@ -429,6 +436,7 @@ public final class AppStore {
 
             if case .ok(let snapshot) = resolvedState {
                 lastSnapshot[id] = snapshot
+                history[id] = history[id].map { Self.upToNow($0, now: now, \.t) }  // the clock was set back
                 if now.timeIntervalSince1970 - (history[id]?.last?.t ?? 0) >= UsageHistory.minGap {
                     let sample = UsageSample(account: id, snapshot: snapshot, at: now)
                     newSamples.append(sample)
@@ -582,7 +590,7 @@ public final class AppStore {
     nonisolated static func menuBarSnapshot(_ state: AccountState, now: Date = Date()) -> UsageSnapshot? {
         switch state {
         case .ok(let snapshot): return snapshot
-        case .stale(let snapshot, _) where now.timeIntervalSince(snapshot.fetchedAt) < menuBarMaxAge: return snapshot
+        case .stale(let snapshot, _) where isWithin(menuBarMaxAge, of: snapshot.fetchedAt, now: now): return snapshot
         default: return nil
         }
     }
@@ -722,7 +730,7 @@ public final class AppStore {
                 // but only when the token really changed: re-firing the same dead token just
                 // buys a 429 on this account's usage-endpoint bucket (observed 2026-08-21).
                 try await Task.sleep(nanoseconds: 2_000_000_000)
-                let token = try await credentialStore.accessToken(for: account)
+                let token = try await credentialStore.accessToken(for: account, after401: usedToken != nil)
                 guard token != usedToken else {
                     fetchLog.info("401 for \(account.name, privacy: .public) — token unchanged, not retrying")
                     throw UsageError.unauthorized
@@ -870,9 +878,16 @@ let legacyDefaultsDomain = "com.roy.claudemonitor"
 /// Off-main logger for the nonisolated fetch path (AppStore's own logger is MainActor-bound).
 private let fetchLog = Logger(subsystem: "com.roy.agentsmonitor", category: "poll")
 
+/// `date` is less than `span` ago. A time in the future, left by a clock that was set back, is not.
+func isWithin(_ span: TimeInterval, of date: Date, now: Date) -> Bool {
+    let age = now.timeIntervalSince(date)
+    return age >= 0 && age < span
+}
+
 /// Per-account 429 backoff: 3 -> 6 -> 12 -> 15 minutes, holding at 15. Any 2xx resets to rung 0.
 struct BackoffLadder: Sendable {
     private static let stepsMinutes: [Int] = [3, 6, 12, 15]
+    static let longest = TimeInterval(stepsMinutes.max()! * 60)
     private var rungIndex = 0
 
     mutating func advance() -> TimeInterval {
