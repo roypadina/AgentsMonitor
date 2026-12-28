@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <!-- Stands in for Google's tool: prints agy.out beside it and notes the run in agy.runs. -->
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <AssemblyName>agy</AssemblyName>
-  </PropertyGroup>
-</Project>

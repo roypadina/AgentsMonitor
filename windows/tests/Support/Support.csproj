@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <AssemblyName>AgentsMonitor.TestSupport</AssemblyName>
-    <RootNamespace>AgentsMonitor.Tests</RootNamespace>
-  </PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="../../src/Core/Core.csproj" />
-  </ItemGroup>
-</Project>

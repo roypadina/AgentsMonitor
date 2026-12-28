@@ -199,6 +199,8 @@ so each account can have both, one, or none. Settings → Alerts adds an **Alert
 
 macOS 14 Sonoma or later · Apple Silicon and Intel (universal binary)
 
+Windows version: [AgentsMonitor-Windows](https://github.com/roypadina/AgentsMonitor-Windows) (no download yet)
+
 ## Install
 
 ### Homebrew (recommended)

@@ -1,6 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <!-- Stands in for `claude auth login`: Windows starts only an .exe, so the Mac tests' shell script becomes a program. -->
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-  </PropertyGroup>
-</Project>

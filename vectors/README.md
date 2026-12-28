@@ -1,6 +1,7 @@
 # Swift parity vectors
 
-These are the Mac implementation's results for the Windows tests. The Swift
+These are the Mac implementation's results for the tests of the Windows app, which reads them from here:
+[AgentsMonitor-Windows](https://github.com/roypadina/AgentsMonitor-Windows) holds this repo as a submodule. The Swift
 tests call the same decoders, models and view helpers the app uses. Decoder
 payloads, including broken JSON, are stored as text in `in.json`.
 
