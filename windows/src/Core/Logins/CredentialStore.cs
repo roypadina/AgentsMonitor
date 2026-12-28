@@ -39,6 +39,8 @@ public sealed class CredentialStore(ClaudeProfiles profiles, ISecretStore secret
         public (string Hash, int Status)? Refused;
         /// <summary>The access token handed out last, and the one the login got when the server had refused it before its time.</summary>
         public string? Given, RenewedEarly;
+        /// <summary>How long a token renewed by this run lasts, by a timer nobody sets: the saved end time is the server's, the PC's clock may be wrong.</summary>
+        public (string Token, long From, TimeSpan For)? Lasts;
     }
 
     private readonly ConcurrentDictionary<Guid, Own> own = [];
@@ -115,7 +117,9 @@ public sealed class CredentialStore(ClaudeProfiles profiles, ISecretStore secret
             // Renewed while the clock ran ahead, a login claims to last longer than it does. The server's word counts, once per login.
             var early = after401 && token == o.Given && token != o.RenewedEarly;
             // No expiry info in the login = assume valid.
-            if (!early && (Json.Num(OAuth(data), "expiresAt") is not { } raw || Json.Epoch(clock.GetUtcNow() + Leeway) < ExpiresAtSeconds(raw)))
+            var valid = o.Lasts is { } l && l.Token == token ? clock.GetElapsedTime(l.From) < l.For - Leeway
+                : Json.Num(OAuth(data), "expiresAt") is not { } raw || Json.Epoch(clock.GetUtcNow() + Leeway) < ExpiresAtSeconds(raw);
+            if (!early && valid)
             {
                 o.Given = token;
                 return new(token);
@@ -131,9 +135,10 @@ public sealed class CredentialStore(ClaudeProfiles profiles, ISecretStore secret
             try { answer = await Renew(refresh); }
             catch (CredentialException e) { o.Refused = (hash, e.Status); throw; }
             // From here on the old refresh token is used up: `Unsaved` before the write, so that nothing that goes wrong there loses the new one.
-            o.Unsaved = MergeCredentials(data, answer, clock.GetUtcNow());
+            o.Unsaved = MergeCredentials(data, answer, answer.At ?? clock.GetUtcNow());
             SaveLate(id, o);
             o.Given = answer.AccessToken;
+            o.Lasts = (answer.AccessToken, clock.GetTimestamp(), TimeSpan.FromSeconds(Math.Clamp(answer.ExpiresIn, 0, 1e9)));
             if (early) o.RenewedEarly = answer.AccessToken;
             return new(answer.AccessToken);
         }
@@ -207,7 +212,8 @@ public sealed class CredentialStore(ClaudeProfiles profiles, ISecretStore secret
 
     // Network
 
-    internal sealed record RefreshResponse(string AccessToken, string? RefreshToken, double ExpiresIn)
+    /// <param name="At">When the server gave the answer, by its own clock.</param>
+    internal sealed record RefreshResponse(string AccessToken, string? RefreshToken, double ExpiresIn, DateTimeOffset? At = null)
     {
         public override string ToString() => "answer";
     }
@@ -223,10 +229,12 @@ public sealed class CredentialStore(ClaudeProfiles profiles, ISecretStore secret
         using var limit = new CancellationTokenSource(TimeOut, clock);
         int status;
         byte[] bytes;
+        DateTimeOffset? at;
         try
         {
             using var response = await http.PostAsync(endpoints.ClaudeToken, body, limit.Token);
             status = (int)response.StatusCode;
+            at = response.Headers.Date;
             bytes = await response.Content.ReadAsByteArrayAsync(limit.Token);
         }
         catch (Exception e) when (e is HttpRequestException or IOException or OperationCanceledException) { throw Unreachable(e); }
@@ -236,7 +244,7 @@ public sealed class CredentialStore(ClaudeProfiles profiles, ISecretStore secret
                 var root = Json.Parse(bytes);
                 // Without a readable expiry the new login still counts, as run out: it renews itself at the next poll instead of being lost.
                 return Json.Str(root, "access_token") is { Length: > 0 } access
-                    ? new(access, Json.Str(root, "refresh_token") is { Length: > 0 } next ? next : null, Json.Num(root, "expires_in") ?? 0)
+                    ? new(access, Json.Str(root, "refresh_token") is { Length: > 0 } next ? next : null, Json.Num(root, "expires_in") ?? 0, at)
                     : throw new UsageException(UsageFault.Decode, status, "renewal");  // a hotel's sign-in page, for one
             case 429: throw new UsageException(UsageFault.RateLimited, status);
             // Only these two are the server's word on the login, and only in its own words. A 403, or a page instead of JSON, may be a firewall's.

@@ -96,6 +96,8 @@ public struct AlertEngine {
         }
     }
     var memory: [String: MemoryEntry] = [:]
+    /// The lines each limit was judged with last, in this run.
+    private var judgedWith: [String: AlertThresholds] = [:]
 
     private static let log = Logger(subsystem: "com.roy.agentsmonitor", category: "alerts")
 
@@ -155,7 +157,9 @@ public struct AlertEngine {
         }
         // A reset time that is gone is no new window: the server still shows the ended one (decoding drops a time that has passed).
         let sameWindow = Self.isSameWindow(stored?.window, limit.resetsAt) || (stored != nil && limit.resetsAt == nil)
-        let held = sameWindow ? heldLevel(stored?.level ?? .none, percent: limit.percent) : .none
+        // A line the user has moved since is armed again.
+        let sameLines = judgedWith.updateValue(thresholds, forKey: key).map { $0 == thresholds } ?? true
+        let held = sameWindow && sameLines ? heldLevel(stored?.level ?? .none, percent: limit.percent) : .none
         let newLevel = max(reached, held)
         let shouldFire = newLevel > (stored?.level ?? .none) || (!sameWindow && stored != nil && newLevel > .none)
         // Keep the first-seen date while the window is unchanged, so per-poll jitter can never

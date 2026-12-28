@@ -73,6 +73,22 @@ final class AlertFaultTests: XCTestCase {
         XCTAssertEqual(engine.evaluate(account: account, state: usage(80, reset: reset.addingTimeInterval(18000)), now: now).map(\.level), [.warning])
     }
 
+    func testMovingTheLineArmsItAgain() {
+        var engine = AlertEngine()
+        let reset = now.addingTimeInterval(3600)
+        func check(_ percent: Int) -> Int { engine.evaluate(account: account, state: usage(percent, reset: reset), now: now).count }
+        XCTAssertEqual(check(82), 1)
+        engine.thresholds = .init(warning: 85, critical: 95)
+        XCTAssertEqual(check(83), 0)
+        XCTAssertEqual(check(86), 1, "the line the user set now")
+        XCTAssertEqual(check(84), 0)
+        XCTAssertEqual(check(85), 0)
+        // After a restart the level holds as before.
+        var reborn = AlertEngine(thresholds: engine.thresholds)
+        reborn.restoreMemory(from: engine.memorySnapshot!)
+        XCTAssertEqual([84, 85].map { reborn.evaluate(account: account, state: usage($0, reset: reset), now: now).count }, [0, 0])
+    }
+
     func testAResetTimeThatIsGoneIsNotANewWindow() {
         var engine = AlertEngine()
         let reset = now.addingTimeInterval(3600)

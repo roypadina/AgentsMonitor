@@ -32,7 +32,7 @@ internal sealed class Backend : IDisposable
         // The store calls these three on a worker, so waiting there holds nobody up.
         string? Email(string folder) => Profiles.Email(folder).GetAwaiter().GetResult();
         Store = new(home, services, Credentials, secrets, clock, () => Profiles.DiscoverAccounts().GetAwaiter().GetResult().ToSeq(), Email,
-            folder => cache.Last(folder, Email(folder)));
+            folder => cache.Seed(folder, Email(folder)));
         Changes = new(home, files, Profiles, Credentials, Store, questions, (account, state) => Words.CompactNote(account, state)?.Text);
         Ntfy = new(secrets, clock, log: log.Say);
     }

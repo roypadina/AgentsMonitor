@@ -266,4 +266,30 @@ public sealed partial class StoreSmokeTests
         Assert.IsType<AccountState.Failed>(await FailedCheck("new@example.com"));
         await store.Stop();
     });
+
+    [Fact]
+    public Task AfterARestartTheGraphsLastPointIsNotAnotherPersons() => OneThread.Run(async () =>
+    {
+        foreach (var (email, mine) in new[] { ("b@example.com", false), ("A@example.com", true) })
+        {
+            using var dirs = new TestDirs();
+            var home = dirs.Home();
+            var folder = Path.Combine(home.UserHome, ".claude");
+            var account = new Account { Name = "Work", Kind = new AccountKind.Local(folder) };
+            await Write(home, account);
+            new UsageHistory(home.File("history.jsonl")).Append([UsageSample.From(account.Id, At(80, Now.AddMinutes(-10), Now.AddHours(3)), Now.AddMinutes(-10))]);
+            SharedUsageCache.Write(new(Json.Epoch(Now) - 900, "{\"limits\":[]}", 0, CredentialStore.OwnerOf("a@example.com")), SharedUsageCache.File(folder, home));
+            var clock = new TestClock(Now);
+            var cache = new FolderUsageCache(home, clock);
+            var request = new Requests();
+            var store = new AppStore(home, request, request, new MemorySecrets(), clock, () => [], _ => email, f => cache.Seed(f, email));
+            await store.Start();
+            store.StopPolling();
+            if (!request.HasClaudeCall) _ = store.Refresh(force: true);
+            (await request.NextClaude()).Reply.SetException(new UsageException(UsageFault.Http, 500));
+            await Until(() => !store.IsRefreshing);
+            Assert.Equal(mine, store.States[account.Id] is AccountState.Stale);
+            await store.Stop();
+        }
+    });
 }

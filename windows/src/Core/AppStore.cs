@@ -12,7 +12,7 @@ public sealed partial class AppStore : IAccountList
     private readonly TimeProvider clock;
     private readonly Func<Seq<Account>> discover;
     private readonly Func<string, string?> readEmail;
-    private readonly Func<string, UsageSnapshot?>? lastShared;
+    private readonly Func<string, (UsageSnapshot? Last, bool SomeoneElse)>? lastShared;
     private readonly StateFile files;
     private readonly UsageHistory usageHistory;
     private readonly OpenRouterHistory openRouterHistory;
@@ -47,7 +47,7 @@ public sealed partial class AppStore : IAccountList
     private DateTimeOffset nextHistoryPrune;
 
     public AppStore(AppHome home, IUsageServices services, ICredentials credentials, ISecretStore secrets, TimeProvider clock,
-        Func<Seq<Account>> discover, Func<string, string?> readEmail, Func<string, UsageSnapshot?>? lastShared = null)
+        Func<Seq<Account>> discover, Func<string, string?> readEmail, Func<string, (UsageSnapshot? Last, bool SomeoneElse)>? lastShared = null)
     {
         context = SynchronizationContext.Current ?? throw new InvalidOperationException("The store needs a window synchronization context.");
         this.services = services;
@@ -152,8 +152,12 @@ public sealed partial class AppStore : IAccountList
             openRouterHistory.Prune(now.AddDays(-OpenRouterHistory.KeepDays));
             var openRouter = openRouterHistory.Load(now.AddDays(-OpenRouterHistory.KeepDays)).Where(s => s.T <= latest)
                 .GroupBy(s => s.Id).ToImmutableDictionary(g => g.Key, g => g.ToSeq(), StringComparer.Ordinal);
-            var last = accounts.Select(a => (a.Id, Snapshot: LastKnownSnapshot(history.GetValueOrDefault(a.Id)?.LastOrDefault(), now,
-                a.Provider == Provider.Claude && a.LocalPath is { } folder ? lastShared?.Invoke(folder) : null))).ToArray();
+            var last = accounts.Select(a =>
+            {
+                var shared = a.Provider == Provider.Claude && a.LocalPath is { } folder ? lastShared?.Invoke(folder) : null;
+                // Someone else's file: the graph's last point is that person's too.
+                return (a.Id, Snapshot: shared is { SomeoneElse: true } ? null : LastKnownSnapshot(history.GetValueOrDefault(a.Id)?.LastOrDefault(), now, shared?.Last));
+            }).ToArray();
             return (Saved: saved, Accounts: accounts, Scanned: scanned, History: history, OpenRouter: openRouter, Alerts: files.LoadAlerts(), Last: last);
         });
         if (stopping) return;
@@ -329,8 +333,13 @@ public sealed partial class AppStore : IAccountList
             if (emailReads.GetValueOrDefault(id) != read) continue;
             emails = email is null ? emails.Remove(id) : emails.SetItem(id, email);
             if (email is null) continue;
-            // Another person in a profile folder: the last numbers are not theirs.
-            if (knownEmails.GetValueOrDefault(id) is { } known && !known.Equals(email, StringComparison.OrdinalIgnoreCase)) lastSnapshot.Remove(id);
+            // Another person in a profile folder: the last numbers and pauses are not theirs.
+            if (knownEmails.GetValueOrDefault(id) is { } known && !known.Equals(email, StringComparison.OrdinalIgnoreCase))
+            {
+                lastSnapshot.Remove(id);
+                backoffState.Remove(id);
+                rateLimitedUntil.Remove(id);
+            }
             knownEmails[id] = email;
         }
         if (emails == AccountEmails) return;

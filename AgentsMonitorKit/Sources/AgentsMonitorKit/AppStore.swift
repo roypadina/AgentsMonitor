@@ -132,7 +132,7 @@ public final class AppStore {
     /// The poll and Gemini's run beside it both apply results: one usage check between them.
     private var countedCheck = false
     var alertEngine = AlertEngine()
-    private var backoffState: [UUID: BackoffLadder] = [:]
+    var backoffState: [UUID: BackoffLadder] = [:]
     var rateLimitedUntil: [UUID: Date] = [:]
     /// Last good snapshot per account, kept so a transient failure never blanks the rows.
     var lastSnapshot: [UUID: UsageSnapshot] = [:]
@@ -204,12 +204,12 @@ public final class AppStore {
         history = Dictionary(grouping: Self.upToNow(usageHistory.load(since: Self.historyStart), now: Date(), \.t), by: \.id)
         // So a first poll that fails after a relaunch still shows numbers (as .stale).
         for account in accounts where lastSnapshot[account.id] == nil {
-            var cache: SharedUsageCache.Entry?
+            var cache: SharedUsageCache.Entry?, email: String?
             if account.provider == .claude, case .local(let path) = account.kind {
-                cache = SharedUsageCache.read(SharedUsageCache.file(configDir: path),
-                                              owner: KeychainService.claudeEmail(configDir: path).map { SharedUsageCache.owner(email: $0, token: "") })
+                cache = SharedUsageCache.read(SharedUsageCache.file(configDir: path))
+                email = KeychainService.claudeEmail(configDir: path)
             }
-            lastSnapshot[account.id] = Self.lastKnownSnapshot(cache: cache, latest: history[account.id]?.last)
+            lastSnapshot[account.id] = Self.seed(saved: cache, email: email, latest: history[account.id]?.last)
         }
 
         let openRouterStart = Date().addingTimeInterval(-Double(OpenRouterHistory.keepDays) * 86400)
@@ -239,6 +239,13 @@ public final class AppStore {
     /// Without the samples of the future, written while the clock was wrong: they would keep new ones out.
     nonisolated static func upToNow<T>(_ samples: [T], now: Date, _ t: (T) -> Double) -> [T] {
         samples.filter { t($0) <= now.timeIntervalSince1970 }
+    }
+
+    /// The numbers to start with: `saved` as the folder's cache file has it, `email` who is signed in there now.
+    nonisolated static func seed(saved: SharedUsageCache.Entry?, email: String?, latest: UsageSample?, now: Date = Date()) -> UsageSnapshot? {
+        let owner = email.map { SharedUsageCache.owner(email: $0, token: "") }
+        if let owner, let named = saved?.owner, named != owner { return nil }  // the graph's last point is that person's too
+        return lastKnownSnapshot(cache: saved?.owner == nil || saved?.owner == owner ? saved : nil, latest: latest, now: now)
     }
 
     static let maxSeedAge: TimeInterval = 7 * 86400
@@ -330,11 +337,13 @@ public final class AppStore {
         }
     }
 
-    /// The emails as read for this check. Another person in a profile folder: the last numbers are not theirs.
+    /// The emails as read for this check. Another person in a profile folder: the last numbers and pauses are not theirs.
     func noteEmails(_ emails: [UUID: String]) {
         accountEmails = emails
         for (id, email) in emails {
-            if let known = knownEmails[id], known.caseInsensitiveCompare(email) != .orderedSame { lastSnapshot[id] = nil }
+            if let known = knownEmails[id], known.caseInsensitiveCompare(email) != .orderedSame {
+                (lastSnapshot[id], backoffState[id], rateLimitedUntil[id]) = (nil, nil, nil)
+            }
             knownEmails[id] = email
         }
     }
@@ -388,6 +397,7 @@ public final class AppStore {
         let versions = loginVersions
         var toFetch: [Account] = []
         for account in accounts {
+            if Self.isJustRead(account, state: states[account.id], now: now) { continue }
             // Further ahead than any pause: written while the clock was wrong.
             if let until = rateLimitedUntil[account.id], until > now, until.timeIntervalSince(now) <= BackoffLadder.longest {
                 states[account.id] = Self.preservingSnapshot(.rateLimited(until: until),
@@ -507,6 +517,12 @@ public final class AppStore {
     }
 
     static let minRefreshInterval: TimeInterval = 20
+
+    /// A forced check is for what is new. Own logins have no shared cache: adding a few accounts in a row would ask Anthropic for each of them every time.
+    nonisolated static func isJustRead(_ account: Account, state: AccountState?, now: Date) -> Bool {
+        guard account.provider == .claude, account.kind == .remote, case .ok(let snapshot)? = state else { return false }
+        return isWithin(minRefreshInterval, of: snapshot.fetchedAt, now: now)
+    }
 
     /// A throttled or failed poll must not blank an account that already has numbers — keep the
     /// last good snapshot and hang the failure text off it. Auth states are deliberately NOT

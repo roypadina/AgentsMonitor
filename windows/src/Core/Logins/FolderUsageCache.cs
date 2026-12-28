@@ -42,6 +42,10 @@ public sealed class FolderUsageCache(AppHome home, TimeProvider clock) : IUsageC
         return snapshot;
     }
 
+    /// <summary>As `Last`, and whether the file is known to be another person's.</summary>
+    public (UsageSnapshot? Last, bool SomeoneElse) Seed(string folder, string? email) => (Last(folder, email),
+        email is not null && SharedUsageCache.Read(SharedUsageCache.File(folder, home))?.Owner is { } owner && owner != CredentialStore.OwnerOf(email));
+
     /// <summary>The last cached answer of who is signed in there now, however old.</summary>
     public UsageSnapshot? Last(string folder, string? email)
     {

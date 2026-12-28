@@ -58,9 +58,10 @@ public sealed class TestClock(DateTimeOffset start) : TimeProvider
     private readonly Lock gate = new();
     private readonly List<Timer> timers = [];
     private DateTimeOffset now = start;
+    private long corrected;
 
     public override DateTimeOffset GetUtcNow() { lock (gate) return now; }
-    public override long GetTimestamp() { lock (gate) return now.UtcTicks; }
+    public override long GetTimestamp() { lock (gate) return now.UtcTicks - corrected; }
     public override long TimestampFrequency => TimeSpan.TicksPerSecond;
     public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
 
@@ -73,7 +74,7 @@ public sealed class TestClock(DateTimeOffset start) : TimeProvider
     }
 
     /// <summary>Sets the clock without firing timers, as a correction of the PC's clock does.</summary>
-    public void Set(DateTimeOffset to) { lock (gate) now = to; }
+    public void Set(DateTimeOffset to) { lock (gate) (corrected, now) = (corrected + (to - now).Ticks, to); }
 
     public void Advance(TimeSpan by)
     {

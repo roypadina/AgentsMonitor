@@ -265,6 +265,63 @@ final class OwnLoginTests: XCTestCase {
         XCTAssertNil(box[account.id], "the renewal saved the login again")
     }
 
+    func testQuittingWaitsForARenewal() async throws {
+        box[account.id] = login(expiresIn: -10)
+        var slow = Self.renewed
+        slow.delay = 0.3
+        let store = store(TokenAnswers(slow))
+        let check = Task { [account] in try await store.accessToken(for: account) }
+        try await Task.sleep(nanoseconds: 100_000_000)
+        await store.finish()
+        XCTAssertTrue(box[account.id]!.contains("refresh-2"))
+        _ = await check.result
+    }
+
+    func testQuittingSavesWhatIsOnlyInMemory() async throws {
+        box[account.id] = login(expiresIn: -10)
+        box.refuse { $0.contains("refresh-2") }
+        let store = store(TokenAnswers(Self.renewed))
+        _ = try await store.accessToken(for: account)
+        box.refuse(nil)
+        await store.finish()
+        XCTAssertTrue(box[account.id]!.contains("refresh-2"))
+    }
+
+    func testQuittingWaitsForARemovalToo() async throws {
+        box[account.id] = login(expiresIn: -10)
+        var slow = Self.renewed
+        slow.delay = 0.3
+        let store = store(TokenAnswers(slow))
+        let check = Task { [account] in try await store.accessToken(for: account) }
+        try await Task.sleep(nanoseconds: 100_000_000)
+        let removal = Task { [account] in await store.remove(accountId: account.id) }
+        try await Task.sleep(nanoseconds: 50_000_000)
+        await store.finish()
+        XCTAssertNil(box[account.id])
+        _ = await (check.result, removal.value)
+    }
+
+    func testTheEndTimeComesFromTheServersClock() async throws {
+        // The Mac's clock runs three days ahead: what is saved is right once it is set right.
+        box[account.id] = login(expiresIn: -10)
+        let real = Date().addingTimeInterval(-3 * 86400)
+        let http = DateFormatter()
+        http.locale = Locale(identifier: "en_US_POSIX"); http.timeZone = TimeZone(identifier: "GMT"); http.dateFormat = "EEE, dd MMM yyyy HH:mm:ss 'GMT'"
+        var dated = Self.renewed
+        dated.headers = ["Date": http.string(from: real)]
+        let answers = TokenAnswers(dated, Self.refusal)
+        let store = store(answers)
+        _ = try await store.accessToken(for: account)
+        let root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(box[account.id]!.utf8)) as? [String: [String: Any]])
+        XCTAssertEqual(try XCTUnwrap(root["claudeAiOauth"]?["expiresAt"] as? Double) / 1000, real.timeIntervalSince1970 + 28800, accuracy: 5)
+        // While the clock is still wrong the login looks run out. It is not renewed at every check.
+        for _ in 0..<3 {
+            let token = try await store.accessToken(for: account)
+            XCTAssertEqual(token, "access-2")
+        }
+        XCTAssertEqual(answers.requests.count, 1)
+    }
+
     func testANewLoginSavedDuringARenewalStays() async throws {
         box[account.id] = login(expiresIn: -10)
         var slow = Self.renewed

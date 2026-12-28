@@ -26,7 +26,7 @@ import AgentsMonitorKit
     let added: Set<String> = ["/Users/example/.claude"]
     render(AddClaudeAccountSheet(preset: preset, addedPaths: added), size: CGSize(width: 540, height: 0), name: "add-claude-account")
     render(AddClaudeAccountSheet(preset: preset, addedPaths: added), size: CGSize(width: 540, height: 0), name: "add-claude-account-light", dark: false)
-    render(RemoteCredentialsSheet(mode: .repaste(accountId: own.id, accountName: own.name), credentialStore: CredentialStore()),
+    render(RemoteCredentialsSheet(mode: .repaste(accountId: own.id, accountName: own.name)),
            size: CGSize(width: 440, height: 0), name: "sign-in-again")
     // The small windows and a sheet, light and dark.
     for dark in [true, false] {

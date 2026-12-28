@@ -210,6 +210,8 @@ public sealed class TokenServer : IDisposable
     public List<string> Requests { get; } = [];
     public Queue<(int Status, string Body)> Answers { get; } = new();
     public Uri Address { get; }
+    /// <summary>Answers with the time, as a real server does.</summary>
+    public bool Dated { get; set; }
 
     public TokenServer()
     {
@@ -244,7 +246,7 @@ public sealed class TokenServer : IDisposable
                 lock (Requests) Requests.Add(got.ToString()[(head + 4)..]);
                 var (status, body) = Answers.Count > 0 ? Answers.Dequeue() : (500, "");
                 if (status == 0) continue;  // hang up without an answer
-                var reply = $"HTTP/1.1 {status} x\r\nContent-Type: application/json\r\nContent-Length: {Encoding.UTF8.GetByteCount(body)}\r\nConnection: close\r\n\r\n{body}";
+                var reply = $"HTTP/1.1 {status} x\r\nContent-Type: application/json{(Dated ? $"\r\nDate: {DateTimeOffset.UtcNow:R}" : "")}\r\nContent-Length: {Encoding.UTF8.GetByteCount(body)}\r\nConnection: close\r\n\r\n{body}";
                 await stream.WriteAsync(Encoding.UTF8.GetBytes(reply));
             }
         }

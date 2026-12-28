@@ -74,6 +74,11 @@ final class VectorAlertTests: XCTestCase {
             step(usage(95)), step(usage(91)), step(usage(95)), step(usage(90)), step(usage(95)),
             step(usage(0, nil)), step(usage(82, 21_600))
         ])
+        let higher = AlertThresholds(warning: 85, critical: 95)
+        try alertSequence("a line the user moved is armed again", in: &vectors, steps: [
+            step(usage(82)), step(usage(83), thresholds: higher), step(usage(86), thresholds: higher), step(usage(84), thresholds: higher),
+            step(usage(85), thresholds: higher)
+        ])
         try alertSequence("Claude server grades, while other providers use thresholds", in: &vectors, steps:
             Provider.allCases.map { provider in
                 var account = work

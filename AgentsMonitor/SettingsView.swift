@@ -185,13 +185,10 @@ struct AccountsTab: View {
         .sheet(isPresented: $showAddClaude) { AddClaudeAccountSheet() }
         .sheet(isPresented: $showAddGemini) { AddGeminiAccountSheet() }
         .sheet(isPresented: $showAddRemote) {
-            RemoteCredentialsSheet(mode: .add, credentialStore: credentialStore)
+            RemoteCredentialsSheet(mode: .add)
         }
         .sheet(item: $repasteAccount) { account in
-            RemoteCredentialsSheet(
-                mode: .repaste(accountId: account.id, accountName: account.name),
-                credentialStore: credentialStore
-            )
+            RemoteCredentialsSheet(mode: .repaste(accountId: account.id, accountName: account.name))
         }
         .sheet(item: $renameAccount) { RenameAccountSheet(account: $0) }
     }
@@ -1343,10 +1340,11 @@ struct RemoteCredentialsSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     let mode: Mode
-    let credentialStore: CredentialStore
     @State private var pasted = ""
     @State private var saving = false
     @State private var closed = false
+    /// From here on it can't be cancelled.
+    @State private var storing = false
     @State private var errorMessage: String?
     @State private var flow = ClaudeSignInFlow()
 
@@ -1382,6 +1380,7 @@ struct RemoteCredentialsSheet: View {
             Button("Cancel") { closed = true; flow.cancelAndClose { dismiss() } }
                 .keyboardShortcut(.cancelAction)  // Esc stops a running sign-in too
                 .pdButton(tip: "Close; a sign-in that is running stops (Esc)")
+                .disabled(storing)
             if pasteOffered {
                 Button("Save") { save() }
                     .keyboardShortcut(.defaultAction).pdButton(.filled, tip: "Keep this login in the Keychain (↩)")
@@ -1477,7 +1476,9 @@ struct RemoteCredentialsSheet: View {
                 errorMessage = problem
                 return
             }
-            guard !closed, !gone() else { return }  // from here on it is saved
+            guard !closed, !gone() else { return }
+            storing = true
+            defer { storing = false }
             do {
                 try await credentialStore.storeRemoteCredentials(data, accountId: accountId, replacing: replaced != nil)
             } catch {

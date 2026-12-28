@@ -30,6 +30,8 @@ public sealed partial class AlertEngine
     internal const int RearmMargin = 5;
     public static readonly TimeSpan SpendBurstIdle = TimeSpan.FromMinutes(30);
     internal Dictionary<string, MemoryEntry> Memory { get; private set; } = [];
+    /// <summary>The lines each limit was judged with last, in this run.</summary>
+    private readonly Dictionary<string, AlertThresholds> judgedWith = [];
 
     public Seq<Alert> Evaluate(Account account, AccountState state, DateTimeOffset now)
     {
@@ -116,7 +118,10 @@ public sealed partial class AlertEngine
 
         // A reset time that is gone is no new window: the server still shows the ended one (decoding drops a time that has passed).
         var sameWindow = IsSameWindow(stored?.Window, limit.ResetsAt) || stored is not null && limit.ResetsAt is null;
-        var held = sameWindow && stored is not null ? HeldLevel(stored.Level, limit.Percent) : AlertLevel.None;
+        // A line the user has moved since is armed again.
+        var sameLines = judgedWith.GetValueOrDefault(key, Thresholds) == Thresholds;
+        judgedWith[key] = Thresholds;
+        var held = sameWindow && sameLines && stored is not null ? HeldLevel(stored.Level, limit.Percent) : AlertLevel.None;
         var level = held > reached ? held : reached;
         var shouldFire = level > (stored?.Level ?? AlertLevel.None) ||
             (!sameWindow && stored is not null && level > AlertLevel.None);

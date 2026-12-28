@@ -3,10 +3,6 @@ import AppKit
 import AgentsMonitorKit
 import PadinaDesignSystem
 
-/// One instance shared by every write here (Popover repaste + Settings' add/repaste flows) —
-/// it's a stateless keychain writer, cheap to create once instead of per view instantiation.
-private let credentialStore = CredentialStore()
-
 @MainActor
 struct PopoverView: View {
     private let store = AppStore.shared
@@ -44,10 +40,7 @@ struct PopoverView: View {
             PopoverExpansion.collapseShared()
         }
         .sheet(item: $repasteAccount) { account in
-            RemoteCredentialsSheet(
-                mode: .repaste(accountId: account.id, accountName: account.name),
-                credentialStore: credentialStore
-            )
+            RemoteCredentialsSheet(mode: .repaste(accountId: account.id, accountName: account.name))
         }
     }
 

@@ -311,10 +311,10 @@ private func instances<T: AnyObject>(of type: T.Type) -> [T] {
             if a!.running == true { DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { markRunning(url: a!.url) } }
             sheet(view, 540)
         case "addGemini": sheet(AddGeminiAccountSheet(problem: a?.problem), 440)
-        case "addOther": sheet(RemoteCredentialsSheet(mode: .add, credentialStore: CredentialStore()), 440)
+        case "addOther": sheet(RemoteCredentialsSheet(mode: .add), 440)
         case "signInAgain":
             let account = store.accounts.first { $0.id == a!.accountId }!
-            sheet(RemoteCredentialsSheet(mode: .repaste(accountId: account.id, accountName: account.name), credentialStore: CredentialStore()), 440)
+            sheet(RemoteCredentialsSheet(mode: .repaste(accountId: account.id, accountName: account.name)), 440)
         case "rename": sheet(RenameAccountSheet(account: store.accounts.first { $0.id == a!.accountId }!), 340)
         case "addKey": sheet(AddOpenRouterKeySheet(), 400)
         case "rule":

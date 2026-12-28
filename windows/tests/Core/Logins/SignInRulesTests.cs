@@ -272,6 +272,28 @@ public sealed class SignInRulesTests : IDisposable
         Assert.Single(server.Requests);
     }
 
+    /// <summary>The PC's clock runs three days ahead: what is saved is right once it is set right.</summary>
+    [Fact]
+    public async Task theEndTimeComesFromTheServersClock()
+    {
+        var server = Server((200, Renewed), (400, "{\"error\":\"invalid_grant\"}"));
+        var (app, account, name) = Expired(server);
+        server.Dated = true;
+        var clock = new TestClock(DateTimeOffset.UtcNow.AddDays(3));
+        var store = new CredentialStore(app.Profiles, app.Secrets, Endpoints.Test(app.Home, server.Address), clock);
+        Assert.Equal("access-2", (await store.For(account, after401: false, Stop)).Token);
+        var ends = Json.Num(Json.At(Json.Parse(app.Secrets.Inner.Read(name)), "claudeAiOauth"), "expiresAt")!.Value / 1000;
+        Assert.InRange(ends - Json.Epoch(DateTimeOffset.UtcNow), 3500, 3700);
+        // While the clock is still wrong the login looks run out. It is not renewed at every check.
+        for (var i = 0; i < 3; i++) Assert.Equal("access-2", (await store.For(account, after401: false, Stop)).Token);
+        Assert.Single(server.Requests);
+        // An hour later it has run out, whatever the clock says.
+        clock.Set(DateTimeOffset.UtcNow.AddDays(-3));
+        clock.Advance(TimeSpan.FromMinutes(61));
+        await Assert.ThrowsAsync<CredentialException>(() => store.For(account, after401: false, Stop));
+        Assert.Equal(2, server.Requests.Count);
+    }
+
     [Fact]
     public async Task aNewLoginIsTriedBeforeItIsRenewed()
     {

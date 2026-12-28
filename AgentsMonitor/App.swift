@@ -87,6 +87,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         Timer.scheduledTimer(withTimeInterval: 15 * 60, repeats: true) { _ in MainActor.assumeIsolated { send() } }
     }
 
+    /// A login being renewed is saved first: cut short, it would be lost. At most 10 seconds.
+    @MainActor func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        AppStore.shared.stopPolling()
+        var answered = false
+        let quit = { @MainActor in
+            if !answered { sender.reply(toApplicationShouldTerminate: true) }
+            answered = true
+        }
+        Task { await AppStore.shared.credentialStore.finish(); quit() }
+        Task { try? await Task.sleep(nanoseconds: 10_000_000_000); quit() }
+        return .terminateLater
+    }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     /// Opening Agents Monitor again (Finder, Raycast) shows Settings: the way in when the icon is hidden (MBX-8).

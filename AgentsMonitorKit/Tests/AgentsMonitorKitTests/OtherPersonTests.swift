@@ -104,6 +104,44 @@ final class OtherPersonTests: XCTestCase {
         XCTAssertNil(store.history[account.id], "and it leaves no point in the graph")
     }
 
+    func testAfterARestartTheGraphsLastPointIsNotAnotherPersons() {
+        let now = Date()
+        let point = UsageSample(account: UUID(), snapshot: UsageSnapshot(limits: [LimitInfo(kind: "weekly_all", group: nil, percent: 80, severity: .normal,
+            resetsAt: now.addingTimeInterval(86400), modelDisplayName: nil, isActive: true)], spend: nil), at: now.addingTimeInterval(-600))
+        func seed(_ owner: String?, _ email: String?) -> UsageSnapshot? {
+            AppStore.seed(saved: .init(fetched_at: now.timeIntervalSince1970 - 900, body: body(80), throttled_until: 0, owner: owner), email: email, latest: point, now: now)
+        }
+        let a = SharedUsageCache.owner(email: "a@example.com", token: "")
+        XCTAssertNil(seed(a, "b@example.com"))
+        XCTAssertNotNil(seed(a, "A@example.com"))
+        XCTAssertNotNil(seed(nil, "b@example.com"), "a file of 1.25.0 names nobody")
+        XCTAssertNotNil(seed(a, nil), "the email can't be read: nothing says it is someone else")
+    }
+
+    func testAForcedCheckAsksOnlyForWhatIsNew() {
+        let now = Date()
+        let own = Account(name: "Work", kind: .remote), local = Account(name: "x", kind: .local(configDirPath: "/nowhere"))
+        func read(_ age: TimeInterval) -> AccountState { .ok(UsageSnapshot(limits: [], spend: nil, fetchedAt: now.addingTimeInterval(-age))) }
+        XCTAssertTrue(AppStore.isJustRead(own, state: read(5), now: now))
+        XCTAssertFalse(AppStore.isJustRead(own, state: read(25), now: now))
+        XCTAssertFalse(AppStore.isJustRead(own, state: read(-86400), now: now), "the clock was set back")
+        for state in [AccountState.idle, .needsCredentialsRepaste, .failed("x"), nil] { XCTAssertFalse(AppStore.isJustRead(own, state: state, now: now)) }
+        XCTAssertFalse(AppStore.isJustRead(local, state: read(5), now: now), "its cache answers")
+    }
+
+    func testAnotherPersonDoesNotInheritThePause() {
+        let store = AppStore()
+        let id = UUID()
+        store.noteEmails([id: "a@example.com"])
+        store.rateLimitedUntil[id] = Date().addingTimeInterval(600)
+        store.backoffState[id] = BackoffLadder()
+        store.noteEmails([id: "a@example.com"])
+        XCTAssertNotNil(store.rateLimitedUntil[id])
+        store.noteEmails([id: "b@example.com"])
+        XCTAssertNil(store.rateLimitedUntil[id])
+        XCTAssertNil(store.backoffState[id])
+    }
+
     func testAnotherEmailInTheFolderForgetsTheOldNumbers() {
         let store = AppStore()
         let id = UUID()

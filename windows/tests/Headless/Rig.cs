@@ -59,7 +59,7 @@ internal sealed class App : IAlertChannels, IDisposable
         Store = new(rig.Home, services, Credentials, rig.Secrets, rig.Clock,
             () => Profiles.DiscoverAccounts().GetAwaiter().GetResult().ToSeq(),
             folder => Profiles.Email(folder).GetAwaiter().GetResult(),
-            folder => Cache.Last(folder, Profiles.Email(folder).GetAwaiter().GetResult()));
+            folder => Cache.Seed(folder, Profiles.Email(folder).GetAwaiter().GetResult()));
         var delivery = new AlertDelivery(() => Store.Settings, this, ntfy);
         Store.OnAlerts = (alerts, account) =>
         {

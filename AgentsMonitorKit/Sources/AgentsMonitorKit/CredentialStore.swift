@@ -47,6 +47,10 @@ public actor CredentialStore {
     /// The token handed out last, and the one a login got when the server had refused it before its time.
     private var given: [UUID: String] = [:]
     private var renewedEarly: [UUID: String] = [:]
+    /// How long a token renewed by this run lasts, by a clock nobody sets: the saved end time is the server's, the Mac's clock may be wrong.
+    private var lasts: [UUID: (token: String, until: ContinuousClock.Instant)] = [:]
+    /// Logins being saved or deleted now.
+    private var changing = 0
 
     private static let oauthRefreshURL = URL(string: "https://platform.claude.com/v1/oauth/token")!
     private static let defaultOAuthClientID = "9d1c250a-e61b-44d9-88ed-5944d1962f5e"
@@ -58,11 +62,8 @@ public actor CredentialStore {
     /// How long a usage check waits for a renewal.
     private let patience: TimeInterval
 
-    public init(session: URLSession = .shared) {
-        self.init(session: session, items: .keychain)
-    }
-
-    init(session: URLSession, items: LoginItems, patience: TimeInterval = 10) {
+    /// Not public: the app has one, `AppStore.credentialStore`. A second one would not know of a renewal under way and could lose the login.
+    init(session: URLSession = .shared, items: LoginItems = .keychain, patience: TimeInterval = 10) {
         self.session = session
         self.items = items
         self.patience = patience
@@ -119,7 +120,9 @@ public actor CredentialStore {
         let refused = after401 && token == given[id] && token != renewedEarly[id]
         // No expiry info in the payload = assume valid (mirrors ccsync).
         let expiry = Self.rawExpiresAt(from: data).map(Self.expiresAtSeconds(rawExpiresAt:)) ?? .infinity
-        if !refused, Date().timeIntervalSince1970 < expiry - Self.refreshLeewaySeconds {
+        let valid = if let known = lasts[id], known.token == token { ContinuousClock.now < known.until - .seconds(Self.refreshLeewaySeconds) }
+            else { Date().timeIntervalSince1970 < expiry - Self.refreshLeewaySeconds }
+        if !refused, valid {
             given[id] = token
             return token
         }
@@ -153,12 +156,13 @@ public actor CredentialStore {
 
     private func renew(_ id: UUID, _ data: Data, _ refreshToken: String, early: Bool) async throws -> String {
         defer { renewals[id] = nil }
-        let refreshed = try await performRefresh(refreshToken: refreshToken)
+        let (refreshed, at) = try await performRefresh(refreshToken: refreshToken)
         // From here on the saved login is used up: into memory first, so that nothing that goes wrong with the Keychain loses the new one.
-        guard let merged = Self.mergeCredentials(cliJSON: data, refreshed: refreshed) else { throw CredentialError.badPayload }
+        guard let merged = Self.mergeCredentials(cliJSON: data, refreshed: refreshed, now: at) else { throw CredentialError.badPayload }
         unsaved[id] = merged
         saveLate(id)
         given[id] = refreshed.access_token
+        lasts[id] = (refreshed.access_token, .now + .seconds(refreshed.expires_in))
         if early { renewedEarly[id] = refreshed.access_token }
         return refreshed.access_token
     }
@@ -196,6 +200,8 @@ public actor CredentialStore {
     /// `badPayload` when there is no access token, or when the login can't renew itself but would replace one (`replacing`).
     public func storeRemoteCredentials(_ json: Data, accountId: UUID, replacing: Bool = false) async throws {
         guard Self.accessToken(from: json)?.isEmpty == false, !replacing || Self.canRenew(json) else { throw CredentialError.badPayload }
+        changing += 1
+        defer { changing -= 1 }
         await settled(accountId)
         try items.write(json, KeychainService.ownedServiceName(accountId: accountId))
         (unsaved[accountId], given[accountId], renewedEarly[accountId]) = (nil, nil, nil)
@@ -227,9 +233,18 @@ public actor CredentialStore {
 
     /// Deletes the account's own login; true when nothing is left.
     public func remove(accountId: UUID) async -> Bool {
+        changing += 1
+        defer { changing -= 1 }
         await settled(accountId)
         (unsaved[accountId], given[accountId], renewedEarly[accountId]) = (nil, nil, nil)
         return items.delete(KeychainService.ownedServiceName(accountId: accountId))
+    }
+
+    /// Ends when no login is being renewed, saved or deleted, after one more try to save what could not be saved. Quitting waits for it: a
+    /// renewal cut short can cost the login.
+    public func finish() async {
+        while !renewals.isEmpty || changing > 0 { try? await Task.sleep(nanoseconds: 50_000_000) }
+        for id in Array(unsaved.keys) { saveLate(id) }
     }
 
     public func clearNegativeCache(accountId: UUID) {
@@ -263,8 +278,8 @@ public actor CredentialStore {
         private enum CodingKeys: String, CodingKey { case access_token, refresh_token, expires_in, token_type }
     }
 
-    /// `CredentialError` = the server refused the token. Everything else says nothing about it.
-    private func performRefresh(refreshToken: String) async throws -> RefreshResponse {
+    /// The answer and when the server gave it. `CredentialError` = the server refused the token. Everything else says nothing about it.
+    private func performRefresh(refreshToken: String) async throws -> (RefreshResponse, Date) {
         let clientId = ProcessInfo.processInfo.environment["CLAUDE_CODE_OAUTH_CLIENT_ID"] ?? Self.defaultOAuthClientID
         var components = URLComponents()
         components.queryItems = [
@@ -283,7 +298,10 @@ public actor CredentialStore {
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         switch status {
         case 200:
-            do { return try JSONDecoder().decode(RefreshResponse.self, from: data) }
+            do {
+                let date = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Date").flatMap(Self.httpDate)
+                return (try JSONDecoder().decode(RefreshResponse.self, from: data), date ?? Date())
+            }
             catch { throw UsageError.decode("renewal") }  // a hotel's sign-in page, for one
         case 429: throw UsageError.rateLimited
         // Only these two are the server's word on the login, and only in its own words. A 403, or a page instead of JSON, may be a firewall's.
@@ -292,6 +310,14 @@ public actor CredentialStore {
             throw CredentialError.refreshFailed(status)
         default: throw UsageError.http(status)
         }
+    }
+
+    private static func httpDate(_ text: String) -> Date? {
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.timeZone = TimeZone(identifier: "GMT")
+        format.dateFormat = "EEE, dd MMM yyyy HH:mm:ss 'GMT'"
+        return format.date(from: text)
     }
 
     // MARK: - Pure helpers (unit-tested without network or keychain)
