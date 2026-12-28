@@ -14,7 +14,7 @@ final class AccountLabelsQATests: QACase {
          ("notLoggedIn", .notLoggedIn), ("ok", .ok(UsageSnapshot(limits: [], spend: nil)))]
     }
 
-    /// ST-02: labels by kind and provider; the link only for needsCredentialsRepaste; the notes.
+    /// ST-02: labels by kind and provider; the link where only a sign-in brings the login back; the notes.
     func test_ST02_labelsAndSignInAgainLinkByKindAndState() {
         let kinds: [(String, Account)] = [("Claude Code login", claudeCode), ("Codex login", codex), ("Own login", own)]
         var lines: [String] = []
@@ -23,7 +23,8 @@ final class AccountLabelsQATests: QACase {
             for (label, state) in states() {
                 let link = AccountCard.offersSignInAgain(account: account, state: state)
                 lines.append("\(want) | \(label) | link=\(link) | note=\(compactNote(account: account, state: state)?.text ?? "nil")")
-                XCTAssertEqual(link, label == "needsCredentialsRepaste" || (want == "Claude Code login" && ["needsReauth", "notLoggedIn"].contains(label)), "link \(want) \(label)")
+                XCTAssertEqual(link, label == "needsCredentialsRepaste" || (want == "Claude Code login" && ["needsReauth", "notLoggedIn"].contains(label))
+                    || (want == "Own login" && ["keychainDenied", "notLoggedIn"].contains(label)), "link \(want) \(label)")
             }
         }
         evidence("given-kinds-and-states.txt", "3 kinds x 5 states")

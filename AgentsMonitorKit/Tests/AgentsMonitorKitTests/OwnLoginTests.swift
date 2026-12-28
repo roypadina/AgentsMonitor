@@ -237,6 +237,20 @@ final class OwnLoginTests: XCTestCase {
         XCTAssertNil(none)
     }
 
+    func testTheLoginOfAProfileFolderIsFound() async throws {
+        let store = store(TokenAnswers(Self.renewed))
+        let work = "/nowhere/.claude-work"
+        let service = try XCTUnwrap(KeychainService.serviceNames(forConfigDir: work).first)
+        try box.items.write(Data(login("access-1", "refresh-1", expiresIn: 60).utf8), service)
+        let folders = ["/nowhere/.claude", work]
+        for (access, refresh) in [("access-1", "refresh-7"), ("access-7", "refresh-1")] {  // one of its tokens is enough
+            let found = await store.folder(with: Data(login(access, refresh, expiresIn: 60).utf8), among: folders)
+            XCTAssertEqual(found, work)
+        }
+        let none = await store.folder(with: Data(login("access-7", "refresh-7", expiresIn: 60).utf8), among: folders)
+        XCTAssertNil(none)
+    }
+
     func testRemovingWaitsForARunningRenewal() async throws {
         box[account.id] = login(expiresIn: -10)
         var slow = Self.renewed

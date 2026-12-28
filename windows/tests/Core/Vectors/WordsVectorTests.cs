@@ -36,7 +36,6 @@ public class WordsVectorTests
     private static string? Skip(VectorCase c) => c.Operation switch
     {
         // PORTING.md, "Better than the Mac"
-        _ when c.Name == "offers sign in again: claude Work notLoggedIn" => "here an own login that is gone offers the button too",
         "spoken" => "no C# function for `UsageMarks.spoken` (the tray icon's screen-reader text)",
         _ => null,
     };

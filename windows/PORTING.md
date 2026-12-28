@@ -62,20 +62,12 @@ Words are the Mac's, character for character, but for the machine:
 "Laptop" for a login on this computer stays a laptop sign. "Claude Code login" and "Own login" stay.
 The vectors hold the Mac's words; `tests/Core/Vectors/WindowsWords.cs` maps them with this table before comparing.
 
-## Better than the Mac
+## Other than on the Mac
 
-Found in reviews of the Windows app; the Mac app has the same faults, and gets the fixes in its own time.
-
-- An own login that is gone or can't be decrypted shows "Sign in again…" on its card.
-- Messages about a failed save never hold the system's text, which can name a folder and with it the user.
-- A 400 without a readable error is not taken as "this login is refused for good".
-- The same login can't be pasted twice. Removing an account or a key deletes its secret also when the list can't be saved.
-- A clock that ran ahead doesn't stop the history, the tray or the alerts after it is set right; nor does a 429 park longer than a day.
-- Removing an account asks first: here the Delete key does it, and an own login can't be brought back.
+- Removing an account: Enter means Cancel for an own login; on the Mac, Return does nothing there.
 - An ntfy token is not sent over http to a server outside the user's network (macOS blocks such requests by itself).
-
-Still as on the Mac, for both to decide: a limit that moves between 79 and 80% alerts each time; an "all keys" rule alerts again after one key failed for a moment; "in the last hour" can hold days of spend after a sleep.
+- A refresh token the server refused is not sent again; the Mac asks once per check.
 
 ## Not on Windows
 
-Guide, What's New, Welcome window, support card, feedback form, usage data, in-app updates: not yet. Settings from before the app's old name, folders inside WSL: not at all. An old setting stays in the Mac's preferences for a downgrade; there is no older Windows version, so here it goes with the next save. Two folders with the same last name share a cache file on the Mac; here a folder outside the home folder gets a short hash in the file's name.
+Guide, What's New, Welcome window, support card, feedback form, usage data, in-app updates: not yet. Settings from before the app's old name, folders inside WSL: not at all. An old setting stays in the Mac's preferences for a downgrade; there is no older Windows version, so here it goes with the next save.

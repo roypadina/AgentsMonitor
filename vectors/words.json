@@ -8614,7 +8614,7 @@
       },
       "name" : "sign-in message other error",
       "out" : {
-        "message" : "Couldn't save the login: Test error"
+        "message" : "Couldn't save the login in the Keychain. Try again."
       }
     },
     {
@@ -8690,7 +8690,32 @@
         }
       },
       "name" : "offers sign in again: claude Work notLoggedIn",
-      "out" : false
+      "out" : true
+    },
+    {
+      "in" : {
+        "account" : {
+          "desktopAlerts" : false,
+          "id" : "AAAAAAAA-0000-0000-0000-000000000001",
+          "kind" : {
+            "remote" : {
+
+            }
+          },
+          "name" : "Work",
+          "ntfyEnabled" : true,
+          "ntfyTopicOverride" : "work",
+          "placement" : "popover",
+          "provider" : "claude",
+          "showInMenuBar" : false
+        },
+        "operation" : "offersSignInAgain",
+        "state" : {
+          "kind" : "keychainDenied"
+        }
+      },
+      "name" : "offers sign in again: claude Work keychainDenied",
+      "out" : true
     },
     {
       "in" : {
@@ -8838,6 +8863,30 @@
         },
         "operation" : "offersSignInAgain",
         "state" : {
+          "kind" : "keychainDenied"
+        }
+      },
+      "name" : "offers sign in again: claude Local keychainDenied",
+      "out" : false
+    },
+    {
+      "in" : {
+        "account" : {
+          "desktopAlerts" : true,
+          "id" : "CCCCCCCC-0000-0000-0000-000000000003",
+          "kind" : {
+            "local" : {
+              "configDirPath" : "/profiles/local"
+            }
+          },
+          "name" : "Local",
+          "ntfyEnabled" : false,
+          "placement" : "menuBar",
+          "provider" : "claude",
+          "showInMenuBar" : true
+        },
+        "operation" : "offersSignInAgain",
+        "state" : {
           "kind" : "idle"
         }
       },
@@ -8944,6 +8993,30 @@
         }
       },
       "name" : "offers sign in again: codex client@example.com notLoggedIn",
+      "out" : false
+    },
+    {
+      "in" : {
+        "account" : {
+          "desktopAlerts" : true,
+          "id" : "EEEEEEEE-0000-0000-0000-000000000005",
+          "kind" : {
+            "local" : {
+              "configDirPath" : "/profiles/local"
+            }
+          },
+          "name" : "client@example.com",
+          "ntfyEnabled" : false,
+          "placement" : "menuBar",
+          "provider" : "codex",
+          "showInMenuBar" : true
+        },
+        "operation" : "offersSignInAgain",
+        "state" : {
+          "kind" : "keychainDenied"
+        }
+      },
+      "name" : "offers sign in again: codex client@example.com keychainDenied",
       "out" : false
     },
     {

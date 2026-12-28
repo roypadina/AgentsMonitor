@@ -15,6 +15,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An OpenRouter "last hour" or "last 24 hours" rule no longer counts money spent long before, when the Mac slept or the app was closed.
 - An OpenRouter rule for all keys no longer alerts a second time after one key couldn't be read for a moment.
 - **Disconnect** on Settings › Anthropic API asks first, as the OpenRouter keys do.
+- Removing an account asks first, and says so when its saved login can't be deleted.
+- A login that Agents Monitor keeps itself no longer gets lost when the Keychain can't save it or Anthropic answers slowly, and is renewed when Anthropic refuses it early.
+- "Credentials expired" shows only when Anthropic really refuses the login. When its servers are down, the card keeps your last numbers.
+- An own login that is gone or locked shows **Sign in again…** on its card.
+- A pasted login is checked first: one that another account or Claude Code on this Mac already uses, or an incomplete one in place of a good one, is refused with the reason.
+- After you sign in as someone else, the old numbers no longer show under the new login. Two profile folders with the same name no longer mix their numbers.
+- A Mac clock that was wrong for a while no longer stops checks, graphs and alerts after it is set right.
+- A new account or sign-in gets its numbers at once instead of after up to 10 minutes.
+- The ntfy token stays when Settings › Alerts can't read it for a moment.
+- **Add Account…** in the empty popover opens Settings on Accounts.
+- A spend alert takes only a normal amount. One like "inf" kept later changes from being saved.
 
 ## [1.25.0] - 2026-12-27
 

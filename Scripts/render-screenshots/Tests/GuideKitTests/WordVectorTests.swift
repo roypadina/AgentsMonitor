@@ -462,7 +462,7 @@ final class WordVectorTests: XCTestCase {
                       fields(["message": ClaudeSignInFlow.message(error, expected: expected)]))
         }
         for account in [work, local, codex] {
-            for state: AccountState in [.needsCredentialsRepaste, .needsReauth, .notLoggedIn, .idle, .ok(sample(30))] {
+            for state: AccountState in [.needsCredentialsRepaste, .needsReauth, .notLoggedIn, .keychainDenied, .idle, .ok(sample(30))] {
                 let stateInput = accountState(state)
                 words.add("offers sign in again: \(account.provider.rawValue) \(account.name) \(stateInput["kind"]!)", "offersSignInAgain",
                           ["account": try Words.encoded(account), "state": stateInput],

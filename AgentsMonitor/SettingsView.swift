@@ -343,10 +343,10 @@ struct AccountsTab: View {
             }
             // The probe took time: the account may have been removed or moved meanwhile.
             guard let idx = store.accounts.firstIndex(where: { $0.id == account.id }) else { return }
-            store.accounts[idx] = Self.converted(store.accounts[idx], toFolder: path)
-            store.states[account.id] = .idle
-            store.save()
-            await store.refresh()
+            var list = store.accounts
+            list[idx] = Self.converted(list[idx], toFolder: path)
+            store.setAccounts(list, changed: [account.id])
+            await store.refresh(force: true)
         }
     }
 
@@ -385,21 +385,42 @@ struct AccountsTab: View {
         account.provider == .claude ? [KeychainService.ownedServiceName(accountId: account.id)] : []
     }
 
+    /// `danger`: the app's own login goes too and can't be brought back, so Return doesn't answer it.
+    nonisolated static func removeQuestion(_ account: Account) -> (title: String, text: String, danger: Bool) {
+        ("Remove “\(account.name)”?",
+         account.isLocal ? "It leaves the menu bar and the popover. Its sign-in on this Mac stays, so you can add it again."
+             : "Agents Monitor also deletes the login it keeps for this account. To add it again, you sign in again.",
+         !account.isLocal)
+    }
+
     private func remove(_ account: Account) {
+        let question = Self.removeQuestion(account)
+        let alert = NSAlert()
+        alert.messageText = question.title
+        alert.informativeText = question.text
+        let button = alert.addButton(withTitle: "Remove")
+        alert.addButton(withTitle: "Cancel")
+        if question.danger {
+            button.hasDestructiveAction = true
+            button.keyEquivalent = ""
+        }
+        guard ClaudeSignInFlow.runInFront(alert) == .alertFirstButtonReturn else { return }
         if selection == account.id { selection = nil }
-        store.accounts.removeAll { $0.id == account.id }
-        store.states[account.id] = nil
-        store.save()
+        store.setAccounts(store.accounts.filter { $0.id != account.id })
         let services = Self.keychainItemsToDelete(onRemove: account)
-        // A `security` call (up to its 5 s watchdog): not on the main actor.
-        Task.detached { for service in services { KeychainService.deleteOwnedPayload(service: service) } }
+        guard !services.isEmpty else { return }
+        Task {
+            if await credentialStore.remove(accountId: account.id) { return }
+            let failed = NSAlert()
+            failed.messageText = "“\(account.name)” Is Removed, Its Login Is Not"
+            failed.informativeText = "The saved login can't be deleted from the Keychain right now. To delete it yourself, look for \(services[0]) in Keychain Access."
+            _ = ClaudeSignInFlow.runInFront(failed)
+        }
     }
 
     private func add(_ account: Account) {
-        store.accounts.append(account)
-        store.states[account.id] = .idle
-        store.save()
-        Task { await store.refresh() }
+        store.setAccounts(store.accounts + [account], changed: [account.id])
+        Task { await store.refresh(force: true) }
     }
 
     private func addCodexAccount() {
@@ -560,6 +581,8 @@ struct AlertsTab: View {
     @State private var authStatus: UNAuthorizationStatus = .notDetermined
     @State private var ntfyToken = ""
     @State private var ntfyFallbackURL = ""
+    @State private var loadedToken = ""
+    @State private var loadedFallbackURL = ""
 
     var body: some View {
         PDPane {
@@ -598,8 +621,9 @@ struct AlertsTab: View {
         .onAppear {
             if RenderHooks.still { authStatus = .authorized; return }  // a picture: no Keychain, no notification centre
             refreshAuthStatus()
-            ntfyToken = Ntfy.secret(.token) ?? ""
-            ntfyFallbackURL = Ntfy.secret(.fallbackURL) ?? ""
+            loadedToken = Ntfy.secret(.token) ?? ""
+            loadedFallbackURL = Ntfy.secret(.fallbackURL) ?? ""
+            (ntfyToken, ntfyFallbackURL) = (loadedToken, loadedFallbackURL)
         }
         .onDisappear(perform: saveNtfySecrets)
         // The Settings window is released on close and closing fires no onDisappear: save then too (SET-4).
@@ -608,10 +632,14 @@ struct AlertsTab: View {
         }
     }
 
+    /// What to save of a secret field: nil = nothing.
+    nonisolated static func changed(_ field: String, loaded: String) -> String? { field == loaded ? nil : field }
+
     private func saveNtfySecrets() {
         guard !RenderHooks.still else { return }
-        Ntfy.setSecret(.token, ntfyToken)
-        Ntfy.setSecret(.fallbackURL, ntfyFallbackURL)
+        // An empty field may also be one that couldn't be read: only what the user changed is saved or deleted.
+        if let token = Self.changed(ntfyToken, loaded: loadedToken) { Ntfy.setSecret(.token, token); loadedToken = token }
+        if let url = Self.changed(ntfyFallbackURL, loaded: loadedFallbackURL) { Ntfy.setSecret(.fallbackURL, url); loadedFallbackURL = url }
     }
 
     private var extraUsageBinding: Binding<Bool> {
@@ -846,7 +874,8 @@ struct GeneralTab: View {
 
 // MARK: - Claude sign-in (Add Claude Account + sign in again)
 
-private let credentialStore = CredentialStore()
+/// The app's one store: the poll's own knows of a renewal under way.
+@MainActor private var credentialStore: CredentialStore { AppStore.shared.credentialStore }
 
 /// One in-app sign-in: `claude auth login` in a throwaway folder (`ClaudeSignIn`), then the login is
 /// stored as the account's own. Runs on even when the sheet that started it closes (the popover hides
@@ -869,16 +898,11 @@ final class ClaudeSignInFlow {
             .appendingPathComponent("Library/Caches/\(Bundle.main.bundleIdentifier ?? "com.roy.agentsmonitor")/sign-in", isDirectory: true)
         var readItem: (String) throws -> Data = KeychainService.readPayload(service:)
         var deleteItem: (String) -> Bool = KeychainService.deleteOwnedPayload(service:)
-        var storeLogin: (Data, UUID) async throws -> Void = { try await credentialStore.storeRemoteCredentials($0, accountId: $1) }
+        var storeLogin: (Data, UUID) async throws -> Void = { try await AppStore.shared.credentialStore.storeRemoteCredentials($0, accountId: $1) }
         var accounts: @MainActor () -> [Account] = { AppStore.shared.accounts }
-        /// Saves the new list and marks the account idle.
-        var setAccounts: @MainActor ([Account], UUID) -> Void = { list, id in
-            let store = AppStore.shared
-            store.accounts = list
-            store.states[id] = .idle
-            store.save()
-        }
-        var refresh: @MainActor () async -> Void = { await AppStore.shared.refresh() }
+        /// Saves the new list and forgets the account's old numbers.
+        var setAccounts: @MainActor ([Account], UUID) -> Void = { AppStore.shared.setAccounts($0, changed: [$1]) }
+        var refresh: @MainActor () async -> Void = { await AppStore.shared.refresh(force: true) }
         /// Whether Agents Monitor is the app in front. A sign-in ends with the browser in front, so its sheet
         /// (or the hidden popover's) can't be assumed visible.
         var isFrontmost: @MainActor () -> Bool = { NSApp.isActive }
@@ -1101,6 +1125,9 @@ final class ClaudeSignInFlow {
         account.loginEmail ?? (account.name.contains("@") ? account.name : nil)
     }
 
+    /// Never the system's text: it can name a folder, and with it the user.
+    nonisolated static let notSaved = "Couldn't save the login in the Keychain. Try again."
+
     nonisolated static func message(_ error: Error, expected: String?) -> String? {
         switch error as? ClaudeSignIn.Failure {
         case .cancelled: return nil
@@ -1110,7 +1137,7 @@ final class ClaudeSignInFlow {
         case .wrongAccount(let got):
             return "You signed in as \(got), not \(expected ?? "the expected account"). Nothing was saved. Sign out of claude.ai in your browser first (or switch accounts there), then try again."
         case .unknownAccount: return "Couldn't tell which account you signed in as, so nothing was saved. Try again."
-        case nil: return "Couldn't save the login: \(error.localizedDescription)"
+        case nil: return notSaved
         }
     }
 }
@@ -1293,10 +1320,8 @@ struct AddClaudeAccountSheet: View {
             choice = ClaudeSignInFlow.chooseAccount(email: profile.email, candidates: store.accounts.filter { ids.contains($0.id) }, adding: true)
         }
         guard let list = Self.applyAdd(plan, choice: choice, accounts: store.accounts, email: profile.email) else { return }
-        if list.count > store.accounts.count, let added = list.last { store.states[added.id] = .idle }
-        store.accounts = list
-        store.save()
-        Task { await store.refresh() }
+        store.setAccounts(list, changed: list.count > store.accounts.count ? list.suffix(1).map(\.id) : [])
+        Task { await store.refresh(force: true) }
     }
 
     /// A profile folder outside `~/.claude*` (any CLAUDE_CONFIG_DIR): it joins the list above.
@@ -1320,6 +1345,8 @@ struct RemoteCredentialsSheet: View {
     let mode: Mode
     let credentialStore: CredentialStore
     @State private var pasted = ""
+    @State private var saving = false
+    @State private var closed = false
     @State private var errorMessage: String?
     @State private var flow = ClaudeSignInFlow()
 
@@ -1352,13 +1379,13 @@ struct RemoteCredentialsSheet: View {
                 if let errorMessage { PDProblem(errorMessage) }
             }
         } buttons: {
-            Button("Cancel") { flow.cancelAndClose { dismiss() } }
+            Button("Cancel") { closed = true; flow.cancelAndClose { dismiss() } }
                 .keyboardShortcut(.cancelAction)  // Esc stops a running sign-in too
                 .pdButton(tip: "Close; a sign-in that is running stops (Esc)")
             if pasteOffered {
                 Button("Save") { save() }
                     .keyboardShortcut(.defaultAction).pdButton(.filled, tip: "Keep this login in the Keychain (↩)")
-                    .disabled(pasted.isEmpty)
+                    .disabled(pasted.isEmpty || saving)
             }
         }
         .frame(width: 440)
@@ -1410,40 +1437,62 @@ struct RemoteCredentialsSheet: View {
         return false
     }
 
-    private func save() {
-        guard let data = pasted.data(using: .utf8),
-              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+    /// Why a pasted login can't be saved, or nil. `accountId`: the account whose login it would replace.
+    nonisolated static func problem(_ data: Data, replacing accountId: UUID?, accounts: [Account], folders: [String], store: CredentialStore) async -> String? {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let oauth = root["claudeAiOauth"] as? [String: Any],
-              oauth["accessToken"] is String else {
-            errorMessage = "That doesn't look like Claude Code credentials JSON (missing claudeAiOauth.accessToken)."
-            return
+              (oauth["accessToken"] as? String)?.isEmpty == false else {
+            return "That doesn't look like Claude Code credentials JSON (missing claudeAiOauth.accessToken)."
         }
-
-        let accountId: UUID
-        switch mode {
-        case .add: accountId = UUID()
-        case .repaste(let id, _): accountId = id
+        // It would work for some hours and could not renew itself, in place of a login that can.
+        if accountId != nil, !CredentialStore.canRenew(data) {
+            return "That login can't renew itself (missing claudeAiOauth.refreshToken), so the saved one was kept."
         }
-
-        Task {
-            do {
-                try await credentialStore.storeRemoteCredentials(data, accountId: accountId)
-                await applySaved(accountId: accountId)
-            } catch {
-                await MainActor.run { errorMessage = "Save failed: \(error)" }
-            }
+        // Renewing a copy of it would sign Claude Code out there.
+        if let folder = await store.folder(with: data, among: folders) {
+            return "That is the login Claude Code uses in \((folder as NSString).abbreviatingWithTildeInPath) on this Mac. Two programs can't share one login: add that folder instead."
         }
+        // One login renews itself once: a second account with it would sign out the first.
+        let own = accounts.filter { $0.provider == .claude && !$0.isLocal }
+        if let holder = await store.holder(of: data, among: own.map(\.id)), holder != accountId {
+            return "That login is already saved for “\(own.first { $0.id == holder }?.name ?? "")”."
+        }
+        return nil
     }
 
-    @MainActor
-    private func applySaved(accountId: UUID) async {
-        let store = AppStore.shared
-        store.accounts = Self.savedList(mode: mode, accountId: accountId, accounts: store.accounts)
-        if case .add = mode { store.states[accountId] = .idle }
-        store.save()
-        pasted = ""
-        dismiss()
-        await store.refresh()
+    private func save() {
+        let data = Data(pasted.utf8)
+        var replaced: UUID?
+        if case .repaste(let id, _) = mode { replaced = id }
+        let accountId = replaced ?? UUID()
+        errorMessage = nil
+        saving = true
+        Task {
+            defer { saving = false }
+            let app = AppStore.shared
+            let gone = { @MainActor in replaced != nil && !app.accounts.contains { $0.id == accountId } }
+            let folders = Set(ClaudeProfiles.discover().map(\.path)
+                + app.accounts.compactMap { a in if a.provider == .claude, case .local(let path) = a.kind { path } else { nil } })
+            if let problem = await Self.problem(data, replacing: replaced, accounts: app.accounts, folders: folders.sorted(), store: credentialStore) {
+                errorMessage = problem
+                return
+            }
+            guard !closed, !gone() else { return }  // from here on it is saved
+            do {
+                try await credentialStore.storeRemoteCredentials(data, accountId: accountId, replacing: replaced != nil)
+            } catch {
+                errorMessage = ClaudeSignInFlow.notSaved
+                return
+            }
+            if gone() {  // removed while the login was being stored
+                _ = await credentialStore.remove(accountId: accountId)
+                return
+            }
+            app.setAccounts(Self.savedList(mode: mode, accountId: accountId, accounts: app.accounts), changed: [accountId])
+            pasted = ""
+            dismiss()
+            await app.refresh(force: true)
+        }
     }
 }
 

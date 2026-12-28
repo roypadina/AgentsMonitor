@@ -43,13 +43,13 @@ final class AccountStatesQATests: QACase {
     func test_ST05_serverSideRefreshFailureDoesNotAskToSignInAgain() {
         let own = Account(name: "X", kind: .remote)
         let codes = [503, 429, 400, 401]
-        let got = codes.map { AppStore.state(forError: CredentialError.refreshFailed($0), account: own) }
-        evidence("given-errors.txt", codes.map { "refreshFailed(\($0))" }.joined(separator: "\n"))
+        // The store tells them apart (OwnLoginTests): only 400 and 401 are the server's word on the login.
+        let errors: [Error] = [UsageError.http(503), UsageError.rateLimited, CredentialError.refreshFailed(400), CredentialError.refreshFailed(401)]
+        let got = errors.map { AppStore.state(forError: $0, account: own) }
+        evidence("given-errors.txt", errors.map { "\($0)" }.joined(separator: "\n"))
         evidence("then-states.txt", zip(codes, got).map { "\($0.0): \($0.1)" }.joined(separator: "\n"))
-        knownBug("ST-05", "forensics S8") {
-            XCTAssertNotEqual(got[0], .needsCredentialsRepaste, "503")
-            XCTAssertNotEqual(got[1], .needsCredentialsRepaste, "429")
-        }
+        XCTAssertNotEqual(got[0], .needsCredentialsRepaste, "503")
+        XCTAssertNotEqual(got[1], .needsCredentialsRepaste, "429")
         XCTAssertEqual(got[2], .needsCredentialsRepaste, "400")
         XCTAssertEqual(got[3], .needsCredentialsRepaste, "401")
     }

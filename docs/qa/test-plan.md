@@ -604,12 +604,12 @@ Which state and wording an account gets when its login fails, by login kind, and
 - Evidence: check B 1.5 (variant c): the pick returned the MCP-only payload, `badPayload` turned into `.failed`, and `preservingSnapshot` showed it as last-known numbers with no note and no link.
 - Discriminates: picking among all payloads returns the MCP-only item (first row fails); requiring a non-empty token drops the blanked login, which would lose its Sign in again link (last row fails).
 
-#### ST-05 | P2 | unit | XFAIL-S | A refresh that fails on the server side does not ask the user to sign in again
-- Status when built: XFAIL-S.
+#### ST-05 | P2 | unit | GUARD | A refresh that fails on the server side does not ask the user to sign in again
+- Status when built: XFAIL-S; fixed after 1.25.0 (`OwnLoginTests` covers the store's half).
 - Given: H-4 `state(forError:account:)`; an own login.
-- When: it is called with `refreshFailed(503)` and `refreshFailed(429)`.
-- Then: the state is not `needsCredentialsRepaste` (inside `knownBug`).
-- And: `refreshFailed(400)` and `refreshFailed(401)` give `needsCredentialsRepaste` (outside).
+- When: it is called with the errors the store gives for a 503 and a 429.
+- Then: the state is not `needsCredentialsRepaste`.
+- And: `refreshFailed(400)` and `refreshFailed(401)` give `needsCredentialsRepaste`.
 - Evidence: forensics S8: every non-200 answer of the token endpoint becomes `refreshFailed` (`CredentialStore.swift:151-152`) and then `needsCredentialsRepaste` (`AppStore.swift:667-668`); the change makes that state a prominent "Sign in again…" link.
 - Today: "Credentials expired" and the link, for an outage or a throttle.
 - Discriminates: 5xx/429 against 400/401 — a rule that never asks to sign in again fails the outside asserts.

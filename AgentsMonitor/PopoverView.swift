@@ -74,7 +74,7 @@ struct PopoverView: View {
 
     private var emptyState: some View {
         PDEmpty("No accounts yet", text: "Agents Monitor looks for Claude Code and Codex logins on this Mac. Add Gemini in Settings › Accounts.", icon: "person.crop.circle.badge.plus", role: .news) {
-            Button("Add Account…") { SettingsWindow.shared.show() }.pdButton(.filled, tip: "Open Settings › Accounts")
+            Button("Add Account…") { SettingsWindow.shared.show(tab: "Accounts") }.pdButton(.filled, tip: "Open Settings › Accounts")
         }
         .frame(maxWidth: .infinity)
         .padding(24)

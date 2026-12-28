@@ -320,12 +320,13 @@ struct SpendRuleSheet: View {
         _amount = State(initialValue: String(format: "%g", rule.threshold))
     }
 
-    /// Accepts "5.5" and "5,5".
-    private var threshold: Double? {
-        Double(amount.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
+    /// Accepts "5.5" and "5,5"; a normal number above 0 (one without an end can't be saved, and the whole list with it).
+    nonisolated static func amount(_ text: String) -> Double? {
+        Double(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")).flatMap { $0 > 0 && $0.isFinite ? $0 : nil }
     }
+    private var threshold: Double? { Self.amount(amount) }
     private var hasManagementKey: Bool { store.settings.openRouter.managementKeyConfigured }
-    private var amountValid: Bool { (threshold ?? 0) > 0 }
+    private var amountValid: Bool { threshold != nil }
     private var canSave: Bool { amountValid && (rule.kind != .balance || hasManagementKey) }
 
     var body: some View {

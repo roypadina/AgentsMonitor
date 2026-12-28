@@ -214,6 +214,17 @@ public actor CredentialStore {
         }
     }
 
+    /// Which of these profile folders holds this very login for Claude Code.
+    public func folder(with login: Data, among folders: [String]) -> String? {
+        let mine = Set([Self.accessToken(from: login), Self.refreshToken(from: login)].compactMap { $0 }.filter { !$0.isEmpty })
+        return folders.first { folder in
+            KeychainService.serviceNames(forConfigDir: folder).contains { service in
+                guard let data = try? items.read(service) else { return false }  // can't be read: nothing to compare with
+                return [Self.accessToken(from: data), Self.refreshToken(from: data)].contains { $0.map(mine.contains) ?? false }
+            }
+        }
+    }
+
     /// Deletes the account's own login; true when nothing is left.
     public func remove(accountId: UUID) async -> Bool {
         await settled(accountId)

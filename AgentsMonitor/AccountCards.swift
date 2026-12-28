@@ -266,13 +266,16 @@ struct AccountCard: View {
     private var isExpired: Bool { Self.offersSignInAgain(account: account, state: state) }
 
     /// The "Sign in again…" link: an own login that ran out, or a Claude Code login that ran out or has no login
-    /// (a setup-token profile; a sign-in turns it into an own login).
+    /// (a setup-token profile; a sign-in turns it into an own login). An own login that is gone or locked comes back only this way.
     nonisolated static func offersSignInAgain(account: Account, state: AccountState) -> Bool {
         if case .needsCredentialsRepaste = state { return true }
-        guard account.provider == .claude, case .local = account.kind else { return false }
-        if case .needsReauth = state { return true }
-        if case .notLoggedIn = state { return true }
-        return false
+        guard account.provider == .claude else { return false }
+        switch state {
+        case .notLoggedIn: return true
+        case .needsReauth: return account.isLocal
+        case .keychainDenied: return !account.isLocal
+        default: return false
+        }
     }
 
     private func isBlocked(_ look: Look) -> Bool { (snapshot?.blockingPercent ?? 0) >= look.blockedAt }
