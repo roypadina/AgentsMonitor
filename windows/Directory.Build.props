@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <InvariantGlobalization>false</InvariantGlobalization>
     <!-- One version for both apps: Config/Shared.xcconfig. -->
-    <Version>1.25.0</Version>
+    <Version>1.25.1</Version>
     <Company>Roy Padina</Company>
     <Product>Agents Monitor</Product>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

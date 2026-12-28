@@ -227,7 +227,9 @@ cat ~/.claude/.credentials.json
 ```
 
 Paste the whole JSON blob into the sheet and click **Save**. Agents Monitor validates it parses
-and contains `claudeAiOauth.accessToken` before storing it.
+and contains `claudeAiOauth.accessToken` before storing it. It refuses a login that another account
+or Claude Code on this Mac already uses, and one without `claudeAiOauth.refreshToken` when it would
+replace a saved login.
 
 **Storage:** a keychain item named `AgentsMonitor-account-<uuid>`, accessible only on this
 device (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly` — no iCloud sync). The pasted text is
@@ -351,6 +353,8 @@ When a rule fires:
 - **Calendar windows and caps** fire once per window, and again in the next window if still over.
 - **Rolling windows and the balance** fire when the value crosses the line, re-arm when it drops back
   (spend ages out of the window, the balance is topped up), and fire again on the next crossing.
+- After the Mac slept or the app was closed for more than about an hour (12 hours for the 24-hour rule), a
+  rolling window counts from then on: when the money in between was spent is not known.
 - A rule that is already breached when you create it fires on the next poll.
 
 Alert texts look like **OpenRouter — prod-agent** / "$5.20 spent in the last hour · over $5.00",
@@ -389,7 +393,8 @@ window. Rules:
   polls even for the *same* window — a **120-second tolerance** treats anything within that
   range as the same window, not a roll. (Without this, an earlier build alerted on every single
   poll: 351 phone pushes in 12 hours.)
-- **Dropping below threshold clears the stored level**, so climbing back up alerts again.
+- **Dropping 5 points below a threshold clears its stored level**, so climbing back up alerts again. A limit
+  that moves between 79% and 80% alerts once. Moving a threshold in Settings ends that 5-point hold.
 - This memory **persists across app relaunches** — an account already sitting above your
   critical threshold when you quit and relaunch does not re-fire just because the app restarted.
 
@@ -435,7 +440,7 @@ Agents Monitor again from Applications or Raycast brings it up. All changes are 
 **Accounts** — the full account list (name, login email, **Claude Code login** / **Codex login** / **Antigravity tool** /
 **Own login**, provider badge), with **+** / **−** under it: **+** is the **Add Account** menu
 (**Claude Account…** — the profile-folder list with **Add** / **Sign In…** — **OpenAI Account…**, a
-folder picker, **Gemini Account…**, and **Claude Account from Another Mac…**, a paste sheet), **−** removes the selected account. Below the list are the selected account's options: **Name**
+folder picker, **Gemini Account…**, and **Claude Account from Another Mac…**, a paste sheet), **−** removes the selected account (it asks first). Below the list are the selected account's options: **Name**
 with **Rename…**, the **Show in** pop-up ([placement](#placement)), **Mac alerts** (desktop + toast), **ntfy alerts**,
 the ntfy topic override and **Login**: the profile folder, or for an own login **Change** →
 **Sign In Again…** / **Use Claude Code's Login Instead…** (switches to a folder whose login Claude Code
@@ -559,7 +564,7 @@ switches, so a working test does not prove they are on.
 | **Not available: …** (Gemini account) | Google's `agy` tool is missing, signed out, uses an API key, took too long, or sent an answer this version can't read. | Do what the line says, then click **Refresh** after two minutes, or wait for the next poll. |
 | **Login token expired — run codex in this profile** | Codex account, a 401 that a token re-read and retry did not clear. | Run `codex` with that `CODEX_HOME`, which rewrites `auth.json` with a fresh token. Only run `codex login` if that alone doesn't clear it. |
 | **Credentials expired** (own-login account, with a **Sign in again…** button) | Anthropic refused to renew the login — for a pasted login most often the source machine rotated the same lineage first (the rotation race, see [Own-login accounts](#own-login-accounts)). | Click **Sign in again…** and sign in in the browser, or paste a fresh copy from the source machine. |
-| **Rate limited until HH:MM** | The usage endpoint returned 429 for this account. Backoff walks 3 → 6 → 12 → 15 minutes and holds; any successful poll resets it. | Nothing to do — it recovers on its own. Persisting past ~15 minutes on every account suggests you're hitting a shared-bucket throttle; check you're not also running another heavy poller against the same token. |
+| **Rate limited until HH:MM** | The usage endpoint returned 429 for this account. Backoff walks 3 → 6 → 12 → 15 minutes and holds; any successful poll resets it. An account with earlier numbers keeps them, marked as last known (**Usage API throttled — retrying HH:MM**). | Nothing to do — it recovers on its own. Persisting past ~15 minutes on every account suggests you're hitting a shared-bucket throttle; check you're not also running another heavy poller against the same token. |
 | **Can't reach Anthropic: timed out** (or OpenAI; also *no internet connection*, *server not found*, *connection lost*) | The usage endpoint could not be reached. | Check your network or VPN. The next poll retries by itself. |
 | **Anthropic's servers are having problems** / **didn't accept the usage check** | The endpoint answered with an error. | Nothing to do; it usually clears on a later poll. |
 | **Last known · 12h 0m** on the row, **Showing the last known numbers · 12h 0m old** on its page (point at it for the error) | The last poll failed, so the account keeps the last known numbers (also across a relaunch, minus windows that reset since) and says how old they are. Past an hour they leave the menu bar. | Read the error text; the numbers update on the next good poll. |
