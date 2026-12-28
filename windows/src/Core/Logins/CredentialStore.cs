@@ -242,9 +242,9 @@ public sealed class CredentialStore(ClaudeProfiles profiles, ISecretStore secret
         {
             case 200:
                 var root = Json.Parse(bytes);
-                // Without a readable expiry the new login still counts, as run out: it renews itself at the next poll instead of being lost.
+                // Without a usable end time the login counts for an hour: renewing it at every check would risk it.
                 return Json.Str(root, "access_token") is { Length: > 0 } access
-                    ? new(access, Json.Str(root, "refresh_token") is { Length: > 0 } next ? next : null, Json.Num(root, "expires_in") ?? 0, at)
+                    ? new(access, Json.Str(root, "refresh_token") is { Length: > 0 } next ? next : null, Json.Num(root, "expires_in") is { } seconds and >= 1 ? seconds : 3600, at)
                     : throw new UsageException(UsageFault.Decode, status, "renewal");  // a hotel's sign-in page, for one
             case 429: throw new UsageException(UsageFault.RateLimited, status);
             // Only these two are the server's word on the login, and only in its own words. A 403, or a page instead of JSON, may be a firewall's.

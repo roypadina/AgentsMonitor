@@ -51,6 +51,8 @@ public actor CredentialStore {
     private var lasts: [UUID: (token: String, until: ContinuousClock.Instant)] = [:]
     /// Logins being saved or deleted now.
     private var changing = 0
+    /// The app is quitting: a renewal begun now would be cut short.
+    private var closing = false
 
     private static let oauthRefreshURL = URL(string: "https://platform.claude.com/v1/oauth/token")!
     private static let defaultOAuthClientID = "9d1c250a-e61b-44d9-88ed-5944d1962f5e"
@@ -131,6 +133,7 @@ public actor CredentialStore {
             Self.log.error("remote \(account.name, privacy: .public): payload has no refreshToken")
             throw CredentialError.refreshFailed(-1)
         }
+        guard !closing else { throw UsageError.transport("quitting") }
         // A Keychain that takes the login as it is will take the new one. If not, better an old login than a new one lost.
         if unsaved[id] == nil {
             do { try items.write(data, KeychainService.ownedServiceName(accountId: id)) } catch { throw CredentialError.denied }
@@ -243,6 +246,7 @@ public actor CredentialStore {
     /// Ends when no login is being renewed, saved or deleted, after one more try to save what could not be saved. Quitting waits for it: a
     /// renewal cut short can cost the login.
     public func finish() async {
+        closing = true
         while !renewals.isEmpty || changing > 0 { try? await Task.sleep(nanoseconds: 50_000_000) }
         for id in Array(unsaved.keys) { saveLate(id) }
     }
@@ -263,8 +267,7 @@ public actor CredentialStore {
             (self.access_token, self.refresh_token, self.expires_in, self.token_type) = (access_token, refresh_token, expires_in, token_type)
         }
 
-        /// Only the access token has to be there. Without a readable end time the new login still counts, as run out:
-        /// it renews itself at the next check instead of being lost.
+        /// Only the access token has to be there. Without a usable end time the login counts for an hour: renewing it at every check would risk it.
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             access_token = try c.decode(String.self, forKey: .access_token)
@@ -272,7 +275,7 @@ public actor CredentialStore {
             let next = try? c.decodeIfPresent(String.self, forKey: .refresh_token)
             refresh_token = next?.isEmpty == false ? next : nil
             let seconds = (try? c.decodeIfPresent(Double.self, forKey: .expires_in)) ?? 0
-            expires_in = seconds.isFinite && abs(seconds) < 1e10 ? Int(seconds) : 0
+            expires_in = seconds >= 1 && seconds < 1e10 ? Int(seconds) : 3600
             token_type = try? c.decodeIfPresent(String.self, forKey: .token_type)
         }
         private enum CodingKeys: String, CodingKey { case access_token, refresh_token, expires_in, token_type }

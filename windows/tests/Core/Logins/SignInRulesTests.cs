@@ -257,6 +257,17 @@ public sealed class SignInRulesTests : IDisposable
         Assert.Equal("other@example.com", await app.Profiles.Email(dir, stop: Stop));
     }
 
+    [Theory]
+    [InlineData(""), InlineData(",\"expires_in\":0"), InlineData(",\"expires_in\":\"x\"")]
+    public async Task anAnswerWithoutAnEndTimeIsNotRenewedAtEveryCheck(string end)
+    {
+        var server = Server((200, "{\"access_token\":\"access-2\",\"refresh_token\":\"refresh-2\"" + end + "}"), (400, "{\"error\":\"invalid_grant\"}"));
+        var (app, account, _) = Expired(server);
+        for (var i = 0; i < 2; i++) Assert.Equal("access-2", (await app.Credentials.For(account, false, Stop)).Token);
+        Assert.Equal("access-2", (await Restarted(app, server).For(account, false, Stop)).Token);
+        Assert.Single(server.Requests);
+    }
+
     /// <summary>Renewed while the clock ran ahead, a login claims to last longer than it does.</summary>
     [Fact]
     public async Task aLoginRefusedBeforeItsTimeIsRenewedOnce()

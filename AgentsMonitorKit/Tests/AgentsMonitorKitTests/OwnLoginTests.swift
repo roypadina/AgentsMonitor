@@ -154,9 +154,13 @@ final class OwnLoginTests: XCTestCase {
     func testAnAnswerWithoutAnEndTimeIsNotLost() async throws {
         box[account.id] = login(expiresIn: -10)
         let answers = TokenAnswers(.init(body: #"{"access_token":"access-2","refresh_token":"refresh-2"}"#))
-        let token = try await store(answers).accessToken(for: account)
+        let store = store(answers)
+        let token = try await store.accessToken(for: account)
         XCTAssertEqual(token, "access-2")
         XCTAssertTrue(box[account.id]!.contains("refresh-2"))
+        // Nor is it renewed at every check, also not after a restart.
+        for store in [store, self.store(answers)] { _ = try await store.accessToken(for: account) }
+        XCTAssertEqual(answers.requests.count, 1)
     }
 
     // Saying what went wrong
@@ -275,6 +279,16 @@ final class OwnLoginTests: XCTestCase {
         await store.finish()
         XCTAssertTrue(box[account.id]!.contains("refresh-2"))
         _ = await check.result
+    }
+
+    func testNoRenewalBeginsWhileQuitting() async {
+        box[account.id] = login(expiresIn: -10)
+        let answers = TokenAnswers(Self.renewed)
+        let store = store(answers)
+        await store.finish()
+        let error = await failure { try await store.accessToken(for: account) }
+        XCTAssertNotNil(error)
+        XCTAssertEqual(answers.requests, [])
     }
 
     func testQuittingSavesWhatIsOnlyInMemory() async throws {

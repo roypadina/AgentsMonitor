@@ -90,13 +90,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     /// A login being renewed is saved first: cut short, it would be lost. At most 10 seconds.
     @MainActor func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         AppStore.shared.stopPolling()
-        var answered = false
-        let quit = { @MainActor in
-            if !answered { sender.reply(toApplicationShouldTerminate: true) }
-            answered = true
+        let logins = AppStore.shared.credentialStore
+        // Off the main actor, and back through the run loop: called from a menu or a button, AppKit waits here inside a main-queue block,
+        // and nothing else on that queue runs until the answer.
+        let answer = { @Sendable in
+            RunLoop.main.perform(inModes: [.common, .modalPanel]) { NSApplication.shared.reply(toApplicationShouldTerminate: true) }
+            CFRunLoopWakeUp(CFRunLoopGetMain())
         }
-        Task { await AppStore.shared.credentialStore.finish(); quit() }
-        Task { try? await Task.sleep(nanoseconds: 10_000_000_000); quit() }
+        Task.detached { await logins.finish(); answer() }
+        Task.detached { try? await Task.sleep(nanoseconds: 10_000_000_000); answer() }
         return .terminateLater
     }
 
