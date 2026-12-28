@@ -30,8 +30,13 @@ public struct UsageClient: Sendable {
     public func fetch(accessToken: String, sharedFile: URL? = nil) async throws -> UsageSnapshot {
         guard let sharedFile else { return try await fetchNetwork(accessToken: accessToken, sharedFile: nil) }
         for _ in 0..<20 {   // up to ~10s while another reader's request is in flight
-            switch SharedUsageCache.decide(SharedUsageCache.read(sharedFile)) {
-            case .use(let body): return try Self.decode(Data(body.utf8))
+            let saved = SharedUsageCache.read(sharedFile)
+            switch SharedUsageCache.decide(saved) {
+            case .use(let body):
+                return try Self.decode(Data(body.utf8), fetchedAt: Date(timeIntervalSince1970: saved?.fetched_at ?? 0))
+            case .lastKnown:
+                guard let last = AppStore.lastKnownSnapshot(cache: saved, latest: nil) else { throw UsageError.rateLimited }
+                throw ParkedUsage(last: last, until: Date(timeIntervalSince1970: saved?.throttled_until ?? 0))
             case .throttled: throw UsageError.rateLimited
             case .fetch:
                 guard SharedUsageCache.tryLock(sharedFile) else {
@@ -93,13 +98,19 @@ public struct UsageClient: Sendable {
         return snapshot
     }
 
-    private static func decode(_ data: Data) throws -> UsageSnapshot {
+    private static func decode(_ data: Data, fetchedAt: Date = Date()) throws -> UsageSnapshot {
         do {
-            return try UsageSnapshot.decode(data)
+            return try UsageSnapshot.decode(data, fetchedAt: fetchedAt)
         } catch {
             throw UsageError.decode(String(describing: error))
         }
     }
+}
+
+/// Anthropic asked us to wait: the numbers saved before that, and when asking goes on.
+struct ParkedUsage: Error {
+    let last: UsageSnapshot
+    let until: Date
 }
 
 public enum UsageError: Error, Equatable {

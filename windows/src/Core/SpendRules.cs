@@ -30,6 +30,12 @@ public static class SpendWindows
     };
 
     public static bool IsRolling(this SpendWindow w) => w is SpendWindow.LastHour or SpendWindow.Last24h;
+    /// <summary>
+    /// Between two saved amounts, at most this much for the earlier one to say where a rolling window starts. An unchanged amount is saved once
+    /// an hour, so a longer gap is one in which the PC slept or the app was closed. A day allows a night.
+    /// </summary>
+    public static TimeSpan MaxSampleGap(this SpendWindow w) => w == SpendWindow.Last24h ? TimeSpan.FromHours(12) : OpenRouterHistory.FlatGap + TimeSpan.FromMinutes(15);
+
     public static DateTimeOffset Start(this SpendWindow w, DateTimeOffset now) => w switch
     {
         SpendWindow.LastHour => now.AddHours(-1),
@@ -78,12 +84,18 @@ public sealed class OpenRouterHistory(string path)
     private IEnumerable<OpenRouterSample> ReadSamples() =>
         JsonLines.Read(FilePath).Select(OpenRouterSample.Read).OfType<OpenRouterSample>();
 
-    /// <summary>`openRouterSpent`.</summary>
-    public static (double Usd, bool Partial)? Spent(IReadOnlyList<OpenRouterSample> samples, DateTimeOffset since, double nowUsage)
+    /// <summary>`openRouterSpent`. A gap over `maxGap` around `since`: nobody knows when that money went, so counting starts at the first sample after it.</summary>
+    public static (double Usd, bool Partial)? Spent(IReadOnlyList<OpenRouterSample> samples, DateTimeOffset since, double nowUsage, TimeSpan maxGap)
     {
         if (samples.Count == 0) return null;
         var cut = Json.Epoch(since);
         var before = samples.LastOrDefault(s => s.T <= cut);
+        if (before is not null)
+        {
+            var next = samples.FirstOrDefault(s => s.T > cut);
+            if ((next?.T ?? cut) - before.T > maxGap.TotalSeconds)
+                return next is null || nowUsage < next.U ? (0, next is null) : (nowUsage - next.U, true);
+        }
         var baseline = before ?? samples[0];
         return nowUsage < baseline.U ? (0, false) : (nowUsage - baseline.U, before is null);
     }

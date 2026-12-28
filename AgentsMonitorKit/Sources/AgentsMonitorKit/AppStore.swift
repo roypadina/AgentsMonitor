@@ -476,13 +476,16 @@ public final class AppStore {
         guard let last else { return state }
         switch state {
         case .rateLimited(let until):
-            let time = until.formatted(date: .omitted, time: .shortened)
-            return .stale(last, error: "Usage API throttled — retrying \(time)")
+            return .stale(last, error: throttledText(until))
         case .failed(let message):
             return .stale(last, error: message)
         default:
             return state
         }
+    }
+
+    nonisolated private static func throttledText(_ until: Date) -> String {
+        "Usage API throttled — retrying \(until.formatted(date: .omitted, time: .shortened))"
     }
 
     private static func describe(_ state: AccountState) -> String {
@@ -780,6 +783,8 @@ public final class AppStore {
         } catch UsageError.unauthorized {
             if case .local = account.kind { return .needsReauth }
             return .needsCredentialsRepaste
+        } catch let parked as ParkedUsage {
+            return .stale(parked.last, error: throttledText(parked.until))
         } catch UsageError.rateLimited {
             return .rateLimited(until: Date())   // caller replaces with the real backoff date
         } catch let error as UsageError {

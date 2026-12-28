@@ -58,6 +58,7 @@ public class UsageCacheVectorTests
         var decide = SharedUsageCache.Decide(entry, c.Now) switch
         {
             SharedUsageCache.Decision.Use u => O(("kind", "use"), ("body", u.Body)),
+            SharedUsageCache.Decision.LastKnown => O(("kind", "lastKnown")),
             SharedUsageCache.Decision.Throttled => O(("kind", "throttled")),
             _ => O(("kind", "fetch")),
         };

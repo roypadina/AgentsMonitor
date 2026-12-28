@@ -35,6 +35,11 @@ public enum SpendWindow: String, Codable, CaseIterable, Sendable {
         }
     }
 
+    /// Between two saved amounts, at most this much for the earlier one to say where a rolling window starts. An
+    /// unchanged amount is saved once an hour, so a longer gap is one in which the Mac slept or the app was closed.
+    /// A day allows a night.
+    var maxSampleGap: TimeInterval { max(OpenRouterHistory.flatGap + 900, (length ?? 0) / 2) }
+
     /// Rolling: `now - length`. Calendar: the UTC day / Monday-week / month start.
     public func start(now: Date) -> Date {
         if let length { return now.addingTimeInterval(-length) }
@@ -122,12 +127,19 @@ public struct OpenRouterHistory: Sendable {
 
 /// Pure. `samples` = one key, oldest first. Baseline = latest sample with t <= since; none -> earliest
 /// sample after since (partial window); no samples -> nil. nowUsage < baseline -> (0, false) (counter reset).
-public func openRouterSpent(samples: [OpenRouterSample], since: Date, nowUsage: Double) -> (usd: Double, partial: Bool)? {
+/// A gap over `maxGap` around `since`: nobody knows when that money went, so counting starts at the first sample after it.
+public func openRouterSpent(samples: [OpenRouterSample], since: Date, nowUsage: Double, maxGap: TimeInterval) -> (usd: Double, partial: Bool)? {
     let cut = since.timeIntervalSince1970
     let baseline: OpenRouterSample
     let partial: Bool
     if let before = samples.last(where: { $0.t <= cut }) {
-        (baseline, partial) = (before, false)
+        let next = samples.first { $0.t > cut }
+        if (next?.t ?? cut) - before.t > maxGap {
+            guard let next else { return (0, true) }
+            (baseline, partial) = (next, true)
+        } else {
+            (baseline, partial) = (before, false)
+        }
     } else if let after = samples.first {
         (baseline, partial) = (after, true)
     } else {
@@ -244,7 +256,11 @@ extension AlertEngine {
                 }
                 if rule.scope == .allKeys {
                     let values = healthy.compactMap { value($0, rule.window) }
-                    if !values.isEmpty { test("all", values.reduce(0, +), "all keys") }
+                    let total = values.reduce(0, +)
+                    // A key that can't be read right now still has its last amount. Under the threshold without it but not
+                    // with it: no verdict, so that its return is not told as new spend.
+                    let missing = snapshot.keys.filter { $0.error != nil }.compactMap { value($0, rule.window) }.reduce(0, +)
+                    if !values.isEmpty, total >= rule.threshold || total + missing < rule.threshold { test("all", total, "all keys") }
                 } else {
                     for key in scoped(rule.scope) {
                         if let total = value(key, rule.window) { test(key.id, total, displayName(key.id)) }

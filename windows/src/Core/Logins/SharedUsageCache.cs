@@ -9,7 +9,8 @@ namespace AgentsMonitor;
 ///     %LOCALAPPDATA%\AgentsMonitor\cache\[folder name].usage.json
 ///     {"fetched_at": [epoch s], "body": "[raw 200 response]", "throttled_until": [epoch s], "owner": "[hash]"}
 ///
-/// A body younger than `MinAge` is reused instead of fetched; a 429 parks every reader until `Retry-After` has passed. The calls block.
+/// A body younger than `MinAge` is reused instead of fetched, unless one of its limits has started again since; a 429 parks every reader until
+/// `Retry-After` has passed. The calls block.
 /// </summary>
 public static class SharedUsageCache
 {
@@ -24,6 +25,8 @@ public static class SharedUsageCache
     {
         /// <summary>The cached body is good enough.</summary>
         public sealed record Use(string Body) : Decision;
+        /// <summary>Parked by a 429: the cached body is all there is, however old.</summary>
+        public sealed record LastKnown : Decision;
         /// <summary>Parked by a 429 and nothing cached.</summary>
         public sealed record Throttled : Decision;
         public sealed record Fetch : Decision;
@@ -38,9 +41,20 @@ public static class SharedUsageCache
     {
         var t = Json.Epoch(now);
         // Further ahead than any 429 parks: written while the clock was wrong.
-        if (entry?.ThrottledUntil is { } until && t < until && until - t <= Http.MaxRetryAfter.TotalSeconds) return entry?.Body is { } parked ? new Decision.Use(parked) : new Decision.Throttled();
+        if (entry?.ThrottledUntil is { } until && t < until && until - t <= Http.MaxRetryAfter.TotalSeconds) return entry.Body is null ? new Decision.Throttled() : new Decision.LastKnown();
         return entry?.Body is { } body && t - (entry.FetchedAt ?? 0) is var age && age < MinAge.TotalSeconds && age > -MinAge.TotalSeconds  // from the future: the clock was set back
-            ? new Decision.Use(body) : new Decision.Fetch();
+            && !StartedAgain(entry, now) ? new Decision.Use(body) : new Decision.Fetch();
+    }
+
+    /// <summary>A limit's reset time has passed since the body was fetched: its number is the ended window's.</summary>
+    private static bool StartedAgain(Entry entry, DateTimeOffset now) => Snapshot(entry)?.Limits.Any(l => l.ResetsAt <= now) == true;
+
+    /// <summary>The cached answer as of its own time; null when it can't be read.</summary>
+    internal static UsageSnapshot? Snapshot(Entry entry)
+    {
+        if (entry is not { Body: { } body, FetchedAt: { } at }) return null;
+        try { return UsageSnapshot.DecodeClaude(System.Text.Encoding.UTF8.GetBytes(body), DateTimeOffset.UnixEpoch.AddSeconds(at)); }
+        catch (UsageException) { return null; }
     }
 
     /// <summary>What is cached for this owner; null when the file is another account's: the folder has another sign-in now.</summary>

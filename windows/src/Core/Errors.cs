@@ -18,6 +18,13 @@ public sealed class CredentialException(CredentialFault fault, int status = 0) :
     public int Status { get; } = status;
 }
 
+/// <summary>Anthropic asked us to wait: the numbers saved before that, and when asking goes on.</summary>
+public sealed class ParkedException(UsageSnapshot last, DateTimeOffset until) : Exception("parked")
+{
+    public UsageSnapshot Last { get; } = last;
+    public DateTimeOffset Until { get; } = until;
+}
+
 public enum UsageFault { Unauthorized, Forbidden, RateLimited, Http, Transport, Decode }
 
 /// <summary>A usage check that failed. `Detail`: a short reason ("timed out") for Transport, for the log only for Decode. Never a token or an answer's body.</summary>

@@ -19,8 +19,12 @@ internal static class AnthropicPage
                     fetched => new PDPill("Connected", PDGlyph.Check, PDRole.Ready)
                         .Named("Connected", fetched).Tip(fetched));
                 return V(0, new PDLine("Status", control: H(8, status,
-                    new PDButton("Disconnect", async () => await store.DisconnectAnthropicAdminKey(),
-                        "Forget the key and its numbers", small: true))));
+                    new PDButton("Disconnect…", async () =>
+                    {
+                        if (PDWindow.Ask(Window.GetWindow(status), "Disconnect the Admin API key?",
+                            "The key is deleted from this PC, and its spend leaves the app. To see it again, paste the key again.", "Disconnect", danger: true))
+                            await store.DisconnectAnthropicAdminKey();
+                    }, "Forget the key and its numbers", small: true))));
             }
             var connect = new PDButton("Connect", () => { }, "Check the key and keep it (Enter)", small: true).Default();
             var key = new KeyPassword("Admin API key", "sk-ant-admin…", 240, store.ConnectAnthropicAdminKey, connect, checkingLabel: true);

@@ -133,6 +133,86 @@
     },
     {
       "in" : {
+        "maxGap" : 40,
+        "nowUsage" : 12,
+        "operation" : "openRouterSpent",
+        "samples" : [
+          {
+            "id" : "work",
+            "t" : 100,
+            "u" : 4
+          },
+          {
+            "id" : "work",
+            "t" : 150,
+            "u" : 7
+          },
+          {
+            "id" : "work",
+            "t" : 200,
+            "u" : 10
+          }
+        ],
+        "since" : 140
+      },
+      "name" : "gap before the cutoff starts from the first sample after it",
+      "out" : {
+        "partial" : true,
+        "usd" : 5
+      }
+    },
+    {
+      "in" : {
+        "maxGap" : 50,
+        "nowUsage" : 12,
+        "operation" : "openRouterSpent",
+        "samples" : [
+          {
+            "id" : "work",
+            "t" : 100,
+            "u" : 4
+          },
+          {
+            "id" : "work",
+            "t" : 150,
+            "u" : 7
+          },
+          {
+            "id" : "work",
+            "t" : 200,
+            "u" : 10
+          }
+        ],
+        "since" : 140
+      },
+      "name" : "gap at the limit still counts",
+      "out" : {
+        "partial" : false,
+        "usd" : 8
+      }
+    },
+    {
+      "in" : {
+        "maxGap" : 40,
+        "nowUsage" : 12,
+        "operation" : "openRouterSpent",
+        "samples" : [
+          {
+            "id" : "work",
+            "t" : 100,
+            "u" : 4
+          }
+        ],
+        "since" : 140
+      },
+      "name" : "gap with no sample since counts nothing",
+      "out" : {
+        "partial" : false,
+        "usd" : 8
+      }
+    },
+    {
+      "in" : {
         "now" : 1798761599,
         "operation" : "window",
         "window" : "lastHour"
@@ -142,6 +222,7 @@
         "isRolling" : true,
         "label" : "Last hour",
         "length" : 3600,
+        "maxSampleGap" : 4500,
         "phrase" : "in the last hour",
         "start" : 1798757999
       }
@@ -157,6 +238,7 @@
         "isRolling" : true,
         "label" : "Last 24 hours",
         "length" : 86400,
+        "maxSampleGap" : 43200,
         "phrase" : "in the last 24 hours",
         "start" : 1798675199
       }
@@ -833,7 +915,7 @@
       "out" : {
         "memory" : {
           "or|CCCCCCCC-0000-0000-0000-000000000001|all" : {
-            "level" : 0,
+            "level" : 1,
             "window" : 1798761600
           },
           "or|CCCCCCCC-0000-0000-0000-000000000002|work" : {
@@ -945,12 +1027,6 @@
           ],
           [
             {
-              "body" : "$12.00 spent today (UTC) · over $10.00",
-              "key" : "or|CCCCCCCC-0000-0000-0000-000000000001|all",
-              "level" : 1,
-              "title" : "OpenRouter — all keys"
-            },
-            {
               "body" : "$6.00 spent in the last hour · over $4.00",
               "key" : "or|CCCCCCCC-0000-0000-0000-000000000002|work",
               "level" : 2,
@@ -977,6 +1053,242 @@
             {
               "body" : "$6.00 spent in the last 24 hours · over $5.00",
               "key" : "or|CCCCCCCC-0000-0000-0000-000000000009|all",
+              "level" : 1,
+              "title" : "OpenRouter — all keys"
+            }
+          ],
+          [
+
+          ]
+        ]
+      }
+    },
+    {
+      "in" : {
+        "names" : {
+          "personal" : "Personal",
+          "work" : "Work"
+        },
+        "operation" : "evaluate",
+        "rules" : [
+          {
+            "enabled" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000010",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "allKeys" : {
+
+              }
+            },
+            "threshold" : 20,
+            "unit" : "usd",
+            "window" : "utcDay"
+          },
+          {
+            "enabled" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000011",
+            "kind" : "spend",
+            "level" : 1,
+            "scope" : {
+              "allKeys" : {
+
+              }
+            },
+            "threshold" : 5,
+            "unit" : "usd",
+            "window" : "lastHour"
+          }
+        ],
+        "steps" : [
+          {
+            "keys" : [
+              {
+                "id" : "work",
+                "label" : "Work",
+                "usageDaily" : 15
+              },
+              {
+                "id" : "personal",
+                "label" : "Personal",
+                "usageDaily" : 10
+              }
+            ],
+            "now" : 1798761599,
+            "rolling" : {
+              "personal" : {
+                "lastHour" : 3
+              },
+              "work" : {
+                "lastHour" : 3
+              }
+            }
+          },
+          {
+            "keys" : [
+              {
+                "id" : "work",
+                "label" : "Work",
+                "usageDaily" : 15
+              },
+              {
+                "error" : "Offline",
+                "id" : "personal",
+                "label" : "Personal",
+                "usageDaily" : 10
+              }
+            ],
+            "now" : 1798761599,
+            "rolling" : {
+              "personal" : {
+                "lastHour" : 3
+              },
+              "work" : {
+                "lastHour" : 3
+              }
+            }
+          },
+          {
+            "keys" : [
+              {
+                "id" : "work",
+                "label" : "Work",
+                "usageDaily" : 15
+              },
+              {
+                "id" : "personal",
+                "label" : "Personal",
+                "usageDaily" : 10
+              }
+            ],
+            "now" : 1798761599,
+            "rolling" : {
+              "personal" : {
+                "lastHour" : 3
+              },
+              "work" : {
+                "lastHour" : 3
+              }
+            }
+          },
+          {
+            "keys" : [
+              {
+                "id" : "work",
+                "label" : "Work",
+                "usageDaily" : 4
+              },
+              {
+                "error" : "Offline",
+                "id" : "personal",
+                "label" : "Personal",
+                "usageDaily" : 3
+              }
+            ],
+            "now" : 1798761599,
+            "rolling" : {
+              "personal" : {
+                "lastHour" : 1
+              },
+              "work" : {
+                "lastHour" : 1
+              }
+            }
+          },
+          {
+            "keys" : [
+              {
+                "id" : "work",
+                "label" : "Work",
+                "usageDaily" : 15
+              },
+              {
+                "id" : "personal",
+                "label" : "Personal",
+                "usageDaily" : 10
+              }
+            ],
+            "now" : 1798761599,
+            "rolling" : {
+              "personal" : {
+                "lastHour" : 3
+              },
+              "work" : {
+                "lastHour" : 3
+              }
+            }
+          },
+          {
+            "keys" : [
+              {
+                "id" : "work",
+                "label" : "Work",
+                "usageDaily" : 25
+              },
+              {
+                "error" : "Offline",
+                "id" : "personal",
+                "label" : "Personal",
+                "usageDaily" : 0
+              }
+            ],
+            "now" : 1798761599,
+            "rolling" : {
+              "personal" : {
+                "lastHour" : 0
+              },
+              "work" : {
+                "lastHour" : 6
+              }
+            }
+          }
+        ]
+      },
+      "name" : "all keys while one key can't be read",
+      "out" : {
+        "memory" : {
+          "or|CCCCCCCC-0000-0000-0000-000000000010|all" : {
+            "level" : 1,
+            "window" : 1798675200
+          },
+          "or|CCCCCCCC-0000-0000-0000-000000000011|all" : {
+            "level" : 1
+          }
+        },
+        "steps" : [
+          [
+            {
+              "body" : "$25.00 spent today (UTC) · over $20.00",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000010|all",
+              "level" : 1,
+              "title" : "OpenRouter — all keys"
+            },
+            {
+              "body" : "$6.00 spent in the last hour · over $5.00",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000011|all",
+              "level" : 1,
+              "title" : "OpenRouter — all keys"
+            }
+          ],
+          [
+
+          ],
+          [
+
+          ],
+          [
+
+          ],
+          [
+            {
+              "body" : "$25.00 spent today (UTC) · over $20.00",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000010|all",
+              "level" : 1,
+              "title" : "OpenRouter — all keys"
+            },
+            {
+              "body" : "$6.00 spent in the last hour · over $5.00",
+              "key" : "or|CCCCCCCC-0000-0000-0000-000000000011|all",
               "level" : 1,
               "title" : "OpenRouter — all keys"
             }

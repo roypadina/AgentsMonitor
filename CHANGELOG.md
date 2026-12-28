@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- No more "96% used" alert for a limit that has just started again at 0%.
+- A limit that moves around its alert line, such as 79% and 80%, alerts once instead of each time it comes back.
+- While Anthropic asks the app to wait, the card says so and shows the numbers as last known, with their real time.
+- Extra usage spent while "Notify when extra usage starts" was off is no longer reported as "just used" when you turn it on again.
+- An OpenRouter "last hour" or "last 24 hours" rule no longer counts money spent long before, when the Mac slept or the app was closed.
+- An OpenRouter rule for all keys no longer alerts a second time after one key couldn't be read for a moment.
+- **Disconnect** on Settings › Anthropic API asks first, as the OpenRouter keys do.
+
 ## [1.25.0] - 2026-12-27
 
 ### Added

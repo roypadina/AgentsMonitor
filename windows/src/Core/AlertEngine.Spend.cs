@@ -38,7 +38,11 @@ public sealed partial class AlertEngine
                     if (rule.Scope is SpendScope.AllKeys)
                     {
                         var values = healthy.Select(key => Value(key, rule.Window)).OfType<double>().ToArray();
-                        if (values.Length > 0) Test("all", values.Sum(), "all keys");
+                        var total = values.Sum();
+                        // A key that can't be read right now still has its last amount. Under the threshold without it but not with it: no
+                        // verdict, so that its return is not told as new spend.
+                        var missing = snapshot.Keys.Where(key => key.Error is not null).Sum(key => Value(key, rule.Window) ?? 0);
+                        if (values.Length > 0 && (total >= rule.Threshold || total + missing < rule.Threshold)) Test("all", total, "all keys");
                     }
                     else
                     {

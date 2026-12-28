@@ -69,6 +69,11 @@ final class VectorAlertTests: XCTestCase {
             step(usage(82, 3720), offset: 30), step(usage(79, 3720), offset: 40), step(usage(80, 3720), offset: 50),
             step(usage(95, 3720), offset: 60), step(usage(95, nil), offset: 70), step(usage(95, nil), offset: 80)
         ])
+        try alertSequence("a level is held until the limit is clearly below its line or starts again", in: &vectors, steps: [
+            step(usage(80)), step(usage(76)), step(usage(80)), step(usage(75)), step(usage(80)),
+            step(usage(95)), step(usage(91)), step(usage(95)), step(usage(90)), step(usage(95)),
+            step(usage(0, nil)), step(usage(82, 21_600))
+        ])
         try alertSequence("Claude server grades, while other providers use thresholds", in: &vectors, steps:
             Provider.allCases.map { provider in
                 var account = work
@@ -103,6 +108,10 @@ final class VectorAlertTests: XCTestCase {
             step(spend(400, percent: 95), offset: 1820, extraUsageAlerts: false),
             step(spend(500, cap: nil), offset: 1830)
         ])
+        try alertSequence("extra usage spent while its alert was off is not reported later", in: &vectors, steps: [
+            step(spend(100)), step(spend(4100), offset: 300, extraUsageAlerts: false), step(spend(4100), offset: 600),
+            step(spend(4200), offset: 900), step(spend(4300), offset: 1200)
+        ])
         try vectors.finish("alerts", about: "Account alerts per poll and de-duplication memory after each sequence.")
     }
 
@@ -130,15 +139,25 @@ final class VectorAlertTests: XCTestCase {
             ("latest baseline at cutoff", samples, 150, 12), ("partial baseline", samples, 90, 12),
             ("counter reset", samples, 90, 2), ("flat counter", samples, 210, 10), ("no samples", [], 90, 12)
         ] {
-            let spent = openRouterSpent(samples: history, since: vectorDate(since), nowUsage: current)
+            let spent = openRouterSpent(samples: history, since: vectorDate(since), nowUsage: current, maxGap: .infinity)
             vectors.add(name, ["operation": "openRouterSpent", "samples": try Vectors.encoded(history),
                                "since": since, "nowUsage": current],
+                        vectorObject(["usd": spent?.usd, "partial": spent?.partial]))
+        }
+        for (name, history, current, gap): (String, [OpenRouterSample], Double, Double) in [
+            ("gap before the cutoff starts from the first sample after it", samples, 12, 40),
+            ("gap at the limit still counts", samples, 12, 50), ("gap with no sample since counts nothing", [samples[0]], 12, 40)
+        ] {
+            let spent = openRouterSpent(samples: history, since: vectorDate(140), nowUsage: current, maxGap: gap)
+            vectors.add(name, ["operation": "openRouterSpent", "samples": try Vectors.encoded(history),
+                               "since": 140, "nowUsage": current, "maxGap": gap],
                         vectorObject(["usd": spent?.usd, "partial": spent?.partial]))
         }
         for window in SpendWindow.allCases {
             vectors.add("window \(window.rawValue)", ["operation": "window", "window": window.rawValue, "now": now.timeIntervalSince1970],
                         vectorObject(["start": window.start(now: now).timeIntervalSince1970, "length": window.length,
-                                      "label": window.label, "phrase": window.phrase, "isRolling": window.isRolling]))
+                                      "label": window.label, "phrase": window.phrase, "isRolling": window.isRolling,
+                                      "maxSampleGap": window.isRolling ? window.maxSampleGap : nil]))
         }
         func id(_ number: Int) -> UUID {
             UUID(uuidString: String(format: "CCCCCCCC-0000-0000-0000-%012d", number))!
@@ -191,6 +210,26 @@ final class VectorAlertTests: XCTestCase {
         vectors.add("all scopes, threshold equality, missing data, calendar rollover and re-arm",
                     ["operation": "evaluate", "rules": try Vectors.encoded(rules), "names": names, "steps": input],
                     ["steps": output, "memory": vectorMemory(engine)] as VectorJSON)
+        var allKeys = AlertEngine()
+        let all = SpendRule(id: id(10), scope: .allKeys, threshold: 20)
+        let hour = SpendRule(id: id(11), scope: .allKeys, window: .lastHour, threshold: 5)
+        input = []; output = []
+        // work today, personal today, personal's error, the last hour of each
+        let reads: [(Double, Double, String?, Double, Double)] = [
+            (15, 10, nil, 3, 3), (15, 10, "Offline", 3, 3), (15, 10, nil, 3, 3), (4, 3, "Offline", 1, 1), (15, 10, nil, 3, 3),
+            (25, 0, "Offline", 6, 0)
+        ]
+        for (workDay, personalDay, error, workHour, personalHour) in reads {
+            let keys = [OpenRouterKeyUsage(id: "work", label: "Work", usageDaily: workDay),
+                        OpenRouterKeyUsage(id: "personal", label: "Personal", usageDaily: personalDay, error: error)]
+            let values: [String: [String: Double]] = ["work": ["lastHour": workHour], "personal": ["lastHour": personalHour]]
+            input.append(["now": now.timeIntervalSince1970, "rolling": values, "keys": keys.map {
+                vectorObject(["id": $0.id, "label": $0.label, "usageDaily": $0.usageDaily, "error": $0.error]) }])
+            output.append(allKeys.evaluateSpendRules([all, hour], snapshot: OpenRouterSnapshot(keys: keys, balance: nil, fetchedAt: now),
+                                                     displayName: name, spent: { values[$0]?[$1.rawValue] }, now: now).map(vectorAlert))
+        }
+        vectors.add("all keys while one key can't be read", ["operation": "evaluate", "rules": try Vectors.encoded([all, hour]), "names": names, "steps": input],
+                    ["steps": output, "memory": vectorMemory(allKeys)] as VectorJSON)
         try vectors.finish("spend-rules", about: "Spend-rule summaries and evaluation, UTC windows and rolling counter baselines.")
     }
 }

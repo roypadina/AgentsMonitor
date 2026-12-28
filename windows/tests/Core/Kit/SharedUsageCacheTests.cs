@@ -32,7 +32,7 @@ public sealed class SharedUsageCacheTests
     {
         double t = Json.Epoch(Now);
 
-        Assert.Equal(new C.Decision.Use("B"), C.Decide(new C.Entry(t - 5000, "B", t + 10), Now));
+        Assert.Equal(new C.Decision.LastKnown(), C.Decide(new C.Entry(t - 5000, "B", t + 10), Now));
         Assert.Equal(new C.Decision.Throttled(), C.Decide(new C.Entry(null, null, t + 10), Now));
         Assert.Equal(new C.Decision.Fetch(), C.Decide(new C.Entry(null, null, t - 1), Now));
     }

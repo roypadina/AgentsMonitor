@@ -1397,16 +1397,52 @@
     },
     {
       "in" : {
+        "json" : "{\"fetched_at\":1786363100,\"body\":\"{\\\"limits\\\":[{\\\"kind\\\":\\\"session\\\",\\\"percent\\\":96,\\\"resets_at\\\":\\\"2026-08-10T12:00:00Z\\\"}]}\"}",
+        "now" : 1786363200,
+        "operation" : "decide",
+        "type" : "SharedUsageCache.Entry"
+      },
+      "name" : "a limit started again since the fetch",
+      "out" : {
+        "decide" : {
+          "kind" : "fetch"
+        },
+        "value" : {
+          "body" : "{\"limits\":[{\"kind\":\"session\",\"percent\":96,\"resets_at\":\"2026-08-10T12:00:00Z\"}]}",
+          "fetched_at" : 1786363100
+        }
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"fetched_at\":1786363100,\"body\":\"{\\\"limits\\\":[{\\\"kind\\\":\\\"session\\\",\\\"percent\\\":96,\\\"resets_at\\\":\\\"2026-08-10T11:58:00Z\\\"}]}\"}",
+        "now" : 1786363200,
+        "operation" : "decide",
+        "type" : "SharedUsageCache.Entry"
+      },
+      "name" : "a reset already past at the fetch does not count",
+      "out" : {
+        "decide" : {
+          "body" : "{\"limits\":[{\"kind\":\"session\",\"percent\":96,\"resets_at\":\"2026-08-10T11:58:00Z\"}]}",
+          "kind" : "use"
+        },
+        "value" : {
+          "body" : "{\"limits\":[{\"kind\":\"session\",\"percent\":96,\"resets_at\":\"2026-08-10T11:58:00Z\"}]}",
+          "fetched_at" : 1786363100
+        }
+      }
+    },
+    {
+      "in" : {
         "json" : "{\"fetched_at\":1,\"body\":\"{}\",\"throttled_until\":1786363210}",
         "now" : 1786363200,
         "operation" : "decide",
         "type" : "SharedUsageCache.Entry"
       },
-      "name" : "throttle serves old body",
+      "name" : "throttle offers the old body as last known",
       "out" : {
         "decide" : {
-          "body" : "{}",
-          "kind" : "use"
+          "kind" : "lastKnown"
         },
         "value" : {
           "body" : "{}",

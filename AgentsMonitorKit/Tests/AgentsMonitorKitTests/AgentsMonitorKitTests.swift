@@ -991,7 +991,7 @@ final class SharedUsageCacheTests: XCTestCase {
 
     func testThrottleParksEveryReader() {
         let t = now.timeIntervalSince1970
-        XCTAssertEqual(C.decide(.init(fetched_at: t - 5000, body: "B", throttled_until: t + 10), now: now), .use("B"))
+        XCTAssertEqual(C.decide(.init(fetched_at: t - 5000, body: "B", throttled_until: t + 10), now: now), .lastKnown)
         XCTAssertEqual(C.decide(.init(fetched_at: nil, body: nil, throttled_until: t + 10), now: now), .throttled)
         XCTAssertEqual(C.decide(.init(fetched_at: nil, body: nil, throttled_until: t - 1), now: now), .fetch)
     }

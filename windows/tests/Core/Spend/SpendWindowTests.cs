@@ -33,14 +33,14 @@ public class SpendWindowTests
     public void TestSpentMath()
     {
         var since = DateTimeOffset.FromUnixTimeSeconds(1000);
-        var exact = OpenRouterHistory.Spent([S(500, 1), S(1000, 2), S(1500, 3)], since, 5)!.Value;
+        var exact = OpenRouterHistory.Spent([S(500, 1), S(1000, 2), S(1500, 3)], since, 5, TimeSpan.MaxValue)!.Value;
         Assert.Equal(3, exact.Usd, 9); Assert.False(exact.Partial);
-        var earlier = OpenRouterHistory.Spent([S(900, 2), S(1500, 3)], since, 5)!.Value;
+        var earlier = OpenRouterHistory.Spent([S(900, 2), S(1500, 3)], since, 5, TimeSpan.MaxValue)!.Value;
         Assert.Equal(3, earlier.Usd, 9); Assert.False(earlier.Partial);
-        var partial = OpenRouterHistory.Spent([S(1200, 2), S(1500, 3)], since, 5)!.Value;
+        var partial = OpenRouterHistory.Spent([S(1200, 2), S(1500, 3)], since, 5, TimeSpan.MaxValue)!.Value;
         Assert.Equal(3, partial.Usd, 9); Assert.True(partial.Partial);
-        Assert.Null(OpenRouterHistory.Spent([], since, 5));
-        var reset = OpenRouterHistory.Spent([S(900, 10)], since, 5)!.Value;
+        Assert.Null(OpenRouterHistory.Spent([], since, 5, TimeSpan.MaxValue));
+        var reset = OpenRouterHistory.Spent([S(900, 10)], since, 5, TimeSpan.MaxValue)!.Value;
         Assert.Equal(0, reset.Usd); Assert.False(reset.Partial);
     }
 

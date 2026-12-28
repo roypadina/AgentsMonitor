@@ -139,7 +139,7 @@ public class MenubarVectorTests
         {
             if (keys.FirstOrDefault(k => k.Id == id) is not { } usage) return null;
             if (!w.IsRolling()) return usage.Spend(w);
-            return OpenRouterHistory.Spent(samples.GetValueOrDefault(id) ?? [], w.Start(now), usage.Usage)?.Usd;
+            return OpenRouterHistory.Spent(samples.GetValueOrDefault(id) ?? [], w.Start(now), usage.Usage, w.MaxSampleGap())?.Usd;
         }
         var percent = new JsonObject();
         // Before the first answer the store holds no keys, so no key has a percent.
@@ -190,13 +190,14 @@ public class SpendRulesVectorTests
         {
             case "openRouterSpent":
                 var samples = Json.Arr(c.In, "samples")!.Select(s => OpenRouterSample.Read(s)!).ToList();
-                var spent = OpenRouterHistory.Spent(samples, c.Date("since"), c.N("nowUsage"));
+                var spent = OpenRouterHistory.Spent(samples, c.Date("since"), c.N("nowUsage"), c.NOrNull("maxGap") is { } gap ? TimeSpan.FromSeconds(gap) : TimeSpan.MaxValue);
                 return O(("usd", spent?.Usd), ("partial", spent?.Partial));
             case "window":
                 var w = Enum.GetValues<SpendWindow>().Single(x => Stored(x) == c.S("window"));
                 // Swift's `length` (seconds of a window) has no user in the app and is not ported.
                 c.Out.AsObject().Remove("length");
-                return O(("start", w.Start(c.Now)), ("label", w.Label()), ("phrase", w.Phrase()), ("isRolling", w.IsRolling()));
+                return O(("start", w.Start(c.Now)), ("label", w.Label()), ("phrase", w.Phrase()), ("isRolling", w.IsRolling()),
+                    ("maxSampleGap", w.IsRolling() ? w.MaxSampleGap().TotalSeconds : null));
             case "summary":
                 return V(SpendRule.Read(Json.At(c.In, "rule"))!.Summary(Names(c)));
             case "evaluate":

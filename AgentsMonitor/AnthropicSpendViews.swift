@@ -182,6 +182,7 @@ struct AnthropicTab: View {
     @State private var key = ""
     @State private var busy = false
     @State private var error: String?
+    @State private var confirmDisconnect = false
     private let store = AppStore.shared
 
     var body: some View {
@@ -197,7 +198,7 @@ struct AnthropicTab: View {
                     PDLine("Status") {
                         HStack(spacing: 8) {
                             PDPill("Connected", symbol: "checkmark", role: .ready)
-                            Button("Disconnect", role: .destructive) { store.disconnectAnthropicAdminKey() }
+                            Button("Disconnect…", role: .destructive) { confirmDisconnect = true }
                                 .pdButton(small: true, tip: "Forget the key and its numbers")
                         }
                     }
@@ -215,6 +216,13 @@ struct AnthropicTab: View {
                     }
                 }
             }
+        }
+        // As for the OpenRouter keys: the app cannot give a deleted secret back (UND-1).
+        .confirmationDialog("Disconnect the Admin API key?", isPresented: $confirmDisconnect) {
+            Button("Disconnect") { store.disconnectAnthropicAdminKey() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The key is deleted from the Keychain, and its spend leaves the app. To see it again, paste the key again.")
         }
     }
 

@@ -392,7 +392,7 @@ extension AppStore {
         guard let usage = keyUsage(id) else { return nil }
         guard window.isRolling else { return usage.spend(in: window) }
         return openRouterSpent(samples: openRouterSamples[id] ?? [], since: window.start(now: now),
-                               nowUsage: usage.usage)?.usd
+                               nowUsage: usage.usage, maxGap: window.maxSampleGap)?.usd
     }
 
     // MARK: - Popover summary (design §4.1, §8)

@@ -7,8 +7,8 @@ import Foundation
 ///     ~/Library/Caches/<bundle id>/<config-dir-name>.usage.json
 ///     {"fetched_at": <epoch s>, "body": "<raw 200 response>" | null, "throttled_until": <epoch s>}
 ///
-/// A body younger than `minAge` is reused instead of fetched; a 429 parks every reader until
-/// `Retry-After` has passed. The directory is created on first write.
+/// A body younger than `minAge` is reused instead of fetched, unless one of its limits has started
+/// again since; a 429 parks every reader until `Retry-After` has passed. The directory is created on first write.
 enum SharedUsageCache {
     static let minAge: TimeInterval = 180
     static let defaultRetryAfter: TimeInterval = 900
@@ -22,6 +22,7 @@ enum SharedUsageCache {
 
     enum Decision: Equatable {
         case use(String)      // cached body is good enough
+        case lastKnown        // parked by a 429: the cached body is all there is, however old
         case throttled        // parked by a 429 and nothing cached
         case fetch
     }
@@ -40,12 +41,18 @@ enum SharedUsageCache {
         let t = now.timeIntervalSince1970
         let body = entry?.body
         if t < (entry?.throttled_until ?? 0) {
-            return body.map(Decision.use) ?? .throttled
+            return body == nil ? .throttled : .lastKnown
         }
-        if let body, t - (entry?.fetched_at ?? 0) < minAge {
+        if let body, let fetched = entry?.fetched_at, t - fetched < minAge, !startedAgain(body, fetched: fetched, now: now) {
             return .use(body)
         }
         return .fetch
+    }
+
+    /// A limit's reset time has passed since the body was fetched: its number is the ended window's.
+    private static func startedAgain(_ body: String, fetched: Double, now: Date) -> Bool {
+        let snapshot = try? UsageSnapshot.decode(Data(body.utf8), fetchedAt: Date(timeIntervalSince1970: fetched))
+        return snapshot?.limits.contains { $0.resetsAt.map { $0 <= now } ?? false } ?? false
     }
 
     static func read(_ url: URL) -> Entry? {

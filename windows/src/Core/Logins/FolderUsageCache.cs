@@ -10,9 +10,14 @@ public sealed class FolderUsageCache(AppHome home, TimeProvider clock) : IUsageC
         var file = SharedUsageCache.File(folder, home);
         for (var i = 0; i < 20; i++)  // up to 10 s while another reader's request is under way
         {
-            switch (SharedUsageCache.Decide(SharedUsageCache.Read(file, owner), clock.GetUtcNow()))
+            var saved = SharedUsageCache.Read(file, owner);
+            switch (SharedUsageCache.Decide(saved, clock.GetUtcNow()))
             {
-                case SharedUsageCache.Decision.Use use: return UsageSnapshot.DecodeClaude(System.Text.Encoding.UTF8.GetBytes(use.Body), clock.GetUtcNow());
+                case SharedUsageCache.Decision.Use use:
+                    return UsageSnapshot.DecodeClaude(System.Text.Encoding.UTF8.GetBytes(use.Body), DateTimeOffset.UnixEpoch.AddSeconds(saved!.FetchedAt ?? 0));
+                case SharedUsageCache.Decision.LastKnown when AppStore.LastKnownSnapshot(null, clock.GetUtcNow(), SharedUsageCache.Snapshot(saved!)) is { } last:
+                    throw new ParkedException(last, DateTimeOffset.UnixEpoch.AddSeconds(saved!.ThrottledUntil ?? 0));
+                case SharedUsageCache.Decision.LastKnown:
                 case SharedUsageCache.Decision.Throttled: throw new UsageException(UsageFault.RateLimited);
             }
             if (SharedUsageCache.TryLock(file, clock.GetUtcNow()))
@@ -41,8 +46,6 @@ public sealed class FolderUsageCache(AppHome home, TimeProvider clock) : IUsageC
     public UsageSnapshot? Last(string folder, string? email)
     {
         var owner = email is null ? null : CredentialStore.OwnerOf(email);
-        if (SharedUsageCache.Read(SharedUsageCache.File(folder, home), owner) is not { Body: { } body, FetchedAt: { } at }) return null;
-        try { return UsageSnapshot.DecodeClaude(System.Text.Encoding.UTF8.GetBytes(body), DateTimeOffset.UnixEpoch.AddSeconds(at)); }
-        catch (UsageException) { return null; }
+        return SharedUsageCache.Read(SharedUsageCache.File(folder, home), owner) is { } saved ? SharedUsageCache.Snapshot(saved) : null;
     }
 }

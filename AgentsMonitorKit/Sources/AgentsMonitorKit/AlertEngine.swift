@@ -72,6 +72,10 @@ public struct AlertEngine {
     /// phone pushes in 12h.)
     public static let windowTolerance: TimeInterval = 120
 
+    /// An announced level counts as left only this many points below its line: a limit that moves
+    /// between 79% and 80% is one alert, not one per rise.
+    static let rearmMargin = 5
+
     /// How long spend must stay flat before the next increase counts as a new burst.
     public static let spendBurstIdle: TimeInterval = 30 * 60
 
@@ -142,14 +146,17 @@ public struct AlertEngine {
         // Only Anthropic grades its windows. The other providers' rows are graded here for display
         // (Codex.swift), so their alerts follow the user's thresholds alone.
         let graded = account.provider == .claude ? Self.severityLevel(limit.severity) : .none
-        let newLevel = max(graded, Self.thresholdLevel(percent: limit.percent, thresholds: thresholds))
+        let reached = max(graded, Self.thresholdLevel(percent: limit.percent, thresholds: thresholds))
         var stored = memory[key]
         // Up to 1.24.1 OpenAI's week or month was remembered as "session": the same window is not alerted again.
         if stored == nil, account.provider == .codex, ["weekly_all", "monthly"].contains(limit.kind),
            let old = memory["\(account.id)|session|"], old.window != nil, Self.isSameWindow(old.window, limit.resetsAt) {
             stored = old
         }
-        let sameWindow = Self.isSameWindow(stored?.window, limit.resetsAt)
+        // A reset time that is gone is no new window: the server still shows the ended one (decoding drops a time that has passed).
+        let sameWindow = Self.isSameWindow(stored?.window, limit.resetsAt) || (stored != nil && limit.resetsAt == nil)
+        let held = sameWindow ? heldLevel(stored?.level ?? .none, percent: limit.percent) : .none
+        let newLevel = max(reached, held)
         let shouldFire = newLevel > (stored?.level ?? .none) || (!sameWindow && stored != nil && newLevel > .none)
         // Keep the first-seen date while the window is unchanged, so per-poll jitter can never
         // random-walk past the tolerance.
@@ -173,7 +180,7 @@ public struct AlertEngine {
     /// it stays quiet, and it re-arms after `spendBurstIdle` of no movement. The first
     /// observation only records a baseline, so adding an account never alerts on past spend.
     private mutating func evaluateSpendBurst(account: Account, spend: SpendInfo?, now: Date) -> Alert? {
-        guard extraUsageAlerts, let spend, spend.enabled else { return nil }
+        guard let spend, spend.enabled else { return nil }
         let key = "\(account.id)|spendWatch"
 
         guard let stored = memory[key], let lastUsed = stored.usedMinor else {
@@ -184,6 +191,12 @@ public struct AlertEngine {
         guard spend.usedMinor > lastUsed else {
             // Monthly reset (or a plan change) — re-baseline, don't alert.
             memory[key] = MemoryEntry(level: .none, window: nil, usedMinor: spend.usedMinor)
+            return nil
+        }
+
+        // Switched off: the amount is still noted, so switching on later never reports what was spent meanwhile.
+        guard extraUsageAlerts else {
+            memory[key]?.usedMinor = spend.usedMinor
             return nil
         }
 
@@ -220,6 +233,13 @@ public struct AlertEngine {
         case .warning: return .warning
         case .critical: return .critical
         }
+    }
+
+    /// The highest level up to `level` whose line, less the margin, the limit is still above.
+    private func heldLevel(_ level: AlertLevel, percent: Int) -> AlertLevel {
+        if level >= .critical, percent > thresholds.critical - Self.rearmMargin { return .critical }
+        if level >= .warning, percent > thresholds.warning - Self.rearmMargin { return .warning }
+        return .none
     }
 
     private static func thresholdLevel(percent: Int, thresholds: AlertThresholds) -> AlertLevel {

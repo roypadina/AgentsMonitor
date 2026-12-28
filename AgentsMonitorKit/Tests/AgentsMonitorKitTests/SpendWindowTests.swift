@@ -26,14 +26,14 @@ final class SpendWindowTests: XCTestCase {
 
     func testSpentMath() throws {
         let since = Date(timeIntervalSince1970: 1000)
-        let exact = try XCTUnwrap(openRouterSpent(samples: [s(500, 1), s(1000, 2), s(1500, 3)], since: since, nowUsage: 5))
+        let exact = try XCTUnwrap(openRouterSpent(samples: [s(500, 1), s(1000, 2), s(1500, 3)], since: since, nowUsage: 5, maxGap: .infinity))
         XCTAssertEqual(exact.usd, 3, accuracy: 1e-9); XCTAssertFalse(exact.partial)
-        let earlier = try XCTUnwrap(openRouterSpent(samples: [s(900, 2), s(1500, 3)], since: since, nowUsage: 5))
+        let earlier = try XCTUnwrap(openRouterSpent(samples: [s(900, 2), s(1500, 3)], since: since, nowUsage: 5, maxGap: .infinity))
         XCTAssertEqual(earlier.usd, 3, accuracy: 1e-9); XCTAssertFalse(earlier.partial)
-        let partial = try XCTUnwrap(openRouterSpent(samples: [s(1200, 2), s(1500, 3)], since: since, nowUsage: 5))
+        let partial = try XCTUnwrap(openRouterSpent(samples: [s(1200, 2), s(1500, 3)], since: since, nowUsage: 5, maxGap: .infinity))
         XCTAssertEqual(partial.usd, 3, accuracy: 1e-9); XCTAssertTrue(partial.partial)
-        XCTAssertNil(openRouterSpent(samples: [], since: since, nowUsage: 5))
-        let reset = try XCTUnwrap(openRouterSpent(samples: [s(900, 10)], since: since, nowUsage: 5))
+        XCTAssertNil(openRouterSpent(samples: [], since: since, nowUsage: 5, maxGap: .infinity))
+        let reset = try XCTUnwrap(openRouterSpent(samples: [s(900, 10)], since: since, nowUsage: 5, maxGap: .infinity))
         XCTAssertEqual(reset.usd, 0); XCTAssertFalse(reset.partial)
     }
 

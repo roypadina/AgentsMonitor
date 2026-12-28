@@ -84,7 +84,9 @@ final class VectorPersistenceTests: XCTestCase {
         for (name, json) in [
             ("young cache body", #"{"fetched_at":1786363021,"body":"{\"limits\":[]}"}"#),
             ("cache age boundary fetches", #"{"fetched_at":1786363020,"body":"{}","throttled_until":1786363200}"#),
-            ("throttle serves old body", #"{"fetched_at":1,"body":"{}","throttled_until":1786363210}"#),
+            ("a limit started again since the fetch", #"{"fetched_at":1786363100,"body":"{\"limits\":[{\"kind\":\"session\",\"percent\":96,\"resets_at\":\"2026-08-10T12:00:00Z\"}]}"}"#),
+            ("a reset already past at the fetch does not count", #"{"fetched_at":1786363100,"body":"{\"limits\":[{\"kind\":\"session\",\"percent\":96,\"resets_at\":\"2026-08-10T11:58:00Z\"}]}"}"#),
+            ("throttle offers the old body as last known", #"{"fetched_at":1,"body":"{}","throttled_until":1786363210}"#),
             ("throttle without body parks caller", #"{"body":null,"throttled_until":1786363210}"#),
             ("cache missing fields fetches", "{}"), ("cache wrong types fetch", #"{"body":true}"#),
             ("cache truncated fetches", "{")
@@ -94,6 +96,7 @@ final class VectorPersistenceTests: XCTestCase {
             let decision: VectorJSON
             switch SharedUsageCache.decide(entry, now: vectorDate(now)) {
             case .use(let body): decision = ["kind": "use", "body": body]
+            case .lastKnown: decision = ["kind": "lastKnown"]
             case .throttled: decision = ["kind": "throttled"]
             case .fetch: decision = ["kind": "fetch"]
             }

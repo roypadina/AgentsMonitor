@@ -468,7 +468,7 @@ public sealed partial class AppStore
     {
         if (KeyUsage(id) is not { } usage) return null;
         return window.IsRolling()
-            ? OpenRouterHistory.Spent(openRouterSamples.GetValueOrDefault(id) ?? [], window.Start(now ?? clock.GetUtcNow()), usage.Usage)?.Usd
+            ? OpenRouterHistory.Spent(openRouterSamples.GetValueOrDefault(id) ?? [], window.Start(now ?? clock.GetUtcNow()), usage.Usage, window.MaxSampleGap())?.Usd
             : usage.Spend(window);
     }
 

@@ -26,6 +26,8 @@ public sealed partial class AlertEngine
     public AlertThresholds Thresholds { get; set; } = new();
     public bool ExtraUsageAlerts { get; set; } = true;
     public static readonly TimeSpan WindowTolerance = TimeSpan.FromSeconds(120);
+    /// <summary>An announced level counts as left only this many points below its line: a limit that moves between 79% and 80% is one alert, not one per rise.</summary>
+    internal const int RearmMargin = 5;
     public static readonly TimeSpan SpendBurstIdle = TimeSpan.FromMinutes(30);
     internal Dictionary<string, MemoryEntry> Memory { get; private set; } = [];
 
@@ -93,7 +95,7 @@ public sealed partial class AlertEngine
     {
         var accountId = Json.Id(account.Id);
         var key = $"{accountId}|{limit.Id}";
-        var level = ThresholdLevel(limit.Percent);
+        var reached = ThresholdLevel(limit.Percent);
         if (account.Provider == Provider.Claude)
         {
             var graded = limit.Severity switch
@@ -102,7 +104,7 @@ public sealed partial class AlertEngine
                 Severity.Critical => AlertLevel.Critical,
                 _ => AlertLevel.None
             };
-            if (graded > level) level = graded;
+            if (graded > reached) reached = graded;
         }
 
         var stored = Memory.GetValueOrDefault(key);
@@ -112,7 +114,10 @@ public sealed partial class AlertEngine
             IsSameWindow(old.Window, limit.ResetsAt))
             stored = old;
 
-        var sameWindow = IsSameWindow(stored?.Window, limit.ResetsAt);
+        // A reset time that is gone is no new window: the server still shows the ended one (decoding drops a time that has passed).
+        var sameWindow = IsSameWindow(stored?.Window, limit.ResetsAt) || stored is not null && limit.ResetsAt is null;
+        var held = sameWindow && stored is not null ? HeldLevel(stored.Level, limit.Percent) : AlertLevel.None;
+        var level = held > reached ? held : reached;
         var shouldFire = level > (stored?.Level ?? AlertLevel.None) ||
             (!sameWindow && stored is not null && level > AlertLevel.None);
         // Keep the first reset time so polling jitter cannot move the window a little at a time.
@@ -126,7 +131,7 @@ public sealed partial class AlertEngine
 
     private Alert? EvaluateSpendBurst(Account account, SpendInfo? spend, DateTimeOffset now)
     {
-        if (!ExtraUsageAlerts || spend is not { Enabled: true }) return null;
+        if (spend is not { Enabled: true }) return null;
         var key = $"{Json.Id(account.Id)}|spendWatch";
         var stored = Memory.GetValueOrDefault(key);
         if (stored?.UsedMinor is not { } lastUsed || spend.UsedMinor < lastUsed)
@@ -135,6 +140,12 @@ public sealed partial class AlertEngine
             return null;
         }
         if (spend.UsedMinor == lastUsed) return null;
+        // Switched off: the amount is still noted, so switching on later never reports what was spent meanwhile.
+        if (!ExtraUsageAlerts)
+        {
+            Memory[key] = stored with { UsedMinor = spend.UsedMinor };
+            return null;
+        }
 
         var isNewBurst = stored.LastIncreaseAt is not { } lastIncrease || now - lastIncrease >= SpendBurstIdle || now < lastIncrease;
         Memory[key] = new MemoryEntry(AlertLevel.None, null, spend.UsedMinor, now);
@@ -151,6 +162,11 @@ public sealed partial class AlertEngine
 
     internal static bool IsSameWindow(DateTimeOffset? a, DateTimeOffset? b) =>
         a is { } first && b is { } second ? (first - second).Duration() < WindowTolerance : a == b;
+
+    /// <summary>The highest level up to `level` whose line, less the margin, the limit is still above.</summary>
+    private AlertLevel HeldLevel(AlertLevel level, int percent) =>
+        level >= AlertLevel.Critical && percent > Thresholds.Critical - RearmMargin ? AlertLevel.Critical :
+        level >= AlertLevel.Warning && percent > Thresholds.Warning - RearmMargin ? AlertLevel.Warning : AlertLevel.None;
 
     private AlertLevel ThresholdLevel(int percent) => percent >= Thresholds.Critical ? AlertLevel.Critical :
         percent >= Thresholds.Warning ? AlertLevel.Warning : AlertLevel.None;

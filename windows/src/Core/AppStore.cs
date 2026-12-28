@@ -555,11 +555,12 @@ public sealed partial class AppStore : IAccountList
     internal AccountState PreservingSnapshot(AccountState state, UsageSnapshot? last) =>
         (state, last) switch
         {
-            (AccountState.RateLimited limited, { } snapshot) => new AccountState.Stale(snapshot,
-                $"Usage API throttled — retrying {TimeZoneInfo.ConvertTime(limited.Until, clock.LocalTimeZone):t}"),
+            (AccountState.RateLimited limited, { } snapshot) => new AccountState.Stale(snapshot, ThrottledText(limited.Until, clock.LocalTimeZone)),
             (AccountState.Failed failure, { } snapshot) => new AccountState.Stale(snapshot, failure.Message),
             _ => state,
         };
+
+    private static string ThrottledText(DateTimeOffset until, TimeZoneInfo zone) => $"Usage API throttled — retrying {TimeZoneInfo.ConvertTime(until, zone):t}";
 
     public void StartPolling()
     {
@@ -695,12 +696,13 @@ public sealed partial class AppStore : IAccountList
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !stop.IsCancellationRequested)
         {
-            return StateForError(ex, account, clock.GetUtcNow());
+            return StateForError(ex, account, clock.GetUtcNow(), clock.LocalTimeZone);
         }
     }
 
-    internal static AccountState StateForError(Exception error, Account account, DateTimeOffset now) => error switch
+    internal static AccountState StateForError(Exception error, Account account, DateTimeOffset now, TimeZoneInfo? zone = null) => error switch
     {
+        ParkedException parked => new AccountState.Stale(parked.Last, ThrottledText(parked.Until, zone ?? TimeZoneInfo.Local)),
         CredentialException { Fault: CredentialFault.NotFound } => new AccountState.NotLoggedIn(),
         CredentialException { Fault: CredentialFault.Denied } => new AccountState.Denied(),
         CredentialException { Fault: CredentialFault.RefreshFailed } => new AccountState.NeedsSignIn(),
