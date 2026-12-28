@@ -18,16 +18,16 @@ public sealed class HttpWireTests
             await Say(stream, "HTTP/1.1 200 OK\r\nContent-Length: 4\r\nConnection: close\r\n\r\n");
             foreach (var part in "work")
             {
-                await Task.Delay(400);
+                await Task.Delay(1000);  // well below the silence that ends it, also on a busy machine
                 await Say(stream, part.ToString());
             }
         });
-        using var http = new Http(seconds: 1);
+        using var http = new Http(seconds: 3);
         var took = Stopwatch.StartNew();
 
         var reply = await Get(http, Url(server));
         Assert.Equal("work", Encoding.ASCII.GetString(reply.Body));
-        Assert.True(took.Elapsed > TimeSpan.FromSeconds(1), $"took {took.Elapsed}");
+        Assert.True(took.Elapsed > TimeSpan.FromSeconds(3), $"took {took.Elapsed}");
     }
 
     [Fact]
