@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Long titles in alert pop-ups can be read: a closed row in a group shows two lines, an opened row and a single pop-up show all of it. The arrow is there only when opening a row shows more.
+
 ## [1.25.1] - 2026-12-28
 
 ### Fixed

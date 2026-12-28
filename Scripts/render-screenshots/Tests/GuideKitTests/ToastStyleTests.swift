@@ -14,8 +14,8 @@ final class ToastStyleTests: XCTestCase {
         }
     }
 
-    private func alert(_ level: AlertLevel, _ n: Int, gauge: Bool = true) -> (id: String, alert: AgentsMonitorKit.Alert) {
-        ("\(n)", .init(accountId: UUID(), accountName: "a", key: "k\(n)", title: "Alert \(n)", body: "85% used", level: level,
+    private func alert(_ level: AlertLevel, _ n: Int, title: String? = nil, body: String = "85% used", gauge: Bool = true) -> (id: String, alert: AgentsMonitorKit.Alert) {
+        ("\(n)", .init(accountId: UUID(), accountName: "a", key: "k\(n)", title: title ?? "Alert \(n)", body: body, level: level,
                        gauge: gauge ? AlertGauge(percent: 85, threshold: 80, resetsAt: Date(timeIntervalSinceNow: 3_600)) : nil))
     }
 
@@ -34,7 +34,7 @@ final class ToastStyleTests: XCTestCase {
         XCTAssertNil(ToastPanel.target([], current: .block, held: true))
         let visible = NSRect(x: 0, y: 0, width: 1440, height: 875)
         for style in PopupStyle.allCases {
-            let f = ToastPanel.singleFrame(style, visible: visible)
+            let f = ToastPanel.singleFrame(style, size: style.panelSize, visible: visible)
             XCTAssertEqual(f.size, style.panelSize, style.rawValue)
             XCTAssertEqual(f.maxX, visible.maxX - 12 + style.inset, style.rawValue)
             XCTAssertEqual(f.maxY, visible.maxY - 12, style.rawValue)
@@ -57,12 +57,48 @@ final class ToastStyleTests: XCTestCase {
         XCTAssertEqual(ToastGroup(alerts: [alert(.warning, 0), alert(.critical, 1)], state: state).level, .critical)
     }
 
+    private static let long = "a.very.long.account.name.of.a.customer@subdomain.example.com — "
+
+
+    /// A long title takes two lines in a closed row, and all of its lines in an open one.
+    func test_longTitlesCanBeRead() {
+        let row = PopupGroupLayout.row, one = height(ToastGroup(alerts: [alert(.warning, 0)], state: PopupGroupState()))
+        func block(_ title: String, open: Bool) -> CGFloat {
+            let state = PopupGroupState()
+            state.always = open
+            return height(ToastGroup(alerts: [alert(.warning, 0, title: title)], state: state)) - (one - row)
+        }
+        let two = block(Self.long + "Week", open: false)
+        XCTAssertGreaterThan(two, row + 8, "a second line")
+        XCTAssertEqual(block(Self.long + Self.long + Self.long + "Week", open: false), two, "closed: never more than two")
+        XCTAssertGreaterThan(block(Self.long + Self.long + Self.long + "Week", open: true), block(Self.long + "Week", open: true) + 30, "open: all of it")
+    }
+
+    /// The arrow is there only when opening shows more: always with a bar (its scale and note), else for words that are cut.
+    func test_arrowOnlyWhenThereIsMore() {
+        func more(_ title: String, _ body: String, gauge: Bool = false) -> Bool {
+            PopupGroupLayout.hasMore(alert(.warning, 0, title: title, body: body, gauge: gauge).alert.popup)
+        }
+        XCTAssertTrue(more("Claude — Week", "85% used", gauge: true))
+        XCTAssertFalse(more("Claude — extra", "$4.10 used"), "on one line")
+        XCTAssertFalse(more("a.long.name@example.com — extra usage started", "$4.10 just used · $212.40 this month"), "two lines hold it")
+        XCTAssertTrue(more(Self.long + Self.long + "extra usage started", "$4.10 just used"))
+        XCTAssertTrue(more("OpenRouter", String(repeating: "Far too many words for two lines. ", count: 8)))
+    }
+
+    /// A Meter alone never opens, so it says its whole title: the card and its window grow, and the top edge stays.
+    func test_meterGrowsWithItsTitle() {
+        let short = ToastContent(alert: alert(.warning, 0).alert), tall = ToastContent(alert: alert(.warning, 0, title: Self.long + Self.long + "Week").alert)
+        XCTAssertEqual(height(short.inPanel()), PopupStyle.meterSize.height)
+        XCTAssertGreaterThan(height(tall.inPanel()), PopupStyle.meterSize.height + 30)
+    }
+
     /// A click opens a row in place and closes the open one; a click on the open one closes it; Always expanded opens all.
     func test_accordionExpandCollapse() {
         let state = PopupGroupState()
         var changes = 0
         state.onChange = { changes += 1 }
-        let group = ToastGroup(alerts: [alert(.warning, 0), alert(.warning, 1, gauge: false)], state: state)
+        let group = ToastGroup(alerts: [alert(.warning, 0), alert(.warning, 1, title: Self.long + Self.long + "Week", gauge: false)], state: state)
         let closed = height(group)
         let rows = group.rows  // newest first: "1", "0"
         state.toggle(rows[0])
@@ -124,17 +160,32 @@ final class ToastStyleTests: XCTestCase {
         XCTAssertEqual(closed, ["6", "5", "4", "3", "2", "1", "0"])
     }
 
-    /// The ✕ and "Dismiss All" render offscreen (row heights are pinned by test_blockRowsCapAndOverflow); RENDER_DIR=<dir> also saves the PNGs.
-    func test_renderDismissControls() throws {
-        let alerts = [alert(.warning, 0), alert(.critical, 1), alert(.warning, 2, gauge: false)]
-        let group = ToastGroup(alerts: alerts, state: PopupGroupState())
-        for dark in [false, true] {
-            let renderer = ImageRenderer(content: group.padding(16).environment(\.colorScheme, dark ? .dark : .light))
-            let image = try XCTUnwrap(renderer.nsImage)
-            if let base = ProcessInfo.processInfo.environment["RENDER_DIR"],
-               let tiff = image.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
-                try FileManager.default.createDirectory(atPath: base, withIntermediateDirectories: true)
-                try png.write(to: URL(fileURLWithPath: base).appendingPathComponent("dismiss-controls-\(dark ? "dark" : "light").png"))
+    /// The ✕, "Dismiss All" and long account names render offscreen (heights are pinned by the tests above); RENDER_DIR=<dir> also saves the PNGs.
+    func test_renderDismissControlsAndLongTitles() throws {
+        let group = ToastGroup(alerts: [alert(.warning, 0), alert(.critical, 1), alert(.warning, 2, gauge: false)], state: PopupGroupState())
+        let spend = alert(.warning, 4, title: Self.long + "extra usage started", body: "$4.10 just used · $212.40 this month", gauge: false)
+        let long = [alert(.warning, 0, title: Self.long + "Week"), spend, alert(.critical, 2, title: Self.long + "Week · Fable"), alert(.warning, 3)]
+        let open = PopupGroupState()
+        open.expanded = "4"
+        let titles = HStack(alignment: .top, spacing: 16) {
+            ToastGroup(alerts: long, state: PopupGroupState())
+            ToastGroup(alerts: long, state: open)
+            VStack(spacing: 16) {
+                ToastContent(alert: long[0].alert).inStack()
+                ForEach([PopupStyle.hairline, .capsule, .island], id: \.self) { ToastContent(alert: spend.alert, style: $0).inStack().frame(height: 150, alignment: .top) }
+            }
+            .frame(width: PDNoticeStyle.width)
+        }
+        for (name, view) in [("dismiss-controls", AnyView(group.padding(16))), ("long-titles", AnyView(titles.padding(16).fontDesign(.rounded)))] {
+            for dark in [false, true] {
+                let renderer = ImageRenderer(content: view.environment(\.colorScheme, dark ? .dark : .light))
+                renderer.scale = 2
+                let image = try XCTUnwrap(renderer.nsImage)
+                if let base = ProcessInfo.processInfo.environment["RENDER_DIR"],
+                   let tiff = image.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
+                    try FileManager.default.createDirectory(atPath: base, withIntermediateDirectories: true)
+                    try png.write(to: URL(fileURLWithPath: base).appendingPathComponent("\(name)-\(dark ? "dark" : "light").png"))
+                }
             }
         }
     }

@@ -165,10 +165,11 @@ enum ToastPanel {
         switch target {
         case .single(let id):
             let item = shown.first { $0.id == id }!
-            host.rootView = root(ToastContent(alert: item.alert, style: item.style, pinned: pinned == id, onHover: { hover($0) },
-                                              onClick: { dismiss(item) }, onPin: { togglePin(item) }).inPanel())
+            let toast = ToastContent(alert: item.alert, style: item.style, pinned: pinned == id, onHover: { hover($0) },
+                                     onClick: { dismiss(item) }, onPin: { togglePin(item) })
+            host.rootView = root(toast.inPanel())
             panel.hasShadow = item.style.inset == 0  // the package's cards draw their own shadow inside the transparent inset
-            frame = singleFrame(item.style, visible: screen.visibleFrame)
+            frame = singleFrame(item.style, size: toast.panelSize, visible: screen.visibleFrame)
         case .block:
             let alerts = shown.map { (id: $0.id.uuidString, alert: $0.alert) }
             func view(_ n: Int) -> ToastGroup {
@@ -214,10 +215,9 @@ enum ToastPanel {
     private static func root(_ view: some View) -> AnyView { AnyView(view.fontDesign(.rounded).environment(\.pdFloats, floats.floats)) }
 
     /// One pop-up alone: top-right, the card's own edge `margin` from the screen's.
-    static func singleFrame(_ style: PopupStyle, visible: NSRect) -> NSRect {
-        let size = style.panelSize
-        return NSRect(x: visible.maxX - margin + style.inset - size.width, y: visible.maxY - margin - size.height,
-                      width: size.width, height: size.height)
+    static func singleFrame(_ style: PopupStyle, size: CGSize, visible: NSRect) -> NSRect {
+        NSRect(x: visible.maxX - margin + style.inset - size.width, y: visible.maxY - margin - size.height,
+                    width: size.width, height: size.height)
     }
 
     private static func makePanel() -> NSPanel {

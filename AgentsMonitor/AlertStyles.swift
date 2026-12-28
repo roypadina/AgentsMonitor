@@ -86,8 +86,13 @@ struct ToastContent: View {
         }
     }
 
+    /// Its window's size: a Meter's is as high as its title needs.
+    var panelSize: CGSize {
+        guard resolved == .meter else { return resolved.panelSize }
+        return CGSize(width: PopupStyle.meterSize.width, height: NSHostingView(rootView: body.fontDesign(.rounded)).fittingSize.height)
+    }
     /// In its window's frame: top-aligned.
-    func inPanel() -> some View { frame(width: resolved.panelSize.width, height: resolved.panelSize.height, alignment: .top) }
+    func inPanel() -> some View { frame(width: panelSize.width, height: panelSize.height, alignment: .top) }
     /// For pictures: the card alone, without the transparent edge around it.
     func inStack() -> some View { padding(.horizontal, -resolved.inset).fixedSize(horizontal: false, vertical: true) }
 }

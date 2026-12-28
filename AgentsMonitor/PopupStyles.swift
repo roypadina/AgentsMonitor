@@ -15,6 +15,7 @@ enum PopupStyle: String, CaseIterable, Sendable {
         }
     }
 
+    /// A Meter's least: a long title makes it higher (`ToastContent.panelSize`).
     static let meterSize = CGSize(width: PDNoticeStyle.width, height: 142)
 
     /// Transparent, around the card, for its own shadow (sides and bottom); a Meter's window has the shadow.
@@ -78,7 +79,7 @@ private extension View {
 // MARK: - Meter
 
 /// The numbers behind an alert: the value in large type, a bar with the threshold's tick, and when the window resets.
-/// A click closes it; pointing at it keeps it up.
+/// It never opens, so its words are always whole. A click closes it; pointing at it keeps it up.
 struct MeterCard: View {
     let content: PopupContent
     let gauge: PopupGauge
@@ -95,20 +96,22 @@ struct MeterCard: View {
                 StatePill(content: content)
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(content.title).font(PDType.headline).lineLimit(1)
+                Text(content.title).font(PDType.headline).fixedSize(horizontal: false, vertical: true).layoutPriority(1)
                 Spacer(minLength: 0)
-                Text(gauge.value).font(PDType.font(26, .heavy)) + Text(gauge.unit).font(PDType.meta).foregroundStyle(theme.secondaryInk)
+                (Text(gauge.value).font(PDType.font(26, .heavy)) + Text(gauge.unit).font(PDType.meta).foregroundStyle(theme.secondaryInk)).fixedSize()
             }
             .foregroundStyle(theme.ink)
             .padding(.top, 5)
             PopupBar(gauge: gauge, role: content.role, width: size.width - 32).padding(.top, 6)
             if let note = gauge.note {
                 Label(note, systemImage: gauge.noteSymbol).labelStyle(.titleAndIcon)
-                    .font(PDType.meta).foregroundStyle(theme.secondaryInk).lineLimit(1).padding(.top, 7)
+                    .font(PDType.meta).foregroundStyle(theme.secondaryInk).fixedSize(horizontal: false, vertical: true).padding(.top, 7)
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
-        .frame(width: size.width, height: size.height, alignment: .leading)
+        .frame(minHeight: size.height, alignment: .leading)
+        .frame(width: size.width, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
         .popupSurface(PDRadius.island, contrast: contrast)
         .onTapGesture(perform: onClick)
         .onHover(perform: onHover)
@@ -194,7 +197,9 @@ enum PopupGroupLayout {
     static let width = PDNoticeStyle.width
     static let inset: CGFloat = 12
     static let header: CGFloat = 44
-    static let row: CGFloat = 40
+    static let row: CGFloat = 40        // a row's least
+    /// Lines of the title, and of the text under it, in a closed row.
+    static let closedLines = 2
     static let gap = PDSpace.gap
     static let more: CGFloat = 26
 
@@ -204,6 +209,16 @@ enum PopupGroupLayout {
         var n = min(count, maxRows)
         while n > 1, height(n) > room { n -= 1 }
         return n
+    }
+
+    /// Opening the row shows something a closed one doesn't: the bar's scale and note, or words the closed one cuts.
+    @MainActor static func hasMore(_ content: PopupContent) -> Bool {
+        guard content.gauge == nil else { return true }
+        func height(open: Bool) -> CGFloat {
+            NSHostingView(rootView: PopupGroupRowView(row: .init(id: "", content: content, close: {}), open: open, toggle: nil)
+                .frame(width: width - 2 * inset).fontDesign(.rounded)).fittingSize.height
+        }
+        return height(open: true) > height(open: false)
     }
 
     /// Top-right, the top edge `margin` under the visible frame's top whatever the height; the height capped to the
@@ -241,7 +256,7 @@ struct PopupGroupView: View {
             .accessibilityAddTraits(.isHeader)
             VStack(spacing: PopupGroupLayout.gap) {
                 ForEach(rows.prefix(count)) { row in
-                    PopupGroupRowView(row: row, open: state.isOpen(row), toggle: state.always ? nil : { state.toggle(row) })
+                    PopupGroupRowView(row: row, open: state.isOpen(row), toggle: state.always || !PopupGroupLayout.hasMore(row.content) ? nil : { state.toggle(row) })
                 }
             }
             if count < rows.count {
@@ -264,8 +279,9 @@ struct PopupGroupView: View {
     static func dismissAll(_ rows: [PopupGroupRow]) { for row in rows { row.close() } }
 }
 
-/// One row: symbol, word and title, then the value on a small bar (or the meta line); open, the full bar with its scale
-/// and note (or the whole meta). One VoiceOver element: its default action opens or closes it.
+/// One row: symbol, word and title, then the value on a small bar (or the meta line), two lines of each at most; open, every
+/// word and the full bar with its scale and note. `toggle` nil: no chevron (always open, or nothing more to show). One
+/// VoiceOver element: its default action opens or closes it.
 private struct PopupGroupRowView: View {
     let row: PopupGroupRow
     let open: Bool
@@ -276,40 +292,28 @@ private struct PopupGroupRowView: View {
     var body: some View {
         let c = row.content, theme = AppLook.theme
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                StatePill(content: c)
-                Text(c.title).font(PDType.rowTitle).foregroundStyle(theme.ink).lineLimit(1).layoutPriority(1)
-                if c.gauge == nil, !open {  // whole or not at all: a lone "…" says nothing
-                    ViewThatFits(in: .horizontal) {
-                        Text(c.meta).font(PDType.meta).foregroundStyle(theme.secondaryInk).lineLimit(1).fixedSize()
-                        Color.clear.frame(width: 0, height: 0)
-                    }
-                }
+            HStack(alignment: .top, spacing: 8) {  // under a second line the rest stays beside the first one
+                StatePill(content: c).frame(height: PopupGroupLayout.row)
+                words.padding(.vertical, 11).frame(minHeight: PopupGroupLayout.row).layoutPriority(1)
                 Spacer(minLength: 0)
                 if let gauge = c.gauge {
-                    if !open { PopupBar(gauge: gauge, role: c.role, width: 44, scale: false) }
+                    if !open { PopupBar(gauge: gauge, role: c.role, width: 44, scale: false).frame(height: PopupGroupLayout.row) }
                     // A long unit (" of $50.00") waits for the open row's scale.
                     Text(gauge.value + (gauge.unit.count <= 1 ? gauge.unit : ""))
-                        .font(PDType.font(13, .bold).monospacedDigit()).foregroundStyle(theme.ink).fixedSize()
+                        .font(PDType.font(13, .bold).monospacedDigit()).foregroundStyle(theme.ink).fixedSize().frame(height: PopupGroupLayout.row)
                 }
                 if toggle != nil {
                     Image(systemName: open ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 10, weight: .bold)).foregroundStyle(theme.secondaryInk)
+                        .font(.system(size: 10, weight: .bold)).foregroundStyle(theme.secondaryInk).frame(height: PopupGroupLayout.row)
                 }
                 Color.clear.frame(width: 20, height: 20)  // the ✕'s slot, drawn by the overlay below
             }
-            .frame(height: PopupGroupLayout.row)
-            if open {
+            if open, let gauge = c.gauge {
                 VStack(alignment: .leading, spacing: 8) {
-                    if let gauge = c.gauge {
-                        PopupBar(gauge: gauge, role: c.role, width: PopupGroupLayout.width - 2 * (PopupGroupLayout.inset + Self.inner))
-                        if let note = gauge.note {
-                            Label(note, systemImage: gauge.noteSymbol).labelStyle(.titleAndIcon)
-                                .font(PDType.meta).foregroundStyle(theme.secondaryInk).lineLimit(1)
-                        }
-                    } else {
-                        Text(c.meta).font(PDType.meta).foregroundStyle(theme.secondaryInk).lineLimit(3)
-                            .fixedSize(horizontal: false, vertical: true)
+                    PopupBar(gauge: gauge, role: c.role, width: PopupGroupLayout.width - 2 * (PopupGroupLayout.inset + Self.inner))
+                    if let note = gauge.note {
+                        Label(note, systemImage: gauge.noteSymbol).labelStyle(.titleAndIcon)
+                            .font(PDType.meta).foregroundStyle(theme.secondaryInk).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .padding(.bottom, 11)
@@ -335,6 +339,24 @@ private struct PopupGroupRowView: View {
             .accessibilityLabel("Dismiss \(c.title)")
             .padding(.trailing, Self.inner - 2)
             .frame(height: PopupGroupLayout.row)
+        }
+    }
+
+    /// The title and, on a row without a bar, its text: on one line where both fit, else one under the other.
+    @ViewBuilder private var words: some View {
+        let lines = open ? nil : PopupGroupLayout.closedLines
+        let title = Text(row.content.title).font(PDType.rowTitle).foregroundStyle(AppLook.theme.ink)
+        let meta = Text(row.content.meta).font(PDType.meta).foregroundStyle(AppLook.theme.secondaryInk)
+        if row.content.gauge != nil {
+            title.lineLimit(lines).fixedSize(horizontal: false, vertical: true)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { title; meta }.lineLimit(1).fixedSize()
+                VStack(alignment: .leading, spacing: 2) {
+                    title.lineLimit(lines).fixedSize(horizontal: false, vertical: true)
+                    meta.lineLimit(lines).fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
     }
 }

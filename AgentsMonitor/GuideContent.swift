@@ -111,10 +111,10 @@ enum GuideApp {
                   title: "Gemini limits too",
                   text: "Settings › Accounts › + › Gemini Account… adds Google's Antigravity limits: Gemini models, and Claude and GPT models. It asks Google's own agy tool, which you install and sign in to once. Gemini app chats have their own limit.",
                   picture: "Cards for a Claude, an OpenAI account marked Chat, Codex, Skydive and a Gemini account.", art: .providers, guide: "accounts"),
-        GuidePage(news: "fixes", introduced: "1.23.2", updated: "1.25.1", changed: "Lists the fixes in this update",
+        GuidePage(news: "fixes", introduced: "1.23.2", updated: "NEXT", changed: "Lists the fixes in this update",
                   title: "Fixes in this update",
-                  text: "Logins the app keeps itself stay signed in. Each limit alerts once, and a reset limit no longer alerts at 96%. A new account gets its numbers at once. Remove and Disconnect ask first. All Release Notes has the rest.",
-                  picture: "Three account cards with bars and reset times.", art: .rows)
+                  text: "Long titles in alert pop-ups can be read: two lines in a closed row, all of it when you open the row or when a pop-up comes alone.",
+                  picture: "Several alerts in one pop-up, one of them open.", art: .group)
     ]
 }
 
