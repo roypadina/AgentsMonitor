@@ -23,7 +23,7 @@ enum GuideApp {
     static func present(_ window: NSWindow) { AccessoryWindows.shared.show(window) }
 
     /// A release with Added/Changed entries that deliberately gets no What's New page: set to that version.
-    static let reviewedFor = "1.23.1"
+    static let reviewedFor = "1.25.2"
 
     static let tour: [GuidePage] = [
         GuidePage(tour: "menu-bar", introduced: "1.16.0", updated: "1.23.0",
@@ -111,9 +111,9 @@ enum GuideApp {
                   title: "Gemini limits too",
                   text: "Settings › Accounts › + › Gemini Account… adds Google's Antigravity limits: Gemini models, and Claude and GPT models. It asks Google's own agy tool, which you install and sign in to once. Gemini app chats have their own limit.",
                   picture: "Cards for a Claude, an OpenAI account marked Chat, Codex, Skydive and a Gemini account.", art: .providers, guide: "accounts"),
-        GuidePage(news: "fixes", introduced: "1.23.2", updated: "NEXT", changed: "Lists the fixes in this update",
+        GuidePage(news: "fixes", introduced: "1.23.2", updated: "1.25.2", changed: "Lists the fixes in this update",
                   title: "Fixes in this update",
-                  text: "Long titles in alert pop-ups can be read: two lines in a closed row, all of it when you open the row or when a pop-up comes alone.",
+                  text: "Long alert titles can be read: two lines in a closed row, all of it in an open one. Quitting waits until a login being renewed or added is saved, and cleans up a browser sign-in. All Release Notes has the rest.",
                   picture: "Several alerts in one pop-up, one of them open.", art: .group)
     ]
 }

@@ -235,6 +235,9 @@ replace a saved login.
 device (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly` — no iCloud sync). The pasted text is
 never written to `UserDefaults` and never logged.
 
+**Quitting:** quitting while Agents Monitor renews such a login waits until the new one is saved,
+80 seconds at most. An update waits until it is saved.
+
 **Rotation-race caveat:** if the source machine's own Claude Code *also* refreshes that same
 OAuth lineage — because you're still actively using Claude Code there too — one side's refresh
 token wins and the other's becomes stale. When that happens on Agents Monitor's side, the popover

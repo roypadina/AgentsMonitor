@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.25.2] - 2026-12-29
+
 ### Fixed
 - Long titles in alert pop-ups can be read: a closed row in a group shows two lines, an opened row and a single pop-up show all of it. The arrow is there only when opening a row shows more.
 - Quitting Agents Monitor while it renews a login it keeps itself, or while the Keychain is locked for a moment, no longer costs you that login: the app waits for the new one (80 seconds at most) and tries again to save it. An update waits until it is saved.
