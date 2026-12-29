@@ -353,6 +353,21 @@ What the app does with a finished sign-in: add an account, replace an account's 
 - Evidence: F-6 post-store check (`SettingsView.swift` `ClaudeSignInFlow.start`).
 - Discriminates: a fix with only the pre-store check leaves the item and fails.
 
+#### SF-30 | P1 | it | GUARD | Quitting while a finished sign-in is being saved lists its account once
+- Given: H-9 environment; a new sign-in whose login store takes 0.5 s, once accepted and once refused.
+- When: the app quits during the store.
+- Then: accepted: the account is in the list, and once after the flow ends; refused: it is not. No refresh, no alert.
+
+#### SF-31 | P1 | it | GUARD | Quitting during the browser step leaves nothing behind
+- Given: H-9 environment; a fake `claude` that waits 8 s in the browser step.
+- When: the app quits.
+- Then: the throwaway folder and its Keychain item are gone; nothing is stored and the list is empty.
+
+#### SF-32 | P2 | it | GUARD | A browser step that will not stop does not cost another sign-in its account
+- Given: one flow whose fake `claude` ignores the stop, one flow whose login is being saved for 1 s.
+- When: the app quits with a browser limit of 0.2 s.
+- Then: the saved login's account is in the list, and the quit ends in under 2.5 s.
+
 #### SF-12 | P2 | it | GUARD | A sign-in whose sheet closed before it ended still tells the user why it failed
 - Status when built: XFAIL-S.
 - Given: H-9 environment with H-11's recorded `report`; sign in again for own login X with `loginEmail` `a@example.com`; the fake `claude` waits 0.5 s and signs in as `b@example.com`; the test drops its only reference to the flow at once, as SF-09 does, so no sheet shows `flow.error`.
