@@ -301,6 +301,47 @@ final class OwnLoginTests: XCTestCase {
         XCTAssertTrue(box[account.id]!.contains("refresh-2"))
     }
 
+    func testQuittingWaitsAsLongAsARenewalMayTake() {
+        XCTAssertGreaterThanOrEqual(CredentialStore.finishLimit, CredentialStore.renewalLimit + CredentialStore.saveLimit)
+    }
+
+    func testWaitingEndsWithTheWorkOrTheLimit() async {
+        var start = ContinuousClock.now
+        await waitAtMost(5, for: Task { try? await Task.sleep(nanoseconds: 300_000_000) })
+        XCTAssertGreaterThan(.now - start, .seconds(0.25), "it did not wait for the work")
+        XCTAssertLessThan(.now - start, .seconds(4), "it waited for the limit")
+        start = .now
+        await waitAtMost(0.3, for: Task { try? await Task.sleep(nanoseconds: 6_000_000_000) })
+        XCTAssertGreaterThan(.now - start, .seconds(0.25), "it did not wait up to the limit")
+        XCTAssertLessThan(.now - start, .seconds(4), "it went on after the limit")
+    }
+
+    func testAnUpdateWaitsUntilTheRenewedLoginIsSaved() async throws {
+        box[account.id] = login(expiresIn: -10)
+        box.refuse { $0.contains("refresh-2") }
+        let store = store(TokenAnswers(Self.renewed))
+        _ = try await store.accessToken(for: account)
+        let went = expectation(description: "the update goes on")
+        let early = expectation(description: "the update went on with the login unsaved")
+        early.isInverted = true
+        Task { await store.allSaved(retry: 0.2); early.fulfill(); went.fulfill() }
+        await fulfillment(of: [early], timeout: 0.6)
+        box.refuse(nil)  // no usage check needed
+        await fulfillment(of: [went], timeout: 5)
+        XCTAssertTrue(box[account.id]!.contains("refresh-2"))
+    }
+
+    func testQuittingTriesARefusedSaveAgain() async throws {
+        box[account.id] = login(expiresIn: -10)
+        box.refuse { $0.contains("refresh-2") }
+        let store = store(TokenAnswers(Self.renewed))
+        _ = try await store.accessToken(for: account)
+        let unlock = Task { [box] in try await Task.sleep(nanoseconds: 1_500_000_000); box.refuse(nil) }
+        await store.finish()
+        XCTAssertTrue(box[account.id]!.contains("refresh-2"), "the only copy of the login is gone")
+        _ = await unlock.result
+    }
+
     func testQuittingWaitsForARemovalToo() async throws {
         box[account.id] = login(expiresIn: -10)
         var slow = Self.renewed

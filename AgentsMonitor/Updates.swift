@@ -1,3 +1,4 @@
+import AgentsMonitorKit
 import AppKit
 import Sparkle
 
@@ -22,6 +23,15 @@ import Sparkle
 
         func updaterDidNotFindUpdate(_ updater: SPUUpdater, error: any Error) {
             MainActor.assumeIsolated { Updates.availableVersion = nil }
+        }
+
+        /// The app goes on until every renewed login is in the Keychain; only then does the update quit it.
+        func updater(_ updater: SPUUpdater, shouldPostponeRelaunchForUpdate item: SUAppcastItem, untilInvokingBlock installHandler: @escaping () -> Void) -> Bool {
+            Task { @MainActor in
+                await AppStore.shared.credentialStore.allSaved()
+                installHandler()
+            }
+            return true
         }
 
         var supportsGentleScheduledUpdateReminders: Bool { true }

@@ -63,6 +63,10 @@ public actor CredentialStore {
     private let items: LoginItems
     /// How long a usage check waits for a renewal.
     private let patience: TimeInterval
+    /// How long the server may take over a renewal, and how long quitting tries again to save what the Keychain refuses.
+    static let renewalLimit: TimeInterval = 60, saveLimit: TimeInterval = 10
+    /// The longest `finish` may take, with some room for a Keychain that answers slowly.
+    public static let finishLimit = renewalLimit + saveLimit + 10
 
     /// Not public: the app has one, `AppStore.credentialStore`. A second one would not know of a renewal under way and could lose the login.
     init(session: URLSession = .shared, items: LoginItems = .keychain, patience: TimeInterval = 10) {
@@ -183,7 +187,7 @@ public actor CredentialStore {
     /// The renewal's token, or a failed check after `patience`; the renewal goes on.
     private func waiting(for renewal: Task<String, Error>) async throws -> String {
         let patience = self.patience
-        let first = FirstAnswer()
+        let first = FirstAnswer<String>()
         return try await withCheckedThrowingContinuation { continuation in
             Task { first.resume(continuation, with: await renewal.result) }
             Task {
@@ -243,12 +247,31 @@ public actor CredentialStore {
         return items.delete(KeychainService.ownedServiceName(accountId: accountId))
     }
 
-    /// Ends when no login is being renewed, saved or deleted, after one more try to save what could not be saved. Quitting waits for it: a
+    /// Ends when no login is being renewed, saved or deleted; what the Keychain refuses is tried again for `saveLimit`. Quitting waits for it: a
     /// renewal cut short can cost the login.
     public func finish() async {
         closing = true
         while !renewals.isEmpty || changing > 0 { try? await Task.sleep(nanoseconds: 50_000_000) }
+        let end = ContinuousClock.now + .seconds(Self.saveLimit)
         for id in Array(unsaved.keys) { saveLate(id) }
+        while !unsaved.isEmpty, .now < end {
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            for id in Array(unsaved.keys) { saveLate(id) }
+        }
+    }
+
+    /// Ends when every login is saved, however long that takes: an update can wait, and the app goes on meanwhile.
+    /// What the Keychain refuses is tried again every `retry` seconds; not more often, a locked one may ask for the password each time.
+    public func allSaved(retry: TimeInterval = 30) async {
+        var next = ContinuousClock.now
+        while !renewals.isEmpty || changing > 0 || !unsaved.isEmpty {
+            if !unsaved.isEmpty, .now >= next {
+                for id in Array(unsaved.keys) { saveLate(id) }
+                next = .now + .seconds(retry)
+            } else {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            }
+        }
     }
 
     public func clearNegativeCache(accountId: UUID) {
@@ -294,7 +317,7 @@ public actor CredentialStore {
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.httpBody = Data((components.percentEncodedQuery ?? "").utf8)
-        request.timeoutInterval = 60  // longer than a check waits: see `waiting`
+        request.timeoutInterval = Self.renewalLimit  // longer than a check waits: see `waiting`
 
         let data: Data, response: URLResponse
         do { (data, response) = try await session.data(for: request) } catch { throw UsageError.unreachable(error) }
@@ -389,12 +412,27 @@ public actor CredentialStore {
     }
 }
 
+/// Ends when `work` has, or after `seconds`; the work itself goes on.
+public func waitAtMost(_ seconds: TimeInterval, for work: Task<Void, Never>) async {
+    let first = FirstAnswer<Void>()
+    try? await withCheckedThrowingContinuation { continuation in
+        Task {
+            await work.value
+            first.resume(continuation, with: .success(()))
+        }
+        Task {
+            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+            first.resume(continuation, with: .success(()))
+        }
+    }
+}
+
 /// The first of two answers wins.
-private final class FirstAnswer: @unchecked Sendable {
+private final class FirstAnswer<Answer: Sendable>: @unchecked Sendable {
     private let lock = NSLock()
     private var answered = false
 
-    func resume(_ continuation: CheckedContinuation<String, Error>, with result: Result<String, Error>) {
+    func resume(_ continuation: CheckedContinuation<Answer, Error>, with result: Result<Answer, Error>) {
         guard lock.withLock({ defer { answered = true }; return !answered }) else { return }
         continuation.resume(with: result)
     }
