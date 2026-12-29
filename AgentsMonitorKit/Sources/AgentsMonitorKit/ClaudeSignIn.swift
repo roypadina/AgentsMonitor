@@ -167,6 +167,7 @@ public final class ClaudeSignIn: @unchecked Sendable {
                 continuation.resume(throwing: Failure.claudeNotFound)
                 return
             }
+            if lock.withLock({ cancelled }) { p.terminate() }  // `cancel` came before there was a process to stop
             DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { [weak self, weak p] in
                 guard let p, p.isRunning else { return }
                 Self.log.info("sign-in timed out")
@@ -225,7 +226,7 @@ public final class ClaudeSignIn: @unchecked Sendable {
 
     /// A sign-in cut short by a quit or crash, or a Keychain delete that failed, leaves its folder (and maybe a Keychain item) behind. Only folders
     /// older than the longest sign-in go: a newer one belongs to a sign-in still running (another sheet).
-    private func sweepLeftovers(now: Date = Date()) {
+    public func sweepLeftovers(now: Date = Date()) {
         let fm = FileManager.default
         for name in (try? fm.contentsOfDirectory(atPath: workRoot.path)) ?? [] where UUID(uuidString: name) != nil {
             let dir = workRoot.appendingPathComponent(name, isDirectory: true)

@@ -41,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             SupportPrompt.shared.alerted(sent: Notifier.deliver(allowed, account: account))
         }
         store.bootstrap()
+        ClaudeSignInFlow().sweepLeftovers()
         LoginItem.ensureRegistered()
         _ = Updates.controller  // starts the daily update check
         StatusMenu.shared.install()
@@ -87,18 +88,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         Timer.scheduledTimer(withTimeInterval: 15 * 60, repeats: true) { _ in MainActor.assumeIsolated { send() } }
     }
 
-    /// A login being renewed is saved first: cut short, it would be lost. At most 10 seconds.
+    /// A login being renewed or saved is finished first: cut short, it would be lost. A sign-in in the browser is stopped and cleaned up.
     @MainActor func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         AppStore.shared.stopPolling()
         let logins = AppStore.shared.credentialStore
-        // Off the main actor, and back through the run loop: called from a menu or a button, AppKit waits here inside a main-queue block,
-        // and nothing else on that queue runs until the answer.
-        let answer = { @Sendable in
-            RunLoop.main.perform(inModes: [.common, .modalPanel]) { NSApplication.shared.reply(toApplicationShouldTerminate: true) }
-            CFRunLoopWakeUp(CFRunLoopGetMain())
+        let ready = ClaudeSignInFlow.finishForQuit { await logins.finish() }
+        Task.detached {  // off the main actor: see `onMainRunLoop`
+            await ready.value
+            onMainRunLoop { NSApplication.shared.reply(toApplicationShouldTerminate: true) }
         }
-        Task.detached { await logins.finish(); answer() }
-        Task.detached { try? await Task.sleep(nanoseconds: 10_000_000_000); answer() }
         return .terminateLater
     }
 

@@ -370,6 +370,87 @@ final class SignInFlowQATests: QACase {
 
     private func leftovers() -> [String] { ((try? FileManager.default.contentsOfDirectory(atPath: workRoot.path)) ?? []) }
 
+    /// Quitting from a menu: AppKit waits inside a main-queue block, so only the run loop goes on.
+    private func quit(for seconds: TimeInterval = 5, limit: TimeInterval = 80, browserLimit: TimeInterval = 10) {
+        let ready = Flow.finishForQuit(limit: limit, browserLimit: browserLimit) {}
+        var ended = false
+        Task.detached { await ready.value; onMainRunLoop { ended = true } }
+        let end = Date().addingTimeInterval(seconds)
+        while !ended && Date() < end { RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.05)) }
+        XCTAssertTrue(ended, "quitting still waits after \(seconds) s")
+    }
+
+    private func waitFor(_ what: String, _ done: () -> Bool) async {
+        let end = Date().addingTimeInterval(10)
+        while !done() && Date() < end { try? await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertTrue(done(), "HARNESS: \(what)")
+    }
+
+    /// SF-30: quitting while a finished sign-in is being saved: the account is in the list, once.
+    func test_SF30_quitWhileALoginIsSavedStillListsItsAccount() async throws {
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        for refused in [false, true] {
+            let box = Box([])
+            var env = environment(box, claude: try makeClaude("s30\(refused)", FakeClaude(email: "new@example.com")), kc: FakeKeychain(serveAny: QAPayload.login(expiresAt: 1)))
+            env.storeLogin = { @Sendable data, id in
+                box.store(data, id)
+                try await Task.sleep(nanoseconds: 500_000_000)
+                if refused { throw CredentialError.denied }
+            }
+            let flow = Flow(environment: env)
+            flow.start(expectedEmail: nil, accountId: nil)
+            await waitFor("the login is being saved") { !box.stored.isEmpty }
+            quit()
+            XCTAssertEqual(box.accounts.map(\.id), refused ? [] : box.stored.map(\.1))
+            await waitIdle(flow)
+            XCTAssertEqual(box.accounts.count, refused ? 0 : 1, "listed twice")
+            XCTAssertEqual(box.refreshed, 0)
+            XCTAssertEqual(box.reports, [], "no alert while quitting")
+        }
+    }
+
+    /// SF-31: quitting while the browser is open: the throwaway folder and its Keychain item are gone, nothing is saved.
+    func test_SF31_quitDuringTheBrowserStepLeavesNothingBehind() async throws {
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        let box = Box([]), kc = FakeKeychain(serveAny: QAPayload.login(expiresAt: 1))
+        let flow = Flow(environment: environment(box, claude: try makeClaude("s31", FakeClaude(sleep: 8)), kc: kc))
+        flow.start(expectedEmail: nil, accountId: nil)
+        await waitFor("claude runs") { flow.url != nil }
+        XCTAssertEqual(leftovers().count, 1)
+        quit()
+        XCTAssertEqual(leftovers(), [])
+        XCTAssertEqual(kc.deletes.count, 1)
+        await waitIdle(flow)
+        XCTAssertEqual(box.stored.count, 0)
+        XCTAssertEqual(box.accounts, [])
+    }
+
+    /// SF-32: a browser step that will not stop does not cost another sign-in its account, and the quit still ends.
+    func test_SF32_aHangingBrowserStepDoesNotCostAnotherLoginItsAccount() async throws {
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        let hangs = sandbox.appendingPathComponent("hangs")
+        try "#!/bin/sh\ntrap '' TERM\necho 'https://claude.ai/oauth/authorize?code=true'\nfor i in 1 2 3 4; do sleep 1; done\n".write(to: hangs, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: hangs.path)
+        let stuckBox = Box([]), box = Box([])
+        let stuck = Flow(environment: environment(stuckBox, claude: hangs.path, kc: FakeKeychain()))
+        stuck.start(expectedEmail: nil, accountId: nil)
+        await waitFor("the browser step runs") { stuck.url != nil }
+        var env = environment(box, claude: try makeClaude("s32", FakeClaude(email: "new@example.com")), kc: FakeKeychain(serveAny: QAPayload.login(expiresAt: 1)))
+        env.storeLogin = { @Sendable data, id in
+            box.store(data, id)
+            try await Task.sleep(nanoseconds: 1_000_000_000)
+        }
+        let flow = Flow(environment: env)
+        flow.start(expectedEmail: nil, accountId: nil)
+        await waitFor("the login is being saved") { !box.stored.isEmpty }
+        let start = Date()
+        quit(browserLimit: 0.2)  // the save takes longer than this
+        XCTAssertEqual(box.accounts.map(\.id), box.stored.map(\.1))
+        XCTAssertLessThan(Date().timeIntervalSince(start), 2.5, "waited for the browser step")
+        await waitIdle(flow)
+        await waitIdle(stuck)
+    }
+
     /// SF-09: the flow stores the login although nothing holds the sheet's reference any more.
     func test_SF09_flowStoresAfterItsSheetIsGone() async throws {
         try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)

@@ -874,6 +874,40 @@ struct GeneralTab: View {
 /// The app's one store: the poll's own knows of a renewal under way.
 @MainActor private var credentialStore: CredentialStore { AppStore.shared.credentialStore }
 
+/// `work` on the main actor by way of the run loop. While a quit from a menu or a button waits, AppKit sits inside a main-queue block:
+/// nothing else on that queue runs, so a main-actor task never gets its turn.
+nonisolated func onMainRunLoop(_ work: @escaping @MainActor () -> Void) {
+    RunLoop.main.perform(inModes: [.common, .modalPanel]) { MainActor.assumeIsolated(work) }
+    CFRunLoopWakeUp(CFRunLoopGetMain())
+}
+
+/// A login on its way into the Keychain, and what puts its account in the list after that. Quitting waits for both:
+/// a login without an account is a leftover nobody sees.
+@MainActor private final class LoginSave {
+    private(set) static var running: [LoginSave] = []
+    let saved: Task<Void, Error>
+    private var list: (@MainActor () -> Void)?
+
+    private init(_ store: @escaping @Sendable () async throws -> Void, _ list: @escaping @MainActor () -> Void) {
+        saved = Task.detached { try await store() }
+        self.list = list
+    }
+
+    static func run(_ store: @escaping @Sendable () async throws -> Void, thenList list: @escaping @MainActor () -> Void) async throws {
+        let save = LoginSave(store, list)
+        running.append(save)
+        defer { running.removeAll { $0 === save } }
+        try await save.saved.value
+        save.finish()
+    }
+
+    /// Once, whoever comes first: the save itself or a quit.
+    func finish() {
+        list?()
+        list = nil
+    }
+}
+
 /// One in-app sign-in: `claude auth login` in a throwaway folder (`ClaudeSignIn`), then the login is
 /// stored as the account's own. Runs on even when the sheet that started it closes (the popover hides
 /// as soon as the browser comes forward), so the account still gets its login.
@@ -885,6 +919,10 @@ final class ClaudeSignInFlow {
     /// How many `SignInStatus` views show this flow now (the visible status rows: 0 while a sheet is idle with no error).
     var viewers = 0
     private var runner: ClaudeSignIn?
+    private var browserStep: Task<ClaudeSignIn.Result, Error>?
+    /// The app is quitting: nothing more is asked, saved or said.
+    private var stopped = false
+    private static var active: [ClaudeSignInFlow] = []
     private let env: Environment
 
     /// Everything the flow touches outside itself. The default is the app (shared store, its Keychain, an alert);
@@ -895,7 +933,11 @@ final class ClaudeSignInFlow {
             .appendingPathComponent("Library/Caches/\(Bundle.main.bundleIdentifier ?? "com.roy.agentsmonitor")/sign-in", isDirectory: true)
         var readItem: (String) throws -> Data = KeychainService.readPayload(service:)
         var deleteItem: (String) -> Bool = KeychainService.deleteOwnedPayload(service:)
-        var storeLogin: (Data, UUID) async throws -> Void = { try await AppStore.shared.credentialStore.storeRemoteCredentials($0, accountId: $1) }
+        /// Never needs the main actor, which stands still while a quit waits for this.
+        var storeLogin: @Sendable (Data, UUID) async throws -> Void = {
+            let logins = MainActor.assumeIsolated { AppStore.shared.credentialStore }  // an environment is made on the main actor
+            return { try await logins.storeRemoteCredentials($0, accountId: $1) }
+        }()
         var accounts: @MainActor () -> [Account] = { AppStore.shared.accounts }
         /// Saves the new list and forgets the account's old numbers.
         var setAccounts: @MainActor ([Account], UUID) -> Void = { AppStore.shared.setAccounts($0, changed: [$1]) }
@@ -998,12 +1040,18 @@ final class ClaudeSignInFlow {
         let runner = ClaudeSignIn(claudePath: claude, workRoot: env.workRoot, readItem: env.readItem, deleteItem: env.deleteItem)
         self.runner = runner
         running = true
+        Self.active.append(self)
+        let browserStep = Task.detached {
+            try await runner.run(expectedEmail: expectedEmail) { url in
+                Task { @MainActor in self.url = url }
+            }
+        }
+        self.browserStep = browserStep
         Task {
-            defer { running = false; self.runner = nil }
+            defer { running = false; self.runner = nil; self.browserStep = nil; Self.active.removeAll { $0 === self } }
             do {
-                let result = try await runner.run(expectedEmail: expectedEmail) { url in
-                    Task { @MainActor in self.url = url }
-                }
+                let result = try await browserStep.value
+                guard !stopped else { return }
                 var plan = Self.plan(accountId: accountId, expectedEmail: expectedEmail, resultEmail: result.email,
                                      fallbackName: fallbackName, accounts: env.accounts())
                 // Answered before the removal guards below, so they test the account that was picked.
@@ -1021,17 +1069,20 @@ final class ClaudeSignInFlow {
                 var replacing = true
                 if case .append = plan { replacing = false }
                 let exists = { [env] in !replacing || env.accounts().contains { $0.id == id } }
-                guard exists() else { return }
-                try await env.storeLogin(result.payload, id)
-                guard exists() else {   // removed while the login was being stored
-                    _ = env.deleteItem(KeychainService.ownedServiceName(accountId: id))
-                    return
-                }
-                env.setAccounts(Self.apply(plan, to: env.accounts()), id)
+                guard exists(), !stopped else { return }
+                let finished = plan, store = env.storeLogin
+                try await LoginSave.run({ try await store(result.payload, id) }, thenList: { [env] in
+                    guard exists() else {   // removed while the login was being stored
+                        _ = env.deleteItem(KeychainService.ownedServiceName(accountId: id))
+                        return
+                    }
+                    env.setAccounts(Self.apply(finished, to: env.accounts()), id)
+                })
+                guard exists(), !stopped else { return }
                 onDone()
                 await env.refresh()
             } catch {
-                if let message = Self.message(error, expected: expectedEmail) {
+                if !stopped, let message = Self.message(error, expected: expectedEmail) {
                     self.error = message
                     if Self.shouldReport(viewers: viewers, frontmost: env.isFrontmost()) { env.report(message) }
                 }
@@ -1040,6 +1091,33 @@ final class ClaudeSignInFlow {
     }
 
     func cancel() { runner?.cancel() }
+
+    /// What a quit waits for, at most `limit`: every browser step stopped and its throwaway folder gone (at most `browserLimit`), a login being saved
+    /// has its account in the list, and `finishLogins`. Nothing in here needs the main actor's queue.
+    static func finishForQuit(limit: TimeInterval = CredentialStore.finishLimit, browserLimit: TimeInterval = 10,
+                              _ finishLogins: @escaping @Sendable () async -> Void) -> Task<Void, Never> {
+        for flow in active {
+            flow.stopped = true
+            flow.cancel()
+        }
+        let steps = active.compactMap(\.browserStep), saves = LoginSave.running
+        let work = Task.detached {
+            async let logins: Void = finishLogins()
+            async let browser: Void = waitAtMost(browserLimit, for: Task.detached { for step in steps { _ = await step.result } })
+            for save in saves {
+                guard case .success = await save.saved.result else { continue }
+                await withCheckedContinuation { done in onMainRunLoop { save.finish(); done.resume() } }
+            }
+            _ = await (logins, browser)
+        }
+        return Task.detached { await waitAtMost(limit, for: work) }
+    }
+
+    /// What a sign-in cut short by a crash or a forced quit left behind.
+    func sweepLeftovers() {
+        let runner = ClaudeSignIn(claudePath: "", workRoot: env.workRoot, readItem: env.readItem, deleteItem: env.deleteItem)
+        Task.detached(priority: .utility) { runner.sweepLeftovers() }
+    }
 
     /// The sheet's own Cancel: stops a running sign-in too, so it can't finish (or raise an alert) after the sheet is gone. Closing the popover alone still lets it finish.
     func cancelAndClose(_ close: () -> Void) {
@@ -1480,16 +1558,19 @@ struct RemoteCredentialsSheet: View {
             storing = true
             defer { storing = false }
             do {
-                try await credentialStore.storeRemoteCredentials(data, accountId: accountId, replacing: replaced != nil)
+                let store = credentialStore
+                try await LoginSave.run({ try await store.storeRemoteCredentials(data, accountId: accountId, replacing: replaced != nil) }, thenList: {
+                    guard !gone() else {   // removed while the login was being stored
+                        KeychainService.deleteOwnedPayload(service: KeychainService.ownedServiceName(accountId: accountId))
+                        return
+                    }
+                    app.setAccounts(Self.savedList(mode: mode, accountId: accountId, accounts: app.accounts), changed: [accountId])
+                })
             } catch {
                 errorMessage = ClaudeSignInFlow.notSaved
                 return
             }
-            if gone() {  // removed while the login was being stored
-                _ = await credentialStore.remove(accountId: accountId)
-                return
-            }
-            app.setAccounts(Self.savedList(mode: mode, accountId: accountId, accounts: app.accounts), changed: [accountId])
+            if gone() { return }
             pasted = ""
             dismiss()
             await app.refresh(force: true)

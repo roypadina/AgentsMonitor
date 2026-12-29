@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Long titles in alert pop-ups can be read: a closed row in a group shows two lines, an opened row and a single pop-up show all of it. The arrow is there only when opening a row shows more.
+- Quitting Agents Monitor while it renews a login it keeps itself, or while the Keychain is locked for a moment, no longer costs you that login: the app waits for the new one (80 seconds at most) and tries again to save it. An update waits until it is saved.
+- A new account is no longer missing when you quit just as its sign-in is being saved.
+- Quitting during a browser sign-in stops it and cleans up its temporary files. Older leftovers of a sign-in that was cut short are cleaned up when the app starts.
+- A Gemini check that ends after you removed the account no longer counts as a usage check.
 
 ## [1.25.1] - 2026-12-28
 
