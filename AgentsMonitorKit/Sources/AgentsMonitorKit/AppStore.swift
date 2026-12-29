@@ -458,6 +458,7 @@ public final class AppStore {
     /// New states into the store: snapshots, history, alerts.
     private func apply(_ results: [(UUID, AccountState)], now: Date) {
         var newSamples: [UsageSample] = []
+        var gotNumbers = false
         for (id, fetchedState) in results {
             guard let account = accounts.first(where: { $0.id == id }) else { continue }
 
@@ -477,6 +478,7 @@ public final class AppStore {
             }
 
             if case .ok(let snapshot) = resolvedState {
+                gotNumbers = true
                 lastSnapshot[id] = snapshot
                 history[id] = history[id].map { Self.upToNow($0, now: now, \.t) }  // the clock was set back
                 if now.timeIntervalSince1970 - (history[id]?.last?.t ?? 0) >= UsageHistory.minGap {
@@ -502,7 +504,7 @@ public final class AppStore {
             }
         }
 
-        if !countedCheck, results.contains(where: { if case .ok = $0.1 { return true } else { return false } }) {
+        if !countedCheck, gotNumbers {
             countedCheck = true
             defaults.set(usageChecks + 1, forKey: Self.usageChecksKey)
         }

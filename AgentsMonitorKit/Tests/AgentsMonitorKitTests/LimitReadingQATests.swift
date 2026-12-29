@@ -482,6 +482,17 @@ final class LimitReadingQATests: QACase {
         XCTAssertEqual(UsageHistory(url: url).load(since: .distantPast).map(\.p), [["Month": 10], ["Month": 90]])
     }
 
+    /// Gemini removed while its check runs: the result is dropped, so it is no usage check either.
+    func test_aCheckOfARemovedGeminiAccountDoesNotCount() async throws {
+        let (store, _, gemini) = try store(openAI: nil)
+        store.geminiClient = try google(10, after: 0.3)
+        await store.refresh(force: true)
+        store.replaceAccounts(with: [])
+        try await Task.sleep(nanoseconds: 800_000_000)
+        XCTAssertNil(store.states[gemini.id])
+        XCTAssertEqual(store.usageChecks, 0)
+    }
+
     // MARK: LR-09
 
     func test_LR09_onePollCountsAsOneUsageCheck() async throws {
