@@ -133,6 +133,15 @@ menu bar and popover use.
   lineage, one side loses the race and the popover shows **Sign in again…** — see
   [the User Guide](docs/USER-GUIDE.md#own-login-accounts) for the details.
 
+### Take your accounts to another computer
+
+1. In Settings → Accounts, choose **Export…**. Review the names and what will be left out, then save **Agents Monitor accounts.json**.
+2. Copy the file to the other computer. In Agents Monitor there, choose **Import from File…** and review the preview.
+3. Choose **Import** to add the accounts. Turn on **Take over the settings too** if you want to apply the file's settings to matching accounts and the app.
+4. Sign in where needed. For an own login, choose **Sign In Again…** on the account. **Undo Import…** is available in Settings → Accounts.
+
+Account names and folders appear in the file as shown in the export preview. Sign-ins, email addresses, ntfy settings, API keys, spend settings, and history stay on the original computer. Agents Monitor opens Agents Monitor account files. AgentsSessionHopper uses its own profile file.
+
 ### Profiles that don't use `/login`
 
 A Claude Code login account works only while Claude Code keeps that profile's `/login` fresh. If a

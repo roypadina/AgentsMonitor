@@ -6,3 +6,8 @@ public enum AlertCase: String, CaseIterable, Sendable {
 
     public init(_ level: AlertLevel) { self = level == .critical ? .critical : .warning }
 }
+
+extension AlertCase {
+    /// Raw names from the app's `PopupStyle`, checked by the account file tests.
+    static let portableStyleNames: Set<String> = ["meter", "hairline", "capsule", "island"]
+}

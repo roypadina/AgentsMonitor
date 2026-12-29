@@ -12,6 +12,7 @@ import PadinaDesignSystem
 // `render resets`: the All accounts popover with reset times, light and dark, into build/reset-times (gitignored).
 // `render redesign`: the 1.23 cards popover, menu bar, API graph and Settings › Appearance, into build/redesign (gitignored).
 // `render accounts`: Settings › Accounts (both login kinds), Add Claude Account and Sign in again, into build/accounts (gitignored).
+// `render account-files <folder>`: the account export and import sheets, light and dark.
 // `render keys`: the API key cards (Anthropic API, OpenRouter), closed and open, into build/keys (gitignored).
 // `render scenes <folder>`: the Windows twin's reference pictures from vectors/scenes.json (Scenes.swift, vectors/scenes.md).
 // `render live`: real toasts on screen from a fixed script (Live.swift); runs until killed.
@@ -28,7 +29,8 @@ if CommandLine.arguments.dropFirst().first == "settingsdump" { _ = NSApplication
 let settingsOnly = CommandLine.arguments.dropFirst().first == "settings"
 let accountsOnly = CommandLine.arguments.dropFirst().first == "accounts"
 let scenesOnly = CommandLine.arguments.dropFirst().first == "scenes"
-let outDir = URL(fileURLWithPath: scenesOnly ? CommandLine.arguments[2] : guideOnly
+let accountFilesOnly = CommandLine.arguments.dropFirst().first == "account-files"
+let outDir = URL(fileURLWithPath: scenesOnly || accountFilesOnly ? CommandLine.arguments[2] : guideOnly
     ? ProcessInfo.processInfo.environment["RENDER_GUIDE"] ?? NSTemporaryDirectory() + "guide-renders/AgentsMonitor"
     : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : resetsOnly ? "build/reset-times" : redesignOnly ? "build/redesign" : keysOnly ? "build/keys" : emptyOnly ? "build/empty-popover" : accountsOnly ? "build/accounts" : providersOnly ? "build/providers" : settingsOnly ? ProcessInfo.processInfo.environment["RENDER_SETTINGS"] ?? "build/settings" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
 try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
@@ -90,6 +92,11 @@ final class ActiveWindow: NSWindow {
 
 if scenesOnly {
     MainActor.assumeIsolated { renderScenes() }
+    exit(0)
+}
+
+if accountFilesOnly {
+    try MainActor.assumeIsolated { try renderAccountFiles() }
     exit(0)
 }
 

@@ -34,3 +34,12 @@ comparison. Localized times use `<clock:EPOCH>` and localized dates use
 `<date:EPOCH>`. Cases that need the live menu-bar clock carry relative ages.
 New account IDs assigned by the view helpers are replaced with the case's
 `generatedId` in the dump.
+
+In `account-file.json`, `export` and `plan` take stored accounts and settings,
+a fixture home, and the folder facts for that home. Optional `folderSpellings`
+maps file names to the actual spellings of existing folders. `plan` takes the sheet choices
+and replaces each new UUID with the next `generatedIds` value in file order.
+File inputs and outputs are UTF-8 text, including the final newline and the check.
+Compare export text byte for byte. `roundTrip` reads, plans, applies to the fixture
+state and exports the result. A read input can also give raw `bytes` or
+`repeatByte` and `count` for the size boundary.

@@ -95,6 +95,15 @@ final class WordVectorTests: XCTestCase {
         try timeAndStatus(&words)
         try spending(&words)
         try accountSettings(&words)
+        for local in [false, true] {
+            words.add("sign-in sheet intro for local=\(local)", "signInSheetIntro", ["local": local],
+                      RemoteCredentialsSheet.repasteIntro(local: local))
+        }
+        let signIn = RemoteCredentialsSheet(mode: .repaste(accountId: namedID, accountName: "Work"))
+        XCTAssertEqual(signIn.title, "Sign in — Work")
+        words.add("sign-in sheet title for a named account", "signInSheetTitle", ["name": "Work"], signIn.title)
+        words.add("nonrenewable sign-in rejection", "nonRenewableLogin", [:], RemoteCredentialsSheet.nonRenewableLogin)
+        words.add("undo account import question", "undoAccountImportQuestion", [:], AccountFileActions.undoQuestion)
         try words.finish()
     }
 

@@ -36,3 +36,38 @@ import AgentsMonitorKit
         render(RenameAccountSheet(account: Account(name: "Work", kind: .remote)), size: CGSize(width: 340, height: 0), name: "rename-\(mode)", dark: dark)
     }
 }
+
+/// The same sheets used in Settings, with a new login, a match, a blocked folder and a setting change.
+@MainActor func renderAccountFiles() throws {
+    let home = "/Users/example"
+    let accounts = [
+        Account(name: "Design team", kind: .local(configDirPath: home + "/.claude"), placement: .more),
+        Account(name: "Research", kind: .remote),
+        Account(name: "Personal", kind: .remote),
+        Account(name: "Builds", kind: .local(configDirPath: home + "/.codex-work"), provider: .codex),
+        Account(name: "Archive", kind: .local(configDirPath: "/Volumes/Example/.claude"))
+    ]
+    var settings = AgentsMonitorKit.Settings()
+    settings.pollSeconds = 180
+    let export = try AccountFile.export(accounts: accounts, settings: settings, home: home,
+                                        folderFacts: [".claude": .folder, ".codex-work": .folder])
+    let file = try AccountFile.read(export.data)
+    let present = [
+        Account(name: "Design team", kind: accounts[0].kind),
+        accounts[2]
+    ]
+    func plan(_ choices: AccountImportChoices) -> AccountImportPlan {
+        AccountImportPlan(file: file, accounts: present, settings: AgentsMonitorKit.Settings(), home: home,
+                          folderFacts: [".claude": .folder, ".codex-work": .blocked], choices: choices)
+    }
+
+    let size = CGSize(width: AccountFileSheetLayout.width, height: 0)
+    for dark in [false, true] {
+        let mode = dark ? "dark" : "light"
+        render(ExportAccountFileSheet(export: export), size: size, name: "export-accounts-\(mode)", dark: dark)
+        render(ImportAccountFileSheet(plan: plan(.init(takeSettings: true)), rebuild: plan,
+                                      apply: { _ in throw AccountFileError.stale },
+                                      undo: { throw AccountFileError.noUndo }),
+               size: size, name: "import-accounts-\(mode)", dark: dark)
+    }
+}

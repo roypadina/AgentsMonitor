@@ -9072,6 +9072,44 @@
       },
       "name" : "offers sign in again: codex client@example.com ok",
       "out" : false
+    },
+    {
+      "in" : {
+        "local" : false,
+        "operation" : "signInSheetIntro"
+      },
+      "name" : "sign-in sheet intro for local=false",
+      "out" : "Use your browser to sign in. Agents Monitor keeps its own login for this account."
+    },
+    {
+      "in" : {
+        "local" : true,
+        "operation" : "signInSheetIntro"
+      },
+      "name" : "sign-in sheet intro for local=true",
+      "out" : "Sign in in your browser. Agents Monitor then keeps its own login for this account and stops reading this profile's folder:"
+    },
+    {
+      "in" : {
+        "name" : "Work",
+        "operation" : "signInSheetTitle"
+      },
+      "name" : "sign-in sheet title for a named account",
+      "out" : "Sign in — Work"
+    },
+    {
+      "in" : {
+        "operation" : "nonRenewableLogin"
+      },
+      "name" : "nonrenewable sign-in rejection",
+      "out" : "This login can't renew itself. Nothing was saved."
+    },
+    {
+      "in" : {
+        "operation" : "undoAccountImportQuestion"
+      },
+      "name" : "undo account import question",
+      "out" : "Added accounts are removed from the list unless Agents Monitor keeps their sign-in or their account kind changed. Folders and the sign-ins for Claude Code, Codex, and Google stay on this computer. Settings go back where they still match the import."
     }
   ]
 }

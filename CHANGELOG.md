@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Settings › Accounts can export and import the account list with a preview and Undo Import. Sign-ins stay on each computer. Agents Monitor and AgentsSessionHopper each use their own file.
+
 ### Fixed
 - A bug report or feature request you have typed but not sent is back when you open the window again after a quit, an update or a crash. It is kept only on this Mac.
 

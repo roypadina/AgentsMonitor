@@ -167,12 +167,16 @@ struct AccountsTab: View {
                         renameAccount = ids.first.flatMap { id in store.accounts.first { $0.id == id } }
                     }
                 }
-                PDAddRemove(addTip: "Add Account", removeTip: "Remove Account", remove: selected.map { account in { remove(account) } }) {
-                    Button("Claude Account…") { showAddClaude = true }
-                    Button("OpenAI Account…") { addCodexAccount() }
-                    Button("Gemini Account…") { showAddGemini = true }
-                        .disabled(store.accounts.contains { $0.provider == .gemini })  // Google's tool has one sign-in
-                    Button("Claude Account from Another Mac…") { showAddRemote = true }
+                HStack(spacing: PDSpace.gap) {
+                    PDAddRemove(addTip: "Add Account", removeTip: "Remove Account", remove: selected.map { account in { remove(account) } }) {
+                        Button("Claude Account…") { showAddClaude = true }
+                        Button("OpenAI Account…") { addCodexAccount() }
+                        Button("Gemini Account…") { showAddGemini = true }
+                            .disabled(store.accounts.contains { $0.provider == .gemini })  // Google's tool has one sign-in
+                        Button("Claude Account from Another Mac…") { showAddRemote = true }
+                    }
+                    Spacer(minLength: 0)
+                    AccountFileActions(store: store)
                 }
             }
             if let account = selected {
@@ -1477,7 +1481,7 @@ struct RemoteCredentialsSheet: View {
     nonisolated static func repasteIntro(local: Bool) -> String {
         local
             ? "Sign in in your browser. Agents Monitor then keeps its own login for this account and stops reading this profile's folder:"
-            : "Agents Monitor's own login for this account has run out. Sign in again in your browser:"
+            : "Use your browser to sign in. Agents Monitor keeps its own login for this account."
     }
 
     /// The list after a pasted login is saved: "other Mac" appends an own login; "sign in again" turns that account into an own login (its stored login is the one read).
@@ -1490,10 +1494,10 @@ struct RemoteCredentialsSheet: View {
         return list
     }
 
-    private var title: String {
+    var title: String {
         switch mode {
         case .add: return "Add Claude Account from Another Mac"
-        case .repaste(_, let name): return "Sign in again — \(name)"
+        case .repaste(_, let name): return "Sign in — \(name)"
         }
     }
 
@@ -1514,6 +1518,8 @@ struct RemoteCredentialsSheet: View {
         return false
     }
 
+    nonisolated static let nonRenewableLogin = "This login can't renew itself. Nothing was saved."
+
     /// Why a pasted login can't be saved, or nil. `accountId`: the account whose login it would replace.
     nonisolated static func problem(_ data: Data, replacing accountId: UUID?, accounts: [Account], folders: [String], store: CredentialStore) async -> String? {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -1523,7 +1529,7 @@ struct RemoteCredentialsSheet: View {
         }
         // It would work for some hours and could not renew itself, in place of a login that can.
         if accountId != nil, !CredentialStore.canRenew(data) {
-            return "That login can't renew itself (missing claudeAiOauth.refreshToken), so the saved one was kept."
+            return nonRenewableLogin
         }
         // Renewing a copy of it would sign Claude Code out there.
         if let folder = await store.folder(with: data, among: folders) {

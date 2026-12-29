@@ -52,7 +52,11 @@ final class AccountScreenTests: XCTestCase {
         let claudes = await problem(login("access-c", "refresh-c"), for: nil)
         XCTAssertEqual(claudes, "That is the login Claude Code uses in /nowhere/.claude on this Mac. Two programs can't share one login: add that folder instead.")
         let short = await problem(login("access-9", nil), for: own.id)
-        XCTAssertEqual(short, "That login can't renew itself (missing claudeAiOauth.refreshToken), so the saved one was kept.")
+        XCTAssertEqual(short, "This login can't renew itself. Nothing was saved.")
+        let unsigned = Account(name: "Unsigned", kind: .remote)
+        let rejected = await RemoteCredentialsSheet.problem(login("access-9", nil), replacing: unsigned.id, accounts: [unsigned],
+                                                            folders: [], store: store)
+        XCTAssertEqual(rejected, "This login can't renew itself. Nothing was saved.")
         let new = await problem(login("access-9", nil), for: nil)
         XCTAssertNil(new, "as a new account it works until it runs out")
         for junk in [Data("{".utf8), Data("{}".utf8), login("")] {

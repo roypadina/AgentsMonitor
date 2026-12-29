@@ -124,7 +124,7 @@ public final class AppStore {
     public var anthropicPeriod: AnthropicPeriod = .last30Days
 
     /// The app's only one: it alone knows of a renewal under way.
-    public let credentialStore = CredentialStore()
+    public let credentialStore: CredentialStore
     private let usageClient = UsageClient()
     var codexClient = CodexUsageClient()
     var geminiClient = GeminiUsageClient()
@@ -141,9 +141,16 @@ public final class AppStore {
     /// The last email seen per account, also while its file can't be read.
     private var knownEmails: [UUID: String] = [:]
     private var pollTask: Task<Void, Never>?
+    private var restartPollingAfterRefresh = false
+    private var accountImportRefreshWaiter: CheckedContinuation<Void, Never>?
     var usageHistory = UsageHistory()
     /// Where the usage-check count and the alert memory live (a test passes a suite of its own).
-    var defaults: UserDefaults = .standard
+    var defaults: UserDefaults
+
+    let accountImportBackupURL: URL
+    private let accountImportRefresh: ((Bool) async -> Void)?
+    var accountImportBackupRevision = 0
+    var accountImportInProgress = false
 
     private static let accountsKey = "AgentsMonitor.accounts"
     private static let settingsKey = "AgentsMonitor.settings"
@@ -156,7 +163,19 @@ public final class AppStore {
     static let usageChecksKey = "AgentsMonitor.usageChecks"
     private static let log = Logger(subsystem: "com.roy.agentsmonitor", category: "poll")
 
-    public init() {}
+    public convenience init() {
+        self.init(defaults: .standard, credentialStore: CredentialStore(),
+                  accountImportBackupFolder: UsageHistory.defaultURL.deletingLastPathComponent()
+                      .appendingPathComponent("backups", isDirectory: true))
+    }
+
+    init(defaults: UserDefaults, credentialStore: CredentialStore, accountImportBackupFolder: URL,
+         accountImportRefresh: ((Bool) async -> Void)? = nil) {
+        self.defaults = defaults
+        self.credentialStore = credentialStore
+        self.accountImportBackupURL = accountImportBackupFolder.appendingPathComponent("account-import.json")
+        self.accountImportRefresh = accountImportRefresh
+    }
 
     /// Loads persisted defaults; on first run (no saved accounts) discovers local ones.
     public func bootstrap() {
@@ -164,7 +183,7 @@ public final class AppStore {
         // with their requests (bearer header included). Polls skip it now; drop what is left.
         URLCache.shared.removeAllCachedResponses()
         Self.migrateLegacyDefaults()
-        if let data = UserDefaults.standard.data(forKey: Self.settingsKey),
+        if let data = defaults.data(forKey: Self.settingsKey),
            let decoded = try? JSONDecoder().decode(Settings.self, from: data) {
             settings = decoded
         }
@@ -187,10 +206,10 @@ public final class AppStore {
         spendGroups = Self.loadSpendGroups()
         anthropicPeriod = Self.loadAnthropicPeriod()
 
-        let savedAccounts = UserDefaults.standard.data(forKey: Self.accountsKey)
+        let savedAccounts = defaults.data(forKey: Self.accountsKey)
         // Before the save() below, which writes the loaded list over the saved one.
         if let backup = Self.unreadableBackup(saved: savedAccounts) {
-            UserDefaults.standard.set(backup, forKey: Self.accountsKey + ".unreadable")
+            defaults.set(backup, forKey: Self.accountsKey + ".unreadable")
             Self.log.error("account list: kept a copy this version can't fully read under \(Self.accountsKey, privacy: .public).unreadable")
         }
         accounts = Self.accountsToLoad(saved: savedAccounts, discover: Self.discoverLocalAccounts)
@@ -351,14 +370,7 @@ public final class AppStore {
     public func save() {
         // Settings edits must reach the live engine — otherwise a threshold or toggle change
         // only takes effect after a relaunch. Every Settings control routes through save().
-        alertEngine.thresholds = settings.thresholds
-        alertEngine.extraUsageAlerts = settings.extraUsageAlerts
-        if let data = try? JSONEncoder().encode(accounts) {
-            UserDefaults.standard.set(data, forKey: Self.accountsKey)
-        }
-        if let data = try? JSONEncoder().encode(settings) {
-            UserDefaults.standard.set(data, forKey: Self.settingsKey)
-        }
+        saveAccountsAndSettings(accounts: try? JSONEncoder().encode(accounts), settings: try? JSONEncoder().encode(settings))
         if let data = try? JSONEncoder().encode(openRouterKeys) {
             UserDefaults.standard.set(data, forKey: Self.openRouterKeysKey)
         }
@@ -366,6 +378,46 @@ public final class AppStore {
             UserDefaults.standard.set(data, forKey: Self.spendRulesKey)
         }
         saveKeyTotals()
+    }
+
+    private func saveAccountsAndSettings(accounts: Data?, settings: Data?) {
+        alertEngine.thresholds = self.settings.thresholds
+        alertEngine.extraUsageAlerts = self.settings.extraUsageAlerts
+        if let accounts { defaults.set(accounts, forKey: Self.accountsKey) }
+        if let settings { defaults.set(settings, forKey: Self.settingsKey) }
+    }
+
+    static func encodeAccountImportState(_ list: [Account], _ settings: Settings) throws -> (accounts: Data, settings: Data) {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        do { return (try encoder.encode(list), try encoder.encode(settings)) }
+        catch { throw AccountFileError.save }
+    }
+
+    func saveAccountImport(_ list: [Account], _ settings: Settings, encoded: (accounts: Data, settings: Data), added: [UUID]) {
+        replaceAccounts(with: list, changed: added)
+        self.settings = settings
+        saveAccountsAndSettings(accounts: encoded.accounts, settings: encoded.settings)
+    }
+
+    func refreshAfterAccountImport(pollChanged: Bool) async {
+        if let accountImportRefresh {
+            await accountImportRefresh(pollChanged)
+        } else {
+            if pollChanged, pollTask != nil {
+                // Let a running poll drain the forced check before cancelling its sleep loop.
+                if isRefreshing { restartPollingAfterRefresh = true }
+                else { startPolling() }
+            }
+            if isRefreshing {
+                await withCheckedContinuation { continuation in
+                    accountImportRefreshWaiter = continuation
+                    refreshPending = true
+                }
+            } else {
+                await refresh(force: true)
+            }
+        }
     }
 
     /// Concurrent per-account; keychain read + network fetch happen off-main inside `fetch`.
@@ -384,6 +436,10 @@ public final class AppStore {
             refreshPending = false
             await poll()
         }
+        if restartPollingAfterRefresh { startPolling() }
+        let waiter = accountImportRefreshWaiter
+        accountImportRefreshWaiter = nil
+        waiter?.resume()
     }
 
     private func poll() async {
@@ -445,6 +501,19 @@ public final class AppStore {
             apply([(account.id, state)], now: Date())
             saveAlertMemory()
         }
+    }
+
+    /// Import can wait for its account without delaying any ordinary poll or stopping Google's tool.
+    func waitForImportedGemini(_ account: Account, until deadline: ContinuousClock.Instant) async -> Bool {
+        while accounts.contains(where: { $0.id == account.id }) {
+            if let state = states[account.id], state != .idle { return true }
+            let now = ContinuousClock.now
+            guard now < deadline, !Task.isCancelled else { return false }
+            // If a check for a removed account was still running, start this one as soon as it ends.
+            pollGemini(account)
+            try? await Task.sleep(until: min(deadline, now + .milliseconds(50)), clock: .continuous)
+        }
+        return true
     }
 
     nonisolated static func geminiState(_ result: Result<UsageSnapshot, GeminiError>) -> AccountState {
@@ -586,6 +655,7 @@ public final class AppStore {
     public func stopPolling() {
         pollTask?.cancel()
         pollTask = nil
+        restartPollingAfterRefresh = false
     }
 
     public var usageChecks: Int { defaults.integer(forKey: Self.usageChecksKey) }
@@ -887,8 +957,8 @@ public final class AppStore {
     }
 
     /// The one Gemini account: Google's tool has one sign-in per Mac user. Only added by hand, because reading it runs that tool.
-    public static func geminiAccount(home: String = NSHomeDirectory()) -> Account {
-        Account(name: "Gemini", kind: .local(configDirPath: "\(home)/.gemini/antigravity-cli"), provider: .gemini)
+    nonisolated public static func geminiAccount(home: String = NSHomeDirectory(), id: UUID = UUID()) -> Account {
+        Account(id: id, name: "Gemini", kind: .local(configDirPath: "\(home)/.gemini/antigravity-cli"), provider: .gemini)
     }
 
     /// nil when the directory holds no readable ChatGPT login — also what the Settings

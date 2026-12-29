@@ -25,10 +25,12 @@ public struct LoginItems: Sendable {
     var read: @Sendable (String) throws -> Data
     var write: @Sendable (Data, String) throws -> Void
     var delete: @Sendable (String) -> Bool
+    var exists: @Sendable (String) -> Bool? = { _ in nil }
 
     public static let keychain = LoginItems(read: { try KeychainService.readPayload(service: $0) },
                                             write: { try KeychainService.writeOwnedPayload($0, service: $1) },
-                                            delete: { KeychainService.deleteOwnedPayload(service: $0) })
+                                            delete: { KeychainService.deleteOwnedPayload(service: $0) },
+                                            exists: { KeychainService.ownedItemExists(service: $0) })
 }
 
 /// Local vs remote policy. Local credentials are owned by Claude Code on this Mac and are
@@ -51,6 +53,10 @@ public actor CredentialStore {
     private var lasts: [UUID: (token: String, until: ContinuousClock.Instant)] = [:]
     /// Logins being saved or deleted now.
     private var changing = 0
+    /// An import undo checks and reserves IDs on this actor before removing them on the main actor.
+    private var remoteSaves: [UUID: Int] = [:]
+    private var accountUndoReserved: Set<UUID> = []
+    private var accountUndoRemoved: Set<UUID> = []
     /// The app is quitting: a renewal begun now would be cut short.
     private var closing = false
 
@@ -118,6 +124,7 @@ public actor CredentialStore {
 
     private func ownLogin(_ account: Account, after401: Bool) async throws -> String {
         let id = account.id
+        guard !accountUndoReserved.contains(id), !accountUndoRemoved.contains(id) else { throw CredentialError.notFound }
         if let running = renewals[id] { return try await waiting(for: running) }
         saveLate(id)
         let data = try unsaved[id] ?? savedLogin(account)
@@ -207,11 +214,34 @@ public actor CredentialStore {
     /// `badPayload` when there is no access token, or when the login can't renew itself but would replace one (`replacing`).
     public func storeRemoteCredentials(_ json: Data, accountId: UUID, replacing: Bool = false) async throws {
         guard Self.accessToken(from: json)?.isEmpty == false, !replacing || Self.canRenew(json) else { throw CredentialError.badPayload }
+        guard !accountUndoReserved.contains(accountId), !accountUndoRemoved.contains(accountId) else { throw CredentialError.notFound }
         changing += 1
-        defer { changing -= 1 }
+        remoteSaves[accountId, default: 0] += 1
+        defer {
+            changing -= 1
+            if remoteSaves[accountId] == 1 { remoteSaves[accountId] = nil }
+            else { remoteSaves[accountId, default: 1] -= 1 }
+        }
         await settled(accountId)
         try items.write(json, KeychainService.ownedServiceName(accountId: accountId))
         (unsaved[accountId], given[accountId], renewedEarly[accountId]) = (nil, nil, nil)
+    }
+
+    /// Unknown presence counts as a sign-in. No payload is read or changed.
+    func reserveUnsignedForAccountUndo(_ ids: [UUID]) -> Set<UUID> {
+        let unsigned = Set(ids.filter { id in
+            !accountUndoReserved.contains(id) && remoteSaves[id] == nil && renewals[id] == nil && unsaved[id] == nil
+                && items.exists(KeychainService.ownedServiceName(accountId: id)) == false
+                && items.exists(KeychainService.legacyOwnedServiceName(accountId: id)) == false
+        })
+        accountUndoReserved.formUnion(unsigned)
+        return unsigned
+    }
+
+    func finishAccountUndo(reserved: Set<UUID>, removed: Set<UUID>) {
+        accountUndoReserved.subtract(reserved)
+        // A sign-in already in flight may reach the store after undo has removed its account.
+        accountUndoRemoved.formUnion(removed)
     }
 
     /// The login has a token to renew itself with.

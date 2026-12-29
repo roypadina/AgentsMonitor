@@ -55,6 +55,10 @@ enum GuideApp {
                   title: "Your accounts are found for you",
                   text: "Claude Code and Codex logins on this Mac are added by themselves. In Settings › Accounts, + › Claude Account… lists your other Claude Code profiles. Rename an account, or choose where it shows with Show in.",
                   picture: "The accounts list in Settings with one account selected and its Show in setting.", art: .accounts),
+        GuidePage(tour: "account-file", introduced: "NEXT",
+                  title: "Take your account list with you",
+                  text: "In Settings › Accounts, choose Export… and copy the file to the other computer. There, choose Import from File… and review the changes. Sign in there as needed. Agents Monitor and AgentsSessionHopper use separate files.",
+                  picture: "An import preview showing a new Claude account and an account that stays.", art: .accountFile),
         GuidePage(tour: "api-spend", introduced: "1.16.0", updated: "1.24.0",
                   changed: "Settings › API Keys picks which keys show and count, and adds custom totals.",
                   title: "Watch API spend too",
@@ -111,6 +115,10 @@ enum GuideApp {
                   title: "Gemini limits too",
                   text: "Settings › Accounts › + › Gemini Account… adds Google's Antigravity limits: Gemini models, and Claude and GPT models. It asks Google's own agy tool, which you install and sign in to once. Gemini app chats have their own limit.",
                   picture: "Cards for a Claude, an OpenAI account marked Chat, Codex, Skydive and a Gemini account.", art: .providers, guide: "accounts"),
+        GuidePage(news: "account-file", introduced: "NEXT",
+                  title: "Export and import your accounts",
+                  text: "Settings › Accounts can export a list for another computer. Import from File… shows what will change. Take over the settings too is optional. Sign-ins stay on each computer, and Undo Import can reverse the last import.",
+                  picture: "An import preview showing a new Claude account and an account that stays.", art: .accountFile, guide: "account-file"),
         GuidePage(news: "fixes", introduced: "1.23.2", updated: "1.25.2", changed: "Lists the fixes in this update",
                   title: "Fixes in this update",
                   text: "Long alert titles can be read: two lines in a closed row, all of it in an open one. Quitting waits until a login being renewed or added is saved, and cleans up a browser sign-in. All Release Notes has the rest.",
@@ -119,7 +127,7 @@ enum GuideApp {
 }
 
 /// One picture per page; a What's New page adds its case here and its view in `GuidePicture`.
-enum GuideArt: CaseIterable { case menuBar, rows, graphs, alerts, accounts, apiSpend, menu, styles, ladderSettings, group, addAccount, providers }
+enum GuideArt: CaseIterable { case menuBar, rows, graphs, alerts, accounts, apiSpend, menu, styles, ladderSettings, group, addAccount, providers, accountFile }
 
 /// One page's picture: the app's own rows, chips, graphs and toasts fed made-up accounts and numbers (the live store's
 /// accounts never show), plus drawn mocks where the real view reads the store. Dates are offsets from now, built on
@@ -141,6 +149,7 @@ struct GuidePicture: View {
         case .ladderSettings: ladderSettings
         case .group: group
         case .addAccount: addAccount
+        case .accountFile: accountFile
         case .providers: card(width: 460) { rows(Sample.providers).padding(.vertical, 8) }
         }
     }
@@ -175,6 +184,29 @@ struct GuidePicture: View {
              (codex, .ok(UsageSnapshot(limits: [limit("session", 37, hours: 3.2, window: 5 * 3600),
                                                 limit("weekly_all", 15, hours: 120, window: 7 * 86400)], spend: nil)))]
         }
+    }
+
+    private var accountFile: some View {
+        let home = "/Users/example"
+        let account = Account(name: "Research", kind: .remote)
+        let present = Account(name: "Personal", kind: .remote)
+        let settings = AgentsMonitorKit.Settings()
+        let plan = (try? AccountFile.export(accounts: [account, present], settings: settings, home: home))
+            .flatMap { try? AccountFile.read($0.data) }
+            .map { AccountImportPlan(file: $0, accounts: [present], settings: settings, home: home, folderFacts: [:]) }
+        return card(width: 440) {
+            if let plan {
+                PDSheet("Import Accounts", icon: "square.and.arrow.down") {
+                    PDToggle("Take over the settings too", isOn: .constant(false))
+                    AccountImportLists(plan: plan)
+                } buttons: {
+                    Button("Cancel") {}.pdButton(tip: "Close without importing")
+                    Button("Import") {}.pdButton(.filled, tip: "Apply the changes shown here")
+                }
+            }
+        }
+        .fixedSize()
+        .scaleEffect(0.78)
     }
 
     private func card<C: View>(width: CGFloat, @ViewBuilder _ content: () -> C) -> some View {

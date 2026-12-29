@@ -137,6 +137,24 @@ public enum KeychainService {
         }
     }
 
+    /// Metadata only. nil means the item could not be checked, so undo must keep the account.
+    static func ownedItemExists(service: String) -> Bool? {
+        _ = suppressKeychainUI
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecMatchLimit as String: kSecMatchLimitOne,
+            kSecReturnAttributes as String: true,
+            kSecReturnData as String: false,
+        ]
+        var result: AnyObject?
+        switch SecItemCopyMatching(query as CFDictionary, &result) {
+        case errSecSuccess: return true
+        case errSecItemNotFound: return false
+        default: return nil
+        }
+    }
+
     private static func cliReadPayload(service: String) throws -> Data {
         let output = try runSecurityCLI(["find-generic-password", "-s", service, "-w"])
         guard case .success(let raw) = output else {
