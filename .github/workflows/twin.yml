@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   twin:
-    uses: roypadina/PadinaDesignSystem/.github/workflows/twin.yml@42e58a73b44f1791b9aae84348c0cc6c2159c898
+    uses: roypadina/PadinaDesignSystem/.github/workflows/twin.yml@f9bd581bdd65866d23f5b20ee9f7b8e08826d6c8
     with:
       repo: roypadina/AgentsMonitor-Windows
       seen: twin-seen
