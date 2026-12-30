@@ -239,8 +239,8 @@ brew install --cask roypadina/tap/agents-monitor
 If your Homebrew asks you to trust third-party casks first: `brew trust --cask roypadina/tap/agents-monitor`.
 
 > [!IMPORTANT]
-> **Clear quarantine before the first launch, not after.** The app is ad-hoc signed (not
-> notarized), and Homebrew 6 removed `--no-quarantine`, so a cask install always lands
+> **Clear quarantine before the first launch, not after.** The app is signed with my own
+> certificate, not notarized, and Homebrew 6 removed `--no-quarantine`, so a cask install always lands
 > quarantined. Launching it in that state raises the Gatekeeper dialog whose *default button is
 > **Move to Trash*** — answer it by reflex and the app is gone from `/Applications`.
 >
@@ -274,7 +274,7 @@ cp -R build/Build/Products/Release/AgentsMonitor.app /Applications/
 open /Applications/AgentsMonitor.app
 ```
 
-> Agents Monitor is **ad-hoc signed, not notarized** (no paid Apple Developer ID). On first
+> The download is **signed with my own certificate, not notarized** (no paid Apple Developer ID). On first
 > launch macOS will refuse to open it — open **System Settings → Privacy & Security** and click
 > **Open Anyway** (macOS 15+), or clear quarantine yourself:
 > ```bash
@@ -295,8 +295,8 @@ opens a short tour. After an update with new features, a short What's New window
 
 ## No keychain prompts
 
-Reading another app's keychain item from an ad-hoc-signed app normally blocks on a consent
-dialog. Agents Monitor suppresses that keychain UI and falls back to Apple-signed
+Reading another app's keychain item from an app without an Apple Developer ID normally blocks on a
+consent dialog. Agents Monitor suppresses that keychain UI and falls back to Apple-signed
 `/usr/bin/security`, which created Claude Code's items and passes their keychain partition check
 silently — so it works headless, survives rebuilds, and never interrupts you with a password
 prompt. Codex keeps its credentials in a file instead, so that path needs none of this.
