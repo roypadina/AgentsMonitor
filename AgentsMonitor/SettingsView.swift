@@ -501,7 +501,7 @@ struct RenameAccountSheet: View {
 
     private func save() {
         guard canSave else { return }
-        AppStore.shared.renameAccount(account.id, to: name)
+        AppStore.shared.renameAccount(account.id, to: name, editedFrom: account.name)
         dismiss()
     }
 }

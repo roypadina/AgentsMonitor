@@ -156,4 +156,19 @@ final class AccountImportQATests: QACase {
         evidence("then-answer.txt", answer.out + "reschedules: \(count)")
         XCTAssertEqual(count, 1)
     }
+
+    func test_AF07_accountsAddedByACommandImportAreCheckedAtOnce() async throws {
+        let live = try QALive(self)
+        var settings = Settings()
+        settings.look.cardGap = 3
+        let onlySettings = await commandImport(live, try live.exportFile([], settings: settings))
+        XCTAssertEqual(onlySettings.exit, 0, "HARNESS: \(onlySettings.err)")
+        XCTAssertEqual(live.host.refreshRequests, 0, "nothing added, nothing to check")
+
+        let answer = await commandImport(live, try live.exportFile([live.folderAccount("New", ".claude-new")], settings: settings))
+        XCTAssertEqual(answer.exit, 0, "HARNESS: \(answer.err)")
+        XCTAssertEqual(live.store.accounts.map(\.name), ["New"], "HARNESS: the account was not imported")
+        evidence("then-answer.txt", answer.out + "checks asked for: \(live.host.refreshRequests)")
+        XCTAssertEqual(live.host.refreshRequests, 1)
+    }
 }

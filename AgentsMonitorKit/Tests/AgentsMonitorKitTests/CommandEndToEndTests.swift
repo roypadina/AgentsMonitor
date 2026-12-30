@@ -47,9 +47,10 @@ final class CommandEndToEndTests: XCTestCase {
         let account = Account(name: "Work", kind: .local(configDirPath: place.userHome.path + "/.claude-work"))
         let mail = Account(name: "someone@example.com", kind: .remote)
         store.setAccounts([account, mail])
-        store.states[account.id] = .ok(UsageSnapshot(limits: [
+        let numbers = AccountState.ok(UsageSnapshot(limits: [
             LimitInfo(kind: "session", group: nil, percent: 28, severity: .normal, resetsAt: Date().addingTimeInterval(3600), modelDisplayName: nil, isActive: true),
         ], spend: nil))
+        store.states[account.id] = numbers
         let host = StoreCommandHost(store: store, version: "9.9.9", home: place.userHome.path, secretPresence: { _ in false })
         var lock: CommandLock? = try CommandLock(place: place)
         store.startCommandState(lock: lock!, content: { try? host.state().encode() })
@@ -93,6 +94,9 @@ final class CommandEndToEndTests: XCTestCase {
         XCTAssertEqual(answer.exit, CommandExit.refused, "The app's own folder takes no file")
         answer = try await run("settings", "import", "-", "--yes", input: file)
         XCTAssertEqual(answer.exit, 0, answer.err)
+        // The import added an account, so the app is checking. Let that end, then put the made-up numbers back.
+        await host.requestRefresh().value
+        store.states[account.id] = numbers
 
         // Closed: the last saved numbers, and nobody is "usable".
         server?.stopAccepting()

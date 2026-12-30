@@ -245,8 +245,8 @@ public final class StoreCommandHost: CommandHost {
 }
 
 extension CommandState {
-    /// False when something a command can have been based on changed. Measured numbers change with every
-    /// check and no command writes them.
+    /// False when something a command can have been based on changed. Numbers and how a check went change
+    /// with every check and no command writes them.
     func matches(_ other: Self) -> Bool { basis == other.basis }
 
     private var basis: Self {
@@ -254,7 +254,10 @@ extension CommandState {
         (state.savedAt, state.lastAt, state.refreshing, state.balance) = (.distantPast, nil, false, nil)
         for i in state.accounts.indices {
             (state.accounts[i].numbers, state.accounts[i].retryAt, state.accounts[i].error) = (nil, nil, nil)
+            // Only a login that needs the user counts; the rest is how the last check went.
+            if !state.accounts[i].state.needsUser { state.accounts[i].state = .ok }
         }
+        state.sources = .init()
         for i in state.keys.indices {
             (state.keys[i].today, state.keys[i].week, state.keys[i].month) = (nil, nil, nil)
             (state.keys[i].stale, state.keys[i].error) = (false, nil)

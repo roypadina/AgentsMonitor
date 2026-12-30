@@ -14,7 +14,8 @@ final class QAHost: CommandHost {
     func state() -> CommandState { inner.state() }
     func commit(_ change: CommandChange) async throws { try await inner.commit(change) }
     func refresh() async {}
-    func requestRefresh() -> Task<Void, Never> { Task {} }
+    var refreshRequests = 0
+    func requestRefresh() -> Task<Void, Never> { refreshRequests += 1; return Task {} }
     func recentSamples() -> [UsageSample] { inner.recentSamples() }
     func readFolder(_ path: String, provider: Provider) async throws -> Account? {
         if let reader { return try await reader(path, provider) }

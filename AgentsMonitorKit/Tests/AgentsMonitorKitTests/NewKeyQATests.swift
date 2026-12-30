@@ -107,6 +107,28 @@ final class NewKeyQATests: QACase {
         XCTAssertTrue(live.store.saveSpendRule(spend, editedFrom: before, isNew: false))
         XCTAssertEqual(live.store.spendRules[0].kind, .spend)
         XCTAssertEqual(live.store.spendRules[0].unit, .usd)
+
+        // The command turns a cap alert into spend over all keys, the sheet picks percent: the sheet's cap alert stays whole.
+        before = live.store.spendRules[0]
+        (before.kind, before.scope, before.unit) = (.capRemaining, .eachKey, .usd)
+        (live.store.spendRules[0].kind, live.store.spendRules[0].scope, live.store.spendRules[0].unit) = (.spend, .allKeys, .usd)
+        var percent = before
+        percent.unit = .percent
+        XCTAssertTrue(live.store.saveSpendRule(percent, editedFrom: before, isNew: false))
+        XCTAssertEqual(live.store.spendRules[0].kind, .capRemaining)
+        XCTAssertEqual(live.store.spendRules[0].scope, .eachKey)
+        XCTAssertEqual(live.store.spendRules[0].unit, .percent)
+
+        // The command picks percent, the sheet changes a dollar amount: never "20%".
+        before = live.store.spendRules[0]
+        before.unit = .usd
+        live.store.spendRules[0] = before
+        live.store.spendRules[0].unit = .percent
+        var amount = before
+        amount.threshold = before.threshold + 5
+        XCTAssertTrue(live.store.saveSpendRule(amount, editedFrom: before, isNew: false))
+        XCTAssertEqual(live.store.spendRules[0].unit, .usd)
+        XCTAssertEqual(live.store.spendRules[0].threshold, amount.threshold)
     }
 
     func test_NK03_anUnchangedNameFieldKeepsTheCommandsRename() async throws {
@@ -122,6 +144,16 @@ final class NewKeyQATests: QACase {
         XCTAssertEqual(try key(live.store, "kid-a").nickname, "typed", "a typed name wins")
         evidence("then-names.txt", "confirmed unchanged: \(confirmed ?? "-"); typed: typed")
         XCTAssertEqual(confirmed, "new")
+
+        // The account rename sheet is the same kind of field.
+        live.store.accounts = [live.folderAccount("old", ".claude-old")]
+        let account = live.store.accounts[0].id
+        await ok(live, ["accounts", "rename", account.uuidString, "new"])
+        XCTAssertEqual(live.store.accounts[0].name, "new", "HARNESS: the command did not rename the account")
+        live.store.renameAccount(account, to: "old", editedFrom: "old")
+        XCTAssertEqual(live.store.accounts[0].name, "new")
+        live.store.renameAccount(account, to: "typed", editedFrom: "old")
+        XCTAssertEqual(live.store.accounts[0].name, "typed", "a typed name wins")
     }
 
     func test_NK04_aHiddenKeySetToHiddenIsStillMentioned() async throws {

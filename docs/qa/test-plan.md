@@ -1007,6 +1007,14 @@ All test files in `AgentsMonitorKit/Tests/AgentsMonitorKitTests/`, classes on `Q
 - Was: the running wait ended first (up to 10 minutes); a command import now reschedules when the interval changed.
 - Discriminates: a file with the same interval — no reschedule.
 
+#### AF-07 | P3 | unit | GUARD | Accounts added by a command import are checked at once
+- Given: a file that adds one account and keeps the poll interval.
+- When: `settings import <file> --yes`.
+- Then: one usage check is asked for, as `accounts add` does.
+- Evidence: `CommandImport.swift` `importSettings`.
+- Was: the added account read "waiting" until the next poll.
+- Discriminates: a file that adds no account — no check.
+
 ### CH (second batch)
 
 #### CH-03 | P1 | unit | GUARD | Two commands at once never lose a change or add a folder twice
@@ -1021,7 +1029,7 @@ All test files in `AgentsMonitorKit/Tests/AgentsMonitorKitTests/`, classes on `Q
 - When: the existing account's numbers change (a check ended), then the read is released.
 - Then: exit 0, the folder is added.
 - Evidence: `CommandHost.swift:248` `matches` compares the whole state, numbers and check times included.
-- Was: "The settings changed while checking this command. Try again."; measured numbers and check times are no longer compared.
+- Was: "The settings changed while checking this command. Try again."; measured numbers, check times and how a check went are no longer compared.
 - Discriminates: a settings change or a login status change instead of new numbers must still refuse.
 
 ### NK — New keys start with
@@ -1039,7 +1047,7 @@ Keys a command changed, and editors that were open meanwhile.
 - When: `rules edit --amount 20` (protection on), then the sheet saves with level changed to critical.
 - Then: the rule is 20 USD, critical.
 - Evidence: `AgentsMonitor/OpenRouterSettings.swift:422` writes the whole draft, keeping only `enabled`.
-- Was: the amount went back to 10; the sheet now takes over only the fields it changed, and its pair wins when the two sides don't fit.
+- Was: the amount went back to 10; the sheet now takes over only the fields it changed, kind, unit and amount as one, and its cap alert stays whole when the two sides don't fit.
 - Discriminates: one field changed by the command, another by the user.
 
 #### NK-03 | P2 | unit | GUARD | A key name field confirmed unchanged keeps a command's rename
@@ -1047,7 +1055,7 @@ Keys a command changed, and editors that were open meanwhile.
 - When: `keys rename <key> new`, then the field is confirmed without typing.
 - Then: the name is `new`.
 - Evidence: `AgentsMonitor/OpenRouterSettings.swift:152`, `:187` stores the text read when the field opened.
-- Was: `old` again; a field confirmed unchanged now writes nothing.
+- Was: `old` again; a field confirmed unchanged now writes nothing, the account rename sheet too.
 - Discriminates: a typed name must still win.
 
 #### NK-04 | P2 | unit | DECISION | A new hidden key set to hidden by a command is still mentioned

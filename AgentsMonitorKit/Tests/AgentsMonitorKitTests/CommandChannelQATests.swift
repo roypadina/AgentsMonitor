@@ -114,7 +114,7 @@ final class CommandChannelQATests: QACase {
 
     func test_CH04_aFinishedUsageCheckDoesNotRefuseAnAdd() async throws {
         var log: [(String, CommandAnswer)] = []
-        enum Change: String, CaseIterable { case accountNumbers, keyNumbers, setting, loginStatus }
+        enum Change: String, CaseIterable { case accountNumbers, keyNumbers, staleLogin, failedKeys, setting, loginStatus }
         for change in Change.allCases {
             let live = try QALive(self)
             let existing = live.folderAccount("Existing", ".claude-existing")
@@ -137,6 +137,10 @@ final class CommandChannelQATests: QACase {
             switch change {
             case .accountNumbers: live.store.states[existing.id] = .ok(commandSnapshot(at: commandVectorNow.addingTimeInterval(60), used: 40))
             case .keyNumbers: poll(5); live.store.lastRefresh = commandVectorNow
+            case .staleLogin: live.store.states[existing.id] = .stale(commandSnapshot(at: commandVectorNow, used: 10), error: "old")
+            case .failedKeys:
+                guard case .ok(let listed) = live.store.openRouterState else { return XCTFail("HARNESS: no key list") }
+                live.store.openRouterState = .stale(listed, error: "offline")
             case .setting: live.store.settings.providerColors = false
             case .loginStatus: live.store.states[existing.id] = .notLoggedIn
             }

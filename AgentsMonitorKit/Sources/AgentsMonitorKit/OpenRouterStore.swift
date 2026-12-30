@@ -341,15 +341,18 @@ extension AppStore {
             guard let index = spendRules.firstIndex(where: { $0.id == rule.id }) else { return false }
             // Only what the sheet changed: a command may have changed the rest since it opened.
             var merged = spendRules[index]  // keeps `enabled`, which the sheet doesn't edit
-            if rule.kind != opened.kind { merged.kind = rule.kind }
             if rule.scope != opened.scope { merged.scope = rule.scope }
             if rule.window != opened.window { merged.window = rule.window }
-            if rule.unit != opened.unit { merged.unit = rule.unit }
-            if rule.threshold != opened.threshold { merged.threshold = rule.threshold }
             if rule.level != opened.level { merged.level = rule.level }
-            // Changes from the two sides that don't fit together: the sheet's pair wins.
-            if merged.kind == .capRemaining, merged.scope == .allKeys { (merged.kind, merged.scope) = (rule.kind, rule.scope) }
-            if merged.kind != .capRemaining, merged.unit == .percent { (merged.kind, merged.unit) = (rule.kind, rule.unit) }
+            // Kind, unit and amount are one value: "20" means nothing without the other two.
+            if rule.kind != opened.kind || rule.unit != opened.unit || rule.threshold != opened.threshold {
+                (merged.kind, merged.unit, merged.threshold) = (rule.kind, rule.unit, rule.threshold)
+            }
+            // The sheet's kind over the command's: its scope goes with it.
+            if merged.kind != spendRules[index].kind { merged.scope = rule.scope }
+            if merged.kind == .capRemaining, merged.scope == .allKeys {
+                (merged.kind, merged.scope, merged.unit, merged.threshold) = (rule.kind, rule.scope, rule.unit, rule.threshold)
+            }
             spendRules[index] = merged
         }
         save()
@@ -369,6 +372,13 @@ extension AppStore {
         guard let index = accounts.firstIndex(where: { $0.id == id }) else { return }
         accounts[index].placement = placement
         save()
+    }
+
+    /// The rename sheet, with the name it opened with.
+    public func renameAccount(_ id: UUID, to name: String, editedFrom opened: String) {
+        // Confirmed without typing: the name may have changed since the sheet opened.
+        guard name.trimmingCharacters(in: .whitespacesAndNewlines) != opened.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
+        renameAccount(id, to: name)
     }
 
     /// Trimmed; a blank name is ignored (the account keeps its old one). Saves.

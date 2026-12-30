@@ -48,6 +48,7 @@ extension CommandEngine {
             guard state.matches(host.state()) else { throw CommandFailure.changed }
             try preview.checkProtection(dryRun: false)
             if plan.hasChanges { try host.applyImport(plan, makeID: makeID) }
+            if !plan.additions.isEmpty { _ = host.requestRefresh() }
         } catch {
             let failure = (error as? CommandFailure) ?? (error as? AccountFileError).map(Self.importFailure)
                 ?? .failed("The account file could not be applied.")
