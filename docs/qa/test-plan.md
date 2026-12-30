@@ -850,3 +850,217 @@ Decided by the coordinator (Q137): judge by the fullest limit; only credits = ro
 - When: the header sentence is made.
 - Then: the first two say "Getting your usage"; the empty answer is not counted as waiting.
 
+
+# Command line, account file and new keys
+
+Amendment for the unreleased features after 1.25.2: the `agents-monitor` command and its protected settings, account export, import and Undo Import, and "New keys start with". No field data exists for them yet, so there is no `XFAIL-C`; P0 is the core promises. Everything above stays as the regression suite.
+
+## M0. How to read
+- **Protected** = a change a command may make only when the user turned on Settings › General › Let commands change protected settings.
+- **Nameless entry** = an account in the file without a name (its name holds `@` or another thing that cannot be shared).
+- Layers: all `unit` (in-process calls, real lock and socket in a made-up home).
+
+## M1. Model
+| State | Written by | Read by | Cleared by | Sandbox |
+|---|---|---|---|---|
+| Accounts, settings, keys, totals, rules, key memory (`UserDefaults`) | the app; a command only through the running app (`StoreCommandHost`) | app, commands | user, command, Undo Import | yes: `AppStore(defaults:)` or `AppStore(place:)` |
+| `command-state.json` | the running app | commands while the app is closed | rewritten by the app | yes: `CommandPlace` |
+| `command.lock`, `command.sock` | the running app | the command program | the app; a crash leaves both files | yes: `CommandPlace` |
+| Import backup (one, the last import with changes) | import | Undo Import | undo, or the next import with changes | yes: `accountImportBackupFolder` |
+
+Invariants:
+- M-I1. No command turns the protection switch on, and none starts sending or installing, quiets alerts or removes while it is off.
+- M-I2. No command answer, success or refusal, holds a secret; an e-mail address only with `--emails`.
+- M-I3. Import only adds (settings and matching accounts change only when taken over); Undo Import takes back only that.
+- M-I4. "New keys start with" never changes a key the app already knows.
+
+## M2. Scenario catalogue
+
+### M2.0 Already covered (do not duplicate)
+| Existing test | Guards |
+|---|---|
+| `CommandEngineTests.testNothingThatSendsOrInstallsStartsWithoutTheUsersLeave` | turning alerts, ntfy, automatic installs and rules on is refused |
+| `vectors/commands.json` (`VectorCommandTests`) | protected dry run and atomic refusal, read-only switch, secret settings, ntfy server with a token, account remove (protected, own, kept and unknown login), total and rule removals, import preview, protected import, `--accounts-only` |
+| `CommandEngineTests.testLiveStateAndAnswersHideSecrets`, `testNoAnswerTellsARightSecretFromAWrongOne` | reads hide topics, labels, hints and addresses; the state file holds no secret; no secret can be guessed |
+| `CommandEngineTests.testCommandImportSavesUndoWithoutPollingOrChangingPermission` | a command import saves an undo, keeps the permission switch; a stale plan is refused |
+| `CommandEngineTests.testCommandsAndOpenEditorsKeepEachOthersChanges` | a total editor keeps a key a command added; a shown key is no longer new |
+| `CommandChannelTests`, `CommandProgramTests`, `CommandEndToEndTests` | lock and leftover socket at server start, half, oversize and wrong-version requests, ninth client, quit drains accepted calls, saved state while closed, input and output files |
+| `vectors/account-file.json`, `AccountFileTests` | hostile and damaged files refused by the reader, folder and name rules, apply then undo after edits and sign-ins, undo offered only while something is left, undo reservation |
+| `KeyTotalsTests` (`NewKeyTests`) | first list is not new, existing keys stay, missing and returning keys keep choices, disconnect and reconnect, the file carries the setting |
+
+### CP — What commands may change
+The protection switch, and chains of allowed commands around it.
+
+#### CP-01 | P0 | unit | GUARD | With protection off, set and reset refuse every change that quiets alerts, sends or installs, and allow the opposite direction
+- Given: a live store, protection off, every protected setting away from its default in the protected direction.
+- When: for each of `alerts.enabled|warning|critical|extraUsage|warningPercent|criticalPercent|ntfyServer`, `alerts.popups|sound`, `keys.desktopAlerts|ntfyAlerts`, `app.updateChecks|updateInstall|usageData`: `settings set` in the protected direction, `settings reset <key>` where the default lies in that direction, then `settings reset --all --yes`.
+- Then: each refusal exits 1 with `protected`, settings and app switches are unchanged; the opposite direction (popups on, update checks on, usage data off) exits 0.
+- Evidence: `CommandSettings.swift` `Protection.protects`, `CommandEdit.swift` `settings`; the existing test covers only `set` turning things on.
+- Discriminates: each setting starts on both sides — a table that protects the wrong direction or a reset that skips the check changes a value. The expected directions are written in the test, not read from the app's table.
+
+#### CP-02 | P0 | unit | GUARD | No command spelling changes the protection switch, on or off
+- Given: a live store, run once with protection off and once with it on.
+- When: `settings set commands.allowProtected <on|off>`, the same in capitals and after `--`, `settings reset commands.allowProtected`, `settings reset --all --yes`, and `settings import` of an export with `commandsMayChangeProtected` added by hand.
+- Then: the switch keeps its value in all cases; the hand-edited file is refused as damaged.
+- Evidence: `CommandEdit.swift` guard on `commands.allowProtected`, `AccountFileSetting.fields` has no such field.
+- Discriminates: both starting values — a command that only turns it off passes with "off" and fails with "on".
+
+#### CP-03 | P0 | unit | GUARD | No chain of unprotected commands makes an account or key start sending
+- Given: protection off, an ntfy default topic and server set, one account with ntfy off.
+- When: `accounts add` (injected folder reader), `settings import` of a file that adds an own login and a folder account, `accounts rename|move|set --show-in`, `totals add`, `keys set --show-in`, `settings set keys.newShowIn icon`.
+- Then: every account added has ntfy off and no own topic; `keys.ntfyAlerts`, spend rules and the existing account's ntfy stay as they were.
+- Evidence: `Models.swift:163` default `ntfyEnabled: false`, `AccountImport.swift` `makeAccount`, `CommandHost.swift` `apply`.
+
+### CO — What commands print
+Secrets and e-mail addresses in answers and refusals.
+
+#### CO-01 | P0 | unit | GUARD | Refusals, previews and ambiguous matches print no secret and no e-mail address
+- Given: topics, key labels and hints as marker strings; two accounts named by e-mail with a common ID prefix; a folder with an address in its name.
+- When: an ambiguous and an unknown account, `accounts add` of a monitored folder, `accounts remove` of an own login, `settings import --dry-run` of a file matching those accounts, a protected refusal, `--dry-run` of rename, totals and rules, each as text and `--json`, without `--emails`.
+- Then: no marker and no address appears in `out` or `err`.
+- Evidence: `CommandEngine.swift` `match` uses `privateName`; `CommandImport.swift` adds the plan's sentences to the answer.
+
+### AF — Account file through commands and twice
+Importing the same or a hostile file, and what Undo Import takes back afterwards.
+
+#### AF-01 | P0 | unit | GUARD | Importing a file a second time adds nothing and keeps the first import's undo
+- Given: a file with a named own login, a folder account, Gemini and settings; imported once.
+- When: the same file is imported again, settings taken over, by the sheet's call and by `settings import --yes`.
+- Then: the account list and settings are byte equal, the backup file is unchanged, and Undo Import still removes what the first import added.
+- Evidence: `AccountImport.swift:371` returns before writing a backup when nothing changes.
+- Discriminates: the second import — code that rewrites the backup leaves nothing to undo.
+
+#### AF-03 | P1 | unit | GUARD | After two imports, Undo Import takes back only the second
+- Given: import A adds one folder account; import B adds another and changes one setting.
+- When: Undo Import.
+- Then: B's account and setting are gone, A's account stays, and Undo Import is no longer offered.
+- Evidence: `AccountImport.swift:377` one backup, overwritten.
+
+#### AF-04 | P1 | unit | GUARD | A refused file changes nothing and leaves the last undo in place
+- Given: a store with a pending undo.
+- When: `settings import --yes --json` with: not JSON, a truncated export, a file over 1 MB, a hopper file, an export whose name was edited to an e-mail address, deeply nested brackets.
+- Then: each exits 1 with `invalid`; accounts, settings and the backup are unchanged; no text from the file is in the answer.
+- Evidence: `CommandImport.swift`, `AccountFile.read`.
+
+#### AF-05 | P1 | unit | DECISION | A command import takes the file's settings over unless `--accounts-only`
+- Given: protection off; a file that changes the poll interval and card gap and adds one account.
+- When: `settings import <file> --yes`.
+- Then: the account is added and both settings change (PD-6 default = today).
+- Evidence: `CommandImport.swift:9`; the sheet's "Take over the settings too" starts off.
+- Discriminates: two settings that differ here and in the file — opt-in behaviour leaves them.
+
+### CH — Command channel
+The app closing, leftover files and two commands at once.
+
+#### CH-01 | P1 | unit | GUARD | After a crash, the leftover socket and lock files read as a closed app
+- Given: a made-up home with `command.lock` (not held), a `command.sock` with no listener, and saved state.
+- When: the command program runs `status` and `settings set alerts.sound on`; then, with the lock held and no listener, `status`.
+- Then: exit 0 from saved state; exit 3; exit 1 `busy` in under 10 s.
+- Evidence: `CommandProgram.swift` `answer`, `CommandLock.probe`.
+- Discriminates: the same files with the lock free and held.
+
+#### CH-02 | P1 | unit | GUARD | A connection closed before the answer ends the command with an error and no output file
+- Given: a held lock and a server that reads the request and closes.
+- When: `settings export out.json` and `totals add x`.
+- Then: exit 1 within the deadline, no `out.json`, one request received per command.
+- Evidence: `CommandProgram.swift:73` maps the read failure to "busy"; no retry.
+
+## M3. Harness
+| # | What | Where | Needed by |
+|---|---|---|---|
+| H-14 | A shared live-store fixture: `AppStore(defaults:)` with a per-test suite, no-op `LoginItems` that fail on any credential read or write, `StoreCommandHost` with a sandbox home (the pattern of `CommandEngineTests.withStore`). Test code only. | `AgentsMonitorKit/Tests/AgentsMonitorKitTests/CommandQASupport.swift` | CP, CO, AF, CH-03, CH-04, NK |
+| H-15 | A peer that listens on the fixture's socket, reads one line and closes; a socket file bound and then closed. Test code only, from `CommandChannelTests.Fixture`. | same file | CH-01, CH-02 |
+| H-16 | `AppStore.onPollReschedule: (() -> Void)?`, internal, called first in `rescheduleCommandPolling()`. No behaviour change. | `AppStore.swift:694` | AF-06 |
+| H-17 | Move the save of the spend rule sheet and of the key name field into `AppStore.saveSpendRule(_:editedFrom:isNew:)` and `AppStore.setNickname(_:forKey:editedFrom:)`; the views call them with the value they opened with. No behaviour change. | `AgentsMonitor/OpenRouterSettings.swift:187`, `:414` | NK-02, NK-03 |
+
+CH-03 and CH-04 need no change in app code: `StoreCommandHost(readFolder:)` is the gate.
+
+## M4. Product decisions
+| PD | Question | Options | Recommended default (tests assert this) | Scenarios |
+|----|----------|---------|------------------------------------------|-----------|
+| PD-5 | A nameless own login in a file matches no account, so every import of that file adds another signed-out copy, also on the computer that exported it. Should it? | A (today): add; the preview lists it. B: skip when an own login of that provider is already here with a name that cannot be shared. C: add only when no own login of that provider is here. | **A: today.** No field data. | AF-02 |
+| PD-6 | `settings import` takes settings over by default; the window's "Take over the settings too" starts off. Same default for both? | A (today): command takes them, `--accounts-only` leaves them. B: command needs a flag to take them. | **A: today.** No field data; protected settings are still refused. | AF-05 |
+| PD-7 | A command sets a new hidden key to `hidden`. Is it then "kept hidden"? | A (today): it stays mentioned until shown or Keep Hidden. B: the command counts as Keep Hidden. | **A: today.** No field data. | NK-04 |
+
+## M5. Batches
+| Batch | Harness | Scenarios | Files |
+|---|---|---|---|
+| B1 of this section | H-14, H-15 | CP-01, CP-02, CP-03, CO-01, AF-01, AF-03, AF-04, AF-05, CH-01, CH-02 | `CommandQASupport.swift`, `CommandPermissionQATests.swift` (CP, CO), `AccountImportQATests.swift` (AF), `CommandChannelQATests.swift` (CH) |
+| B2 of this section | H-16, H-17 | AF-02, AF-06, CH-03, CH-04, NK-01 … NK-04 | the files above, `NewKeyQATests.swift` (NK), `AppStore.swift`, `OpenRouterStore.swift`, `OpenRouterSettings.swift` |
+
+All test files in `AgentsMonitorKit/Tests/AgentsMonitorKitTests/`, classes on `QACase`. No test reads a real Keychain item, writes `UserDefaults.standard`, or runs the installed `agents-monitor`. Each `Discriminates` bullet is proved once by mutation.
+
+### AF (second batch)
+
+#### AF-02 | P1 | unit | DEFERRED | A nameless own login is added again by each import of the same file
+- Status when built: DECISION (PD-5).
+- Given: one own login named by an e-mail address, exported.
+- When: the file is imported twice on the same store.
+- Then: two signed-out accounts are added, `Claude 1` and `Claude 2`; each preview says Add; Undo Import removes only `Claude 2`.
+- Evidence: `AccountImport.swift:71` matches an own login by name only; the export leaves such a name out.
+- Discriminates: a nameless entry beside a named one — the named one is not added again.
+
+#### AF-06 | P2 | unit | DEFERRED | An imported poll interval takes effect when a command imports it
+- Status when built: XFAIL-S.
+- Given: interval 600 s; a file with 30 s.
+- When: `settings import <file> --yes`.
+- Then: polling is rescheduled once, as `settings set app.pollSeconds 30` does.
+- Evidence: `AccountImport.swift:361` drops `pollChanged`; `CommandHost.apply` reschedules for `settings set`.
+- Today: the running wait ends first (up to 10 minutes).
+- Discriminates: a file with the same interval — no reschedule.
+
+### CH (second batch)
+
+#### CH-03 | P1 | unit | DEFERRED | Two commands at once never lose a change or add a folder twice
+- Status when built: GUARD.
+- Given: `accounts add` of one folder held at the folder read.
+- When: meanwhile `settings set app.providerColors` runs, and in a second run another `accounts add` of the same folder; then the reads are released.
+- Then: the setting change stays; the folder is in the list at most once; a refused command exits 1 and says to try again.
+- Evidence: `CommandEngine.swift:86` compares the state before the commit.
+- Discriminates: the order of release.
+
+#### CH-04 | P2 | unit | DEFERRED | A usage check that ends while a command reads a folder does not refuse it
+- Status when built: XFAIL-S.
+- Given: one account; `accounts add` of a new folder held at the folder read.
+- When: the existing account's numbers change (a check ended), then the read is released.
+- Then: exit 0, the folder is added.
+- Evidence: `CommandHost.swift:248` `matches` compares the whole state, numbers and check times included.
+- Today: "The settings changed while checking this command. Try again."
+- Discriminates: a settings change instead of new numbers must still refuse.
+
+### NK — New keys start with
+Keys a command changed, and editors that were open meanwhile.
+
+#### NK-01 | P0 | unit | DEFERRED | A key a command changed keeps name and switches when it goes missing and returns
+- Status when built: GUARD.
+- Given: new keys start hidden and not counted; keys `a`, `b` known; `c` appears.
+- When: `keys rename c ci`, `keys set c --show-in icon --counted on`; a poll without `c`, a restart, a poll with `c`.
+- Then: `c` is `ci`, on the icon, counted, not mentioned as new; `a`, `b` unchanged; a fourth key `d` starts hidden and is mentioned.
+- Evidence: `KeyTotals.swift` `KeyMemory.settle`, `CommandHost.swift:239`.
+- Discriminates: defaults that differ from the command's choice.
+
+#### NK-02 | P1 | unit | DEFERRED | An open spend rule sheet keeps what a command changed meanwhile
+- Status when built: XFAIL-S.
+- Given: a rule, spend 10 USD, warning; the sheet is open on it.
+- When: `rules edit --amount 20` (protection on), then the sheet saves with level changed to critical.
+- Then: the rule is 20 USD, critical.
+- Evidence: `AgentsMonitor/OpenRouterSettings.swift:422` writes the whole draft, keeping only `enabled`.
+- Today: the amount goes back to 10.
+- Discriminates: one field changed by the command, another by the user.
+
+#### NK-03 | P2 | unit | DEFERRED | A key name field confirmed unchanged keeps a command's rename
+- Status when built: XFAIL-S.
+- Given: a key named `old`; its name field is open.
+- When: `keys rename <key> new`, then the field is confirmed without typing.
+- Then: the name is `new`.
+- Evidence: `AgentsMonitor/OpenRouterSettings.swift:152`, `:187` stores the text read when the field opened.
+- Today: `old` again.
+- Discriminates: a typed name must still win.
+
+#### NK-04 | P2 | unit | DEFERRED | A new hidden key set to hidden by a command is still mentioned
+- Status when built: DECISION (PD-7).
+- Given: a new key that started hidden.
+- When: `keys set <key> --show-in hidden`, then `--show-in panel` on a second one.
+- Then: the first is still mentioned, the second is not.
+- Evidence: `CommandHost.swift:239`.
+- Discriminates: two keys, two placements.
