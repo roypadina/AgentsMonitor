@@ -222,6 +222,8 @@ struct AccountImportBackup: Codable, Sendable {
             case "thresholds.critical": return "Critical threshold"
             case "menuBarShowSpend": return "Show extra usage spent"
             case "look.numberFollows": return "Account the number follows"
+            case "newKeys.placement": return "Where new API keys show"
+            case "newKeys.counted": return "New API keys in the Total"
             case "alertStyles.warning": return "Warning pop-up style"
             case "alertStyles.critical": return "Critical pop-up style"
             default:
@@ -242,6 +244,14 @@ struct AccountImportBackup: Codable, Sendable {
                     case NumberFollow.worst: return "Worst account"
                     case NumberFollow.local: return "Local Claude account"
                     default: return "A chosen account"
+                    }
+                }
+                if key == "newKeys.placement" {
+                    switch value.flatMap(Placement.init(rawValue:)) {
+                    case .hidden: return "Nowhere"
+                    case .popover: return "The open and the collapsed list"
+                    case .menuBar: return "Everywhere"
+                    default: return "The open list"
                     }
                 }
                 if field.group == "alertStyles", value.map(AlertCase.portableStyleNames.contains) != true { return "Default" }

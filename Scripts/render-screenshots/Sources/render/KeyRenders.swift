@@ -170,6 +170,22 @@ import AgentsMonitorKit
         render(APIKeysTab().frame(width: SettingsWindow.paneWidth, height: 690), size: CGSize(width: SettingsWindow.paneWidth, height: 690), name: "settings-api-keys-\(mode)", dark: dark)
         render(TotalEditSheet(group: bots), size: CGSize(width: 440, height: 480), name: "total-edit-\(mode)", dark: dark)
     }
+    // Two new keys that started hidden: said in the closed and the open popover and in Settings.
+    store.settings.newKeys = NewKeyDefaults(placement: .hidden, counted: false)
+    store.openRouterKeys = savedKeys
+    store.anthropicKeyPrefs = [:]
+    store.setNewKeysForTesting([KeyRef(.openRouter, usages[1].id), KeyRef(.anthropic, ci.id)])
+    for dark in [true, false] {
+        let mode = dark ? "dark" : "light"
+        for collapsed in [true, false] {
+            sections(collapsed: collapsed)
+            open.ids = collapsed ? [] : ["total:main"]
+            shot(collapsed ? "new-keys-collapsed" : "new-keys-expanded", dark: dark, popover())
+        }
+        render(APIKeysTab().frame(width: SettingsWindow.paneWidth, height: 690), size: CGSize(width: SettingsWindow.paneWidth, height: 690), name: "settings-new-keys-\(mode)", dark: dark)
+    }
+    store.keepNewKeysHidden()
+    store.settings.newKeys = NewKeyDefaults()
     store.anthropicKeyPrefs = [:]
     store.openRouterKeys = savedKeys
     sections(collapsed: true)

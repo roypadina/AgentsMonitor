@@ -26,7 +26,9 @@ extension AppStore {
         let last = lastAnthropicSnapshot
         if last == nil { anthropicSpend = .loading }
         do {
-            anthropicSpend = .ok(try await anthropicSpendClient.fetch(adminKey: key, now: now))
+            let snapshot = try await anthropicSpendClient.fetch(adminKey: key, now: now)
+            settleAnthropicKeys(snapshot)
+            anthropicSpend = .ok(snapshot)
         } catch let error as UsageError {
             anthropicSpend = .failed(Self.anthropicMessage(error), last: last)
             // A network blip retries on the next poll; a rejected key or throttling waits the full interval.
@@ -78,6 +80,7 @@ extension AppStore {
         } catch {
             throw AnthropicSetupError("Couldn't save the key in the Keychain.")
         }
+        settleAnthropicKeys(snapshot)
         anthropicSpend = .ok(snapshot)
         anthropicSpendFetchedAt = snapshot.fetchedAt
     }

@@ -62,6 +62,10 @@
           "warnFrom" : 75
         },
         "menuBarShowSpend" : false,
+        "newKeys" : {
+          "counted" : true,
+          "placement" : "more"
+        },
         "ntfyDefaultTopic" : "",
         "ntfyServer" : "https://ntfy.sh",
         "openRouter" : {
@@ -143,6 +147,10 @@
           "warnFrom" : 75
         },
         "menuBarShowSpend" : false,
+        "newKeys" : {
+          "counted" : true,
+          "placement" : "more"
+        },
         "ntfyDefaultTopic" : "work",
         "ntfyServer" : "https://example.com",
         "openRouter" : {
@@ -224,6 +232,10 @@
           "warnFrom" : 75
         },
         "menuBarShowSpend" : false,
+        "newKeys" : {
+          "counted" : true,
+          "placement" : "more"
+        },
         "ntfyDefaultTopic" : "",
         "ntfyServer" : "https://ntfy.sh",
         "openRouter" : {
@@ -305,6 +317,10 @@
           "warnFrom" : 75
         },
         "menuBarShowSpend" : false,
+        "newKeys" : {
+          "counted" : true,
+          "placement" : "more"
+        },
         "ntfyDefaultTopic" : "",
         "ntfyServer" : "https://ntfy.sh",
         "openRouter" : {
@@ -387,6 +403,10 @@
           "warnFrom" : 75
         },
         "menuBarShowSpend" : false,
+        "newKeys" : {
+          "counted" : true,
+          "placement" : "more"
+        },
         "ntfyDefaultTopic" : "",
         "ntfyServer" : "https://ntfy.sh",
         "openRouter" : {
@@ -468,6 +488,10 @@
           "warnFrom" : 75
         },
         "menuBarShowSpend" : false,
+        "newKeys" : {
+          "counted" : true,
+          "placement" : "more"
+        },
         "ntfyDefaultTopic" : "",
         "ntfyServer" : "https://ntfy.sh",
         "openRouter" : {
@@ -549,6 +573,10 @@
           "warnFrom" : 75
         },
         "menuBarShowSpend" : false,
+        "newKeys" : {
+          "counted" : true,
+          "placement" : "more"
+        },
         "ntfyDefaultTopic" : "",
         "ntfyServer" : "https://ntfy.sh",
         "openRouter" : {

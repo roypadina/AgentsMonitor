@@ -19,6 +19,7 @@ public struct Settings: Codable, Equatable, Sendable {
     public var providerBadge: ProviderBadgeStyle = .iconAndName
     public var providerColors: Bool = true     // tint the provider badge and account name
     public var openRouter = OpenRouterSettings()
+    public var newKeys = NewKeyDefaults()
     /// AlertCase → pop-up style raw values (app-side PopupStyle), only the user's choices (a JSON object). Raw strings because the
     /// synthesized encode would write an enum-keyed dictionary as an array.
     public var alertStyles: [String: String] = [:]
@@ -47,6 +48,7 @@ public struct Settings: Codable, Equatable, Sendable {
         providerBadge = try c.decodeIfPresent(ProviderBadgeStyle.self, forKey: .providerBadge) ?? d.providerBadge
         providerColors = try c.decodeIfPresent(Bool.self, forKey: .providerColors) ?? d.providerColors
         openRouter = try c.decodeIfPresent(OpenRouterSettings.self, forKey: .openRouter) ?? d.openRouter
+        newKeys = ((try? c.decodeIfPresent(NewKeyDefaults.self, forKey: .newKeys)) ?? nil) ?? d.newKeys
         groupAlwaysExpanded = try c.decodeIfPresent(Bool.self, forKey: .groupAlwaysExpanded) ?? d.groupAlwaysExpanded
         if let look = try? c.decodeIfPresent(Look.self, forKey: .look) {
             self.look = look
@@ -121,6 +123,7 @@ public final class AppStore {
     /// Anthropic per-key settings by key id; only non-default entries.
     public var anthropicKeyPrefs: [String: KeyPrefs] = [:]
     public var spendGroups: [SpendGroup] = []
+    var keyMemory = KeyMemory()
     public var anthropicPeriod: AnthropicPeriod = .last30Days
 
     /// The app's only one: it alone knows of a renewal under way.
@@ -204,6 +207,7 @@ public final class AppStore {
         }
         anthropicKeyPrefs = Self.loadAnthropicKeyPrefs()
         spendGroups = Self.loadSpendGroups()
+        keyMemory = Self.loadKeyMemory(managed: openRouterKeys.contains { $0.source == .managed })
         anthropicPeriod = Self.loadAnthropicPeriod()
 
         let savedAccounts = defaults.data(forKey: Self.accountsKey)

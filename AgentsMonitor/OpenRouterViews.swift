@@ -46,6 +46,7 @@ struct OpenRouterSection: View {
                    waiting: total.isWaiting, partial: TotalRow.partialWords(total),
                    note: "Day, week and month follow OpenRouter's UTC calendar.",
                    hidden: !collapsed || visible.isEmpty ? store.hiddenKeyCount : 0,
+                   newHidden: store.newHiddenKeys(.openRouter),
                    spokenItems: "OpenRouter keys") {
             if configs.isEmpty && store.openRouterState != .idle && problem == nil {
                 HStack {

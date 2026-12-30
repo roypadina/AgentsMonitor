@@ -27,6 +27,7 @@ final class VectorAccountFileTests: XCTestCase {
         settings.look.numberFollows = first.id.uuidString
         settings.alertStyles = ["warning": "island", "critical": "hairline", "unknown": "fixture-unknown"]
         settings.thresholds = .init(warning: 82, critical: 99)
+        settings.newKeys = .init(placement: .hidden, counted: false)
         let export = try AccountFile.export(accounts: accounts, settings: settings, home: home, folderFacts: facts)
         let text = export.text
         vectors.add("export", ["operation": "export", "accounts": try Vectors.encoded(accounts),

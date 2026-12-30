@@ -59,6 +59,88 @@ public struct KeyPrefs: Codable, Equatable, Sendable {
     }
 }
 
+/// Where a key shows and whether it counts when the app sees it for the first time (Settings › API Keys › New keys).
+public struct NewKeyDefaults: Codable, Equatable, Sendable {
+    public var placement: Placement = .more
+    public var counted = true
+
+    public init(placement: Placement = .more, counted: Bool = true) {
+        self.placement = placement
+        self.counted = counted
+    }
+
+    /// Lenient, as `KeyPrefs`.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(placement: ((try? c.decodeIfPresent(Placement.self, forKey: .placement)) ?? nil) ?? .more,
+                  counted: ((try? c.decodeIfPresent(Bool.self, forKey: .counted)) ?? nil) ?? true)
+    }
+}
+
+/// Which keys the app has seen, so that a key is new once only: not after a restart, a failed check or a time away.
+/// A provider's first list ever is not new: those keys were there before the app looked.
+struct KeyMemory: Codable, Equatable {
+    var openRouterListed = false
+    /// Managed keys that left OpenRouter's list, with the user's choices and without OpenRouter's name and label.
+    var openRouterAway: [OpenRouterKeyConfig] = []
+    /// nil until Anthropic's first list.
+    var anthropicSeen: Set<String>?
+    /// New keys that started hidden, until the user shows them or says to keep them hidden.
+    var newHidden: [KeyRef] = []
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        openRouterListed = ((try? c.decodeIfPresent(Bool.self, forKey: .openRouterListed)) ?? nil) ?? true
+        openRouterAway = ((try? c.decodeIfPresent([OpenRouterKeyConfig].self, forKey: .openRouterAway)) ?? nil) ?? []
+        anthropicSeen = (try? c.decodeIfPresent(Set<String>.self, forKey: .anthropicSeen)) ?? nil
+        newHidden = ((try? c.decodeIfPresent([KeyRef].self, forKey: .newHidden)) ?? nil) ?? []
+    }
+
+    /// The managed keys of `old` that are not in `ids` any more.
+    mutating func leave(_ old: [OpenRouterKeyConfig], except ids: Set<String> = []) {
+        for var config in old where config.source == .managed && !ids.contains(config.id) {
+            config.lastName = nil
+            config.lastLabel = nil
+            openRouterAway.removeAll { $0.id == config.id }
+            openRouterAway.append(config)
+        }
+    }
+
+    /// A key that was not in `old`: back with the choices it had, or new.
+    mutating func settle(_ configs: [OpenRouterKeyConfig], old: [OpenRouterKeyConfig], new: NewKeyDefaults) -> [OpenRouterKeyConfig] {
+        leave(old, except: Set(configs.map(\.id)))
+        let known = Set(old.map(\.id))
+        let settled = configs.map { config -> OpenRouterKeyConfig in
+            guard config.source == .managed, !known.contains(config.id) else { return config }
+            var config = config
+            if let index = openRouterAway.firstIndex(where: { $0.id == config.id }) {
+                let away = openRouterAway.remove(at: index)
+                (config.nickname, config.placement, config.counted) = (away.nickname, away.placement, away.counted)
+            } else if openRouterListed {
+                (config.placement, config.counted) = (new.placement, new.counted)
+                if new.placement == .hidden { newHidden.append(KeyRef(.openRouter, config.id)) }
+            }
+            return config
+        }
+        openRouterListed = true
+        return settled
+    }
+
+    /// Anthropic's list as it came in; `prefs` gets the new keys' settings.
+    mutating func settle(_ ids: [String], prefs: inout [String: KeyPrefs], new: NewKeyDefaults) {
+        guard let seen = anthropicSeen else { anthropicSeen = Set(ids); return }
+        for id in ids where !seen.contains(id) {
+            anthropicSeen?.insert(id)
+            guard prefs[id] == nil else { continue }
+            let start = KeyPrefs(placement: new.placement, counted: new.counted)
+            if start != KeyPrefs() { prefs[id] = start }
+            if start.placement == .hidden { newHidden.append(KeyRef(.anthropic, id)) }
+        }
+    }
+}
+
 /// A named custom total. Members of either provider; refs that no longer resolve are kept (never pruned).
 public struct SpendGroup: Codable, Identifiable, Hashable, Sendable {
     public var id: UUID
@@ -288,6 +370,7 @@ public enum KeyPrefsMigration {
 extension AppStore {
     static let anthropicKeyPrefsKey = "AgentsMonitor.anthropicKeyPrefs"
     static let spendGroupsKey = "AgentsMonitor.spendGroups"
+    static let keyMemoryKey = "AgentsMonitor.keyMemory"
     static let anthropicPeriodKey = "AgentsMonitor.anthropicPeriod"
     /// Written by app versions before custom totals (popover Anthropic section pins); left in place for a downgrade.
     static let legacyAnthropicPinsKey = "anthropicSpendPinnedKeys"
@@ -301,6 +384,14 @@ extension AppStore {
         return (try? JSONDecoder().decode([String: KeyPrefs].self, from: data)) ?? [:]
     }
 
+    /// `managed`: keys listed by a version that kept no memory.
+    static func loadKeyMemory(managed: Bool, _ defaults: UserDefaults = .standard) -> KeyMemory {
+        if let memory = defaults.data(forKey: keyMemoryKey).flatMap({ try? JSONDecoder().decode(KeyMemory.self, from: $0) }) { return memory }
+        var memory = KeyMemory()
+        memory.openRouterListed = managed
+        return memory
+    }
+
     static func loadSpendGroups(_ defaults: UserDefaults = .standard) -> [SpendGroup] {
         defaults.data(forKey: spendGroupsKey).flatMap { try? JSONDecoder().decode([SpendGroup].self, from: $0) } ?? []
     }
@@ -312,6 +403,7 @@ extension AppStore {
     func saveKeyTotals(_ defaults: UserDefaults = .standard) {
         if let data = try? JSONEncoder().encode(anthropicKeyPrefs) { defaults.set(data, forKey: Self.anthropicKeyPrefsKey) }
         if let data = try? JSONEncoder().encode(spendGroups) { defaults.set(data, forKey: Self.spendGroupsKey) }
+        if let data = try? JSONEncoder().encode(keyMemory) { defaults.set(data, forKey: Self.keyMemoryKey) }
         defaults.set(anthropicPeriod.rawValue, forKey: Self.anthropicPeriodKey)
     }
 
@@ -329,6 +421,7 @@ extension AppStore {
                 updateAnthropicPrefs(ref.id) { $0 = KeyPrefs(placement: placement, counted: $0.counted) }
             }
         }
+        keyMemory.newHidden.removeAll(where: refs.contains)
         save()
     }
 
@@ -354,6 +447,40 @@ extension AppStore {
         var prefs = anthropicPrefs(id)
         change(&prefs)
         anthropicKeyPrefs[id] = prefs == KeyPrefs() ? nil : prefs
+    }
+
+    // MARK: New keys
+
+    /// Before Anthropic's numbers show.
+    func settleAnthropicKeys(_ snapshot: AnthropicSpendSnapshot) {
+        let before = keyMemory
+        keyMemory.settle(snapshot.keys.map(\.id), prefs: &anthropicKeyPrefs, new: settings.newKeys)
+        if keyMemory != before { save() }
+    }
+
+    /// Keys that started hidden and that the user has not looked at, in the lists the app has now.
+    public func newHiddenKeys(_ provider: KeyProvider? = nil) -> [KeyLine] {
+        guard !keyMemory.newHidden.isEmpty else { return [] }
+        return keyLines.filter { $0.placement == .hidden && keyMemory.newHidden.contains($0.ref) && (provider ?? $0.ref.provider) == $0.ref.provider }
+    }
+
+    /// In the open list and in the Total, as a new key is without the user's setting.
+    public func showNewKeys() {
+        let refs = newHiddenKeys().map(\.ref)
+        setCounted(true, for: refs)
+        setPlacement(.more, for: refs)
+    }
+
+    /// As if these keys had just appeared, for the pictures.
+    public func setNewKeysForTesting(_ refs: [KeyRef]) {
+        setPlacement(settings.newKeys.placement, for: refs)
+        setCounted(settings.newKeys.counted, for: refs)
+        keyMemory.newHidden = refs
+    }
+
+    public func keepNewKeysHidden() {
+        keyMemory.newHidden = []
+        save()
     }
 
     // MARK: Custom totals

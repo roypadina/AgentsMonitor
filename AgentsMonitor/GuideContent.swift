@@ -62,7 +62,7 @@ enum GuideApp {
         GuidePage(tour: "api-spend", introduced: "1.16.0", updated: "1.24.0",
                   changed: "Settings › API Keys picks which keys show and count, and adds custom totals.",
                   title: "Watch API spend too",
-                  text: "Settings › OpenRouter tracks your OpenRouter keys and balance, with spend alerts; Settings › Anthropic API your Console keys. Click a section header to expand it and a key for its graph. Settings › API Keys picks which keys show.",
+                  text: "Settings › OpenRouter tracks your OpenRouter keys and balance, with spend alerts; Settings › Anthropic API your Console keys. Click a section or a key to open it. Settings › API Keys picks which keys show, also for new ones.",
                   picture: "OpenRouter balance and key spend, and the Anthropic API section collapsed to its total.", art: .apiSpend),
         GuidePage(tour: "menu", introduced: "1.16.0",
                   title: "Right-click for the rest",

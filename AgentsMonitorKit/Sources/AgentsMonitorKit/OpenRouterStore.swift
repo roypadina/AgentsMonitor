@@ -134,10 +134,12 @@ extension AppStore {
         }
 
         var configs = Self.mergedConfigs(openRouterKeys, listing: fetch.listing)
+        let memory = keyMemory
+        if fetch.listing != nil { configs = keyMemory.settle(configs, old: openRouterKeys, new: settings.newKeys) }
         for index in configs.indices {
             if let fresh = fetch.pasted[configs[index].id] { configs[index].lastLabel = fresh.label }
         }
-        if configs != openRouterKeys {
+        if configs != openRouterKeys || keyMemory != memory {
             openRouterKeys = configs
             save()
         }
@@ -264,6 +266,7 @@ extension AppStore {
     public func disconnectManagementKey() {
         KeychainService.deleteOwnedPayload(service: OpenRouter.managementService)
         settings.openRouter.managementKeyConfigured = false
+        keyMemory.leave(openRouterKeys)
         openRouterKeys.removeAll { $0.source == .managed }
         save()
         if !openRouterConfigured { openRouterState = .idle }
@@ -301,6 +304,7 @@ extension AppStore {
         guard let index = openRouterKeys.firstIndex(where: { $0.id == id }) else { return }
         if openRouterKeys[index].source == .managed {
             openRouterKeys[index].placement = .hidden
+            keyMemory.newHidden.removeAll { $0 == KeyRef(.openRouter, id) }
         } else {
             if let uuid = OpenRouter.pastedUUID(from: id) {
                 KeychainService.deleteOwnedPayload(service: OpenRouter.pastedService(uuid))
@@ -310,11 +314,7 @@ extension AppStore {
         save()
     }
 
-    public func setPlacement(_ placement: Placement, forKey id: String) {
-        guard let index = openRouterKeys.firstIndex(where: { $0.id == id }) else { return }
-        openRouterKeys[index].placement = placement
-        save()
-    }
+    public func setPlacement(_ placement: Placement, forKey id: String) { setPlacement(placement, for: [KeyRef(.openRouter, id)]) }
 
     /// Empty clears the nickname (back to OpenRouter's name or the masked label).
     public func setNickname(_ nickname: String?, forKey id: String) {

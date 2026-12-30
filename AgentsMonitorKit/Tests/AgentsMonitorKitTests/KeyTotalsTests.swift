@@ -366,3 +366,122 @@ final class KeyTotalsTests: XCTestCase {
         XCTAssertEqual(store.spendGroupTotals.first?.total.off, 1)
     }
 }
+
+/// A key is new once: the setting for new keys never touches a key the app has seen.
+final class NewKeyTests: XCTestCase {
+    private let hidden = NewKeyDefaults(placement: .hidden, counted: false)
+
+    private func listed(_ memory: inout KeyMemory, _ old: [OpenRouterKeyConfig], _ ids: [String], new: NewKeyDefaults) -> [OpenRouterKeyConfig] {
+        let merged = AppStoreMerge.merged(old, ids)
+        return memory.settle(merged, old: old, new: new)
+    }
+
+    func testTheFirstListIsNotNewAndLaterKeysAre() {
+        var memory = KeyMemory()
+        var keys = listed(&memory, [], ["a", "b"], new: hidden)
+        XCTAssertEqual(keys.map(\.placement), [.more, .more])
+        XCTAssertTrue(memory.newHidden.isEmpty)
+        keys = listed(&memory, keys, ["a", "b", "c"], new: hidden)
+        XCTAssertEqual(keys.map(\.placement), [.more, .more, .hidden])
+        XCTAssertEqual(keys.map(\.counted), [true, true, false])
+        XCTAssertEqual(memory.newHidden, [KeyRef(.openRouter, "c")])
+        // The app's own default is as before.
+        keys = listed(&memory, keys, ["a", "b", "c", "d"], new: NewKeyDefaults())
+        XCTAssertEqual(keys.last?.placement, .more)
+        XCTAssertEqual(keys.last?.counted, true)
+    }
+
+    func testAnEmptyFirstListCountsAsAList() {
+        var memory = KeyMemory()
+        XCTAssertEqual(listed(&memory, [], [], new: hidden), [])
+        XCTAssertEqual(listed(&memory, [], ["a"], new: hidden).first?.placement, .hidden)
+    }
+
+    func testAKeyThatWasAwayKeepsItsChoicesAlsoAfterARestart() throws {
+        var memory = KeyMemory()
+        var keys = listed(&memory, [], ["a", "b"], new: hidden)
+        (keys[1].placement, keys[1].counted, keys[1].nickname) = (.menuBar, false, "ci")
+        keys = listed(&memory, keys, ["a"], new: hidden)
+        XCTAssertNil(memory.openRouterAway.first?.lastLabel)
+        memory = try JSONDecoder().decode(KeyMemory.self, from: JSONEncoder().encode(memory))
+        keys = listed(&memory, keys, ["a", "b"], new: hidden)
+        XCTAssertEqual([keys[1].placement], [.menuBar])
+        XCTAssertFalse(keys[1].counted)
+        XCTAssertEqual(keys[1].nickname, "ci")
+        XCTAssertTrue(memory.newHidden.isEmpty && memory.openRouterAway.isEmpty)
+    }
+
+    func testAnthropicKeys() {
+        var memory = KeyMemory(), prefs = ["b": KeyPrefs(placement: .popover)]
+        memory.settle(["a", "b"], prefs: &prefs, new: hidden)
+        XCTAssertEqual(prefs, ["b": KeyPrefs(placement: .popover)], "the first list is not new")
+        memory.settle(["b"], prefs: &prefs, new: hidden)
+        memory.settle(["a", "b", "c"], prefs: &prefs, new: hidden)
+        XCTAssertEqual(prefs, ["b": KeyPrefs(placement: .popover), "c": KeyPrefs(placement: .hidden, counted: false)])
+        XCTAssertEqual(memory.newHidden, [KeyRef(.anthropic, "c")])
+        memory.settle(["d"], prefs: &prefs, new: NewKeyDefaults(placement: .menuBar))
+        XCTAssertEqual(prefs["d"]?.placement, .popover, "Anthropic keys have no menu bar")
+    }
+
+    @MainActor func testTheStoreSaysWhichKeysStartedHidden() throws {
+        let store = AppStore()
+        store.keyMemory = KeyMemory()
+        store.openRouterKeys = []
+        store.anthropicSpend = .off
+        store.settings.openRouter.managementKeyConfigured = true
+        store.settings.newKeys = hidden
+        func poll(_ ids: [String]?) {
+            var fetch = OpenRouterFetch()
+            fetch.listing = ids?.map { OpenRouterKeyUsage(id: $0, name: $0, label: "sk-or-v1-x...\($0)", usageDaily: 1, usageWeekly: 1, usageMonthly: 1) }
+            if ids == nil { fetch.managementError = "Can't reach OpenRouter" }
+            store.applyOpenRouter(fetch, now: Date())
+        }
+        poll(["a"])
+        poll(nil)
+        poll(["a", "b", "c"])
+        XCTAssertEqual(store.newHiddenKeys().map(\.name), ["b", "c"])
+        XCTAssertEqual(store.mainSpendTotal.keys, 1)
+        XCTAssertEqual(AppStore.loadKeyMemory(managed: false), store.keyMemory)
+        store.setPlacement(.popover, forKey: "b")
+        XCTAssertEqual(store.newHiddenKeys().map(\.name), ["c"])
+        store.showNewKeys()
+        XCTAssertTrue(store.newHiddenKeys().isEmpty)
+        XCTAssertEqual(store.openRouterKeys.last?.placement, .more)
+        XCTAssertEqual(store.openRouterKeys.last?.counted, true)
+        poll(["a", "b", "c", "d"])
+        store.keepNewKeysHidden()
+        XCTAssertTrue(store.newHiddenKeys().isEmpty)
+        XCTAssertEqual(store.openRouterKeys.last?.placement, .hidden)
+        // Disconnected and connected again: no key is new, and each has what it had.
+        store.keyMemory.leave(store.openRouterKeys)
+        store.openRouterKeys = []
+        poll(["d", "a", "b"])
+        XCTAssertEqual(store.openRouterKeys.map(\.placement), [.hidden, .more, .popover])
+        XCTAssertTrue(store.newHiddenKeys().isEmpty)
+    }
+
+    func testTheFileTakesTheSettingAlongAndAnEarlierFileLeavesItAlone() throws {
+        var settings = Settings()
+        settings.newKeys = hidden
+        let text = try AccountFile.export(accounts: [], settings: settings).text
+        // The file as it was before this setting, with its own check.
+        let start = try XCTUnwrap(text.range(of: "    \"newKeys\": {")), end = try XCTUnwrap(text.range(of: "    },\n", range: start.upperBound..<text.endIndex))
+        var old = text.replacingCharacters(in: start.lowerBound..<end.upperBound, with: "")
+        let check = try XCTUnwrap(old.range(of: #""check": "[0-9a-f]{16}""#, options: .regularExpression))
+        old.replaceSubrange(check, with: "\"check\": \"\"")
+        let hash = old.utf8.reduce(UInt64(0xcbf29ce484222325)) { ($0 ^ UInt64($1)) &* 0x100000001b3 }
+        old = old.replacingOccurrences(of: "\"check\": \"\"", with: "\"check\": \"" + String(format: "%016llx", hash) + "\"")
+        let plan = AccountImportPlan(file: try AccountFile.read(Data(old.utf8)), accounts: [], settings: settings, home: "/tmp/made-up", folderFacts: [:], choices: .init(takeSettings: true))
+        XCTAssertEqual(plan.materialize().settings, settings)
+        XCTAssertEqual(try AccountFile.read(Data(text.utf8)).settings["newKeys.placement"], "hidden")
+        XCTAssertEqual(try AccountFile.read(Data(text.utf8)).settings["newKeys.counted"], "false")
+        XCTAssertEqual(try JSONDecoder().decode(Settings.self, from: Data("{}".utf8)).newKeys, NewKeyDefaults())
+    }
+}
+
+private enum AppStoreMerge {
+    static func merged(_ old: [OpenRouterKeyConfig], _ ids: [String]) -> [OpenRouterKeyConfig] {
+        old.filter { ids.contains($0.id) } + ids.filter { id in !old.contains { $0.id == id } }
+            .map { OpenRouterKeyConfig(id: $0, source: .managed, lastName: $0, lastLabel: "sk-or-v1-x...\($0)") }
+    }
+}

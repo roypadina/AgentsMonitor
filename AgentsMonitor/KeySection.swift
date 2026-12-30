@@ -43,6 +43,8 @@ struct KeySection<Rows: View>: View {
     var note: String?
     /// Hidden keys to mention ("N hidden keys — see Settings"); 0 = none.
     var hidden = 0
+    /// New keys that started hidden: said in the closed section too.
+    var newHidden: [KeyLine] = []
     /// "OpenRouter keys" in "Show 3 more OpenRouter keys".
     var spokenItems: String
     @ViewBuilder var rows: Rows
@@ -81,15 +83,14 @@ struct KeySection<Rows: View>: View {
         if !collapsed, let note {
             caption(Text(note))
         }
-        if hidden > 0 {
-            Button {
-                SettingsWindow.shared.show(tab: "API Keys")
-            } label: {
-                caption(Text("\(keyCount(hidden, "hidden key")) — see Settings"))
-            }
+        if let words = newKeyWords(newHidden) { settingsLine("\(words) — see Settings") }
+        if hidden > newHidden.count { settingsLine("\(keyCount(hidden, "hidden key")) — see Settings") }
+    }
+
+    private func settingsLine(_ words: String) -> some View {
+        Button { SettingsWindow.shared.show(tab: "API Keys") } label: { caption(Text(words)) }
             .buttonStyle(.plain)
             .accessibilityHint("Opens Settings")
-        }
     }
 
     private var header: some View {
@@ -154,6 +155,13 @@ struct KeySection<Rows: View>: View {
 /// "1 key", "3 hidden keys".
 func keyCount(_ n: Int, _ noun: String = "key") -> String { n == 1 ? "1 \(noun)" : "\(n) \(noun)s" }
 
+/// "1 new key, hidden", "3 new keys, hidden, 2 not in the Total"; nil without any.
+func newKeyWords(_ lines: [KeyLine]) -> String? {
+    guard !lines.isEmpty else { return nil }
+    let out = lines.filter { !$0.counted }.count
+    return keyCount(lines.count, "new key") + ", hidden" + (out == 0 ? "" : out == lines.count ? ", not in the Total" : ", \(out) not in the Total")
+}
+
 /// "Today $1.10 · Week $6.40 · Month $31.20", compact so three amounts fit at the narrowest popover.
 func spendAmounts(today: Double?, week: Double?, month: Double?) -> String {
     func c(_ usd: Double?) -> String { usd.map(OpenRouter.formatUSDCompact) ?? "—" }
@@ -212,7 +220,8 @@ struct TotalsSection: View {
                    note: "Day, week and month follow the UTC calendar."
                        + (sources.anthropic == .off ? "" : " Anthropic's last day or two are estimates."),
                    spokenItems: "totals") {
-            TotalRow(id: "total:main", group: all, total: SpendTotals.main(lines, sources: sources), lines: lines, staleSince: since)
+            TotalRow(id: "total:main", group: all, total: SpendTotals.main(lines, sources: sources), lines: lines, staleSince: since,
+                     notCounted: lines.count - all.members.count)
             ForEach(shown) { group in
                 TotalRow(id: "total:\(group.id.uuidString)", group: group,
                          total: SpendTotals.group(group, lines: lines, sources: sources), lines: lines, staleSince: since)
@@ -241,6 +250,8 @@ struct TotalRow: View {
     let total: SpendTotal
     let lines: [KeyLine]
     var staleSince: Date?
+    /// The main Total only: keys with In Total off.
+    var notCounted = 0
 
     var body: some View {
         let empty = group.members.isEmpty && !total.isWaiting  // the main Total has no lines before the first poll
@@ -271,7 +282,7 @@ struct TotalRow: View {
             }
             .padding(.vertical, 4)
         } detail: {
-            TotalBreakdown(group: group, total: total, lines: lines)
+            TotalBreakdown(group: group, total: total, lines: lines, notCounted: notCounted)
         }
     }
 
@@ -299,6 +310,7 @@ struct TotalBreakdown: View {
     let group: SpendGroup
     let total: SpendTotal
     let lines: [KeyLine]
+    var notCounted = 0
     /// Members named in the card; the smaller rest folds into one "N more" line (the main Total can hold 50+ keys).
     static let listed = 8
 
@@ -317,6 +329,7 @@ struct TotalBreakdown: View {
             if b.hiddenCount > 0 {
                 row(keyCount(b.hiddenCount, "hidden key"), provider: nil, amount: OpenRouter.formatUSD(b.hiddenMonth))
             }
+            if notCounted > 0 { note("Without \(keyCount(notCounted)) not set to count in the Total.") }
             if total.missing > 0 {
                 note(total.missing == 1 ? "1 key is no longer in its provider's list."
                                         : "\(total.missing) keys are no longer in their provider's list.")

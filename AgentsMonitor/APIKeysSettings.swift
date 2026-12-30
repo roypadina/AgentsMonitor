@@ -112,6 +112,53 @@ struct AllKeysBar: View {
     }
 }
 
+/// The boxes a key starts with when it appears for the first time, the same as in the table's columns.
+@MainActor
+struct NewKeysRow: View {
+    private let store = AppStore.shared
+
+    var body: some View {
+        PDLine("New keys start with") {
+            HStack(spacing: 14) {
+                box("Show", \.placement.showsOnMore)
+                box("In Total", \.counted)
+                box("Collapsed", \.placement.showsInPopover).disabled(store.settings.newKeys.placement == .hidden)
+                box("Menu Bar", \.placement.showsInMenuBar).disabled(store.settings.newKeys.placement == .hidden)
+            }
+        }
+        .toggleStyle(.checkbox)
+        .help("For keys that appear later in OpenRouter or Anthropic. Keys already here stay as they are. Menu Bar is for OpenRouter keys.")
+    }
+
+    private func box(_ name: String, _ path: WritableKeyPath<NewKeyDefaults, Bool>) -> some View {
+        Toggle(name, isOn: Binding(get: { store.settings.newKeys[keyPath: path] },
+                                   set: { store.settings.newKeys[keyPath: path] = $0; store.save() }))
+            .accessibilityLabel("New keys: \(name)")
+    }
+}
+
+/// New keys that started hidden, with the way to show them; gone once the user has chosen.
+@MainActor
+struct NewKeysNotice: View {
+    private let store = AppStore.shared
+
+    var body: some View {
+        let new = store.newHiddenKeys()
+        if let words = newKeyWords(new) {
+            HStack(spacing: 8) {
+                Text(words + ": " + new.map(\.name).formatted(.list(type: .and)))
+                    .foregroundStyle(AppLook.theme.secondaryInk).lineLimit(1).truncationMode(.tail)
+                Spacer(minLength: 8)
+                Button("Show") { store.showNewKeys() }
+                    .pdButton(small: true, tip: "In the open list and in the Total")
+                Button("Keep Hidden") { store.keepNewKeysHidden() }
+                    .pdButton(small: true, tip: "Leave them as they are and don't mention them again")
+            }
+            .font(PDType.small)
+        }
+    }
+}
+
 /// Where each key shows and whether it counts, for both providers; then the custom totals. Not a grouped Form: the table
 /// owns its scroll, so the pane height does not depend on the number of keys.
 @MainActor
@@ -133,7 +180,9 @@ struct APIKeysTab: View {
                                                                    set: { store.anthropicPeriod = $0; store.save() })) {
                     ForEach(AnthropicPeriod.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
+                NewKeysRow()
             }
+            NewKeysNotice()
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Picker("Provider", selection: $scope) {

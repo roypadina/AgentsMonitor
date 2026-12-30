@@ -335,6 +335,11 @@ this week and this month (UTC calendar); they show in the popover's **Totals** s
 double-click edits it, **−** removes it (with **Undo**). A key that no longer exists stays in a total,
 marked missing, until you remove it.
 
+**New keys start with** sets the same switches for keys that appear later in OpenRouter or Anthropic. As installed,
+a new key shows in the open list and counts in the Total. Keys already in the list never change, and a key is new only
+once: one that was away comes back with the switches it had. A new key that starts hidden is mentioned in the popover and here
+("1 new key, hidden, not in the Total") until you choose **Show** or **Keep Hidden**. A key you paste yourself always shows.
+
 ### Spend alerts
 
 Add rules in Settings → OpenRouter → **Add Rule…**. A rule watches one of three things:

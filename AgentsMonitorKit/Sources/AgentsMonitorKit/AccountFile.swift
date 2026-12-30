@@ -395,10 +395,10 @@ public struct AccountFile: Sendable {
         let array = items.isEmpty ? "[]" : "[\n    " + items.joined(separator: ",\n    ") + "\n  ]"
         let settingsKeys = ["pollSeconds", "thresholds", "menuBarShowSpend", "look", "toastEnabled", "soundEnabled",
                             "extraUsageAlerts", "alertsEnabled", "warningAlerts", "criticalAlerts", "providerBadge",
-                            "providerColors", "alertStyles", "groupAlwaysExpanded"]
+                            "providerColors", "newKeys", "alertStyles", "groupAlwaysExpanded"]
         let fields = try settingsKeys.compactMap { key -> (String, String)? in
             guard let value = settings[key] else { return nil }
-            guard ["thresholds", "look", "alertStyles"].contains(key) else { return (key, try scalar(value)) }
+            guard ["thresholds", "look", "newKeys", "alertStyles"].contains(key) else { return (key, try scalar(value)) }
             guard let nested = value as? [String: Any] else { throw AccountFileError.damaged }
             let order = key == "alertStyles" ? nested.keys.sorted { $0.utf16.lexicographicallyPrecedes($1.utf16) }
                 : AccountFileSetting.fields.filter { $0.group == key }.map(\.name)
@@ -533,7 +533,14 @@ struct AccountFileSetting {
         .bool("warningAlerts", \.warningAlerts),
         .bool("criticalAlerts", \.criticalAlerts),
         .choice("providerBadge", \.providerBadge),
-        .bool("providerColors", \.providerColors)
+        .bool("providerColors", \.providerColors),
+        // Not in the files of an earlier version.
+        Self(key: "newKeys.placement", kind: .string, get: { $0.newKeys.placement.rawValue },
+             set: { if let value = $1.flatMap(Placement.init(rawValue:)) { $0.newKeys.placement = value } },
+             allows: { Placement(rawValue: $0) != nil }, omitsInvalid: true),
+        Self(key: "newKeys.counted", kind: .boolean, get: { String($0.newKeys.counted) },
+             set: { if let value = $1.flatMap(Bool.init) { $0.newKeys.counted = value } },
+             allows: { Bool($0) != nil }, omitsInvalid: true)
     ] + AlertCase.allCases.map { alert in
         let name = alert.rawValue
         return Self(key: "alertStyles." + name, kind: .string, get: { $0.alertStyles[name] },
