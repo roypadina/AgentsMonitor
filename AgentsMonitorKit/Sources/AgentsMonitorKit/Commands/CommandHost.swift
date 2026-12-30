@@ -245,9 +245,20 @@ public final class StoreCommandHost: CommandHost {
 }
 
 extension CommandState {
-    func matches(_ other: Self) -> Bool {
-        var current = other
-        current.savedAt = savedAt
-        return current == self
+    /// False when something a command can have been based on changed. Measured numbers change with every
+    /// check and no command writes them.
+    func matches(_ other: Self) -> Bool { basis == other.basis }
+
+    private var basis: Self {
+        var state = self
+        (state.savedAt, state.lastAt, state.refreshing, state.balance) = (.distantPast, nil, false, nil)
+        for i in state.accounts.indices {
+            (state.accounts[i].numbers, state.accounts[i].retryAt, state.accounts[i].error) = (nil, nil, nil)
+        }
+        for i in state.keys.indices {
+            (state.keys[i].today, state.keys[i].week, state.keys[i].month) = (nil, nil, nil)
+            (state.keys[i].stale, state.keys[i].error) = (false, nil)
+        }
+        return state
     }
 }

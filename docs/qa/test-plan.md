@@ -1016,13 +1016,13 @@ All test files in `AgentsMonitorKit/Tests/AgentsMonitorKitTests/`, classes on `Q
 - Evidence: `CommandEngine.swift:86` compares the state before the commit.
 - Discriminates: the order of release.
 
-#### CH-04 | P2 | unit | XFAIL-S | A usage check that ends while a command reads a folder does not refuse it
+#### CH-04 | P2 | unit | GUARD | A usage check that ends while a command reads a folder does not refuse it
 - Given: one account; `accounts add` of a new folder held at the folder read.
 - When: the existing account's numbers change (a check ended), then the read is released.
 - Then: exit 0, the folder is added.
 - Evidence: `CommandHost.swift:248` `matches` compares the whole state, numbers and check times included.
-- Today: "The settings changed while checking this command. Try again."
-- Discriminates: a settings change instead of new numbers must still refuse.
+- Was: "The settings changed while checking this command. Try again."; measured numbers and check times are no longer compared.
+- Discriminates: a settings change or a login status change instead of new numbers must still refuse.
 
 ### NK — New keys start with
 Keys a command changed, and editors that were open meanwhile.

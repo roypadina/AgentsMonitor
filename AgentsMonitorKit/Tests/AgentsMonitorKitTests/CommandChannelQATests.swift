@@ -114,32 +114,39 @@ final class CommandChannelQATests: QACase {
 
     func test_CH04_aFinishedUsageCheckDoesNotRefuseAnAdd() async throws {
         var log: [(String, CommandAnswer)] = []
-        for settingsChange in [false, true] {
+        enum Change: String, CaseIterable { case accountNumbers, keyNumbers, setting, loginStatus }
+        for change in Change.allCases {
             let live = try QALive(self)
             let existing = live.folderAccount("Existing", ".claude-existing")
             live.store.accounts = [existing]
             live.store.states[existing.id] = .ok(commandSnapshot(at: commandVectorNow, used: 10))
+            live.store.settings.openRouter.managementKeyConfigured = true
+            func poll(_ daily: Double) {
+                var fetch = OpenRouterFetch()
+                fetch.listing = [OpenRouterKeyUsage(id: "kid-a", name: "kid-a", label: "sk-or-v1-x...a",
+                                                    usageDaily: daily, usageWeekly: daily, usageMonthly: daily)]
+                live.store.applyOpenRouter(fetch, now: Date())
+            }
+            poll(1)
             let gate = QAGate()
             live.host.reader = folderReader(live, gate)
             let add = Task { await live.run(["accounts", "add", ".claude-added"]) }
             let held = await gate.reached(1)
             XCTAssertTrue(held, "HARNESS: the folder was never read")
             let before = live.host.state()
-            if settingsChange { live.store.settings.providerColors = false }
-            else { live.store.states[existing.id] = .ok(commandSnapshot(at: commandVectorNow.addingTimeInterval(60), used: 40)) }
+            switch change {
+            case .accountNumbers: live.store.states[existing.id] = .ok(commandSnapshot(at: commandVectorNow.addingTimeInterval(60), used: 40))
+            case .keyNumbers: poll(5); live.store.lastRefresh = commandVectorNow
+            case .setting: live.store.settings.providerColors = false
+            case .loginStatus: live.store.states[existing.id] = .notLoggedIn
+            }
             XCTAssertNotEqual(live.host.state(), before, "HARNESS: nothing changed during the read")
             gate.release(0)
             let answer = await add.value
-            log.append((settingsChange ? "accounts add, a setting changed" : "accounts add, new numbers", answer))
-            if settingsChange {
-                XCTAssertEqual(answer.exit, 1, answer.out)
-                XCTAssertEqual(added(live), 0)
-            } else {
-                knownBug("CH-04", "CommandHost.swift CommandState.matches compares usage numbers and check times") {
-                    XCTAssertEqual(answer.exit, 0, answer.err)
-                    XCTAssertEqual(added(live), 1)
-                }
-            }
+            log.append(("accounts add, \(change.rawValue) changed during the read", answer))
+            let refused = change == .setting || change == .loginStatus
+            XCTAssertEqual(answer.exit, refused ? 1 : 0, "\(change): \(answer.err)")
+            XCTAssertEqual(added(live), refused ? 0 : 1, "\(change)")
         }
         evidence("then-answers.txt", qaText(log))
     }
