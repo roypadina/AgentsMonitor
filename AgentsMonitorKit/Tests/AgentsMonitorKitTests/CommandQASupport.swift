@@ -37,6 +37,15 @@ struct QALive {
     let home: URL
     let store: AppStore
     let host = QAHost()
+    private let defaults: UserDefaults
+
+    /// The app quit and opened again: a new store over the same settings.
+    func restarted() -> AppStore {
+        let next = AppStore(defaults: defaults, credentialStore: CredentialStore(items: .empty, home: home.path),
+                            accountImportBackupFolder: folder.appendingPathComponent("backups"))
+        next.bootstrap()
+        return next
+    }
 
     var backup: URL { folder.appendingPathComponent("backups/account-import.json") }
 
@@ -58,6 +67,7 @@ struct QALive {
                          accountImportRefresh: { _ in })
         self.folder = folder
         self.home = home
+        self.defaults = defaults
         host.inner = StoreCommandHost(store: store, version: "1.0", home: home.path, now: { commandVectorNow },
                                       appSwitch: { [host] in host.switches[$0] },
                                       setAppSwitch: { [host] in host.switches[$0] = $1 },
@@ -97,6 +107,27 @@ struct QALive {
 
 func qaText(_ calls: [(String, CommandAnswer)]) -> String {
     calls.map { "$ \($0.0)\n[exit \($0.1.exit)]\n\($0.1.out)\($0.1.err)" }.joined(separator: "\n")
+}
+
+/// Holds folder reads until the test lets them go, one at a time and in any order.
+@MainActor
+final class QAGate {
+    private var waiting: [Int: CheckedContinuation<Void, Never>] = [:]
+    private(set) var entered = 0
+
+    func hold() async {
+        let number = entered
+        entered += 1
+        await withCheckedContinuation { waiting[number] = $0 }
+    }
+
+    /// Waits until `count` reads are held; false after about 5 seconds.
+    func reached(_ count: Int) async -> Bool {
+        for _ in 0..<500 where entered < count { try? await Task.sleep(for: .milliseconds(10)) }
+        return entered >= count
+    }
+
+    func release(_ number: Int) { waiting.removeValue(forKey: number)?.resume() }
 }
 
 /// H-15: a listener on the fixture's socket that reads one request line and closes without answering.

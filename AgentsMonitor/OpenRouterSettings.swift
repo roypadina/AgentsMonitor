@@ -15,6 +15,7 @@ struct OpenRouterTab: View {
     @State private var removingKey: OpenRouterKeyConfig?
     @State private var renameId: String?
     @State private var renameText = ""
+    @State private var renameOpened = ""
     @State private var sheet: Sheet?
 
     private enum Sheet: Identifiable {
@@ -150,6 +151,7 @@ struct OpenRouterTab: View {
                 Button(config.displayName) {
                     renameId = config.id
                     renameText = config.nickname ?? ""
+                    renameOpened = renameText
                 }
                 .buttonStyle(.plain)
                 .lineLimit(1)
@@ -185,7 +187,7 @@ struct OpenRouterTab: View {
 
     /// Empty clears the nickname (back to OpenRouter's name or the masked label).
     private func commitRename(_ config: OpenRouterKeyConfig) {
-        store.setNickname(renameText, forKey: config.id)
+        store.setNickname(renameText, forKey: config.id, editedFrom: renameOpened)
         renameId = nil
     }
 
@@ -312,10 +314,12 @@ struct SpendRuleSheet: View {
     private let store = AppStore.shared
     let isNew: Bool
     @State private var rule: SpendRule
+    private let opened: SpendRule
     @State private var amount: String
 
     init(rule: SpendRule, isNew: Bool) {
         self.isNew = isNew
+        opened = rule
         _rule = State(initialValue: rule)
         _amount = State(initialValue: String(format: "%g", rule.threshold))
     }
@@ -414,14 +418,7 @@ struct SpendRuleSheet: View {
     private func save() {
         guard canSave, let threshold else { return }
         rule.threshold = threshold
-        if isNew {
-            store.spendRules.append(rule)
-        } else {
-            guard let index = store.spendRules.firstIndex(where: { $0.id == rule.id }) else { return }
-            rule.enabled = store.spendRules[index].enabled  // not in this sheet: the list or a command may have changed it
-            store.spendRules[index] = rule
-        }
-        store.save()
+        guard store.saveSpendRule(rule, editedFrom: opened, isNew: isNew) else { return }
         dismiss()
     }
 }

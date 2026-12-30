@@ -324,6 +324,25 @@ extension AppStore {
         save()
     }
 
+    /// The name field, with the text it held when it opened.
+    public func setNickname(_ nickname: String?, forKey id: String, editedFrom opened: String?) {
+        setNickname(nickname, forKey: id)
+    }
+
+    /// The spend alert sheet, with the rule it opened with. False: the rule is gone and nothing was saved.
+    public func saveSpendRule(_ rule: SpendRule, editedFrom opened: SpendRule, isNew: Bool) -> Bool {
+        var rule = rule
+        if isNew {
+            spendRules.append(rule)
+        } else {
+            guard let index = spendRules.firstIndex(where: { $0.id == rule.id }) else { return false }
+            rule.enabled = spendRules[index].enabled  // not in this sheet: the list or a command may have changed it
+            spendRules[index] = rule
+        }
+        save()
+        return true
+    }
+
     /// `List.onMove` semantics: `destination` is an index in the list before the move.
     public func moveKeys(fromOffsets source: IndexSet, toOffset destination: Int) {
         let moving = source.map { openRouterKeys[$0] }

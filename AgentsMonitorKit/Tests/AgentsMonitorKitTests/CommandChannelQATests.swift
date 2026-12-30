@@ -61,4 +61,86 @@ final class CommandChannelQATests: QACase {
         evidence("when-requests.txt", peer.requests.joined())
         evidence("then-answers.txt", qaText(log))
     }
+
+    private func folderReader(_ live: QALive, _ gate: QAGate) -> (String, Provider) async throws -> Account? {
+        let added = live.folderAccount("Added", ".claude-added")
+        return { _, _ in
+            await gate.hold()
+            return added
+        }
+    }
+
+    private func added(_ live: QALive) -> Int { live.store.accounts.filter { $0.name == "Added" }.count }
+
+    func test_CH03_twoCommandsAtOnceLoseNothingAndAddNoFolderTwice() async throws {
+        var log: [(String, CommandAnswer)] = []
+        // A setting changes while the folder is read.
+        let live = try QALive(self)
+        let gate = QAGate()
+        live.host.reader = folderReader(live, gate)
+        let add = Task { await live.run(["accounts", "add", ".claude-added"]) }
+        let held = await gate.reached(1)
+        XCTAssertTrue(held, "HARNESS: the folder was never read")
+        let set = await live.run(["settings", "set", "app.providerColors", "off"])
+        XCTAssertEqual(set.exit, 0, set.err)
+        gate.release(0)
+        let answer = await add.value
+        log += [("settings set app.providerColors off (during the read)", set), ("accounts add", answer)]
+        XCTAssertFalse(live.store.settings.providerColors)
+        XCTAssertEqual(added(live), 0)
+        XCTAssertEqual(answer.exit, 1, answer.out)
+        XCTAssertTrue(answer.err.contains("Try again"), answer.err)
+
+        // Two adds of one folder, released in both orders.
+        for order in [[0, 1], [1, 0]] {
+            let live = try QALive(self)
+            let gate = QAGate()
+            live.host.reader = folderReader(live, gate)
+            let adds = [Task { await live.run(["accounts", "add", ".claude-added"]) },
+                        Task { await live.run(["accounts", "add", ".claude-added"]) }]
+            let both = await gate.reached(2)
+            XCTAssertTrue(both, "HARNESS: both folder reads were not held")
+            var answers: [CommandAnswer] = []
+            gate.release(order[0])
+            gate.release(order[1])
+            for add in adds { answers.append(await add.value) }
+            log += answers.map { ("accounts add, released \(order)", $0) }
+            XCTAssertEqual(added(live), 1, "released \(order)")
+            XCTAssertEqual(answers.map(\.exit).sorted(), [0, 1], "released \(order)")
+            XCTAssertTrue(answers.filter { $0.exit == 1 }.allSatisfy { $0.err.contains("Try again") }, qaText(log))
+        }
+        evidence("then-answers.txt", qaText(log))
+    }
+
+    func test_CH04_aFinishedUsageCheckDoesNotRefuseAnAdd() async throws {
+        var log: [(String, CommandAnswer)] = []
+        for settingsChange in [false, true] {
+            let live = try QALive(self)
+            let existing = live.folderAccount("Existing", ".claude-existing")
+            live.store.accounts = [existing]
+            live.store.states[existing.id] = .ok(commandSnapshot(at: commandVectorNow, used: 10))
+            let gate = QAGate()
+            live.host.reader = folderReader(live, gate)
+            let add = Task { await live.run(["accounts", "add", ".claude-added"]) }
+            let held = await gate.reached(1)
+            XCTAssertTrue(held, "HARNESS: the folder was never read")
+            let before = live.host.state()
+            if settingsChange { live.store.settings.providerColors = false }
+            else { live.store.states[existing.id] = .ok(commandSnapshot(at: commandVectorNow.addingTimeInterval(60), used: 40)) }
+            XCTAssertNotEqual(live.host.state(), before, "HARNESS: nothing changed during the read")
+            gate.release(0)
+            let answer = await add.value
+            log.append((settingsChange ? "accounts add, a setting changed" : "accounts add, new numbers", answer))
+            if settingsChange {
+                XCTAssertEqual(answer.exit, 1, answer.out)
+                XCTAssertEqual(added(live), 0)
+            } else {
+                knownBug("CH-04", "CommandHost.swift CommandState.matches compares usage numbers and check times") {
+                    XCTAssertEqual(answer.exit, 0, answer.err)
+                    XCTAssertEqual(added(live), 1)
+                }
+            }
+        }
+        evidence("then-answers.txt", qaText(log))
+    }
 }

@@ -111,4 +111,51 @@ final class AccountImportQATests: QACase {
         XCTAssertEqual(live.store.settings.look.cardGap, 3)
         evidence("then-answer.txt", answer.out)
     }
+
+    func test_AF02_namelessOwnLoginIsAddedAgainByEachImport() async throws {
+        let live = try QALive(self)
+        live.store.accounts = [Account(name: "own@example.invalid", kind: .remote), Account(name: "Named", kind: .remote)]
+        let file = try live.host.exportAccounts()
+        evidence("given-file.json", file)
+        var previews: [[String]] = []
+        for _ in 0..<2 {
+            let plan = live.store.planAccountImport(try AccountFile.read(Data(file.utf8)), choices: .init(takeSettings: true),
+                                                    home: live.home.path)
+            previews.append(plan.adds)
+            _ = try await live.store.applyAccountImport(plan, geminiWait: .zero)
+        }
+        XCTAssertEqual(live.store.accounts.map(\.name), ["own@example.invalid", "Named", "Claude 1", "Claude 2"])
+        XCTAssertEqual(previews.map(\.count), [1, 1])
+        XCTAssertTrue(previews.allSatisfy { $0.first?.hasPrefix("Add “Claude ") == true }, "\(previews)")
+        _ = try await live.store.undoAccountImport()
+        XCTAssertEqual(live.store.accounts.map(\.name), ["own@example.invalid", "Named", "Claude 1"])
+        evidence("when-previews.txt", previews.joined().joined(separator: "\n"))
+        evidence("then-accounts.txt", live.store.accounts.map(\.name).joined(separator: "\n"))
+    }
+
+    func test_AF06_importedPollIntervalIsRescheduledByACommand() async throws {
+        let live = try QALive(self)
+        var count = 0
+        live.store.onPollReschedule = { count += 1 }
+        live.store.settings.pollSeconds = 600
+        await live.run(["settings", "set", "app.pollSeconds", "300"])
+        XCTAssertEqual(count, 1, "HARNESS: settings set should reschedule once")
+        live.store.settings.pollSeconds = 600
+
+        var settings = Settings()
+        settings.pollSeconds = 600
+        count = 0
+        let same = await commandImport(live, try live.exportFile([live.folderAccount("Same", ".claude-same")], settings: settings))
+        XCTAssertEqual(same.exit, 0, "HARNESS: \(same.err)")
+        XCTAssertEqual(count, 0, "the same interval needs no reschedule")
+
+        settings.pollSeconds = 30
+        let answer = await commandImport(live, try live.exportFile([], settings: settings))
+        XCTAssertEqual(answer.exit, 0, "HARNESS: \(answer.err)")
+        XCTAssertEqual(live.store.settings.pollSeconds, 30, "HARNESS: the interval was not imported")
+        evidence("then-answer.txt", answer.out + "reschedules: \(count)")
+        knownBug("AF-06", "AccountImport.swift savePlannedAccountImport pollChanged is dropped by applyCommandAccountImport") {
+            XCTAssertEqual(count, 1)
+        }
+    }
 }

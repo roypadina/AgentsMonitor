@@ -992,16 +992,14 @@ All test files in `AgentsMonitorKit/Tests/AgentsMonitorKitTests/`, classes on `Q
 
 ### AF (second batch)
 
-#### AF-02 | P1 | unit | DEFERRED | A nameless own login is added again by each import of the same file
-- Status when built: DECISION (PD-5).
+#### AF-02 | P1 | unit | DECISION | A nameless own login is added again by each import of the same file
 - Given: one own login named by an e-mail address, exported.
 - When: the file is imported twice on the same store.
 - Then: two signed-out accounts are added, `Claude 1` and `Claude 2`; each preview says Add; Undo Import removes only `Claude 2`.
 - Evidence: `AccountImport.swift:71` matches an own login by name only; the export leaves such a name out.
 - Discriminates: a nameless entry beside a named one — the named one is not added again.
 
-#### AF-06 | P2 | unit | DEFERRED | An imported poll interval takes effect when a command imports it
-- Status when built: XFAIL-S.
+#### AF-06 | P2 | unit | XFAIL-S | An imported poll interval takes effect when a command imports it
 - Given: interval 600 s; a file with 30 s.
 - When: `settings import <file> --yes`.
 - Then: polling is rescheduled once, as `settings set app.pollSeconds 30` does.
@@ -1011,16 +1009,14 @@ All test files in `AgentsMonitorKit/Tests/AgentsMonitorKitTests/`, classes on `Q
 
 ### CH (second batch)
 
-#### CH-03 | P1 | unit | DEFERRED | Two commands at once never lose a change or add a folder twice
-- Status when built: GUARD.
+#### CH-03 | P1 | unit | GUARD | Two commands at once never lose a change or add a folder twice
 - Given: `accounts add` of one folder held at the folder read.
 - When: meanwhile `settings set app.providerColors` runs, and in a second run another `accounts add` of the same folder; then the reads are released.
 - Then: the setting change stays; the folder is in the list at most once; a refused command exits 1 and says to try again.
 - Evidence: `CommandEngine.swift:86` compares the state before the commit.
 - Discriminates: the order of release.
 
-#### CH-04 | P2 | unit | DEFERRED | A usage check that ends while a command reads a folder does not refuse it
-- Status when built: XFAIL-S.
+#### CH-04 | P2 | unit | XFAIL-S | A usage check that ends while a command reads a folder does not refuse it
 - Given: one account; `accounts add` of a new folder held at the folder read.
 - When: the existing account's numbers change (a check ended), then the read is released.
 - Then: exit 0, the folder is added.
@@ -1031,16 +1027,14 @@ All test files in `AgentsMonitorKit/Tests/AgentsMonitorKitTests/`, classes on `Q
 ### NK — New keys start with
 Keys a command changed, and editors that were open meanwhile.
 
-#### NK-01 | P0 | unit | DEFERRED | A key a command changed keeps name and switches when it goes missing and returns
-- Status when built: GUARD.
+#### NK-01 | P0 | unit | GUARD | A key a command changed keeps name and switches when it goes missing and returns
 - Given: new keys start hidden and not counted; keys `a`, `b` known; `c` appears.
 - When: `keys rename c ci`, `keys set c --show-in icon --counted on`; a poll without `c`, a restart, a poll with `c`.
 - Then: `c` is `ci`, on the icon, counted, not mentioned as new; `a`, `b` unchanged; a fourth key `d` starts hidden and is mentioned.
 - Evidence: `KeyTotals.swift` `KeyMemory.settle`, `CommandHost.swift:239`.
 - Discriminates: defaults that differ from the command's choice.
 
-#### NK-02 | P1 | unit | DEFERRED | An open spend rule sheet keeps what a command changed meanwhile
-- Status when built: XFAIL-S.
+#### NK-02 | P1 | unit | XFAIL-S | An open spend rule sheet keeps what a command changed meanwhile
 - Given: a rule, spend 10 USD, warning; the sheet is open on it.
 - When: `rules edit --amount 20` (protection on), then the sheet saves with level changed to critical.
 - Then: the rule is 20 USD, critical.
@@ -1048,8 +1042,7 @@ Keys a command changed, and editors that were open meanwhile.
 - Today: the amount goes back to 10.
 - Discriminates: one field changed by the command, another by the user.
 
-#### NK-03 | P2 | unit | DEFERRED | A key name field confirmed unchanged keeps a command's rename
-- Status when built: XFAIL-S.
+#### NK-03 | P2 | unit | XFAIL-S | A key name field confirmed unchanged keeps a command's rename
 - Given: a key named `old`; its name field is open.
 - When: `keys rename <key> new`, then the field is confirmed without typing.
 - Then: the name is `new`.
@@ -1057,8 +1050,7 @@ Keys a command changed, and editors that were open meanwhile.
 - Today: `old` again.
 - Discriminates: a typed name must still win.
 
-#### NK-04 | P2 | unit | DEFERRED | A new hidden key set to hidden by a command is still mentioned
-- Status when built: DECISION (PD-7).
+#### NK-04 | P2 | unit | DECISION | A new hidden key set to hidden by a command is still mentioned
 - Given: a new key that started hidden.
 - When: `keys set <key> --show-in hidden`, then `--show-in panel` on a second one.
 - Then: the first is still mentioned, the second is not.

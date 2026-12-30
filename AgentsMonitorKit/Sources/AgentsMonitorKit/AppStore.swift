@@ -156,6 +156,8 @@ public final class AppStore {
     private let urlCache: URLCache?
     @ObservationIgnored private var commandStateWriter: CommandStateWriter?
     private var pollingForQuit = false
+    /// Tests count reschedules here.
+    @ObservationIgnored var onPollReschedule: (() -> Void)?
 
     let accountImportBackupURL: URL
     private let accountImportRefresh: ((Bool) async -> Void)?
@@ -692,6 +694,7 @@ public final class AppStore {
     }
 
     func rescheduleCommandPolling() {
+        onPollReschedule?()
         guard pollTask != nil else { return }
         if isRefreshing { restartPollingAfterRefresh = true }
         else { startPolling() }
