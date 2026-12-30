@@ -167,16 +167,18 @@ struct AccountsTab: View {
                         renameAccount = ids.first.flatMap { id in store.accounts.first { $0.id == id } }
                     }
                 }
-                HStack(spacing: PDSpace.gap) {
-                    PDAddRemove(addTip: "Add Account", removeTip: "Remove Account", remove: selected.map { account in { remove(account) } }) {
-                        Button("Claude Account…") { showAddClaude = true }
-                        Button("OpenAI Account…") { addCodexAccount() }
-                        Button("Gemini Account…") { showAddGemini = true }
-                            .disabled(store.accounts.contains { $0.provider == .gemini })  // Google's tool has one sign-in
-                        Button("Claude Account from Another Mac…") { showAddRemote = true }
+                PDAddRemove(addTip: "Add Account", removeTip: "Remove Account", remove: selected.map { account in { remove(account) } }) {
+                    Button("Claude Account…") { showAddClaude = true }
+                    Button("OpenAI Account…") { addCodexAccount() }
+                    Button("Gemini Account…") { showAddGemini = true }
+                        .disabled(store.accounts.contains { $0.provider == .gemini })  // Google's tool has one sign-in
+                    Button("Claude Account from Another Mac…") { showAddRemote = true }
+                }
+                PDBlock {
+                    HStack {
+                        Spacer(minLength: 0)
+                        AccountFileActions(store: store)
                     }
-                    Spacer(minLength: 0)
-                    AccountFileActions(store: store)
                 }
             }
             if let account = selected {
