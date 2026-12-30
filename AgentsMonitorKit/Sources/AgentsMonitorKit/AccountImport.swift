@@ -270,6 +270,18 @@ struct AccountImportBackup: Codable, Sendable {
     let accounts: [Edit]
     let settings: [SettingEdit]
 
+    /// Something of the import is still here to take back.
+    func isLeft(in accounts: [Account], _ settings: Settings) -> Bool {
+        accounts.contains { account in
+            if added.contains(where: { $0.sameLogin(as: account) }) { return true }
+            var before = account
+            self.accounts.first { $0.id == account.id }?.undo(in: &before)
+            return before != account
+        } || AccountFileSetting.fields.contains { field in
+            self.settings.contains { $0.key == field.key && $0.new == field.get(settings) }
+        }
+    }
+
     static func read(from url: URL) throws -> Self {
         do {
             let bytes = try Data(contentsOf: url)
@@ -313,7 +325,9 @@ extension AppStore {
     public var canUndoAccountImport: Bool {
         _ = accountImportBackupRevision
         var directory: ObjCBool = false
-        return FileManager.default.fileExists(atPath: accountImportBackupURL.path, isDirectory: &directory) && !directory.boolValue
+        guard FileManager.default.fileExists(atPath: accountImportBackupURL.path, isDirectory: &directory), !directory.boolValue else { return false }
+        // An unreadable backup is offered: the undo says what is wrong with it.
+        return (try? AccountImportBackup.read(from: accountImportBackupURL))?.isLeft(in: accounts, settings) ?? true
     }
 
     public func applyAccountImport(_ plan: AccountImportPlan) async throws -> AccountImportResult {

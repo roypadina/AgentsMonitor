@@ -219,6 +219,32 @@ final class AccountFileTests: XCTestCase {
     }
 
     @MainActor
+    func testUndoIsOfferedOnlyWhileSomethingIsLeft() async throws {
+        try await withAccountImportStore { store, defaults, login, home, _ in
+            var incoming = Settings()
+            incoming.soundEnabled = false
+            let file = try AccountFile.read(AccountFile.export(accounts: [Account(name: "Sample", kind: .remote)], settings: incoming, home: home.path).data)
+            _ = try await store.applyAccountImport(store.planAccountImport(file, choices: .init(takeSettings: true), home: home.path))
+            let backup = try Data(contentsOf: store.accountImportBackupURL)
+            XCTAssertTrue(store.canUndoAccountImport)
+            store.accounts = []
+            XCTAssertTrue(store.canUndoAccountImport, "the sound")
+            store.settings.soundEnabled = true
+            XCTAssertFalse(store.canUndoAccountImport)
+            store.settings.soundEnabled = false
+            _ = try await store.undoAccountImport()
+            XCTAssertFalse(store.canUndoAccountImport)
+            // The file could not be deleted: still nothing to undo after a restart.
+            try backup.write(to: store.accountImportBackupURL)
+            let restarted = AppStore(defaults: defaults, credentialStore: login.store,
+                                     accountImportBackupFolder: store.accountImportBackupURL.deletingLastPathComponent())
+            restarted.accounts = store.accounts
+            restarted.settings = store.settings
+            XCTAssertFalse(restarted.canUndoAccountImport)
+        }
+    }
+
+    @MainActor
     func testStalePlanAndFailedBackupLeaveStateAlone() async throws {
         try await withAccountImportStore { store, defaults, _, home, refreshes in
             let accounts = [Account(name: "One", kind: .remote),
