@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 import AgentsMonitorKit
 @testable import render
@@ -134,5 +135,45 @@ final class UsageDataTests: XCTestCase {
         XCTAssertEqual(UsageData.bucket(0), "0")
         XCTAssertEqual(UsageData.bucket(4), "3-5")
         XCTAssertEqual(UsageData.bucket(50), "11+")
+    }
+}
+
+
+final class UsageDataWelcomeTests: XCTestCase {
+    @MainActor func testWelcomeHoldsSendChecksUntilCloseAndKeepsOptOut() async {
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let defaults = UserDefaults.standard
+        let keys = ["usageDataEnabled", "usageDataInstallID", "usageDataCounts", "usageDataSentDay",
+                    UsageData.lastReportKey, "usageDataRunning"]
+        let saved = keys.compactMap { key in defaults.object(forKey: key).map { (key, $0) } }
+        let endpoint = UsageData.endpoint
+        defer {
+            UsageData.endpoint = endpoint
+            for key in keys { defaults.removeObject(forKey: key) }
+            for (key, value) in saved { defaults.set(value, forKey: key) }
+        }
+
+        var endpointChecks = 0
+        UsageData.endpoint = { endpointChecks += 1; return "" }  // no relay can be reached
+        UsageData.holdUntilClosed(window)
+        UsageData.sendIfDue(installDate: nil, settings: [:])
+        XCTAssertTrue(UsageData.awaitingWelcome)
+        XCTAssertEqual(endpointChecks, 0)
+
+        UsageData.enabled = false
+        window.close()
+        XCTAssertFalse(UsageData.awaitingWelcome)
+        UsageData.sendIfDue(installDate: nil, settings: [:])
+        XCTAssertGreaterThan(endpointChecks, 0)
+        XCTAssertEqual(defaults.object(forKey: "usageDataEnabled") as? Bool, false)
+
+        let reopened = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
+        reopened.isReleasedWhenClosed = false
+        UsageData.holdUntilClosed(reopened)
+        XCTAssertFalse(UsageData.enabled)
+        reopened.close()
+        XCTAssertFalse(UsageData.awaitingWelcome)
     }
 }

@@ -27,7 +27,10 @@ enum WelcomeWindow {
                 window = nil
             }
         }
-        if let window { AccessoryWindows.shared.show(window) }
+        if let window {
+            UsageData.holdUntilClosed(window)
+            AccessoryWindows.shared.show(window)
+        }
     }
 }
 
@@ -54,6 +57,7 @@ struct WelcomeView: View {
             row("questionmark.circle", "Icon missing?",
                 "Open Agents Monitor again from Applications to get Settings, or check System Settings > Menu Bar.")
             PDGroup { LaunchAtLoginToggle() }
+            UsageDataWelcomeToggle()
             SupportBox()
             HStack {
                 Button("Open Settings", action: onOpenSettings).pdButton(tip: "Accounts, alerts and the look")
@@ -83,6 +87,23 @@ struct SupportBox: View {
         PDGroup {
             PDLine("Free and open source", caption: "If Agents Monitor saves you time, a coffee on Ko-fi keeps the next one coming.", strong: true) {
                 Button("Support on Ko-fi ☕") { SupportPrompt.shared.openKofi() }.pdButton(tip: "Open ko-fi.com in the browser")
+            }
+        }
+    }
+}
+
+/// The switch with one short line, for the Welcome window. The same in every app.
+struct UsageDataWelcomeToggle: View {
+    @AppStorage(UsageData.enabledKey) private var on = true
+
+    var body: some View {
+        if !UsageData.endpoint().isEmpty {
+            PDGroup {
+                PDToggle(
+                    "Share anonymous usage data",
+                    caption: "Once a day, with a random ID: app and macOS versions, settings, use counts and which of my other apps are installed. Change it later in Settings › General › Usage Data.",
+                    isOn: Binding(get: { on }, set: { UsageData.enabled = $0 })
+                )
             }
         }
     }

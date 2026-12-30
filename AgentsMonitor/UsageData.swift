@@ -12,7 +12,7 @@ enum UsageData {
     /// Test runs, XCTest and bare `swift run` (no bundle id) never send.
     static var blocked = Bundle.main.bundleIdentifier == nil || NSClassFromString("XCTestCase") != nil
 
-    private static let enabledKey = "usageDataEnabled"
+    nonisolated static let enabledKey = "usageDataEnabled"
     private static let installKey = "usageDataInstallID"
     private static let countsKey = "usageDataCounts"
     private static let sentDayKey = "usageDataSentDay"
@@ -23,6 +23,24 @@ enum UsageData {
     nonisolated static let guideOpened = Notification.Name("GuideKit.userOpened")
     private static var retryAfter = Date.distantPast
     private static var started = false
+
+    /// The Welcome window, where the switch is, is open: nothing is sent until it closes.
+    private(set) static var awaitingWelcome = false
+    private static var welcomeCloseObserver: NSObjectProtocol?
+
+    static func holdUntilClosed(_ window: NSWindow) {
+        awaitingWelcome = true
+        guard welcomeCloseObserver == nil else { return }
+        welcomeCloseObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.willCloseNotification, object: window, queue: .main
+        ) { _ in
+            MainActor.assumeIsolated {
+                awaitingWelcome = false
+                if let welcomeCloseObserver { NotificationCenter.default.removeObserver(welcomeCloseObserver) }
+                welcomeCloseObserver = nil
+            }
+        }
+    }
 
     static var enabled: Bool {
         // bool(forKey:) also reads `defaults write … usageDataEnabled NO` (a string) as off.
@@ -102,6 +120,7 @@ enum UsageData {
 
     /// Call often (each app tick): sends at most once per UTC day, retries a failure after an hour.
     static func sendIfDue(installDate: Date?, settings: @autoclosure () -> [String: String], now: Date = Date()) {
+        guard !awaitingWelcome else { return }
         let url = endpoint()
         guard active, now >= retryAfter,
               UserDefaults.standard.string(forKey: sentDayKey) != day(now),
