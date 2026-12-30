@@ -236,6 +236,7 @@ public final class StoreCommandHost: CommandHost {
         store.replaceAccounts(with: accounts, changed: Array(change.additions.keys))
         store.openRouterKeys = routerKeys
         store.anthropicKeyPrefs = anthropicPrefs
+        store.keyMemory.newHidden.removeAll { ref in after.keys.contains { $0.ref == ref && $0.placement != .hidden } }
         store.spendGroups = after.totals
         store.spendRules = after.rules
         store.save()

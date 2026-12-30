@@ -247,6 +247,29 @@ extension CommandEngineTests {
         }
     }
 
+    /// A command can change a total or a new key while its editor is open, or its notice is up.
+    @MainActor
+    func testCommandsAndOpenEditorsKeepEachOthersChanges() async throws {
+        try await withStore { store, root in
+            let keys = ["a", "b", "c"].map { KeyRef(.openRouter, $0) }
+            store.openRouterKeys = keys.map { OpenRouterKeyConfig(id: $0.id, source: .managed, placement: .hidden) }
+            store.keyMemory.newHidden = Array(keys[0...1])
+            let opened = SpendGroup(name: "Total", members: [keys[0]])
+            store.spendGroups = [opened]
+            let host = StoreCommandHost(store: store, version: "1", home: root.path)
+            for args in [["totals", "edit", "Total", "--keys", "or:a,or:b"], ["keys", "set", "or:a", "--show-in", "panel"]] {
+                let answer = await CommandEngine.answer(CommandCall(args: args, input: nil, folder: root.path),
+                                                        history: root.appendingPathComponent("none"), home: root.path, host: host)
+                XCTAssertEqual(answer.exit, 0, answer.err)
+            }
+            XCTAssertEqual(store.keyMemory.newHidden, [keys[1]], "a key put somewhere is no longer new")
+            store.setSpendGroupMembers(opened.id, [keys[0], keys[2]], editedFrom: opened.members)
+            XCTAssertEqual(store.spendGroups[0].members, [keys[0], keys[2], keys[1]], "the command's key stays")
+            store.setSpendGroupMembers(opened.id, [keys[0], keys[1]], editedFrom: [keys[0], keys[1], keys[2]])
+            XCTAssertEqual(store.spendGroups[0].members, [keys[0], keys[1]])
+        }
+    }
+
     /// What sends outside the app, or installs, is the user's to allow: also when it is turned on, and also as a rule for later.
     @MainActor
     func testNothingThatSendsOrInstallsStartsWithoutTheUsersLeave() async throws {

@@ -458,8 +458,8 @@ struct TotalEditSheet: View {
 
     /// Members keep refs that no longer resolve unless removed here (never pruned); a blank name keeps the old one.
     private func save() {
-        store.renameSpendGroup(group.id, to: name)
-        store.setSpendGroupMembers(group.id, members)
+        if name != group.name { store.renameSpendGroup(group.id, to: name) }
+        store.setSpendGroupMembers(group.id, members, editedFrom: group.members)
         dismiss()
     }
 }

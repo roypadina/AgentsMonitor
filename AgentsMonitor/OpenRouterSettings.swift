@@ -418,6 +418,7 @@ struct SpendRuleSheet: View {
             store.spendRules.append(rule)
         } else {
             guard let index = store.spendRules.firstIndex(where: { $0.id == rule.id }) else { return }
+            rule.enabled = store.spendRules[index].enabled  // not in this sheet: the list or a command may have changed it
             store.spendRules[index] = rule
         }
         store.save()

@@ -503,9 +503,11 @@ extension AppStore {
     }
 
     /// Duplicates dropped, order kept.
-    public func setSpendGroupMembers(_ id: UUID, _ members: [KeyRef]) {
+    /// `opened`: the members when an editor opened. What a command added or took out since then stays so.
+    public func setSpendGroupMembers(_ id: UUID, _ members: [KeyRef], editedFrom opened: [KeyRef]? = nil) {
         guard let i = spendGroups.firstIndex(where: { $0.id == id }) else { return }
-        spendGroups[i].members = Self.unique(members)
+        let now = spendGroups[i].members, opened = opened ?? now
+        spendGroups[i].members = Self.unique(members.filter { now.contains($0) || !opened.contains($0) } + now.filter { !opened.contains($0) })
         save()
     }
 
