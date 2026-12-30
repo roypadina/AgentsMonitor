@@ -999,12 +999,12 @@ All test files in `AgentsMonitorKit/Tests/AgentsMonitorKitTests/`, classes on `Q
 - Evidence: `AccountImport.swift:71` matches an own login by name only; the export leaves such a name out.
 - Discriminates: a nameless entry beside a named one — the named one is not added again.
 
-#### AF-06 | P2 | unit | XFAIL-S | An imported poll interval takes effect when a command imports it
+#### AF-06 | P2 | unit | GUARD | An imported poll interval takes effect when a command imports it
 - Given: interval 600 s; a file with 30 s.
 - When: `settings import <file> --yes`.
 - Then: polling is rescheduled once, as `settings set app.pollSeconds 30` does.
 - Evidence: `AccountImport.swift:361` drops `pollChanged`; `CommandHost.apply` reschedules for `settings set`.
-- Today: the running wait ends first (up to 10 minutes).
+- Was: the running wait ended first (up to 10 minutes); a command import now reschedules when the interval changed.
 - Discriminates: a file with the same interval — no reschedule.
 
 ### CH (second batch)

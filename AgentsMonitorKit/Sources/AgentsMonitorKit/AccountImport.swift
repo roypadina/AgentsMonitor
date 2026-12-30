@@ -358,7 +358,7 @@ extension AppStore {
     /// Command imports use the same validation, backup and save as the sheet.
     func applyCommandAccountImport(_ plan: AccountImportPlan, makeID: () -> UUID) throws {
         guard !accountImportInProgress else { throw AccountFileError.busy }
-        _ = try savePlannedAccountImport(plan, makeID: makeID)
+        if try savePlannedAccountImport(plan, makeID: makeID)?.1 == true { rescheduleCommandPolling() }
     }
 
     private func savePlannedAccountImport(_ plan: AccountImportPlan, makeID: () -> UUID) throws -> ([Account], Bool)? {

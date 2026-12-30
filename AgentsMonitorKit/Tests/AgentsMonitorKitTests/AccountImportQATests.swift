@@ -154,8 +154,6 @@ final class AccountImportQATests: QACase {
         XCTAssertEqual(answer.exit, 0, "HARNESS: \(answer.err)")
         XCTAssertEqual(live.store.settings.pollSeconds, 30, "HARNESS: the interval was not imported")
         evidence("then-answer.txt", answer.out + "reschedules: \(count)")
-        knownBug("AF-06", "AccountImport.swift savePlannedAccountImport pollChanged is dropped by applyCommandAccountImport") {
-            XCTAssertEqual(count, 1)
-        }
+        XCTAssertEqual(count, 1)
     }
 }
