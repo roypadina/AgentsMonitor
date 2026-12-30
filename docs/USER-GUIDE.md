@@ -517,7 +517,8 @@ default; **Restore Defaults** brings them all back.
   fills, dot, ring that fills, rounded square); size and spacing; colour (green, orange, red steps;
   smooth green to red; grey with colour from the warning level); which limit they show; how an
   account at the limit looks; whether the number's account is marked; extra space between providers.
-- **Popover cards** — popover width, space between cards, card padding, corner radius, name column,
+- **Popover cards** — popover width, space between cards, card padding, corner radius, name column
+  (it grows for longer names while the bars have room to spare; a name that is still too long is cut in the middle),
   provider stripe and logo, order (as listed, most room first, blocked last), dim accounts at the limit.
 - **Bars** — thickness, style (outlined track, rounded, square ends, 10 segments), colour, the 5h/7d/F
   labels, percent size.

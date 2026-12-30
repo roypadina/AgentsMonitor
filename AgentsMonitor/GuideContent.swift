@@ -221,7 +221,7 @@ struct GuidePicture: View {
     private func rows(_ accounts: [(Account, AccountState)]) -> some View {
         VStack(spacing: 8) {
             ForEach(accounts, id: \.0.id) { row in
-                AccountCard(account: row.0, state: row.1, expanded: false, span: .constant(.day), extraMonth: .constant(false),
+                AccountCard(account: row.0, state: row.1, expanded: false, nameWidth: CGFloat(Look().nameWidth), span: .constant(.day), extraMonth: .constant(false),
                             onToggle: {}, onRepaste: {})
             }
         }

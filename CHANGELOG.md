@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - A bug report or feature request you have typed but not sent is back when you open the window again after a quit, an update or a crash. It is kept only on this Mac.
+- Two accounts whose names differ only at the end can be told apart in the popover: the name column uses the room the bars can spare, and a name that is still too long is cut in the middle.
 
 ## [1.25.2] - 2026-12-29
 

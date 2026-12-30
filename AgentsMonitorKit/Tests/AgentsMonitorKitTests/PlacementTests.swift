@@ -111,6 +111,18 @@ final class PlacementTests: XCTestCase {
         XCTAssertEqual(shortCountdown(to: now.addingTimeInterval(3 * 3600 + 5 * 60), now: now), "3h 5m")
     }
 
+    func testTheNameColumnTakesOnlyTheRoomTheBarsCanSpare() {
+        var look = Look()
+        XCTAssertEqual(look.nameColumn(widest: 60), 120)
+        XCTAssertEqual(look.nameColumn(widest: 130.2), 131)
+        XCTAssertEqual(look.nameColumn(widest: 400), 174)
+        look.popoverWidth = 420
+        XCTAssertEqual(look.nameColumn(widest: 400), 120)
+        look.popoverWidth = 560
+        look.resetPlacement = .inline
+        XCTAssertEqual(look.nameColumn(widest: 400), 120)
+    }
+
     @MainActor func testMoveAccounts() {
         let store = AppStore()
         store.accounts = ["a", "b", "c"].map { Account(name: $0, kind: .remote) }

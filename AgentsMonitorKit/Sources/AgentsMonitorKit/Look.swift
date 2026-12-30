@@ -93,6 +93,13 @@ public struct Look: Codable, Equatable, Sendable {
         numberVisible = v(.numberVisible, d.numberVisible); numberGlyph = v(.numberGlyph, d.numberGlyph)
     }
 
+    /// The name column of the cards: `nameWidth`, and more when the longest name (`widest` points, with its icons) needs
+    /// it and the three bars keep 84 pt each. Reset times beside the bars leave nothing over.
+    public func nameColumn(widest: Double) -> Int {
+        guard resetPlacement != .inline else { return nameWidth }
+        return max(nameWidth, min(Int(widest.rounded(.up)), popoverWidth - 326))
+    }
+
     /// 0 calm, 1 warn, 2 blocked, by the display thresholds (server warnings count as warn).
     public func level(_ percent: Int, severity: Severity = .normal) -> Int {
         percent >= blockedAt ? 2 : percent >= warnFrom || severity >= .warning ? 1 : 0

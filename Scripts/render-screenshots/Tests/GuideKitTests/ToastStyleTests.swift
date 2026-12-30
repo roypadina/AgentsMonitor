@@ -229,6 +229,23 @@ final class ToastStyleTests: XCTestCase {
     }
 }
 
+/// The cards' name column takes the room the bars can spare, and the menu-bar item says whose it is.
+@MainActor
+final class AccountNameTests: XCTestCase {
+    func test_namesWithTheSameStartFit() {
+        let look = Look()
+        for name in ["sample-claude-1", "sample-claude-2"] {
+            let width = AccountCard.identityWidth(Account(name: name, kind: .local(configDirPath: "/tmp/sample")), look: look)
+            XCTAssertGreaterThan(width, Double(look.nameWidth))
+            XCTAssertGreaterThanOrEqual(Double(look.nameColumn(widest: width)), width)
+        }
+    }
+
+    func test_theMenuBarItemStartsWithTheAppsName() {
+        XCTAssertTrue(UsageMarks.spoken(AppStore.MenuBarModel(), look: Look()).hasPrefix("Agents Monitor"))
+    }
+}
+
 /// The popover's header: one sentence and a ring that say the same as the cards.
 @MainActor
 final class StandingTests: XCTestCase {

@@ -92,10 +92,11 @@ struct AccountList: View {
 
     var body: some View {
         let look = store.settings.look
+        let nameWidth = CGFloat(look.nameColumn(widest: accounts.map { AccountCard.identityWidth($0, look: look) }.max() ?? 0))
         VStack(spacing: CGFloat(look.cardGap)) {
             ForEach(ordered(look)) { account in
                 AccountCard(account: account, state: store.states[account.id] ?? .idle, expanded: expanded.contains(account.id),
-                            span: $span, extraMonth: $extraMonth,
+                            nameWidth: nameWidth, span: $span, extraMonth: $extraMonth,
                             onToggle: { toggle(account.id, one: look.expandOne) }, onRepaste: { onRepaste(account) })
             }
         }
@@ -140,6 +141,8 @@ struct AccountCard: View {
     let account: Account
     let state: AccountState
     let expanded: Bool
+    /// The same for every card of a list, so that the bars line up.
+    let nameWidth: CGFloat
     @Binding var span: GraphSpan
     @Binding var extraMonth: Bool
     var onToggle: () -> Void
@@ -147,6 +150,14 @@ struct AccountCard: View {
     @State private var hovering = false
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The room the name takes with its icons, uncut.
+    static func identityWidth(_ account: Account, look: Look) -> Double {
+        let system = NSFont.systemFont(ofSize: 13, weight: .semibold)
+        let font = system.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: 13) } ?? system  // PDType.rowTitle
+        return (account.name as NSString).size(withAttributes: [.font: font]).width + 1
+            + (look.providerLogo ? 17 : 0) + (account.isLocal ? 22 : 0)
+    }
 
     var body: some View {
         let look = AppStore.shared.settings.look
@@ -174,7 +185,7 @@ struct AccountCard: View {
                     .font(.system(size: CGFloat(look.captionSize)).monospacedDigit())
                     .foregroundStyle(captionStyle(line.heat, look: look))
                     .lineLimit(1)
-                    .padding(.leading, popoverInset + CGFloat(look.nameWidth) + 8)
+                    .padding(.leading, popoverInset + nameWidth + 8)
                     .padding(.trailing, popoverInset)
                     .padding(.top, 2)
                     .accessibilityHidden(true)
@@ -204,7 +215,7 @@ struct AccountCard: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 5) {
                     if look.providerLogo { ProviderGlyph(provider: account.provider, size: 12) }
-                    Text(account.name).font(PDType.rowTitle).lineLimit(1).truncationMode(.tail)
+                    Text(account.name).font(PDType.rowTitle).lineLimit(1).truncationMode(.middle)  // the end often tells two names apart
                     if account.isLocal {
                         Image(systemName: "laptopcomputer").font(PDType.small).foregroundStyle(AppLook.theme.secondaryInk)
                             .accessibilityLabel("Local account")
@@ -216,7 +227,7 @@ struct AccountCard: View {
                         .lineLimit(1).minimumScaleFactor(0.8)
                 }
             }
-            .frame(width: CGFloat(look.nameWidth), alignment: .leading)
+            .frame(width: nameWidth, alignment: .leading)
             if let note = statusNote {
                 HStack(spacing: 5) {
                     if let symbol = note.symbol { Image(systemName: symbol).foregroundStyle(note.color) }
