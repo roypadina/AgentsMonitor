@@ -134,6 +134,13 @@ final class VectorAccountFileTests: XCTestCase {
             Account(id: id(8), name: "Other folder account", kind: .local(configDirPath: home + "/.claude")),
             Account(id: id(9), name: "New Own Login", kind: .remote)
         ], settings: current, facts: facts, choices: .init(), vectors: &vectors)
+        // A file of a version without the setting for new keys: read as before, and the setting here stays.
+        var hidesNewKeys = Settings()
+        hidesNewKeys.newKeys = .init(placement: .hidden, counted: false)
+        let before = try accountFileBeforeNewKeys(text)
+        vectors.add("read-before-new-keys", ["operation": "read", "text": before], answer(Data(before.utf8)))
+        try addPlan("plan-before-new-keys", text: before, accounts: [], settings: hidesNewKeys, facts: facts,
+                    choices: .init(takeSettings: true), vectors: &vectors)
         try addPlan("plan-empty-list", text: text, accounts: [], settings: Settings(), facts: facts,
                     choices: .init(takeSettings: true), vectors: &vectors)
         try addPlan("plan-existing-folder-spelling", text: reviewed.text, accounts: [], settings: Settings(),
@@ -195,4 +202,14 @@ final class VectorAccountFileTests: XCTestCase {
         }
         return text.replacingCharacters(in: range, with: String(format: "%016llx", hash))
     }
+}
+
+/// The file as a version without `newKeys` wrote it, with its own check.
+func accountFileBeforeNewKeys(_ text: String) throws -> String {
+    let start = try XCTUnwrap(text.range(of: "    \"newKeys\": {")), end = try XCTUnwrap(text.range(of: "    },\n", range: start.upperBound..<text.endIndex))
+    var old = text.replacingCharacters(in: start.lowerBound..<end.upperBound, with: "")
+    let check = try XCTUnwrap(old.range(of: #""check": "[0-9a-f]{16}""#, options: .regularExpression))
+    old.replaceSubrange(check, with: "\"check\": \"\"")
+    let hash = old.utf8.reduce(UInt64(0xcbf29ce484222325)) { ($0 ^ UInt64($1)) &* 0x100000001b3 }
+    return old.replacingOccurrences(of: "\"check\": \"\"", with: "\"check\": \"" + String(format: "%016llx", hash) + "\"")
 }

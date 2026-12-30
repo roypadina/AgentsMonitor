@@ -2020,6 +2020,309 @@
     },
     {
       "in" : {
+        "operation" : "read",
+        "text" : "{\n  \"app\": \"AgentsMonitor\",\n  \"format\": 1,\n  \"check\": \"16c487e7fe1016da\",\n  \"accounts\": [\n    {\n      \"name\": \"Work \\\"A\\\" \\ud83d\\ude00\",\n      \"provider\": \"claude\",\n      \"folder\": \".claude\",\n      \"placement\": \"more\",\n      \"desktopAlerts\": false\n    },\n    {\n      \"provider\": \"codex\",\n      \"folder\": \".codex2\",\n      \"placement\": \"menuBar\",\n      \"desktopAlerts\": true\n    },\n    {\n      \"name\": \"New own login\",\n      \"provider\": \"claude\",\n      \"ownLogin\": true,\n      \"placement\": \"hidden\",\n      \"desktopAlerts\": true\n    },\n    {\n      \"name\": \"Second folder\",\n      \"provider\": \"claude\",\n      \"folder\": \".claude-a_b.1\",\n      \"placement\": \"menuBar\",\n      \"desktopAlerts\": true\n    },\n    {\n      \"name\": \"Gemini\",\n      \"provider\": \"gemini\",\n      \"placement\": \"menuBar\",\n      \"desktopAlerts\": true\n    },\n    {\n      \"provider\": \"claude\",\n      \"ownLogin\": true,\n      \"placement\": \"menuBar\",\n      \"desktopAlerts\": true\n    }\n  ],\n  \"settings\": {\n    \"pollSeconds\": 180,\n    \"thresholds\": {\n      \"warning\": 82,\n      \"critical\": 99\n    },\n    \"menuBarShowSpend\": false,\n    \"look\": {\n      \"popoverWidth\": 500,\n      \"cardGap\": 6,\n      \"cardPadding\": 11,\n      \"cardRadius\": 15,\n      \"nameWidth\": 120,\n      \"providerStripe\": true,\n      \"providerLogo\": true,\n      \"order\": \"listed\",\n      \"dimBlocked\": false,\n      \"barThickness\": 4,\n      \"barStyle\": \"outlined\",\n      \"barColor\": \"mono\",\n      \"barLabels\": true,\n      \"percentSize\": 11,\n      \"resetPlacement\": \"underBar\",\n      \"resetFormat\": \"smart\",\n      \"resetPrefix\": \"none\",\n      \"captionSize\": 11,\n      \"captionColor\": \"tertiary\",\n      \"warnFrom\": 75,\n      \"blockedAt\": 100,\n      \"popoverGlyph\": false,\n      \"chevron\": \"onHover\",\n      \"expandOne\": true,\n      \"detailEmail\": true,\n      \"detailLimits\": true,\n      \"detailResetDate\": true,\n      \"detailPace\": true,\n      \"detailSparklines\": true,\n      \"detailExtraUsage\": true,\n      \"markScope\": \"all\",\n      \"markStyle\": \"bar\",\n      \"markSize\": 11,\n      \"markGap\": 4,\n      \"markColor\": \"steps\",\n      \"markSource\": \"higher\",\n      \"markBlocked\": \"solid\",\n      \"markFollowed\": \"none\",\n      \"markProviderGap\": false,\n      \"numberSource\": \"higher\",\n      \"numberVisible\": \"always\",\n      \"numberGlyph\": false\n    },\n    \"toastEnabled\": true,\n    \"soundEnabled\": true,\n    \"extraUsageAlerts\": true,\n    \"alertsEnabled\": true,\n    \"warningAlerts\": true,\n    \"criticalAlerts\": true,\n    \"providerBadge\": \"iconAndName\",\n    \"providerColors\": true,\n    \"alertStyles\": {\n      \"critical\": \"hairline\",\n      \"warning\": \"island\"\n    },\n    \"groupAlwaysExpanded\": false\n  }\n}\n"
+      },
+      "name" : "read-before-new-keys",
+      "out" : {
+        "accepted" : true
+      }
+    },
+    {
+      "in" : {
+        "accounts" : [
+
+        ],
+        "choices" : {
+          "takeSettings" : true
+        },
+        "folders" : {
+          ".claude" : "folder",
+          ".claude-a_b.1" : "folder",
+          ".codex2" : "missing"
+        },
+        "generatedIds" : [
+          "CCCCCCCC-0000-0000-0000-000000000100",
+          "CCCCCCCC-0000-0000-0000-000000000101",
+          "CCCCCCCC-0000-0000-0000-000000000102",
+          "CCCCCCCC-0000-0000-0000-000000000103",
+          "CCCCCCCC-0000-0000-0000-000000000104",
+          "CCCCCCCC-0000-0000-0000-000000000105"
+        ],
+        "home" : "/fixture-home",
+        "operation" : "plan",
+        "settings" : {
+          "alertsEnabled" : true,
+          "alertStyles" : {
+
+          },
+          "criticalAlerts" : true,
+          "extraUsageAlerts" : true,
+          "groupAlwaysExpanded" : false,
+          "look" : {
+            "barColor" : "mono",
+            "barLabels" : true,
+            "barStyle" : "outlined",
+            "barThickness" : 4,
+            "blockedAt" : 100,
+            "captionColor" : "tertiary",
+            "captionSize" : 11,
+            "cardGap" : 6,
+            "cardPadding" : 11,
+            "cardRadius" : 15,
+            "cards" : 2,
+            "chevron" : "onHover",
+            "detailEmail" : true,
+            "detailExtraUsage" : true,
+            "detailLimits" : true,
+            "detailPace" : true,
+            "detailResetDate" : true,
+            "detailSparklines" : true,
+            "dimBlocked" : false,
+            "expandOne" : true,
+            "markBlocked" : "solid",
+            "markColor" : "steps",
+            "markFollowed" : "none",
+            "markGap" : 4,
+            "markProviderGap" : false,
+            "markScope" : "all",
+            "markSize" : 11,
+            "markSource" : "higher",
+            "markStyle" : "bar",
+            "nameWidth" : 120,
+            "numberFollows" : "room",
+            "numberGlyph" : false,
+            "numberSource" : "higher",
+            "numberVisible" : "always",
+            "order" : "listed",
+            "percentSize" : 11,
+            "popoverGlyph" : false,
+            "popoverWidth" : 500,
+            "providerLogo" : true,
+            "providerStripe" : true,
+            "resetFormat" : "smart",
+            "resetPlacement" : "underBar",
+            "resetPrefix" : "none",
+            "warnFrom" : 75
+          },
+          "menuBarShowSpend" : false,
+          "newKeys" : {
+            "counted" : false,
+            "placement" : "hidden"
+          },
+          "ntfyDefaultTopic" : "",
+          "ntfyServer" : "https://ntfy.sh",
+          "openRouter" : {
+            "balancePlacement" : "more",
+            "desktopAlerts" : true,
+            "managementKeyConfigured" : false,
+            "ntfyEnabled" : false
+          },
+          "pollSeconds" : 300,
+          "providerBadge" : "iconAndName",
+          "providerColors" : true,
+          "soundEnabled" : true,
+          "thresholds" : {
+            "critical" : 95,
+            "warning" : 80
+          },
+          "toastEnabled" : true,
+          "warningAlerts" : true
+        },
+        "text" : "{\n  \"app\": \"AgentsMonitor\",\n  \"format\": 1,\n  \"check\": \"16c487e7fe1016da\",\n  \"accounts\": [\n    {\n      \"name\": \"Work \\\"A\\\" \\ud83d\\ude00\",\n      \"provider\": \"claude\",\n      \"folder\": \".claude\",\n      \"placement\": \"more\",\n      \"desktopAlerts\": false\n    },\n    {\n      \"provider\": \"codex\",\n      \"folder\": \".codex2\",\n      \"placement\": \"menuBar\",\n      \"desktopAlerts\": true\n    },\n    {\n      \"name\": \"New own login\",\n      \"provider\": \"claude\",\n      \"ownLogin\": true,\n      \"placement\": \"hidden\",\n      \"desktopAlerts\": true\n    },\n    {\n      \"name\": \"Second folder\",\n      \"provider\": \"claude\",\n      \"folder\": \".claude-a_b.1\",\n      \"placement\": \"menuBar\",\n      \"desktopAlerts\": true\n    },\n    {\n      \"name\": \"Gemini\",\n      \"provider\": \"gemini\",\n      \"placement\": \"menuBar\",\n      \"desktopAlerts\": true\n    },\n    {\n      \"provider\": \"claude\",\n      \"ownLogin\": true,\n      \"placement\": \"menuBar\",\n      \"desktopAlerts\": true\n    }\n  ],\n  \"settings\": {\n    \"pollSeconds\": 180,\n    \"thresholds\": {\n      \"warning\": 82,\n      \"critical\": 99\n    },\n    \"menuBarShowSpend\": false,\n    \"look\": {\n      \"popoverWidth\": 500,\n      \"cardGap\": 6,\n      \"cardPadding\": 11,\n      \"cardRadius\": 15,\n      \"nameWidth\": 120,\n      \"providerStripe\": true,\n      \"providerLogo\": true,\n      \"order\": \"listed\",\n      \"dimBlocked\": false,\n      \"barThickness\": 4,\n      \"barStyle\": \"outlined\",\n      \"barColor\": \"mono\",\n      \"barLabels\": true,\n      \"percentSize\": 11,\n      \"resetPlacement\": \"underBar\",\n      \"resetFormat\": \"smart\",\n      \"resetPrefix\": \"none\",\n      \"captionSize\": 11,\n      \"captionColor\": \"tertiary\",\n      \"warnFrom\": 75,\n      \"blockedAt\": 100,\n      \"popoverGlyph\": false,\n      \"chevron\": \"onHover\",\n      \"expandOne\": true,\n      \"detailEmail\": true,\n      \"detailLimits\": true,\n      \"detailResetDate\": true,\n      \"detailPace\": true,\n      \"detailSparklines\": true,\n      \"detailExtraUsage\": true,\n      \"markScope\": \"all\",\n      \"markStyle\": \"bar\",\n      \"markSize\": 11,\n      \"markGap\": 4,\n      \"markColor\": \"steps\",\n      \"markSource\": \"higher\",\n      \"markBlocked\": \"solid\",\n      \"markFollowed\": \"none\",\n      \"markProviderGap\": false,\n      \"numberSource\": \"higher\",\n      \"numberVisible\": \"always\",\n      \"numberGlyph\": false\n    },\n    \"toastEnabled\": true,\n    \"soundEnabled\": true,\n    \"extraUsageAlerts\": true,\n    \"alertsEnabled\": true,\n    \"warningAlerts\": true,\n    \"criticalAlerts\": true,\n    \"providerBadge\": \"iconAndName\",\n    \"providerColors\": true,\n    \"alertStyles\": {\n      \"critical\": \"hairline\",\n      \"warning\": \"island\"\n    },\n    \"groupAlwaysExpanded\": false\n  }\n}\n"
+      },
+      "name" : "plan-before-new-keys",
+      "out" : {
+        "accounts" : [
+          {
+            "desktopAlerts" : false,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000100",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/fixture-home/.claude"
+              }
+            },
+            "name" : "Work \"A\" 😀",
+            "ntfyEnabled" : false,
+            "placement" : "more",
+            "provider" : "claude",
+            "showInMenuBar" : false
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000101",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/fixture-home/.codex2"
+              }
+            },
+            "name" : "OpenAI 1",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "codex",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000102",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "New own login",
+            "ntfyEnabled" : false,
+            "placement" : "hidden",
+            "provider" : "claude",
+            "showInMenuBar" : false
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000103",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/fixture-home/.claude-a_b.1"
+              }
+            },
+            "name" : "Second folder",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000104",
+            "kind" : {
+              "local" : {
+                "configDirPath" : "/fixture-home/.gemini/antigravity-cli"
+              }
+            },
+            "name" : "Gemini",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "gemini",
+            "showInMenuBar" : true
+          },
+          {
+            "desktopAlerts" : true,
+            "id" : "CCCCCCCC-0000-0000-0000-000000000105",
+            "kind" : {
+              "remote" : {
+
+              }
+            },
+            "name" : "Claude 1",
+            "ntfyEnabled" : false,
+            "placement" : "menuBar",
+            "provider" : "claude",
+            "showInMenuBar" : true
+          }
+        ],
+        "adds" : [
+          "Add “Work \"A\" 😀” from .claude. Check that it has the right sign-in.",
+          "Add “OpenAI 1” for .codex2. Set up the profile there to sign in.",
+          "Add “New own login”. Use Sign In Again… to sign in.",
+          "Add “Second folder” from .claude-a_b.1. Check that it has the right sign-in.",
+          "Add “Gemini”. The app runs Google's tool to check its usage.",
+          "Add “Claude 1”. Use Sign In Again… to sign in."
+        ],
+        "changes" : [
+          "Seconds between checks changes from 300 to 180.",
+          "Warning threshold changes from 80 to 82.",
+          "Critical threshold changes from 95 to 99.",
+          "Warning pop-up style changes from Default to island.",
+          "Critical pop-up style changes from Default to hairline."
+        ],
+        "leftOut" : [
+
+        ],
+        "settings" : {
+          "alertsEnabled" : true,
+          "alertStyles" : {
+            "critical" : "hairline",
+            "warning" : "island"
+          },
+          "criticalAlerts" : true,
+          "extraUsageAlerts" : true,
+          "groupAlwaysExpanded" : false,
+          "look" : {
+            "barColor" : "mono",
+            "barLabels" : true,
+            "barStyle" : "outlined",
+            "barThickness" : 4,
+            "blockedAt" : 100,
+            "captionColor" : "tertiary",
+            "captionSize" : 11,
+            "cardGap" : 6,
+            "cardPadding" : 11,
+            "cardRadius" : 15,
+            "cards" : 2,
+            "chevron" : "onHover",
+            "detailEmail" : true,
+            "detailExtraUsage" : true,
+            "detailLimits" : true,
+            "detailPace" : true,
+            "detailResetDate" : true,
+            "detailSparklines" : true,
+            "dimBlocked" : false,
+            "expandOne" : true,
+            "markBlocked" : "solid",
+            "markColor" : "steps",
+            "markFollowed" : "none",
+            "markGap" : 4,
+            "markProviderGap" : false,
+            "markScope" : "all",
+            "markSize" : 11,
+            "markSource" : "higher",
+            "markStyle" : "bar",
+            "nameWidth" : 120,
+            "numberFollows" : "room",
+            "numberGlyph" : false,
+            "numberSource" : "higher",
+            "numberVisible" : "always",
+            "order" : "listed",
+            "percentSize" : 11,
+            "popoverGlyph" : false,
+            "popoverWidth" : 500,
+            "providerLogo" : true,
+            "providerStripe" : true,
+            "resetFormat" : "smart",
+            "resetPlacement" : "underBar",
+            "resetPrefix" : "none",
+            "warnFrom" : 75
+          },
+          "menuBarShowSpend" : false,
+          "newKeys" : {
+            "counted" : false,
+            "placement" : "hidden"
+          },
+          "ntfyDefaultTopic" : "",
+          "ntfyServer" : "https://ntfy.sh",
+          "openRouter" : {
+            "balancePlacement" : "more",
+            "desktopAlerts" : true,
+            "managementKeyConfigured" : false,
+            "ntfyEnabled" : false
+          },
+          "pollSeconds" : 180,
+          "providerBadge" : "iconAndName",
+          "providerColors" : true,
+          "soundEnabled" : true,
+          "thresholds" : {
+            "critical" : 99,
+            "warning" : 82
+          },
+          "toastEnabled" : true,
+          "warningAlerts" : true
+        },
+        "stays" : [
+
+        ]
+      }
+    },
+    {
+      "in" : {
         "accounts" : [
 
         ],

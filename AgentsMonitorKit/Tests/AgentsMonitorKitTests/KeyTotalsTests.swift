@@ -464,13 +464,7 @@ final class NewKeyTests: XCTestCase {
         var settings = Settings()
         settings.newKeys = hidden
         let text = try AccountFile.export(accounts: [], settings: settings).text
-        // The file as it was before this setting, with its own check.
-        let start = try XCTUnwrap(text.range(of: "    \"newKeys\": {")), end = try XCTUnwrap(text.range(of: "    },\n", range: start.upperBound..<text.endIndex))
-        var old = text.replacingCharacters(in: start.lowerBound..<end.upperBound, with: "")
-        let check = try XCTUnwrap(old.range(of: #""check": "[0-9a-f]{16}""#, options: .regularExpression))
-        old.replaceSubrange(check, with: "\"check\": \"\"")
-        let hash = old.utf8.reduce(UInt64(0xcbf29ce484222325)) { ($0 ^ UInt64($1)) &* 0x100000001b3 }
-        old = old.replacingOccurrences(of: "\"check\": \"\"", with: "\"check\": \"" + String(format: "%016llx", hash) + "\"")
+        let old = try accountFileBeforeNewKeys(text)
         let plan = AccountImportPlan(file: try AccountFile.read(Data(old.utf8)), accounts: [], settings: settings, home: "/tmp/made-up", folderFacts: [:], choices: .init(takeSettings: true))
         XCTAssertEqual(plan.materialize().settings, settings)
         XCTAssertEqual(try AccountFile.read(Data(text.utf8)).settings["newKeys.placement"], "hidden")
