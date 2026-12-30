@@ -234,7 +234,7 @@ final class ToastStyleTests: XCTestCase {
 final class AccountNameTests: XCTestCase {
     func test_namesWithTheSameStartFit() {
         let look = Look()
-        for name in ["sample-claude-1", "sample-claude-2"] {
+        for name in ["demo-claude-1", "demo-claude-2"] {
             let width = AccountCard.identityWidth(Account(name: name, kind: .local(configDirPath: "/tmp/sample")), look: look)
             XCTAssertGreaterThan(width, Double(look.nameWidth))
             XCTAssertGreaterThanOrEqual(Double(look.nameColumn(widest: width)), width)

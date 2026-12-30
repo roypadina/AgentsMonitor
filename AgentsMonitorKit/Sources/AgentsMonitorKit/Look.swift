@@ -94,10 +94,10 @@ public struct Look: Codable, Equatable, Sendable {
     }
 
     /// The name column of the cards: `nameWidth`, and more when the longest name (`widest` points, with its icons) needs
-    /// it and the three bars keep 84 pt each. Reset times beside the bars leave nothing over.
+    /// it and the three bars keep 96 pt each, enough for "Thu 9:44 PM". Reset times beside the bars leave nothing over.
     public func nameColumn(widest: Double) -> Int {
         guard resetPlacement != .inline else { return nameWidth }
-        return max(nameWidth, min(Int(widest.rounded(.up)), popoverWidth - 326))
+        return max(nameWidth, min(Int(widest.rounded(.up)), popoverWidth - 362))
     }
 
     /// 0 calm, 1 warn, 2 blocked, by the display thresholds (server warnings count as warn).

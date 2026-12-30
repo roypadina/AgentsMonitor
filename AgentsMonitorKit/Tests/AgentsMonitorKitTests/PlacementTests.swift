@@ -115,7 +115,7 @@ final class PlacementTests: XCTestCase {
         var look = Look()
         XCTAssertEqual(look.nameColumn(widest: 60), 120)
         XCTAssertEqual(look.nameColumn(widest: 130.2), 131)
-        XCTAssertEqual(look.nameColumn(widest: 400), 174)
+        XCTAssertEqual(look.nameColumn(widest: 400), 138)
         look.popoverWidth = 420
         XCTAssertEqual(look.nameColumn(widest: 400), 120)
         look.popoverWidth = 560
