@@ -647,5 +647,5 @@ published.
   in `CredentialStore`.
 - **Own logins are stored in the app's own device-only keychain item, never in
   UserDefaults, never logged.**
-- **Ad-hoc signed, not notarized** — the one rough edge. See
-  [Gatekeeper](INSTALL.md#gatekeeper-ad-hoc-signing) for what that means and how to get past it.
+- **Signed with my own certificate, not notarized** — the one rough edge. See
+  [Gatekeeper](INSTALL.md#gatekeeper-not-notarized) for what that means and how to get past it.

@@ -38,9 +38,9 @@ Run the unit tests first if you want to sanity-check your toolchain before build
 swift test --package-path AgentsMonitorKit    # 233 tests, no network/keychain access needed
 ```
 
-## Gatekeeper (ad-hoc signing)
+## Gatekeeper (not notarized)
 
-Agents Monitor is signed ad-hoc (`CODE_SIGN_IDENTITY = -`), not notarized — there's no paid
+The released app is signed with my own certificate, not notarized — there's no paid
 Apple Developer ID behind it. macOS will refuse to open it the first time with a "can't be
 opened because Apple cannot check it for malicious software" dialog. Two ways past it:
 
@@ -54,15 +54,15 @@ opened because Apple cannot check it for malicious software" dialog. Two ways pa
 Homebrew casks generally clear quarantine automatically on install; if you still hit the dialog
 after a `brew install --cask`, the `xattr` command above works regardless of install method.
 
-Because the app is ad-hoc signed, its designated requirement (the cdhash) changes on every
-rebuild. If you build from source repeatedly, expect the Gatekeeper prompt — and any keychain
+A build of your own is ad-hoc signed (`CODE_SIGN_IDENTITY = -`), so its designated requirement (the cdhash)
+changes on every rebuild. If you build from source repeatedly, expect the Gatekeeper prompt — and any keychain
 "Always Allow" you granted — to reset each time. This is expected and harmless for a personal
 tool; see [the How it works wiki page](https://github.com/roypadina/AgentsMonitor/wiki/How-it-works) for why the app doesn't need it
 anyway.
 
 ## Clear quarantine first
 
-The app is ad-hoc signed and not notarized, and Homebrew 6 dropped the `--no-quarantine`
+The app is signed with my own certificate and not notarized, and Homebrew 6 dropped the `--no-quarantine`
 option — so however you install it, the bundle arrives with `com.apple.quarantine` set.
 Launching it like that raises the Gatekeeper dialog whose **default button is "Move to Trash"**,
 and answering that dialog by reflex deletes the app out of `/Applications`. (Observed exactly
