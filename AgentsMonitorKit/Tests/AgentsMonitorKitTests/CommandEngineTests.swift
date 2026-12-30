@@ -112,7 +112,8 @@ extension CommandEngineTests {
 
     @MainActor
     func testCommandImportSavesUndoWithoutPollingOrChangingPermission() async throws {
-        try await withStore { store, folder in
+        let answered = Flag()
+        try await withStore(mayRead: answered) { store, folder in
             let now = commandVectorNow
             let nextID = Vectors.personal
             store.settings.commandsMayChangeProtected = true
@@ -139,6 +140,9 @@ extension CommandEngineTests {
             XCTAssertTrue(store.canUndoAccountImport)
             XCTAssertEqual(store.lastRefresh, now.addingTimeInterval(-321))
             XCTAssertFalse(store.isRefreshing)
+            // The app checks the added account by itself, after the answer. It must end here, not inside the next test.
+            answered.value = true
+            await host.requestRefresh().value
 
             let plan = try host.planImport(AccountFile.read(export.data), choices: .init(takeSettings: true))
             store.settings.commandsMayChangeProtected = false
@@ -329,7 +333,7 @@ extension CommandEngineTests {
     }
 
     @MainActor
-    private func withStore(_ run: (AppStore, URL) async throws -> Void) async throws {
+    private func withStore(mayRead: Flag = Flag(), _ run: (AppStore, URL) async throws -> Void) async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("commands-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let suite = folder.appendingPathComponent("command-tests").path
@@ -339,7 +343,7 @@ extension CommandEngineTests {
             try? FileManager.default.removeItem(at: folder)
         }
         let items = LoginItems(read: { _ in
-            XCTFail("A command reader must never read a saved credential.")
+            if !mayRead.value { XCTFail("A command reader must never read a saved credential.") }
             throw CredentialError.notFound
         }, write: { _, _ in XCTFail("A command must never write a credential.") },
            delete: { _ in XCTFail("A command must never delete a credential."); return false },
@@ -350,3 +354,6 @@ extension CommandEngineTests {
         try await run(store, folder)
     }
 }
+
+/// Set once, on the main actor, before the reads it allows.
+private final class Flag: @unchecked Sendable { var value = false }
