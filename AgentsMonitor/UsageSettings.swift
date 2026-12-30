@@ -97,6 +97,9 @@ extension UsageData {
             "openRouterKeys": bucket(store.openRouterKeys.count),
             "openRouterManagement": String(s.openRouter.managementKeyConfigured),
             "anthropicApi": String(store.anthropicSpend != .off),
+            "newKeyPlacement": s.newKeys.placement.rawValue,
+            "newKeysCounted": String(s.newKeys.counted),
+            "commandsProtected": String(s.commandsMayChangeProtected),
             "launchAtLogin": String(SMAppService.mainApp.status == .enabled),
         ]) { a, _ in a }
     }

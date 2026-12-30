@@ -101,7 +101,7 @@ final class UsageDataTests: XCTestCase {
                                             "criticalAlerts", "extraUsageAlerts", "defaultThresholds", "toast", "sound", "macAlerts",
                                             "phoneAlerts", "phoneSelfHosted", "styleWarning", "styleCritical", "groupAlwaysExpanded",
                                             "numberFollows", "numberSource", "numberVisible", "marks", "menuBarSpend", "defaultLook", "providerBadge",
-                                            "providerColors", "openRouterKeys", "openRouterManagement", "anthropicApi", "launchAtLogin",
+                                            "providerColors", "openRouterKeys", "openRouterManagement", "anthropicApi", "newKeyPlacement", "newKeysCounted", "commandsProtected", "launchAtLogin",
                                             "cardOrder", "barStyle", "barColor", "resetPlacement", "resetFormat", "resetPrefix",
                                             "captionColor", "chevron", "markStyle", "markColor", "markSource", "markBlocked",
                                             "markFollowed", "numberGlyph", "markProviderGap", "providerStripe", "providerLogo",

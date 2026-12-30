@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.26.0] - 2026-12-30
+
 ### Added
 - The Welcome window includes the switch to share anonymous usage data.
 - The command `agents-monitor`, for the terminal, scripts and coding agents: which account has room (`agents-monitor room`), status, history, alerts, keys, totals and spend rules, and changes to accounts and settings, with `--json`. It is in the app; Settings › General › Command line shows how to put it on your path. Alerts, sending and removals are protected until you allow commands to change them. Sign-ins and keys stay in the app, and no command shows them.
@@ -17,7 +19,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A bug report or feature request you have typed but not sent is back when you open the window again after a quit, an update or a crash. It is kept only on this Mac.
 - Two accounts whose names differ only at the end can be told apart in the popover: the name column uses the room the bars can spare, and a name that is still too long is cut in the middle.
 - An OpenRouter key that was missing from the list for a while, or that comes back after you disconnect and connect again, keeps its name and switches.
-- Undo Import… is offered only while something of the import is left to undo.
 
 ## [1.25.2] - 2026-12-29
 

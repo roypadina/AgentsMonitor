@@ -23,7 +23,7 @@ enum GuideApp {
     static func present(_ window: NSWindow) { AccessoryWindows.shared.show(window) }
 
     /// A release with Added/Changed entries that deliberately gets no What's New page: set to that version.
-    static let reviewedFor = "1.25.2"
+    static let reviewedFor = "1.26.0"
 
     static let tour: [GuidePage] = [
         GuidePage(tour: "menu-bar", introduced: "1.16.0", updated: "1.23.0",
@@ -55,7 +55,7 @@ enum GuideApp {
                   title: "Your accounts are found for you",
                   text: "Claude Code and Codex logins on this Mac are added by themselves. In Settings › Accounts, + › Claude Account… lists your other Claude Code profiles. Rename an account, or choose where it shows with Show in.",
                   picture: "The accounts list in Settings with one account selected and its Show in setting.", art: .accounts),
-        GuidePage(tour: "account-file", introduced: "NEXT",
+        GuidePage(tour: "account-file", introduced: "1.26.0",
                   title: "Take your account list with you",
                   text: "In Settings › Accounts, choose Export… and copy the file to the other computer. There, choose Import from File… and review the changes. Sign in there as needed. Agents Monitor and AgentsSessionHopper use separate files.",
                   picture: "An import preview showing a new Claude account and an account that stays.", art: .accountFile),
@@ -111,17 +111,17 @@ enum GuideApp {
                   title: "Gemini limits too",
                   text: "Settings › Accounts › + › Gemini Account… adds Google's Antigravity limits: Gemini models, and Claude and GPT models. It asks Google's own agy tool, which you install and sign in to once. Gemini app chats have their own limit.",
                   picture: "Cards for a Claude, an OpenAI account marked Chat, Codex, Skydive and a Gemini account.", art: .providers, guide: "accounts"),
-        GuidePage(news: "account-file", introduced: "NEXT",
+        GuidePage(news: "account-file", introduced: "1.26.0",
                   title: "Export and import your accounts",
                   text: "Settings › Accounts can export a list for another computer. Import from File… shows what will change. Take over the settings too is optional. Sign-ins stay on each computer, and Undo Import can reverse the last import.",
                   picture: "An import preview showing a new Claude account and an account that stays.", art: .accountFile, guide: "account-file"),
-        GuidePage(news: "command-line", introduced: "NEXT",
+        GuidePage(news: "command-line", introduced: "1.26.0",
                   title: "A command for you and your agents",
                   text: "agents-monitor room says where there is room left; other commands show history and alerts and change accounts and settings, with JSON for scripts. Settings › General › Command line shows how to put it on your path.",
                   picture: "Three account cards with bars and reset times.", art: .rows),
-        GuidePage(news: "fixes", introduced: "1.23.2", updated: "1.25.2", changed: "Lists the fixes in this update",
+        GuidePage(news: "fixes", introduced: "1.23.2", updated: "1.26.0", changed: "Lists the fixes in this update",
                   title: "Fixes in this update",
-                  text: "Long alert titles can be read: two lines in a closed row, all of it in an open one. Quitting waits until a login being renewed or added is saved, and cleans up a browser sign-in. All Release Notes has the rest.",
+                  text: "A report or a request you typed but did not send is back after a quit, an update or a crash. Long account names use the free room in the popover. An OpenRouter key that comes back keeps its name and switches.",
                   picture: "Several alerts in one pop-up, one of them open.", art: .group)
     ]
 }
