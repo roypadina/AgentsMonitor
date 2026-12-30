@@ -1,8 +1,9 @@
 import Foundation
 
 enum CommandSettings {
+    /// Protected: what makes the app quieter, and what makes it send or install.
     enum Protection: String {
-        case no, yes, off, on, up
+        case no, yes, off, on
 
         func protects(_ old: CommandValue, _ new: CommandValue) -> Bool {
             guard old != new else { return false }
@@ -11,7 +12,6 @@ enum CommandSettings {
             case .yes: return true
             case .off: return new == .bool(false)
             case .on: return new == .bool(true)
-            case .up: return (new.int ?? 0) > (old.int ?? 0)
             }
         }
     }
@@ -91,19 +91,19 @@ enum CommandSettings {
     static let entries: [Entry] = [
         app(.openAtLogin, "Start Agents Monitor at sign-in."),
         app(.updateChecks, "Check for updates.", .off, defaultOn: true),
-        app(.updateInstall, "Install updates automatically."),
+        app(.updateInstall, "Install updates automatically.", .on),
         app(.usageData, "Share anonymous usage data.", .on, defaultOn: true),
         portable("app.pollSeconds", "pollSeconds", .choices([30, 60, 180, 300, 600].map(CommandValue.int)), "Seconds between usage checks."),
         portable("app.providerBadge", "providerBadge", choices(ProviderBadgeStyle.self), "How provider badges appear."),
         portable("app.providerColors", "providerColors", .toggle, "Use provider colors."),
-        portable("alerts.enabled", "alertsEnabled", .toggle, "Enable alerts.", .off),
-        portable("alerts.warning", "warningAlerts", .toggle, "Enable warning alerts.", .off),
-        portable("alerts.critical", "criticalAlerts", .toggle, "Enable critical alerts.", .off),
-        portable("alerts.extraUsage", "extraUsageAlerts", .toggle, "Alert when paid extra usage starts moving.", .off),
+        portable("alerts.enabled", "alertsEnabled", .toggle, "Enable alerts.", .yes),
+        portable("alerts.warning", "warningAlerts", .toggle, "Enable warning alerts.", .yes),
+        portable("alerts.critical", "criticalAlerts", .toggle, "Enable critical alerts.", .yes),
+        portable("alerts.extraUsage", "extraUsageAlerts", .toggle, "Alert when paid extra usage starts moving.", .yes),
         portable("alerts.popups", "toastEnabled", .toggle, "Show pop-up alerts.", .off),
         portable("alerts.sound", "soundEnabled", .toggle, "Play alert sounds.", .off),
-        portable("alerts.warningPercent", "thresholds.warning", .range(1...99), "Usage percentage for warnings.", .up),
-        portable("alerts.criticalPercent", "thresholds.critical", .range(1...100), "Usage percentage for critical alerts.", .up),
+        portable("alerts.warningPercent", "thresholds.warning", .range(1...99), "Usage percentage for warnings.", .yes),
+        portable("alerts.criticalPercent", "thresholds.critical", .range(1...100), "Usage percentage for critical alerts.", .yes),
         portable("alerts.warningStyle", "alertStyles.warning", styles, "Warning pop-up style.", fallback: .string("meter")),
         portable("alerts.criticalStyle", "alertStyles.critical", styles, "Critical pop-up style.", fallback: .string("meter")),
         portable("alerts.groupOpen", "groupAlwaysExpanded", .toggle, "Automatically expand grouped alerts."),

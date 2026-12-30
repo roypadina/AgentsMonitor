@@ -247,6 +247,64 @@ extension CommandEngineTests {
         }
     }
 
+    /// What sends outside the app, or installs, is the user's to allow: also when it is turned on, and also as a rule for later.
+    @MainActor
+    func testNothingThatSendsOrInstallsStartsWithoutTheUsersLeave() async throws {
+        try await withStore { store, root in
+            let off = SpendRule(enabled: false)
+            store.spendRules = [off]
+            store.settings.alertsEnabled = false
+            (store.settings.warningAlerts, store.settings.criticalAlerts, store.settings.extraUsageAlerts) = (false, false, false)
+            store.settings.openRouter.ntfyEnabled = false
+            var switched = false
+            let host = StoreCommandHost(store: store, version: "1", home: root.path, appSwitch: { $0 == .updateInstall ? false : nil },
+                                        setAppSwitch: { _, _ in switched = true })
+            let before = (store.settings, store.spendRules)
+            for args in [["settings", "set", "alerts.enabled", "on"], ["settings", "set", "alerts.warning", "on"],
+                         ["settings", "set", "alerts.critical", "on"], ["settings", "set", "alerts.extraUsage", "on"],
+                         ["settings", "set", "alerts.warningPercent", "1"], ["settings", "set", "alerts.criticalPercent", "91"],
+                         ["settings", "set", "keys.ntfyAlerts", "on"], ["settings", "set", "app.updateInstall", "on"],
+                         ["rules", "add", "--amount", "9"], ["rules", "enable", off.id.uuidString]] {
+                let answer = await CommandEngine.answer(CommandCall(args: args + ["--json"], input: nil, folder: root.path),
+                                                        history: root.appendingPathComponent("none"), home: root.path, host: host)
+                XCTAssertEqual(answer.exit, 1, args.joined(separator: " "))
+                XCTAssertTrue(answer.err.contains("\"code\":\"protected\""), "\(args.joined(separator: " ")): \(answer.err)")
+            }
+            XCTAssertEqual(store.settings, before.0)
+            XCTAssertEqual(store.spendRules, before.1)
+            XCTAssertFalse(switched)
+        }
+    }
+
+    /// A right guess and a wrong one get the same answer: nothing a command takes is compared with a secret.
+    @MainActor
+    func testNoAnswerTellsARightSecretFromAWrongOne() async throws {
+        func answers(_ guess: String) async throws -> [CommandAnswer] {
+            var result: [CommandAnswer] = []
+            try await withStore { store, root in
+                let account = Account(id: Vectors.work, name: "Work", kind: .remote)
+                store.setAccounts([account])
+                store.settings.ntfyDefaultTopic = "topic-right"
+                store.openRouterKeys = [OpenRouterKeyConfig(id: "key-1", source: .managed, lastLabel: "topic-right")]
+                store.settings.commandsMayChangeProtected = true
+                let host = StoreCommandHost(store: store, version: "1", home: root.path, now: { Vectors.now }, secretPresence: { _ in true })
+                for args in [["settings", "set", "alerts.ntfyTopic", guess], ["settings", "set", "alerts.ntfyToken", guess],
+                             ["settings", "set", "alerts.ntfyFallback", guess], ["accounts", "show", guess], ["keys", "rename", guess, "X"],
+                             ["accounts", "rename", "Work", guess], ["accounts", "list"], ["keys", "rename", "or:key-1", guess], ["keys", "list"],
+                             ["totals", "add", guess], ["alerts"]] {
+                    let answer = await CommandEngine.answer(CommandCall(args: args, input: nil, folder: root.path),
+                                                            history: root.appendingPathComponent("none"), home: root.path, host: host)
+                    result.append(CommandAnswer(out: answer.out.replacingOccurrences(of: guess, with: "GUESS")
+                        .replacingOccurrences(of: "totals\\.[0-9A-F-]+", with: "totals.ID", options: .regularExpression),
+                        err: answer.err.replacingOccurrences(of: guess, with: "GUESS"), exit: answer.exit))
+                }
+            }
+            return result
+        }
+        let right = try await answers("topic-right"), wrong = try await answers("topic-wrong")
+        XCTAssertEqual(right, wrong)
+    }
+
     @MainActor
     private func withStore(_ run: (AppStore, URL) async throws -> Void) async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("commands-" + UUID().uuidString)

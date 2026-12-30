@@ -261,8 +261,9 @@ final class VectorCommandTests: XCTestCase {
         try await vector("totals-edit-empty", ["totals", "edit", "dddd", "--keys=", "--json"], spend, allow: true)
         try await vector("totals-remove-protected", ["totals", "remove", "dddd", "--yes"], spend, exit: 1)
         try await vector("totals-remove", ["totals", "remove", "dddd", "--yes"], spend, allow: true)
-        try await vector("rules-add", ["rules", "add", "--amount", "9.1257", "--unit", "percent", "--kind", "cap-remaining", "--json"], spend)
-        try await vector("rules-add-balance", ["rules", "add", "--kind", "balance", "--amount", "9", "--level", "critical"], spend)
+        try await vector("rules-add", ["rules", "add", "--amount", "9.1257", "--unit", "percent", "--kind", "cap-remaining", "--json"], spend, allow: true)
+        try await vector("rules-add-balance", ["rules", "add", "--kind", "balance", "--amount", "9", "--level", "critical"], spend, allow: true)
+        try await vector("rules-add-protected", ["rules", "add", "--amount", "9"], spend, exit: 1)
         try await vector("rules-amount-required", ["rules", "add", "--kind", "spend"], spend, exit: 2)
         try await vector("rules-amount-finite", ["rules", "add", "--amount", "nan"], spend, exit: 1)
         try await vector("rules-amount-positive", ["rules", "add", "--amount", "0"], spend, exit: 1)
@@ -282,7 +283,8 @@ final class VectorCommandTests: XCTestCase {
         try await vector("rules-disable", ["rules", "disable", "eeee"], spend, allow: true)
         var disabled = spend
         disabled.rules[0].enabled = false
-        try await vector("rules-enable", ["rules", "enable", "eeee", "--json"], disabled)
+        try await vector("rules-enable-protected", ["rules", "enable", "eeee"], disabled, exit: 1)
+        try await vector("rules-enable", ["rules", "enable", "eeee", "--json"], disabled, allow: true)
         try await vector("rules-remove", ["rules", "remove", "eeee", "--yes"], spend, allow: true)
         try await vector("rules-remove-protected", ["rules", "remove", "eeee", "--yes"], spend, exit: 1)
 

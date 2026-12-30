@@ -107,8 +107,8 @@ agents-monitor --help
 ```
 
 Settings → General → **Command line** says whether your shell finds it, and copies the line that links it if not. The app does the
-work: commands talk to the running app, and with the app closed they show its last numbers and change nothing. Turning alerts off,
-raising alert limits, changing where alerts are sent and removing things need **Let commands change protected settings** in the same
+work: commands talk to the running app, and with the app closed they show its last numbers and change nothing. Turning alerts on or off,
+changing alert limits, spend rules or where alerts are sent, and removing things need **Let commands change protected settings** in the same
 place. Signing in, keys and ntfy topics stay in the app, and commands show at most whether they are set. The
 [User Guide](docs/USER-GUIDE.md#command-line) has every command.
 

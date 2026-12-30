@@ -837,7 +837,7 @@ struct GeneralTab: View {
                 PDToggle("Toast notifications", isOn: bindingBool(\.toastEnabled))
                 PDToggle("Sound", isOn: bindingBool(\.soundEnabled))
             }
-            PDGroup("Command line", caption: "Allows commands to change ntfy delivery, turn alerts off, raise alert limits, turn usage data on, edit spend rules, or remove accounts, rules and totals.") {
+            PDGroup("Command line", caption: "Allows commands to turn alerts on or off, change alert limits, spend rules and ntfy delivery, turn on usage data or automatic installs of updates, and remove accounts, rules and totals.") {
                 PDToggle("Let commands change protected settings", isOn: bindingBool(\.commandsMayChangeProtected))
                 PDBlock {
                     HStack {

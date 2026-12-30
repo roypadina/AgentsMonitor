@@ -10228,7 +10228,7 @@
       "out" : {
         "err" : "",
         "exit" : 0,
-        "out" : "{\n  \"alerts.critical\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Enable critical alerts.\",\n    \"protected\": \"off\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"alerts.criticalPercent\": {\n    \"allowed\": {\n      \"max\": 100,\n      \"min\": 1\n    },\n    \"default\": 95,\n    \"help\": \"Usage percentage for critical alerts.\",\n    \"protected\": \"up\",\n    \"type\": \"number\",\n    \"value\": 95\n  },\n  \"alerts.criticalStyle\": {\n    \"allowed\": [\n      \"capsule\",\n      \"hairline\",\n      \"island\",\n      \"meter\"\n    ],\n    \"default\": \"meter\",\n    \"help\": \"Critical pop-up style.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"meter\"\n  },\n  \"alerts.enabled\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Enable alerts.\",\n    \"protected\": \"off\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"alerts.extraUsage\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Alert when paid extra usage starts moving.\",\n    \"protected\": \"off\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"alerts.groupOpen\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Automatically expand grouped alerts.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"alerts.ntfyFallback\": {\n    \"allowed\": \"Settings › Alerts › ntfy\",\n    \"default\": {\n      \"set\": null\n    },\n    \"help\": \"Set in Settings › Alerts › ntfy.\",\n    \"protected\": \"yes\",\n    \"type\": \"secret\",\n    \"value\": {\n      \"set\": null\n    }\n  },\n  \"alerts.ntfyServer\": {\n    \"allowed\": \"An HTTP or HTTPS origin.\",\n    \"default\": \"https://ntfy.sh\",\n    \"help\": \"Server used for ntfy alerts.\",\n    \"protected\": \"yes\",\n    \"type\": \"text\",\n    \"value\": \"https://ntfy.sh\"\n  },\n  \"alerts.ntfyToken\": {\n    \"allowed\": \"Settings › Alerts › ntfy\",\n    \"default\": {\n      \"set\": null\n    },\n    \"help\": \"Set in Settings › Alerts › ntfy.\",\n    \"protected\": \"yes\",\n    \"type\": \"secret\",\n    \"value\": {\n      \"set\": false\n    }\n  },\n  \"alerts.ntfyTopic\": {\n    \"allowed\": \"Settings › Alerts › ntfy\",\n    \"default\": {\n      \"set\": null\n    },\n    \"help\": \"Set in Settings › Alerts › ntfy.\",\n    \"protected\": \"yes\",\n    \"type\": \"secret\",\n    \"value\": {\n      \"set\": true\n    }\n  },\n  \"alerts.popups\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Show pop-up alerts.\",\n    \"protected\": \"off\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"alerts.sound\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Play alert sounds.\",\n    \"protected\": \"off\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"alerts.warning\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Enable warning alerts.\",\n    \"protected\": \"off\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"alerts.warningPercent\": {\n    \"allowed\": {\n      \"max\": 99,\n      \"min\": 1\n    },\n    \"default\": 80,\n    \"help\": \"Usage percentage for warnings.\",\n    \"protected\": \"up\",\n    \"type\": \"number\",\n    \"value\": 80\n  },\n  \"alerts.warningStyle\": {\n    \"allowed\": [\n      \"capsule\",\n      \"hairline\",\n      \"island\",\n      \"meter\"\n    ],\n    \"default\": \"meter\",\n    \"help\": \"Warning pop-up style.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"meter\"\n  },\n  \"app.openAtLogin\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Start Agents Monitor at sign-in.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"app.pollSeconds\": {\n    \"allowed\": [\n      30,\n      60,\n      180,\n      300,\n      600\n    ],\n    \"default\": 300,\n    \"help\": \"Seconds between usage checks.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 300\n  },\n  \"app.providerBadge\": {\n    \"allowed\": [\n      \"iconAndName\",\n      \"icon\",\n      \"name\",\n      \"hidden\"\n    ],\n    \"default\": \"iconAndName\",\n    \"help\": \"How provider badges appear.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"iconAndName\"\n  },\n  \"app.providerColors\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Use provider colors.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"app.usageData\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Share anonymous usage data.\",\n    \"protected\": \"on\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"commands.allowProtected\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Allow commands to change protected settings.\",\n    \"protected\": \"yes\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"keys.anthropicConnected\": {\n    \"allowed\": \"Settings › API Keys › Anthropic\",\n    \"default\": {\n      \"set\": null\n    },\n    \"help\": \"Set in Settings › API Keys › Anthropic.\",\n    \"protected\": \"yes\",\n    \"type\": \"secret\",\n    \"value\": {\n      \"set\": null\n    }\n  },\n  \"keys.anthropicPeriod\": {\n    \"allowed\": [\n      \"last30Days\",\n      \"calendar\"\n    ],\n    \"default\": \"last30Days\",\n    \"help\": \"Spend period for Anthropic API keys.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"last30Days\"\n  },\n  \"keys.balanceShowIn\": {\n    \"allowed\": [\n      \"icon\",\n      \"panel\",\n      \"more\",\n      \"hidden\"\n    ],\n    \"default\": \"more\",\n    \"help\": \"Where to show the OpenRouter balance.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"more\"\n  },\n  \"keys.desktopAlerts\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Send desktop spend alerts.\",\n    \"protected\": \"off\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"keys.newCounted\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Count a key that appears later in the Total.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"keys.newShowIn\": {\n    \"allowed\": [\n      \"icon\",\n      \"panel\",\n      \"more\",\n      \"hidden\"\n    ],\n    \"default\": \"more\",\n    \"help\": \"Where a key that appears later shows.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"more\"\n  },\n  \"keys.ntfyAlerts\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Send ntfy spend alerts.\",\n    \"protected\": \"yes\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"keys.ntfyTopic\": {\n    \"allowed\": \"Settings › OpenRouter › Delivery\",\n    \"default\": {\n      \"set\": null\n    },\n    \"help\": \"Set in Settings › OpenRouter › Delivery.\",\n    \"protected\": \"yes\",\n    \"type\": \"secret\",\n    \"value\": {\n      \"set\": null\n    }\n  },\n  \"keys.openRouterConnected\": {\n    \"allowed\": \"Settings › OpenRouter\",\n    \"default\": {\n      \"set\": null\n    },\n    \"help\": \"Set in Settings › OpenRouter.\",\n    \"protected\": \"yes\",\n    \"type\": \"secret\",\n    \"value\": {\n      \"set\": null\n    }\n  },\n  \"look.barColor\": {\n    \"allowed\": [\n      \"mono\",\n      \"traffic\",\n      \"gradient\"\n    ],\n    \"default\": \"mono\",\n    \"help\": \"Appearance: bar color.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"mono\"\n  },\n  \"look.barLabels\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: bar labels.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.barStyle\": {\n    \"allowed\": [\n      \"rounded\",\n      \"square\",\n      \"segmented\",\n      \"outlined\"\n    ],\n    \"default\": \"outlined\",\n    \"help\": \"Appearance: bar style.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"outlined\"\n  },\n  \"look.barThickness\": {\n    \"allowed\": {\n      \"max\": 10,\n      \"min\": 2\n    },\n    \"default\": 4,\n    \"help\": \"Appearance: bar thickness.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 4\n  },\n  \"look.blockedAt\": {\n    \"allowed\": {\n      \"max\": 100,\n      \"min\": 90\n    },\n    \"default\": 100,\n    \"help\": \"Appearance: blocked at.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 100\n  },\n  \"look.captionColor\": {\n    \"allowed\": [\n      \"tertiary\",\n      \"muted\",\n      \"plain\"\n    ],\n    \"default\": \"tertiary\",\n    \"help\": \"Appearance: caption color.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"tertiary\"\n  },\n  \"look.captionSize\": {\n    \"allowed\": {\n      \"max\": 12,\n      \"min\": 9\n    },\n    \"default\": 11,\n    \"help\": \"Appearance: caption size.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 11\n  },\n  \"look.cardGap\": {\n    \"allowed\": {\n      \"max\": 14,\n      \"min\": 0\n    },\n    \"default\": 6,\n    \"help\": \"Appearance: card gap.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 6\n  },\n  \"look.cardPadding\": {\n    \"allowed\": {\n      \"max\": 14,\n      \"min\": 2\n    },\n    \"default\": 11,\n    \"help\": \"Appearance: card padding.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 11\n  },\n  \"look.cardRadius\": {\n    \"allowed\": {\n      \"max\": 16,\n      \"min\": 0\n    },\n    \"default\": 15,\n    \"help\": \"Appearance: card radius.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 15\n  },\n  \"look.chevron\": {\n    \"allowed\": [\n      \"always\",\n      \"onHover\",\n      \"none\"\n    ],\n    \"default\": \"onHover\",\n    \"help\": \"Appearance: chevron.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"onHover\"\n  },\n  \"look.detailEmail\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: detail email.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.detailExtraUsage\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: detail extra usage.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.detailLimits\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: detail limits.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.detailPace\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: detail pace.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.detailResetDate\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: detail reset date.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.detailSparklines\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: detail sparklines.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.dimBlocked\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Appearance: dim blocked.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"look.expandOne\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: expand one.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.markBlocked\": {\n    \"allowed\": [\n      \"solid\",\n      \"hollow\",\n      \"slash\"\n    ],\n    \"default\": \"solid\",\n    \"help\": \"Appearance: mark blocked.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"solid\"\n  },\n  \"look.markColor\": {\n    \"allowed\": [\n      \"gradient\",\n      \"steps\",\n      \"mono\"\n    ],\n    \"default\": \"steps\",\n    \"help\": \"Appearance: mark color.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"steps\"\n  },\n  \"look.markFollowed\": {\n    \"allowed\": [\n      \"none\",\n      \"underline\",\n      \"outline\",\n      \"larger\"\n    ],\n    \"default\": \"none\",\n    \"help\": \"Appearance: mark followed.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"none\"\n  },\n  \"look.markGap\": {\n    \"allowed\": {\n      \"max\": 8,\n      \"min\": 1\n    },\n    \"default\": 4,\n    \"help\": \"Appearance: mark gap.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 4\n  },\n  \"look.markProviderGap\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Appearance: mark provider gap.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"look.markScope\": {\n    \"allowed\": [\n      \"all\",\n      \"claude\",\n      \"none\"\n    ],\n    \"default\": \"all\",\n    \"help\": \"Appearance: mark scope.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"all\"\n  },\n  \"look.markSize\": {\n    \"allowed\": {\n      \"max\": 14,\n      \"min\": 5\n    },\n    \"default\": 11,\n    \"help\": \"Appearance: mark size.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 11\n  },\n  \"look.markSource\": {\n    \"allowed\": [\n      \"higher\",\n      \"session\",\n      \"week\",\n      \"all\"\n    ],\n    \"default\": \"higher\",\n    \"help\": \"Appearance: mark source.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"higher\"\n  },\n  \"look.markStyle\": {\n    \"allowed\": [\n      \"dot\",\n      \"ring\",\n      \"square\",\n      \"bar\"\n    ],\n    \"default\": \"bar\",\n    \"help\": \"Appearance: mark style.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"bar\"\n  },\n  \"look.nameWidth\": {\n    \"allowed\": {\n      \"max\": 150,\n      \"min\": 70\n    },\n    \"default\": 120,\n    \"help\": \"Appearance: name width.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 120\n  },\n  \"look.numberFollows\": {\n    \"allowed\": \"room, worst, local or an account\",\n    \"default\": \"room\",\n    \"help\": \"Appearance: number follows.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"room\"\n  },\n  \"look.numberGlyph\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Appearance: number glyph.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"look.numberSource\": {\n    \"allowed\": [\n      \"higher\",\n      \"session\",\n      \"week\",\n      \"all\"\n    ],\n    \"default\": \"higher\",\n    \"help\": \"Appearance: number source.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"higher\"\n  },\n  \"look.numberVisible\": {\n    \"allowed\": [\n      \"always\",\n      \"fromWarn\",\n      \"never\"\n    ],\n    \"default\": \"always\",\n    \"help\": \"Appearance: number visible.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"always\"\n  },\n  \"look.order\": {\n    \"allowed\": [\n      \"listed\",\n      \"mostRoom\",\n      \"blockedLast\"\n    ],\n    \"default\": \"listed\",\n    \"help\": \"Appearance: order.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"listed\"\n  },\n  \"look.percentSize\": {\n    \"allowed\": {\n      \"max\": 15,\n      \"min\": 10\n    },\n    \"default\": 11,\n    \"help\": \"Appearance: percent size.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 11\n  },\n  \"look.popoverGlyph\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Appearance: popover glyph.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"look.popoverWidth\": {\n    \"allowed\": {\n      \"max\": 560,\n      \"min\": 420\n    },\n    \"default\": 500,\n    \"help\": \"Appearance: popover width.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 500\n  },\n  \"look.providerLogo\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: provider logo.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.providerStripe\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: provider stripe.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.resetFormat\": {\n    \"allowed\": [\n      \"smart\",\n      \"relative\",\n      \"clock\",\n      \"both\"\n    ],\n    \"default\": \"smart\",\n    \"help\": \"Appearance: reset format.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"smart\"\n  },\n  \"look.resetPlacement\": {\n    \"allowed\": [\n      \"underBar\",\n      \"inline\",\n      \"oneLine\",\n      \"onHover\",\n      \"hidden\"\n    ],\n    \"default\": \"underBar\",\n    \"help\": \"Appearance: reset placement.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"underBar\"\n  },\n  \"look.resetPrefix\": {\n    \"allowed\": [\n      \"none\",\n      \"resets\",\n      \"arrow\"\n    ],\n    \"default\": \"none\",\n    \"help\": \"Appearance: reset prefix.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"none\"\n  },\n  \"look.showExtraUsage\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Show extra usage spent on the icon.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"look.warnFrom\": {\n    \"allowed\": {\n      \"max\": 95,\n      \"min\": 50\n    },\n    \"default\": 75,\n    \"help\": \"Appearance: warn from.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 75\n  }\n}\n",
+        "out" : "{\n  \"alerts.critical\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Enable critical alerts.\",\n    \"protected\": \"yes\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"alerts.criticalPercent\": {\n    \"allowed\": {\n      \"max\": 100,\n      \"min\": 1\n    },\n    \"default\": 95,\n    \"help\": \"Usage percentage for critical alerts.\",\n    \"protected\": \"yes\",\n    \"type\": \"number\",\n    \"value\": 95\n  },\n  \"alerts.criticalStyle\": {\n    \"allowed\": [\n      \"capsule\",\n      \"hairline\",\n      \"island\",\n      \"meter\"\n    ],\n    \"default\": \"meter\",\n    \"help\": \"Critical pop-up style.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"meter\"\n  },\n  \"alerts.enabled\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Enable alerts.\",\n    \"protected\": \"yes\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"alerts.extraUsage\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Alert when paid extra usage starts moving.\",\n    \"protected\": \"yes\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"alerts.groupOpen\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Automatically expand grouped alerts.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"alerts.ntfyFallback\": {\n    \"allowed\": \"Settings › Alerts › ntfy\",\n    \"default\": {\n      \"set\": null\n    },\n    \"help\": \"Set in Settings › Alerts › ntfy.\",\n    \"protected\": \"yes\",\n    \"type\": \"secret\",\n    \"value\": {\n      \"set\": null\n    }\n  },\n  \"alerts.ntfyServer\": {\n    \"allowed\": \"An HTTP or HTTPS origin.\",\n    \"default\": \"https://ntfy.sh\",\n    \"help\": \"Server used for ntfy alerts.\",\n    \"protected\": \"yes\",\n    \"type\": \"text\",\n    \"value\": \"https://ntfy.sh\"\n  },\n  \"alerts.ntfyToken\": {\n    \"allowed\": \"Settings › Alerts › ntfy\",\n    \"default\": {\n      \"set\": null\n    },\n    \"help\": \"Set in Settings › Alerts › ntfy.\",\n    \"protected\": \"yes\",\n    \"type\": \"secret\",\n    \"value\": {\n      \"set\": false\n    }\n  },\n  \"alerts.ntfyTopic\": {\n    \"allowed\": \"Settings › Alerts › ntfy\",\n    \"default\": {\n      \"set\": null\n    },\n    \"help\": \"Set in Settings › Alerts › ntfy.\",\n    \"protected\": \"yes\",\n    \"type\": \"secret\",\n    \"value\": {\n      \"set\": true\n    }\n  },\n  \"alerts.popups\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Show pop-up alerts.\",\n    \"protected\": \"off\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"alerts.sound\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Play alert sounds.\",\n    \"protected\": \"off\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"alerts.warning\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Enable warning alerts.\",\n    \"protected\": \"yes\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"alerts.warningPercent\": {\n    \"allowed\": {\n      \"max\": 99,\n      \"min\": 1\n    },\n    \"default\": 80,\n    \"help\": \"Usage percentage for warnings.\",\n    \"protected\": \"yes\",\n    \"type\": \"number\",\n    \"value\": 80\n  },\n  \"alerts.warningStyle\": {\n    \"allowed\": [\n      \"capsule\",\n      \"hairline\",\n      \"island\",\n      \"meter\"\n    ],\n    \"default\": \"meter\",\n    \"help\": \"Warning pop-up style.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"meter\"\n  },\n  \"app.openAtLogin\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Start Agents Monitor at sign-in.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"app.pollSeconds\": {\n    \"allowed\": [\n      30,\n      60,\n      180,\n      300,\n      600\n    ],\n    \"default\": 300,\n    \"help\": \"Seconds between usage checks.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 300\n  },\n  \"app.providerBadge\": {\n    \"allowed\": [\n      \"iconAndName\",\n      \"icon\",\n      \"name\",\n      \"hidden\"\n    ],\n    \"default\": \"iconAndName\",\n    \"help\": \"How provider badges appear.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"iconAndName\"\n  },\n  \"app.providerColors\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Use provider colors.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"app.usageData\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Share anonymous usage data.\",\n    \"protected\": \"on\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"commands.allowProtected\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Allow commands to change protected settings.\",\n    \"protected\": \"yes\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"keys.anthropicConnected\": {\n    \"allowed\": \"Settings › API Keys › Anthropic\",\n    \"default\": {\n      \"set\": null\n    },\n    \"help\": \"Set in Settings › API Keys › Anthropic.\",\n    \"protected\": \"yes\",\n    \"type\": \"secret\",\n    \"value\": {\n      \"set\": null\n    }\n  },\n  \"keys.anthropicPeriod\": {\n    \"allowed\": [\n      \"last30Days\",\n      \"calendar\"\n    ],\n    \"default\": \"last30Days\",\n    \"help\": \"Spend period for Anthropic API keys.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"last30Days\"\n  },\n  \"keys.balanceShowIn\": {\n    \"allowed\": [\n      \"icon\",\n      \"panel\",\n      \"more\",\n      \"hidden\"\n    ],\n    \"default\": \"more\",\n    \"help\": \"Where to show the OpenRouter balance.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"more\"\n  },\n  \"keys.desktopAlerts\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Send desktop spend alerts.\",\n    \"protected\": \"off\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"keys.newCounted\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Count a key that appears later in the Total.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"keys.newShowIn\": {\n    \"allowed\": [\n      \"icon\",\n      \"panel\",\n      \"more\",\n      \"hidden\"\n    ],\n    \"default\": \"more\",\n    \"help\": \"Where a key that appears later shows.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"more\"\n  },\n  \"keys.ntfyAlerts\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Send ntfy spend alerts.\",\n    \"protected\": \"yes\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"keys.ntfyTopic\": {\n    \"allowed\": \"Settings › OpenRouter › Delivery\",\n    \"default\": {\n      \"set\": null\n    },\n    \"help\": \"Set in Settings › OpenRouter › Delivery.\",\n    \"protected\": \"yes\",\n    \"type\": \"secret\",\n    \"value\": {\n      \"set\": null\n    }\n  },\n  \"keys.openRouterConnected\": {\n    \"allowed\": \"Settings › OpenRouter\",\n    \"default\": {\n      \"set\": null\n    },\n    \"help\": \"Set in Settings › OpenRouter.\",\n    \"protected\": \"yes\",\n    \"type\": \"secret\",\n    \"value\": {\n      \"set\": null\n    }\n  },\n  \"look.barColor\": {\n    \"allowed\": [\n      \"mono\",\n      \"traffic\",\n      \"gradient\"\n    ],\n    \"default\": \"mono\",\n    \"help\": \"Appearance: bar color.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"mono\"\n  },\n  \"look.barLabels\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: bar labels.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.barStyle\": {\n    \"allowed\": [\n      \"rounded\",\n      \"square\",\n      \"segmented\",\n      \"outlined\"\n    ],\n    \"default\": \"outlined\",\n    \"help\": \"Appearance: bar style.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"outlined\"\n  },\n  \"look.barThickness\": {\n    \"allowed\": {\n      \"max\": 10,\n      \"min\": 2\n    },\n    \"default\": 4,\n    \"help\": \"Appearance: bar thickness.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 4\n  },\n  \"look.blockedAt\": {\n    \"allowed\": {\n      \"max\": 100,\n      \"min\": 90\n    },\n    \"default\": 100,\n    \"help\": \"Appearance: blocked at.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 100\n  },\n  \"look.captionColor\": {\n    \"allowed\": [\n      \"tertiary\",\n      \"muted\",\n      \"plain\"\n    ],\n    \"default\": \"tertiary\",\n    \"help\": \"Appearance: caption color.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"tertiary\"\n  },\n  \"look.captionSize\": {\n    \"allowed\": {\n      \"max\": 12,\n      \"min\": 9\n    },\n    \"default\": 11,\n    \"help\": \"Appearance: caption size.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 11\n  },\n  \"look.cardGap\": {\n    \"allowed\": {\n      \"max\": 14,\n      \"min\": 0\n    },\n    \"default\": 6,\n    \"help\": \"Appearance: card gap.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 6\n  },\n  \"look.cardPadding\": {\n    \"allowed\": {\n      \"max\": 14,\n      \"min\": 2\n    },\n    \"default\": 11,\n    \"help\": \"Appearance: card padding.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 11\n  },\n  \"look.cardRadius\": {\n    \"allowed\": {\n      \"max\": 16,\n      \"min\": 0\n    },\n    \"default\": 15,\n    \"help\": \"Appearance: card radius.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 15\n  },\n  \"look.chevron\": {\n    \"allowed\": [\n      \"always\",\n      \"onHover\",\n      \"none\"\n    ],\n    \"default\": \"onHover\",\n    \"help\": \"Appearance: chevron.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"onHover\"\n  },\n  \"look.detailEmail\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: detail email.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.detailExtraUsage\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: detail extra usage.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.detailLimits\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: detail limits.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.detailPace\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: detail pace.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.detailResetDate\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: detail reset date.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.detailSparklines\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: detail sparklines.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.dimBlocked\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Appearance: dim blocked.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"look.expandOne\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: expand one.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.markBlocked\": {\n    \"allowed\": [\n      \"solid\",\n      \"hollow\",\n      \"slash\"\n    ],\n    \"default\": \"solid\",\n    \"help\": \"Appearance: mark blocked.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"solid\"\n  },\n  \"look.markColor\": {\n    \"allowed\": [\n      \"gradient\",\n      \"steps\",\n      \"mono\"\n    ],\n    \"default\": \"steps\",\n    \"help\": \"Appearance: mark color.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"steps\"\n  },\n  \"look.markFollowed\": {\n    \"allowed\": [\n      \"none\",\n      \"underline\",\n      \"outline\",\n      \"larger\"\n    ],\n    \"default\": \"none\",\n    \"help\": \"Appearance: mark followed.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"none\"\n  },\n  \"look.markGap\": {\n    \"allowed\": {\n      \"max\": 8,\n      \"min\": 1\n    },\n    \"default\": 4,\n    \"help\": \"Appearance: mark gap.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 4\n  },\n  \"look.markProviderGap\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Appearance: mark provider gap.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"look.markScope\": {\n    \"allowed\": [\n      \"all\",\n      \"claude\",\n      \"none\"\n    ],\n    \"default\": \"all\",\n    \"help\": \"Appearance: mark scope.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"all\"\n  },\n  \"look.markSize\": {\n    \"allowed\": {\n      \"max\": 14,\n      \"min\": 5\n    },\n    \"default\": 11,\n    \"help\": \"Appearance: mark size.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 11\n  },\n  \"look.markSource\": {\n    \"allowed\": [\n      \"higher\",\n      \"session\",\n      \"week\",\n      \"all\"\n    ],\n    \"default\": \"higher\",\n    \"help\": \"Appearance: mark source.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"higher\"\n  },\n  \"look.markStyle\": {\n    \"allowed\": [\n      \"dot\",\n      \"ring\",\n      \"square\",\n      \"bar\"\n    ],\n    \"default\": \"bar\",\n    \"help\": \"Appearance: mark style.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"bar\"\n  },\n  \"look.nameWidth\": {\n    \"allowed\": {\n      \"max\": 150,\n      \"min\": 70\n    },\n    \"default\": 120,\n    \"help\": \"Appearance: name width.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 120\n  },\n  \"look.numberFollows\": {\n    \"allowed\": \"room, worst, local or an account\",\n    \"default\": \"room\",\n    \"help\": \"Appearance: number follows.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"room\"\n  },\n  \"look.numberGlyph\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Appearance: number glyph.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"look.numberSource\": {\n    \"allowed\": [\n      \"higher\",\n      \"session\",\n      \"week\",\n      \"all\"\n    ],\n    \"default\": \"higher\",\n    \"help\": \"Appearance: number source.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"higher\"\n  },\n  \"look.numberVisible\": {\n    \"allowed\": [\n      \"always\",\n      \"fromWarn\",\n      \"never\"\n    ],\n    \"default\": \"always\",\n    \"help\": \"Appearance: number visible.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"always\"\n  },\n  \"look.order\": {\n    \"allowed\": [\n      \"listed\",\n      \"mostRoom\",\n      \"blockedLast\"\n    ],\n    \"default\": \"listed\",\n    \"help\": \"Appearance: order.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"listed\"\n  },\n  \"look.percentSize\": {\n    \"allowed\": {\n      \"max\": 15,\n      \"min\": 10\n    },\n    \"default\": 11,\n    \"help\": \"Appearance: percent size.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 11\n  },\n  \"look.popoverGlyph\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Appearance: popover glyph.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"look.popoverWidth\": {\n    \"allowed\": {\n      \"max\": 560,\n      \"min\": 420\n    },\n    \"default\": 500,\n    \"help\": \"Appearance: popover width.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 500\n  },\n  \"look.providerLogo\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: provider logo.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.providerStripe\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": true,\n    \"help\": \"Appearance: provider stripe.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": true\n  },\n  \"look.resetFormat\": {\n    \"allowed\": [\n      \"smart\",\n      \"relative\",\n      \"clock\",\n      \"both\"\n    ],\n    \"default\": \"smart\",\n    \"help\": \"Appearance: reset format.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"smart\"\n  },\n  \"look.resetPlacement\": {\n    \"allowed\": [\n      \"underBar\",\n      \"inline\",\n      \"oneLine\",\n      \"onHover\",\n      \"hidden\"\n    ],\n    \"default\": \"underBar\",\n    \"help\": \"Appearance: reset placement.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"underBar\"\n  },\n  \"look.resetPrefix\": {\n    \"allowed\": [\n      \"none\",\n      \"resets\",\n      \"arrow\"\n    ],\n    \"default\": \"none\",\n    \"help\": \"Appearance: reset prefix.\",\n    \"protected\": \"no\",\n    \"type\": \"choice\",\n    \"value\": \"none\"\n  },\n  \"look.showExtraUsage\": {\n    \"allowed\": [\n      true,\n      false\n    ],\n    \"default\": false,\n    \"help\": \"Show extra usage spent on the icon.\",\n    \"protected\": \"no\",\n    \"type\": \"switch\",\n    \"value\": false\n  },\n  \"look.warnFrom\": {\n    \"allowed\": {\n      \"max\": 95,\n      \"min\": 50\n    },\n    \"default\": 75,\n    \"help\": \"Appearance: warn from.\",\n    \"protected\": \"no\",\n    \"type\": \"number\",\n    \"value\": 75\n  }\n}\n",
         "stateAfter" : {
           "accounts" : [
 
@@ -23717,7 +23717,8 @@
               "set" : true
             },
             "app.openAtLogin" : false,
-            "app.usageData" : false
+            "app.usageData" : false,
+            "commands.allowProtected" : true
           },
           "settingsPath" : "~/settings.plist",
           "sources" : {
@@ -23817,7 +23818,8 @@
               "set" : true
             },
             "app.openAtLogin" : false,
-            "app.usageData" : false
+            "app.usageData" : false,
+            "commands.allowProtected" : true
           },
           "settingsPath" : "~/settings.plist",
           "sources" : {
@@ -23926,7 +23928,8 @@
               "set" : true
             },
             "app.openAtLogin" : false,
-            "app.usageData" : false
+            "app.usageData" : false,
+            "commands.allowProtected" : true
           },
           "settingsPath" : "~/settings.plist",
           "sources" : {
@@ -24013,6 +24016,198 @@
                 }
               },
               "threshold" : 9,
+              "unit" : "usd",
+              "window" : "utcDay"
+            }
+          ],
+          "savedAt" : 1798613935,
+          "settings" : {
+            "alerts.ntfyToken" : {
+              "set" : false
+            },
+            "alerts.ntfyTopic" : {
+              "set" : true
+            },
+            "app.openAtLogin" : false,
+            "app.usageData" : false,
+            "commands.allowProtected" : true
+          },
+          "settingsPath" : "~/settings.plist",
+          "sources" : {
+            "anthropic" : "waiting",
+            "openRouter" : "ok"
+          },
+          "totals" : [
+            {
+              "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+              "members" : [
+                "or:fixture-router",
+                "an:fixture-anthropic"
+              ],
+              "name" : "Build total",
+              "showsWhenCollapsed" : true
+            }
+          ],
+          "v" : 1,
+          "version" : "1.0"
+        }
+      }
+    },
+    {
+      "in" : {
+        "args" : [
+          "rules",
+          "add",
+          "--amount",
+          "9"
+        ],
+        "changeWhileReadingFolder" : false,
+        "failSwitch" : false,
+        "folder" : "/fixture/home/projects",
+        "folderAccount" : null,
+        "generatedIds" : [
+          "CCCCCCCC-0000-0000-0000-000000000003"
+        ],
+        "history" : [
+
+        ],
+        "home" : "/fixture/home",
+        "input" : null,
+        "now" : 1798614000,
+        "ownLoginKept" : false,
+        "running" : true,
+        "state" : {
+          "accounts" : [
+
+          ],
+          "balance" : 12.5,
+          "keys" : [
+            {
+              "counted" : true,
+              "error" : "Remote error\n| supplied by service",
+              "month" : 5,
+              "name" : "Build",
+              "outsideName" : "Remote\nname\t",
+              "placement" : "popover",
+              "ref" : "or:fixture-router",
+              "stale" : false,
+              "today" : 1.234567,
+              "week" : 2
+            },
+            {
+              "counted" : false,
+              "placement" : "hidden",
+              "ref" : "or:fixture-secondary",
+              "stale" : false
+            },
+            {
+              "counted" : true,
+              "placement" : "more",
+              "ref" : "an:fixture-anthropic",
+              "stale" : false
+            }
+          ],
+          "lastAt" : 1798613910,
+          "managementKeySet" : true,
+          "refreshing" : false,
+          "rules" : [
+            {
+              "enabled" : true,
+              "id" : "EEEEEEEE-0000-0000-0000-000000000005",
+              "kind" : "spend",
+              "level" : 1,
+              "scope" : {
+                "key" : {
+                  "_0" : "fixture-router"
+                }
+              },
+              "threshold" : 10,
+              "unit" : "usd",
+              "window" : "utcDay"
+            }
+          ],
+          "savedAt" : 1798613935,
+          "settings" : {
+            "alerts.ntfyToken" : {
+              "set" : false
+            },
+            "alerts.ntfyTopic" : {
+              "set" : true
+            },
+            "app.openAtLogin" : false,
+            "app.usageData" : false
+          },
+          "settingsPath" : "~/settings.plist",
+          "sources" : {
+            "anthropic" : "waiting",
+            "openRouter" : "ok"
+          },
+          "totals" : [
+            {
+              "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+              "members" : [
+                "or:fixture-router",
+                "an:fixture-anthropic"
+              ],
+              "name" : "Build total",
+              "showsWhenCollapsed" : true
+            }
+          ],
+          "v" : 1,
+          "version" : "1.0"
+        }
+      },
+      "name" : "rules-add-protected",
+      "out" : {
+        "err" : "agents-monitor: rules.CCCCCCCC-0000-0000-0000-000000000003 is protected. The user can allow this in Settings › General › Let commands change protected settings.\n",
+        "exit" : 1,
+        "out" : "",
+        "stateAfter" : {
+          "accounts" : [
+
+          ],
+          "balance" : 12.5,
+          "keys" : [
+            {
+              "counted" : true,
+              "error" : "Remote error\n| supplied by service",
+              "month" : 5,
+              "name" : "Build",
+              "outsideName" : "Remote\nname\t",
+              "placement" : "popover",
+              "ref" : "or:fixture-router",
+              "stale" : false,
+              "today" : 1.234567,
+              "week" : 2
+            },
+            {
+              "counted" : false,
+              "placement" : "hidden",
+              "ref" : "or:fixture-secondary",
+              "stale" : false
+            },
+            {
+              "counted" : true,
+              "placement" : "more",
+              "ref" : "an:fixture-anthropic",
+              "stale" : false
+            }
+          ],
+          "lastAt" : 1798613910,
+          "managementKeySet" : true,
+          "refreshing" : false,
+          "rules" : [
+            {
+              "enabled" : true,
+              "id" : "EEEEEEEE-0000-0000-0000-000000000005",
+              "kind" : "spend",
+              "level" : 1,
+              "scope" : {
+                "key" : {
+                  "_0" : "fixture-router"
+                }
+              },
+              "threshold" : 10,
               "unit" : "usd",
               "window" : "utcDay"
             }
@@ -27244,8 +27439,7 @@
         "args" : [
           "rules",
           "enable",
-          "eeee",
-          "--json"
+          "eeee"
         ],
         "changeWhileReadingFolder" : false,
         "failSwitch" : false,
@@ -27343,6 +27537,198 @@
           "version" : "1.0"
         }
       },
+      "name" : "rules-enable-protected",
+      "out" : {
+        "err" : "agents-monitor: rules.EEEEEEEE-0000-0000-0000-000000000005.enabled is protected. The user can allow this in Settings › General › Let commands change protected settings.\n",
+        "exit" : 1,
+        "out" : "",
+        "stateAfter" : {
+          "accounts" : [
+
+          ],
+          "balance" : 12.5,
+          "keys" : [
+            {
+              "counted" : true,
+              "error" : "Remote error\n| supplied by service",
+              "month" : 5,
+              "name" : "Build",
+              "outsideName" : "Remote\nname\t",
+              "placement" : "popover",
+              "ref" : "or:fixture-router",
+              "stale" : false,
+              "today" : 1.234567,
+              "week" : 2
+            },
+            {
+              "counted" : false,
+              "placement" : "hidden",
+              "ref" : "or:fixture-secondary",
+              "stale" : false
+            },
+            {
+              "counted" : true,
+              "placement" : "more",
+              "ref" : "an:fixture-anthropic",
+              "stale" : false
+            }
+          ],
+          "lastAt" : 1798613910,
+          "managementKeySet" : true,
+          "refreshing" : false,
+          "rules" : [
+            {
+              "enabled" : false,
+              "id" : "EEEEEEEE-0000-0000-0000-000000000005",
+              "kind" : "spend",
+              "level" : 1,
+              "scope" : {
+                "key" : {
+                  "_0" : "fixture-router"
+                }
+              },
+              "threshold" : 10,
+              "unit" : "usd",
+              "window" : "utcDay"
+            }
+          ],
+          "savedAt" : 1798613935,
+          "settings" : {
+            "alerts.ntfyToken" : {
+              "set" : false
+            },
+            "alerts.ntfyTopic" : {
+              "set" : true
+            },
+            "app.openAtLogin" : false,
+            "app.usageData" : false
+          },
+          "settingsPath" : "~/settings.plist",
+          "sources" : {
+            "anthropic" : "waiting",
+            "openRouter" : "ok"
+          },
+          "totals" : [
+            {
+              "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+              "members" : [
+                "or:fixture-router",
+                "an:fixture-anthropic"
+              ],
+              "name" : "Build total",
+              "showsWhenCollapsed" : true
+            }
+          ],
+          "v" : 1,
+          "version" : "1.0"
+        }
+      }
+    },
+    {
+      "in" : {
+        "args" : [
+          "rules",
+          "enable",
+          "eeee",
+          "--json"
+        ],
+        "changeWhileReadingFolder" : false,
+        "failSwitch" : false,
+        "folder" : "/fixture/home/projects",
+        "folderAccount" : null,
+        "generatedIds" : [
+          "CCCCCCCC-0000-0000-0000-000000000003"
+        ],
+        "history" : [
+
+        ],
+        "home" : "/fixture/home",
+        "input" : null,
+        "now" : 1798614000,
+        "ownLoginKept" : false,
+        "running" : true,
+        "state" : {
+          "accounts" : [
+
+          ],
+          "balance" : 12.5,
+          "keys" : [
+            {
+              "counted" : true,
+              "error" : "Remote error\n| supplied by service",
+              "month" : 5,
+              "name" : "Build",
+              "outsideName" : "Remote\nname\t",
+              "placement" : "popover",
+              "ref" : "or:fixture-router",
+              "stale" : false,
+              "today" : 1.234567,
+              "week" : 2
+            },
+            {
+              "counted" : false,
+              "placement" : "hidden",
+              "ref" : "or:fixture-secondary",
+              "stale" : false
+            },
+            {
+              "counted" : true,
+              "placement" : "more",
+              "ref" : "an:fixture-anthropic",
+              "stale" : false
+            }
+          ],
+          "lastAt" : 1798613910,
+          "managementKeySet" : true,
+          "refreshing" : false,
+          "rules" : [
+            {
+              "enabled" : false,
+              "id" : "EEEEEEEE-0000-0000-0000-000000000005",
+              "kind" : "spend",
+              "level" : 1,
+              "scope" : {
+                "key" : {
+                  "_0" : "fixture-router"
+                }
+              },
+              "threshold" : 10,
+              "unit" : "usd",
+              "window" : "utcDay"
+            }
+          ],
+          "savedAt" : 1798613935,
+          "settings" : {
+            "alerts.ntfyToken" : {
+              "set" : false
+            },
+            "alerts.ntfyTopic" : {
+              "set" : true
+            },
+            "app.openAtLogin" : false,
+            "app.usageData" : false,
+            "commands.allowProtected" : true
+          },
+          "settingsPath" : "~/settings.plist",
+          "sources" : {
+            "anthropic" : "waiting",
+            "openRouter" : "ok"
+          },
+          "totals" : [
+            {
+              "id" : "DDDDDDDD-0000-0000-0000-000000000004",
+              "members" : [
+                "or:fixture-router",
+                "an:fixture-anthropic"
+              ],
+              "name" : "Build total",
+              "showsWhenCollapsed" : true
+            }
+          ],
+          "v" : 1,
+          "version" : "1.0"
+        }
+      },
       "name" : "rules-enable",
       "out" : {
         "err" : "",
@@ -27407,7 +27793,8 @@
               "set" : true
             },
             "app.openAtLogin" : false,
-            "app.usageData" : false
+            "app.usageData" : false,
+            "commands.allowProtected" : true
           },
           "settingsPath" : "~/settings.plist",
           "sources" : {

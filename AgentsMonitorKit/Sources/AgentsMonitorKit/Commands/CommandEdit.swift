@@ -280,7 +280,7 @@ struct CommandEdit {
             try configure(&rule, args: args)
             guard !state.rules.contains(where: { $0.id == rule.id }) else { throw CommandFailure.failed("Could not assign a new rule ID.") }
             state.rules.append(rule)
-            record("rules.\(rule.id.uuidString)", .null, CommandReaders.ruleObject(rule))
+            record("rules.\(rule.id.uuidString)", .null, CommandReaders.ruleObject(rule), protection: .yes)
             return
         }
         let rule = try CommandEngine.match(args.words[0], in: state.rules, noun: "rule", id: { $0.id.uuidString },
@@ -299,7 +299,7 @@ struct CommandEdit {
         case "enable", "disable":
             let on = args.action == "enable"
             state.rules[index].enabled = on
-            record(key + ".enabled", .bool(rule.enabled), .bool(on), protection: .off)
+            record(key + ".enabled", .bool(rule.enabled), .bool(on), protection: .yes)
         case "remove":
             state.rules.remove(at: index)
             record(key, CommandReaders.ruleObject(rule), .null, protection: .yes)
