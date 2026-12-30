@@ -326,6 +326,9 @@ extension AppStore {
 
     /// The name field, with the text it held when it opened.
     public func setNickname(_ nickname: String?, forKey id: String, editedFrom opened: String?) {
+        // Confirmed without typing: the name may have changed since the field opened.
+        func text(_ name: String?) -> String { name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
+        guard text(nickname) != text(opened) else { return }
         setNickname(nickname, forKey: id)
     }
 
@@ -336,8 +339,18 @@ extension AppStore {
             spendRules.append(rule)
         } else {
             guard let index = spendRules.firstIndex(where: { $0.id == rule.id }) else { return false }
-            rule.enabled = spendRules[index].enabled  // not in this sheet: the list or a command may have changed it
-            spendRules[index] = rule
+            // Only what the sheet changed: a command may have changed the rest since it opened.
+            var merged = spendRules[index]  // keeps `enabled`, which the sheet doesn't edit
+            if rule.kind != opened.kind { merged.kind = rule.kind }
+            if rule.scope != opened.scope { merged.scope = rule.scope }
+            if rule.window != opened.window { merged.window = rule.window }
+            if rule.unit != opened.unit { merged.unit = rule.unit }
+            if rule.threshold != opened.threshold { merged.threshold = rule.threshold }
+            if rule.level != opened.level { merged.level = rule.level }
+            // Changes from the two sides that don't fit together: the sheet's pair wins.
+            if merged.kind == .capRemaining, merged.scope == .allKeys { (merged.kind, merged.scope) = (rule.kind, rule.scope) }
+            if merged.kind != .capRemaining, merged.unit == .percent { (merged.kind, merged.unit) = (rule.kind, rule.unit) }
+            spendRules[index] = merged
         }
         save()
         return true

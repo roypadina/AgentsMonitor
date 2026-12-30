@@ -82,9 +82,31 @@ final class NewKeyQATests: QACase {
         let saved = live.store.spendRules[0]
         XCTAssertEqual(saved.level, .critical)
         evidence("then-rule.txt", "amount=\(saved.threshold) level=\(saved.level)")
-        knownBug("NK-02", "OpenRouterStore.swift saveSpendRule writes the whole draft of the sheet") {
-            XCTAssertEqual(saved.threshold, 20)
-        }
+        XCTAssertEqual(saved.threshold, 20)
+
+        // Both changed one field: the sheet wins.
+        draft.threshold = 30
+        XCTAssertTrue(live.store.saveSpendRule(draft, editedFrom: opened, isNew: false))
+        XCTAssertEqual(live.store.spendRules[0].threshold, 30)
+
+        // Changes that don't fit together: the command picks all keys, the sheet picks cap left.
+        var before = live.store.spendRules[0]
+        before.scope = .eachKey
+        live.store.spendRules[0].scope = .allKeys
+        var cap = before
+        cap.kind = .capRemaining
+        XCTAssertTrue(live.store.saveSpendRule(cap, editedFrom: before, isNew: false))
+        XCTAssertEqual(live.store.spendRules[0].kind, .capRemaining)
+        XCTAssertEqual(live.store.spendRules[0].scope, .eachKey)
+
+        // The command picks percent, the sheet leaves cap left.
+        before = live.store.spendRules[0]
+        live.store.spendRules[0].unit = .percent
+        var spend = before
+        spend.kind = .spend
+        XCTAssertTrue(live.store.saveSpendRule(spend, editedFrom: before, isNew: false))
+        XCTAssertEqual(live.store.spendRules[0].kind, .spend)
+        XCTAssertEqual(live.store.spendRules[0].unit, .usd)
     }
 
     func test_NK03_anUnchangedNameFieldKeepsTheCommandsRename() async throws {
@@ -99,9 +121,7 @@ final class NewKeyQATests: QACase {
         live.store.setNickname("typed", forKey: "kid-a", editedFrom: opened)
         XCTAssertEqual(try key(live.store, "kid-a").nickname, "typed", "a typed name wins")
         evidence("then-names.txt", "confirmed unchanged: \(confirmed ?? "-"); typed: typed")
-        knownBug("NK-03", "OpenRouterStore.swift setNickname ignores the text the field opened with") {
-            XCTAssertEqual(confirmed, "new")
-        }
+        XCTAssertEqual(confirmed, "new")
     }
 
     func test_NK04_aHiddenKeySetToHiddenIsStillMentioned() async throws {

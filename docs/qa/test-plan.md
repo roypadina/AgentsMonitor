@@ -1034,20 +1034,20 @@ Keys a command changed, and editors that were open meanwhile.
 - Evidence: `KeyTotals.swift` `KeyMemory.settle`, `CommandHost.swift:239`.
 - Discriminates: defaults that differ from the command's choice.
 
-#### NK-02 | P1 | unit | XFAIL-S | An open spend rule sheet keeps what a command changed meanwhile
+#### NK-02 | P1 | unit | GUARD | An open spend rule sheet keeps what a command changed meanwhile
 - Given: a rule, spend 10 USD, warning; the sheet is open on it.
 - When: `rules edit --amount 20` (protection on), then the sheet saves with level changed to critical.
 - Then: the rule is 20 USD, critical.
 - Evidence: `AgentsMonitor/OpenRouterSettings.swift:422` writes the whole draft, keeping only `enabled`.
-- Today: the amount goes back to 10.
+- Was: the amount went back to 10; the sheet now takes over only the fields it changed, and its pair wins when the two sides don't fit.
 - Discriminates: one field changed by the command, another by the user.
 
-#### NK-03 | P2 | unit | XFAIL-S | A key name field confirmed unchanged keeps a command's rename
+#### NK-03 | P2 | unit | GUARD | A key name field confirmed unchanged keeps a command's rename
 - Given: a key named `old`; its name field is open.
 - When: `keys rename <key> new`, then the field is confirmed without typing.
 - Then: the name is `new`.
 - Evidence: `AgentsMonitor/OpenRouterSettings.swift:152`, `:187` stores the text read when the field opened.
-- Today: `old` again.
+- Was: `old` again; a field confirmed unchanged now writes nothing.
 - Discriminates: a typed name must still win.
 
 #### NK-04 | P2 | unit | DECISION | A new hidden key set to hidden by a command is still mentioned
