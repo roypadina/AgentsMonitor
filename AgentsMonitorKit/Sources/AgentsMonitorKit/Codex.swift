@@ -174,7 +174,8 @@ public extension UsageSnapshot {
         var snapshot = UsageSnapshot(limits: limits, spend: nil, fetchedAt: fetchedAt)
         snapshot.plan = root["plan_type"] as? String
         snapshot.creditsLeft = creditsLeft(root["credits"] as? [String: Any])
-        snapshot.roomOutsideLimits = control?["reached"] as? Bool == true ? false : creditsRemain(root["credits"] as? [String: Any])
+        snapshot.workspaceBlocked = control?["reached"] as? Bool == true
+        snapshot.roomOutsideLimits = snapshot.workspaceBlocked ? false : creditsRemain(root["credits"] as? [String: Any])
         snapshot.notes = notes
         snapshot.resets = savedResets(root["rate_limit_reset_credits"] as? [String: Any])
         return snapshot

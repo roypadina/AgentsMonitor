@@ -12,6 +12,93 @@
         "alertStyles" : {
 
         },
+        "commandsMayChangeProtected" : false,
+        "criticalAlerts" : true,
+        "extraUsageAlerts" : true,
+        "groupAlwaysExpanded" : false,
+        "look" : {
+          "barColor" : "mono",
+          "barLabels" : true,
+          "barStyle" : "outlined",
+          "barThickness" : 4,
+          "blockedAt" : 100,
+          "captionColor" : "tertiary",
+          "captionSize" : 11,
+          "cardGap" : 6,
+          "cardPadding" : 11,
+          "cardRadius" : 15,
+          "cards" : 2,
+          "chevron" : "onHover",
+          "detailEmail" : true,
+          "detailExtraUsage" : true,
+          "detailLimits" : true,
+          "detailPace" : true,
+          "detailResetDate" : true,
+          "detailSparklines" : true,
+          "dimBlocked" : false,
+          "expandOne" : true,
+          "markBlocked" : "solid",
+          "markColor" : "steps",
+          "markFollowed" : "none",
+          "markGap" : 4,
+          "markProviderGap" : false,
+          "markScope" : "all",
+          "markSize" : 11,
+          "markSource" : "higher",
+          "markStyle" : "bar",
+          "nameWidth" : 120,
+          "numberFollows" : "room",
+          "numberGlyph" : false,
+          "numberSource" : "higher",
+          "numberVisible" : "always",
+          "order" : "listed",
+          "percentSize" : 11,
+          "popoverGlyph" : false,
+          "popoverWidth" : 500,
+          "providerLogo" : true,
+          "providerStripe" : true,
+          "resetFormat" : "smart",
+          "resetPlacement" : "underBar",
+          "resetPrefix" : "none",
+          "warnFrom" : 75
+        },
+        "menuBarShowSpend" : false,
+        "newKeys" : {
+          "counted" : true,
+          "placement" : "more"
+        },
+        "ntfyDefaultTopic" : "",
+        "ntfyServer" : "https://ntfy.sh",
+        "openRouter" : {
+          "balancePlacement" : "more",
+          "desktopAlerts" : true,
+          "managementKeyConfigured" : false,
+          "ntfyEnabled" : false
+        },
+        "pollSeconds" : 300,
+        "providerBadge" : "iconAndName",
+        "providerColors" : true,
+        "soundEnabled" : true,
+        "thresholds" : {
+          "critical" : 95,
+          "warning" : 80
+        },
+        "toastEnabled" : true,
+        "warningAlerts" : true
+      }
+    },
+    {
+      "in" : {
+        "json" : "{\"commandsMayChangeProtected\":true}",
+        "type" : "Settings"
+      },
+      "name" : "protected commands enabled",
+      "out" : {
+        "alertsEnabled" : true,
+        "alertStyles" : {
+
+        },
+        "commandsMayChangeProtected" : true,
         "criticalAlerts" : true,
         "extraUsageAlerts" : true,
         "groupAlwaysExpanded" : false,
@@ -97,6 +184,7 @@
         "alertStyles" : {
 
         },
+        "commandsMayChangeProtected" : false,
         "criticalAlerts" : true,
         "extraUsageAlerts" : true,
         "groupAlwaysExpanded" : false,
@@ -182,6 +270,7 @@
         "alertStyles" : {
 
         },
+        "commandsMayChangeProtected" : false,
         "criticalAlerts" : true,
         "extraUsageAlerts" : true,
         "groupAlwaysExpanded" : false,
@@ -267,6 +356,7 @@
         "alertStyles" : {
 
         },
+        "commandsMayChangeProtected" : false,
         "criticalAlerts" : true,
         "extraUsageAlerts" : true,
         "groupAlwaysExpanded" : false,
@@ -353,6 +443,7 @@
           "critical" : "future",
           "warning" : "meter"
         },
+        "commandsMayChangeProtected" : false,
         "criticalAlerts" : true,
         "extraUsageAlerts" : false,
         "groupAlwaysExpanded" : false,
@@ -438,6 +529,7 @@
         "alertStyles" : {
 
         },
+        "commandsMayChangeProtected" : false,
         "criticalAlerts" : true,
         "extraUsageAlerts" : true,
         "groupAlwaysExpanded" : false,
@@ -523,6 +615,7 @@
         "alertStyles" : {
 
         },
+        "commandsMayChangeProtected" : false,
         "criticalAlerts" : true,
         "extraUsageAlerts" : true,
         "groupAlwaysExpanded" : false,

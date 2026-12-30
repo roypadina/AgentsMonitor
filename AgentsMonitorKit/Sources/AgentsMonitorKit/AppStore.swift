@@ -25,6 +25,7 @@ public struct Settings: Codable, Equatable, Sendable {
     public var alertStyles: [String: String] = [:]
     /// Two or more alerts at once arrive as one group: false = a row opens on a click, true = every row is open.
     public var groupAlwaysExpanded: Bool = false
+    public var commandsMayChangeProtected: Bool = false
 
     public init() {}
 
@@ -50,6 +51,7 @@ public struct Settings: Codable, Equatable, Sendable {
         openRouter = try c.decodeIfPresent(OpenRouterSettings.self, forKey: .openRouter) ?? d.openRouter
         newKeys = ((try? c.decodeIfPresent(NewKeyDefaults.self, forKey: .newKeys)) ?? nil) ?? d.newKeys
         groupAlwaysExpanded = try c.decodeIfPresent(Bool.self, forKey: .groupAlwaysExpanded) ?? d.groupAlwaysExpanded
+        commandsMayChangeProtected = try c.decodeIfPresent(Bool.self, forKey: .commandsMayChangeProtected) ?? d.commandsMayChangeProtected
         if let look = try? c.decodeIfPresent(Look.self, forKey: .look) {
             self.look = look
         } else if let old = try? decoder.container(keyedBy: LegacyKeys.self) {
@@ -114,7 +116,7 @@ public final class AppStore {
     /// Per managed key, fetched when its card opens (OpenRouterStore.swift).
     public var openRouterActivity: [String: OpenRouterActivityState] = [:]
     let openRouterClient = OpenRouterClient()
-    var openRouterHistory = OpenRouterHistory()
+    var openRouterHistory: OpenRouterHistory
     // Anthropic API spend (logic in AnthropicSpendStore.swift).
     public var anthropicSpend: AnthropicSpendState = .off
     var anthropicSpendFetchedAt: Date?
@@ -130,8 +132,8 @@ public final class AppStore {
     public let credentialStore: CredentialStore
     private let usageClient = UsageClient()
     var codexClient = CodexUsageClient()
-    var geminiClient = GeminiUsageClient()
-    private var geminiPoll: Task<Void, Never>?
+    var geminiClient: GeminiUsageClient
+    private(set) var geminiPoll: Task<Void, Never>?
     /// The poll and Gemini's run beside it both apply results: one usage check between them.
     private var countedCheck = false
     var alertEngine = AlertEngine()
@@ -146,9 +148,14 @@ public final class AppStore {
     private var pollTask: Task<Void, Never>?
     private var restartPollingAfterRefresh = false
     private var accountImportRefreshWaiter: CheckedContinuation<Void, Never>?
-    var usageHistory = UsageHistory()
-    /// Where the usage-check count and the alert memory live (a test passes a suite of its own).
+    public let place: CommandPlace
+    var usageHistory: UsageHistory
     var defaults: UserDefaults
+    let loginItems: LoginItems
+    private let legacyDefaults: UserDefaults?
+    private let urlCache: URLCache?
+    @ObservationIgnored private var commandStateWriter: CommandStateWriter?
+    private var pollingForQuit = false
 
     let accountImportBackupURL: URL
     private let accountImportRefresh: ((Bool) async -> Void)?
@@ -167,25 +174,66 @@ public final class AppStore {
     private static let log = Logger(subsystem: "com.roy.agentsmonitor", category: "poll")
 
     public convenience init() {
-        self.init(defaults: .standard, credentialStore: CredentialStore(),
-                  accountImportBackupFolder: UsageHistory.defaultURL.deletingLastPathComponent()
-                      .appendingPathComponent("backups", isDirectory: true))
+        self.init(place: try! CommandPlace.resolve())
     }
 
-    init(defaults: UserDefaults, credentialStore: CredentialStore, accountImportBackupFolder: URL,
-         accountImportRefresh: ((Bool) async -> Void)? = nil) {
+    public convenience init(place: CommandPlace, loginItems: LoginItems? = nil) {
+        let items = loginItems ?? (place.isMadeUp ? .empty : .keychain)
+        // An absolute suite name keeps the made-up preferences plist in the fixture.
+        if place.isMadeUp { try? place.prepareSupportFolder() }
+        self.init(place: place, defaults: place.openPreferences(), loginItems: items,
+                  credentialStore: CredentialStore(session: place.isMadeUp ? UsageClient.noCacheSession : .shared,
+                                                   items: items, home: place.userHome.path),
+                  accountImportBackupFolder: place.backups,
+                  legacyDefaults: place.isMadeUp ? nil : UserDefaults(suiteName: legacyDefaultsDomain),
+                  urlCache: place.isMadeUp ? nil : .shared)
+    }
+
+    convenience init(defaults: UserDefaults, credentialStore: CredentialStore, accountImportBackupFolder: URL,
+                     accountImportRefresh: ((Bool) async -> Void)? = nil) {
+        let support = accountImportBackupFolder.deletingLastPathComponent()
+        let place = CommandPlace(supportFolder: support, userHome: support.appendingPathComponent("home", isDirectory: true),
+                                 preferenceDomain: support.appendingPathComponent("agents-monitor-test").path, isMadeUp: true)
+        self.init(place: place, defaults: defaults, loginItems: .empty, credentialStore: credentialStore,
+                  accountImportBackupFolder: accountImportBackupFolder, accountImportRefresh: accountImportRefresh)
+    }
+
+    private init(place: CommandPlace, defaults: UserDefaults, loginItems: LoginItems, credentialStore: CredentialStore,
+                 accountImportBackupFolder: URL, legacyDefaults: UserDefaults? = nil, urlCache: URLCache? = nil,
+                 accountImportRefresh: ((Bool) async -> Void)? = nil) {
+        self.place = place
         self.defaults = defaults
+        self.loginItems = loginItems
         self.credentialStore = credentialStore
         self.accountImportBackupURL = accountImportBackupFolder.appendingPathComponent("account-import.json")
         self.accountImportRefresh = accountImportRefresh
+        self.legacyDefaults = legacyDefaults
+        self.urlCache = urlCache
+        usageHistory = UsageHistory(url: place.history)
+        openRouterHistory = OpenRouterHistory(url: place.spendHistory)
+        geminiClient = place.isMadeUp ? GeminiUsageClient(run: { .failure(.toolMissing) }) : GeminiUsageClient()
+    }
+
+    public func startCommandState(lock: CommandLock, content: @escaping () -> Data?) {
+        precondition(lock.place.supportFolder == place.supportFolder)
+        commandStateWriter = CommandStateWriter(lock: lock, synchronize: defaults.synchronize, content: content)
+        commandStateWriter?.schedule()
+    }
+
+    /// A command acknowledges a saved change after its state is on disk. Quit takes a final snapshot.
+    public func flushCommandState(force: Bool = false) throws { try commandStateWriter?.flush(force: force) }
+
+    public func finishCommandState() throws {
+        defer { commandStateWriter = nil }
+        try flushCommandState(force: true)
     }
 
     /// Loads persisted defaults; on first run (no saved accounts) discovers local ones.
     public func bootstrap() {
         // Before 1.7.1 usage went through URLSession.shared, whose disk cache kept the responses
         // with their requests (bearer header included). Polls skip it now; drop what is left.
-        URLCache.shared.removeAllCachedResponses()
-        Self.migrateLegacyDefaults()
+        urlCache?.removeAllCachedResponses()
+        Self.migrateLegacyDefaults(into: defaults, legacy: legacyDefaults)
         if let data = defaults.data(forKey: Self.settingsKey),
            let decoded = try? JSONDecoder().decode(Settings.self, from: data) {
             settings = decoded
@@ -193,22 +241,22 @@ public final class AppStore {
         alertEngine = AlertEngine(thresholds: settings.thresholds)
         alertEngine.extraUsageAlerts = settings.extraUsageAlerts
         // Restore alert de-dupe memory so a relaunch doesn't re-fire everything already alerted.
-        if let data = UserDefaults.standard.data(forKey: Self.alertMemoryKey) {
+        if let data = defaults.data(forKey: Self.alertMemoryKey) {
             alertEngine.restoreMemory(from: data)
         }
         // Before the save() below, which writes these back.
-        if let data = UserDefaults.standard.data(forKey: Self.openRouterKeysKey),
+        if let data = defaults.data(forKey: Self.openRouterKeysKey),
            let decoded = try? JSONDecoder().decode([OpenRouterKeyConfig].self, from: data) {
             openRouterKeys = decoded
         }
-        if let data = UserDefaults.standard.data(forKey: Self.spendRulesKey),
+        if let data = defaults.data(forKey: Self.spendRulesKey),
            let decoded = try? JSONDecoder().decode([SpendRule].self, from: data) {
             spendRules = decoded
         }
-        anthropicKeyPrefs = Self.loadAnthropicKeyPrefs()
-        spendGroups = Self.loadSpendGroups()
-        keyMemory = Self.loadKeyMemory(managed: openRouterKeys.contains { $0.source == .managed })
-        anthropicPeriod = Self.loadAnthropicPeriod()
+        anthropicKeyPrefs = Self.loadAnthropicKeyPrefs(defaults)
+        spendGroups = Self.loadSpendGroups(defaults)
+        keyMemory = Self.loadKeyMemory(managed: openRouterKeys.contains { $0.source == .managed }, defaults)
+        anthropicPeriod = Self.loadAnthropicPeriod(defaults)
 
         let savedAccounts = defaults.data(forKey: Self.accountsKey)
         // Before the save() below, which writes the loaded list over the saved one.
@@ -216,7 +264,7 @@ public final class AppStore {
             defaults.set(backup, forKey: Self.accountsKey + ".unreadable")
             Self.log.error("account list: kept a copy this version can't fully read under \(Self.accountsKey, privacy: .public).unreadable")
         }
-        accounts = Self.accountsToLoad(saved: savedAccounts, discover: Self.discoverLocalAccounts)
+        accounts = Self.accountsToLoad(saved: savedAccounts, discover: discoverAccounts)
         adoptUnscannedProviders()
         for account in accounts where states[account.id] == nil {
             states[account.id] = .idle
@@ -229,8 +277,8 @@ public final class AppStore {
         for account in accounts where lastSnapshot[account.id] == nil {
             var cache: SharedUsageCache.Entry?, email: String?
             if account.provider == .claude, case .local(let path) = account.kind {
-                cache = SharedUsageCache.read(SharedUsageCache.file(configDir: path))
-                email = KeychainService.claudeEmail(configDir: path)
+                cache = SharedUsageCache.read(SharedUsageCache.file(configDir: path, in: place.cache, home: place.userHome.path))
+                email = KeychainService.claudeEmail(configDir: path, home: place.userHome.path)
             }
             lastSnapshot[account.id] = Self.seed(saved: cache, email: email, latest: history[account.id]?.last)
         }
@@ -286,7 +334,7 @@ public final class AppStore {
     /// fact that it was scanned is remembered: a provider the user has since deleted every
     /// account of stays deleted.
     private func adoptUnscannedProviders() {
-        var scanned = Set(UserDefaults.standard.stringArray(forKey: Self.scannedProvidersKey) ?? [])
+        var scanned = Set(defaults.stringArray(forKey: Self.scannedProvidersKey) ?? [])
         let unscanned = Provider.allCases.filter { !scanned.contains($0.rawValue) }
         guard !unscanned.isEmpty else { return }
 
@@ -296,7 +344,7 @@ public final class AppStore {
             return path
         })
         for provider in unscanned {
-            let found = Self.discoverLocalAccounts()
+            let found = discoverAccounts()
                 .filter { $0.provider == provider }
                 .filter { account in
                     guard case .local(let path) = account.kind else { return true }
@@ -308,7 +356,7 @@ public final class AppStore {
             }
             scanned.insert(provider.rawValue)
         }
-        UserDefaults.standard.set(Array(scanned).sorted(), forKey: Self.scannedProvidersKey)
+        defaults.set(Array(scanned).sorted(), forKey: Self.scannedProvidersKey)
     }
 
     /// The rename to Agents Monitor changed the bundle identifier, and with it the preferences
@@ -317,8 +365,7 @@ public final class AppStore {
     /// memory, re-firing every threshold alert already sent. Copies the three keys over once,
     /// only into a domain that has nothing of its own yet. The app is un-sandboxed, so the old
     /// domain is readable by name.
-    static func migrateLegacyDefaults(into defaults: UserDefaults = .standard,
-                                      legacy legacyDefaults: UserDefaults? = UserDefaults(suiteName: legacyDefaultsDomain)) {
+    static func migrateLegacyDefaults(into defaults: UserDefaults, legacy legacyDefaults: UserDefaults?) {
         guard defaults.data(forKey: accountsKey) == nil,
               defaults.data(forKey: settingsKey) == nil,
               let legacyDefaults else { return }
@@ -366,6 +413,7 @@ public final class AppStore {
         for (id, email) in emails {
             if let known = knownEmails[id], known.caseInsensitiveCompare(email) != .orderedSame {
                 (lastSnapshot[id], backoffState[id], rateLimitedUntil[id]) = (nil, nil, nil)
+                states[id] = .idle  // until this check has the new person's
             }
             knownEmails[id] = email
         }
@@ -376,12 +424,13 @@ public final class AppStore {
         // only takes effect after a relaunch. Every Settings control routes through save().
         saveAccountsAndSettings(accounts: try? JSONEncoder().encode(accounts), settings: try? JSONEncoder().encode(settings))
         if let data = try? JSONEncoder().encode(openRouterKeys) {
-            UserDefaults.standard.set(data, forKey: Self.openRouterKeysKey)
+            defaults.set(data, forKey: Self.openRouterKeysKey)
         }
         if let data = try? JSONEncoder().encode(spendRules) {
-            UserDefaults.standard.set(data, forKey: Self.spendRulesKey)
+            defaults.set(data, forKey: Self.spendRulesKey)
         }
         saveKeyTotals()
+        commandStateWriter?.schedule()
     }
 
     private func saveAccountsAndSettings(accounts: Data?, settings: Data?) {
@@ -402,6 +451,7 @@ public final class AppStore {
         replaceAccounts(with: list, changed: added)
         self.settings = settings
         saveAccountsAndSettings(accounts: encoded.accounts, settings: encoded.settings)
+        commandStateWriter?.schedule()
     }
 
     func refreshAfterAccountImport(pollChanged: Bool) async {
@@ -427,6 +477,7 @@ public final class AppStore {
     /// Concurrent per-account; keychain read + network fetch happen off-main inside `fetch`.
     /// `force` skips the 20 s floor — only after Connect / Add Key.
     public func refresh(force: Bool = false) async {
+        guard !pollingForQuit else { return }
         guard !isRefreshing else {
             // The running poll read its keys before this change; without a re-run they appear a poll later.
             if force { refreshPending = true }
@@ -436,7 +487,7 @@ public final class AppStore {
         // land on top of each other and spend three requests per account for one screenful.
         if !force, let last = lastRefresh, isWithin(Self.minRefreshInterval, of: last, now: Date()) { return }
         await poll()
-        while refreshPending {
+        while refreshPending && !pollingForQuit {
             refreshPending = false
             await poll()
         }
@@ -448,10 +499,14 @@ public final class AppStore {
 
     private func poll() async {
         isRefreshing = true
-        defer { isRefreshing = false; lastRefresh = Date() }
+        defer {
+            isRefreshing = false
+            lastRefresh = Date()
+            commandStateWriter?.schedule()
+        }
         countedCheck = false
 
-        noteEmails(Self.accountEmails(for: accounts, readFolderEmail: { KeychainService.claudeEmail(configDir: $0) }))
+        noteEmails(Self.accountEmails(for: accounts, readFolderEmail: { KeychainService.claudeEmail(configDir: $0, home: place.userHome.path) }))
 
         let now = Date()
         let versions = loginVersions
@@ -475,14 +530,16 @@ public final class AppStore {
         let openRouterConfigs = openRouterKeys
         let managementKeyConfigured = settings.openRouter.managementKeyConfigured
         let openRouterClient = self.openRouterClient
+        let loginItems = self.loginItems
+        let place = self.place
         async let openRouter = Self.fetchOpenRouter(configs: openRouterConfigs,
                                                     managementKeyConfigured: managementKeyConfigured,
-                                                    client: openRouterClient)
+                                                    client: openRouterClient, items: loginItems)
         let results = await withTaskGroup(of: (UUID, AccountState).self) { group in
             for account in toFetch {
                 group.addTask {
                     (account.id, await Self.fetch(account: account, credentialStore: credentialStore,
-                                                  usageClient: usageClient, codexClient: codexClient))
+                                                  usageClient: usageClient, codexClient: codexClient, place: place))
                 }
             }
             var collected: [(UUID, AccountState)] = []
@@ -498,12 +555,13 @@ public final class AppStore {
 
     /// Google's tool is a program that may take up to half a minute, so it runs beside the poll: the other accounts never wait for it.
     private func pollGemini(_ account: Account) {
-        guard geminiPoll == nil else { return }
+        guard !pollingForQuit, geminiPoll == nil else { return }
         geminiPoll = Task {
             let state = Self.geminiState(await geminiClient.usage())
             geminiPoll = nil
             apply([(account.id, state)], now: Date())
             saveAlertMemory()
+            commandStateWriter?.schedule()
         }
     }
 
@@ -633,8 +691,15 @@ public final class AppStore {
         }
     }
 
+    func rescheduleCommandPolling() {
+        guard pollTask != nil else { return }
+        if isRefreshing { restartPollingAfterRefresh = true }
+        else { startPolling() }
+    }
+
     /// One cancellable `Task` with `Task.sleep`, restarted whenever the interval changes.
     public func startPolling() {
+        guard !pollingForQuit else { return }
         stopPolling()
         pollTask = Task {
             while !Task.isCancelled {
@@ -660,6 +725,13 @@ public final class AppStore {
         pollTask?.cancel()
         pollTask = nil
         restartPollingAfterRefresh = false
+    }
+
+    /// Stop the timer after accepted commands finish. A check already applying results can
+    /// finish while the login store drains, before the final command state is written.
+    public func stopPollingForQuit() {
+        pollingForQuit = true
+        stopPolling()
     }
 
     public var usageChecks: Int { defaults.integer(forKey: Self.usageChecksKey) }
@@ -811,7 +883,7 @@ public final class AppStore {
     public func probe(_ account: Account) async -> AccountState {
         if account.provider == .gemini { return Self.geminiState(await geminiClient.usage(fresh: true)) }
         let state = await Self.fetch(account: account, credentialStore: credentialStore,
-                                     usageClient: usageClient, codexClient: codexClient)
+                                     usageClient: usageClient, codexClient: codexClient, place: place)
         // A denied read must not block a retry for 30 minutes once the user has fixed the Keychain.
         await credentialStore.clearNegativeCache(accountId: account.id)
         return state
@@ -821,7 +893,7 @@ public final class AppStore {
 
     nonisolated private static func fetch(account: Account, credentialStore: CredentialStore,
                                           usageClient: UsageClient,
-                                          codexClient: CodexUsageClient) async -> AccountState {
+                                          codexClient: CodexUsageClient, place: CommandPlace) async -> AccountState {
         // Both providers answer with the same `UsageSnapshot`, so only the call differs.
         let fetchUsage: (String) async throws -> UsageSnapshot = { token in
             switch account.provider {
@@ -830,8 +902,8 @@ public final class AppStore {
                     return try await usageClient.fetch(accessToken: token)
                 }
                 return try await usageClient.fetch(accessToken: token,
-                                                   sharedFile: SharedUsageCache.file(configDir: configDirPath),
-                                                   owner: SharedUsageCache.owner(email: KeychainService.claudeEmail(configDir: configDirPath), token: token))
+                                                   sharedFile: SharedUsageCache.file(configDir: configDirPath, in: place.cache, home: place.userHome.path),
+                                                   owner: SharedUsageCache.owner(email: KeychainService.claudeEmail(configDir: configDirPath, home: place.userHome.path), token: token))
             case .codex:
                 guard case .local(let configDirPath) = account.kind else {
                     throw CredentialError.notFound
@@ -932,8 +1004,12 @@ public final class AppStore {
     // MARK: - First-run discovery
 
     /// Every provider profile on this Mac, Claude first.
-    static func discoverLocalAccounts() -> [Account] {
-        discoverClaudeAccounts() + discoverCodexAccounts()
+    private func discoverAccounts() -> [Account] {
+        Self.discoverLocalAccounts(home: place.userHome.path, includeClaude: !place.isMadeUp)
+    }
+
+    static func discoverLocalAccounts(home: String, includeClaude: Bool) -> [Account] {
+        (includeClaude ? discoverClaudeAccounts(home: home) : []) + discoverCodexAccounts(home: home)
     }
 
     /// Config-dir candidates for a provider: `~/.claude`, `~/.claude-work`, `~/.claude-personal`,
@@ -956,7 +1032,7 @@ public final class AppStore {
     /// A `~/.codex*` directory counts as an account once it holds an `auth.json` we can read a
     /// ChatGPT token out of — an api-key-only login has no usage to report. Named by the signed-in
     /// address from the token claims, falling back to the directory basename.
-    private static func discoverCodexAccounts(home: String = NSHomeDirectory()) -> [Account] {
+    private static func discoverCodexAccounts(home: String) -> [Account] {
         profileDirs(for: .codex, home: home).compactMap(codexAccount(configDir:))
     }
 
@@ -979,8 +1055,7 @@ public final class AppStore {
     /// Always adds `~/.claude` if a keychain entry exists; globs `~/.claude-*` dirs and adds
     /// those with keychain entries too. Names come from `.claude.json`; unlabeled falls back
     /// to the directory basename — never dropped.
-    private static func discoverClaudeAccounts() -> [Account] {
-        let home = NSHomeDirectory()
+    private static func discoverClaudeAccounts(home: String) -> [Account] {
         let existingServices = Set(KeychainService.discoverClaudeServices())
         let labels = KeychainService.discoverLabels(home: home)
 

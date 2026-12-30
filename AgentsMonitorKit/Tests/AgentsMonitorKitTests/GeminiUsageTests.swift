@@ -169,8 +169,8 @@ final class GeminiUsageTests: XCTestCase {
 
     @MainActor
     func testNeverFoundByItselfAndCountsInTheMenuBar() throws {
-        XCTAssertFalse(AppStore.discoverLocalAccounts().contains { $0.provider == .gemini }, "only added by hand")
-        let store = AppStore()
+        XCTAssertFalse(AppStore.discoverLocalAccounts(home: FileManager.default.temporaryDirectory.path, includeClaude: false).contains { $0.provider == .gemini }, "only added by hand")
+        let store = madeUpStore()
         let account = AppStore.geminiAccount(home: "/tmp/x")
         store.accounts = [account]
         store.settings.look.numberSource = .session
@@ -182,7 +182,7 @@ final class GeminiUsageTests: XCTestCase {
 
     @MainActor
     func testASlowToolNeverHoldsThePoll() async throws {
-        let store = AppStore()
+        let store = madeUpStore()
         let account = AppStore.geminiAccount(home: "/tmp/x")
         store.accounts = [account]
         store.anthropicSpendFetchedAt = Date()  // not due: a test must not read a real key or ask Anthropic

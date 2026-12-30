@@ -15,7 +15,7 @@ final class OpenRouterStoreTests: XCTestCase {
     /// Accounts "claude"… with the given (session, week); keys and usages in config order.
     private func store(accounts: [(String, Int, Int)], keys: [OpenRouterKeyConfig],
                        usages: [OpenRouterKeyUsage], balance: OpenRouterBalance? = nil) -> AppStore {
-        let store = AppStore()
+        let store = madeUpStore()
         store.accounts = accounts.map { Account(name: $0.0, kind: .local(configDirPath: "/tmp/\($0.0)")) }
         for (account, values) in zip(store.accounts, accounts) {
             store.states[account.id] = .ok(limits(values.1, values.2))
@@ -70,7 +70,7 @@ final class OpenRouterStoreTests: XCTestCase {
         s.applyOpenRouter(nil, now: Date())
         XCTAssertEqual(s.openRouterState, .idle)
         XCTAssertEqual(s.menuBarText, "52%")
-        let fetch = await AppStore.fetchOpenRouter(configs: [], managementKeyConfigured: false, client: OpenRouterClient())
+        let fetch = await AppStore.fetchOpenRouter(configs: [], managementKeyConfigured: false, client: OpenRouterClient(), items: .empty)
         XCTAssertNil(fetch, "nothing configured: no network")
     }
 
@@ -102,7 +102,7 @@ final class OpenRouterStoreTests: XCTestCase {
     // MARK: Placement lists
 
     func testPlacementLists() {
-        let s = AppStore()
+        let s = madeUpStore()
         s.accounts = Placement.allCases.map { Account(name: $0.rawValue, kind: .remote, placement: $0) }
         s.openRouterKeys = Placement.allCases.map { OpenRouterKeyConfig(id: $0.rawValue, source: .managed, placement: $0) }
         XCTAssertEqual(s.popoverAccounts.map(\.name), ["menuBar", "popover"])
@@ -112,7 +112,7 @@ final class OpenRouterStoreTests: XCTestCase {
         XCTAssertEqual(s.hiddenKeyCount, 1)
         XCTAssertTrue(s.showsMoreEntry)
 
-        let empty = AppStore()
+        let empty = madeUpStore()
         empty.accounts = [Account(name: "a", kind: .remote)]
         XCTAssertFalse(empty.openRouterConfigured)
         XCTAssertFalse(empty.showsMoreEntry)
@@ -187,8 +187,10 @@ final class OpenRouterStoreTests: XCTestCase {
     }
 
     /// Connect / Add Key during a poll: the forced refresh is queued, and the running poll runs once more.
-    func testForcedRefreshDuringPollRunsAgain() async {
-        let store = AppStore()   // nothing configured: a poll makes no network call
+    func testForcedRefreshDuringPollRunsAgain() async throws {
+        let root = try CommandChannelTests.temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = AppStore(place: try CommandPlace.resolve(environment: ["AGENTSMONITOR_HOME": root.path]))
         store.isRefreshing = true
         await store.refresh()
         XCTAssertFalse(store.refreshPending, "a timer refresh during a poll is dropped")

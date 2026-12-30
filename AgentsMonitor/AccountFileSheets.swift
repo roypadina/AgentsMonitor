@@ -57,7 +57,7 @@ struct AccountFileActions: View {
 
     private func previewExport() {
         do {
-            sheet = .export(try AccountFile.export(accounts: store.accounts, settings: store.settings))
+            sheet = .export(try AccountFile.export(accounts: store.accounts, settings: store.settings, home: store.place.userHome.path))
         } catch { problem = error.localizedDescription }
     }
 

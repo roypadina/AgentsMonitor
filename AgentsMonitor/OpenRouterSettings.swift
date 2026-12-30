@@ -327,7 +327,10 @@ struct SpendRuleSheet: View {
     private var threshold: Double? { Self.amount(amount) }
     private var hasManagementKey: Bool { store.settings.openRouter.managementKeyConfigured }
     private var amountValid: Bool { threshold != nil }
-    private var canSave: Bool { amountValid && (rule.kind != .balance || hasManagementKey) }
+    private var canSave: Bool {
+        amountValid && (rule.kind != .balance || hasManagementKey)
+            && (isNew || store.spendRules.contains { $0.id == rule.id })
+    }
 
     var body: some View {
         PDSetupSheet(isNew ? "Add Spend Alert" : "Edit Spend Alert") {
@@ -411,10 +414,11 @@ struct SpendRuleSheet: View {
     private func save() {
         guard canSave, let threshold else { return }
         rule.threshold = threshold
-        if let index = store.spendRules.firstIndex(where: { $0.id == rule.id }) {
-            store.spendRules[index] = rule
-        } else {
+        if isNew {
             store.spendRules.append(rule)
+        } else {
+            guard let index = store.spendRules.firstIndex(where: { $0.id == rule.id }) else { return }
+            store.spendRules[index] = rule
         }
         store.save()
         dismiss()

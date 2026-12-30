@@ -34,13 +34,13 @@ extension AppStore {
 
     /// nil when nothing is configured (no network). One failing call never hides the others.
     nonisolated static func fetchOpenRouter(configs: [OpenRouterKeyConfig], managementKeyConfigured: Bool,
-                                            client: OpenRouterClient) async -> OpenRouterFetch? {
+                                            client: OpenRouterClient, items: LoginItems) async -> OpenRouterFetch? {
         let pasted = configs.filter { $0.source == .pasted }
         guard managementKeyConfigured || !pasted.isEmpty else { return nil }
         var fetch = OpenRouterFetch()
         var managementKey: String?
         if managementKeyConfigured {
-            do { managementKey = try openRouterSecret(OpenRouter.managementService) }
+            do { managementKey = try openRouterSecret(OpenRouter.managementService, items: items) }
             catch { fetch.managementError = openRouterMessage(error, management: true) }
         }
 
@@ -53,7 +53,7 @@ extension AppStore {
                 group.addTask {
                     .pasted(config.id, await attempt {
                         guard let uuid = OpenRouter.pastedUUID(from: config.id) else { throw CredentialError.notFound }
-                        return try await client.key(apiKey: try openRouterSecret(OpenRouter.pastedService(uuid)), id: config.id)
+                        return try await client.key(apiKey: try openRouterSecret(OpenRouter.pastedService(uuid), items: items), id: config.id)
                     })
                 }
             }
@@ -76,8 +76,8 @@ extension AppStore {
         return fetch
     }
 
-    nonisolated private static func openRouterSecret(_ service: String) throws -> String {
-        String(decoding: try KeychainService.readPayload(service: service), as: UTF8.self)
+    nonisolated private static func openRouterSecret(_ service: String, items: LoginItems) throws -> String {
+        String(decoding: try items.read(service), as: UTF8.self)
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
@@ -112,7 +112,7 @@ extension AppStore {
         let previous = openRouterActivity[keyId]
         if case .ok? = previous {} else { openRouterActivity[keyId] = .loading }
         do {
-            let key = try Self.openRouterSecret(OpenRouter.managementService)
+            let key = try Self.openRouterSecret(OpenRouter.managementService, items: loginItems)
             openRouterActivity[keyId] = .ok(try await openRouterClient.activity(managementKey: key, keyHash: keyId, now: now))
         } catch {
             // Old numbers beat an error line.
@@ -253,7 +253,7 @@ extension AppStore {
             throw OpenRouterSetupError(error.message(company: "OpenRouter") + ".")
         }
         do {
-            try KeychainService.writeOwnedPayload(Data(key.utf8), service: OpenRouter.managementService)
+            try loginItems.write(Data(key.utf8), OpenRouter.managementService)
         } catch {
             throw OpenRouterSetupError("Couldn't save the key in the Keychain.")
         }
@@ -264,7 +264,7 @@ extension AppStore {
 
     /// The listing's keys go with it; pasted keys stay. Numbers update on the next refresh.
     public func disconnectManagementKey() {
-        KeychainService.deleteOwnedPayload(service: OpenRouter.managementService)
+        _ = loginItems.delete(OpenRouter.managementService)
         settings.openRouter.managementKeyConfigured = false
         keyMemory.leave(openRouterKeys)
         openRouterKeys.removeAll { $0.source == .managed }
@@ -287,7 +287,7 @@ extension AppStore {
             throw OpenRouterSetupError(error.message(company: "OpenRouter") + ".")
         }
         do {
-            try KeychainService.writeOwnedPayload(Data(secret.utf8), service: OpenRouter.pastedService(uuid))
+            try loginItems.write(Data(secret.utf8), OpenRouter.pastedService(uuid))
         } catch {
             throw OpenRouterSetupError("Couldn't save the key in the Keychain.")
         }
@@ -307,7 +307,7 @@ extension AppStore {
             keyMemory.newHidden.removeAll { $0 == KeyRef(.openRouter, id) }
         } else {
             if let uuid = OpenRouter.pastedUUID(from: id) {
-                KeychainService.deleteOwnedPayload(service: OpenRouter.pastedService(uuid))
+                _ = loginItems.delete(OpenRouter.pastedService(uuid))
             }
             openRouterKeys.remove(at: index)
         }

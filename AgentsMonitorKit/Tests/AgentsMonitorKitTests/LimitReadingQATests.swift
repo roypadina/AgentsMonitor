@@ -113,7 +113,7 @@ final class LimitReadingQATests: QACase {
 
         var log: [String] = []
         func read(_ label: String, _ provider: Provider, _ snapshot: UsageSnapshot, _ source: LimitSource) -> (number: Int?, marks: [Int], blocked: Bool) {
-            let store = AppStore()
+            let store = madeUpStore()
             let a = account(provider)
             store.accounts = [a]
             store.states[a.id] = .ok(snapshot)
@@ -271,7 +271,7 @@ final class LimitReadingQATests: QACase {
         let plist = sandbox.appendingPathComponent(suite).path
         let defaults = UserDefaults(suiteName: plist)!
         addTeardownBlock { UserDefaults().removePersistentDomain(forName: plist) }
-        let store = AppStore()
+        let store = madeUpStore()
         store.defaults = defaults
         store.usageHistory = UsageHistory(url: sandbox.appendingPathComponent("\(suite).jsonl"))
         let config = URLSessionConfiguration.ephemeral
@@ -456,7 +456,7 @@ final class LimitReadingQATests: QACase {
         evidence("given-history.jsonl", lines)
         let url = sandbox.appendingPathComponent("history.jsonl")
         try lines.write(to: url, atomically: true, encoding: .utf8)
-        let store = AppStore()
+        let store = madeUpStore()
         store.history = Dictionary(grouping: UsageHistory(url: url).load(since: .distantPast), by: \.id)
         func read(_ id: UUID) throws -> (rows: [LimitInfo], week: [Int], session: [Int]) {
             let sample = try XCTUnwrap(store.history[id]?.last)

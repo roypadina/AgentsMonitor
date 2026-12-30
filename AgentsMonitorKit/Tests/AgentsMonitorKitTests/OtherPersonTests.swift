@@ -69,7 +69,7 @@ final class OtherPersonTests: XCTestCase {
 
     private func store(_ answers: TokenAnswers) throws -> (AppStore, Account) {
         try Data(#"{"tokens":{"access_token":"qa-fake-access","account_id":"qa"}}"#.utf8).write(to: dir.appendingPathComponent("auth.json"))
-        let store = AppStore()
+        let store = madeUpStore()
         store.defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         store.usageHistory = UsageHistory(url: dir.appendingPathComponent("history.jsonl"))
         store.anthropicSpendFetchedAt = Date()
@@ -130,7 +130,7 @@ final class OtherPersonTests: XCTestCase {
     }
 
     func testAnotherPersonDoesNotInheritThePause() {
-        let store = AppStore()
+        let store = madeUpStore()
         let id = UUID()
         store.noteEmails([id: "a@example.com"])
         store.rateLimitedUntil[id] = Date().addingTimeInterval(600)
@@ -143,9 +143,10 @@ final class OtherPersonTests: XCTestCase {
     }
 
     func testAnotherEmailInTheFolderForgetsTheOldNumbers() {
-        let store = AppStore()
+        let store = madeUpStore()
         let id = UUID()
         store.lastSnapshot[id] = UsageSnapshot(limits: [], spend: nil)
+        store.states[id] = .ok(UsageSnapshot(limits: [], spend: nil))
         store.noteEmails([id: "a@example.com"])
         XCTAssertNotNil(store.lastSnapshot[id], "seen for the first time")
         store.noteEmails([id: "A@example.com"])
@@ -155,5 +156,6 @@ final class OtherPersonTests: XCTestCase {
         XCTAssertNotNil(store.lastSnapshot[id], "unreadable for a moment")
         store.noteEmails([id: "b@example.com"])
         XCTAssertNil(store.lastSnapshot[id])
+        XCTAssertEqual(store.states[id], .idle, "nor shown while the new person's are on their way")
     }
 }

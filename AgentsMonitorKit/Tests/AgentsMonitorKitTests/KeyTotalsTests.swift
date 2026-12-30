@@ -245,11 +245,12 @@ final class KeyTotalsTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: domain))
         defer { defaults.removePersistentDomain(forName: domain) }
         defaults.set("apikey_1 apikey_2", forKey: AppStore.legacyAnthropicPinsKey)
-        let store = AppStore()
+        let store = madeUpStore()
         store.anthropicKeyPrefs = AppStore.loadAnthropicKeyPrefs(defaults)
         XCTAssertEqual(store.anthropicKeyPrefs.count, 2)
         store.anthropicKeyPrefs = [:]                   // the user unpins everything
-        store.saveKeyTotals(defaults)
+        store.defaults = defaults
+        store.saveKeyTotals()
         defaults.set("apikey_3", forKey: AppStore.legacyAnthropicPinsKey)
         XCTAssertTrue(AppStore.loadAnthropicKeyPrefs(defaults).isEmpty, "the old pins never come back")
         XCTAssertEqual(defaults.string(forKey: AppStore.legacyAnthropicPinsKey), "apikey_3", "old key left in place")
@@ -261,11 +262,12 @@ final class KeyTotalsTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: domain) }
         XCTAssertEqual(AppStore.loadAnthropicPeriod(defaults), .last30Days)
         XCTAssertTrue(AppStore.loadSpendGroups(defaults).isEmpty)
-        let store = AppStore()
+        let store = madeUpStore()
         store.anthropicPeriod = .calendar
         store.spendGroups = [SpendGroup(name: "Devs", members: [KeyRef(.openRouter, "pasted:X")])]
         store.anthropicKeyPrefs = ["apikey_1": KeyPrefs(counted: false)]
-        store.saveKeyTotals(defaults)
+        store.defaults = defaults
+        store.saveKeyTotals()
         XCTAssertEqual(defaults.string(forKey: AppStore.anthropicPeriodKey), "calendar")
         XCTAssertEqual(AppStore.loadAnthropicPeriod(defaults), .calendar)
         XCTAssertEqual(AppStore.loadSpendGroups(defaults), store.spendGroups)
@@ -311,7 +313,7 @@ final class KeyTotalsTests: XCTestCase {
     }
 
     @MainActor func testAnthropicPeriod() throws {
-        let store = AppStore()
+        let store = madeUpStore()
         XCTAssertEqual(store.anthropicPeriod, .last30Days)
         XCTAssertEqual(AnthropicPeriod.allCases, [.last30Days, .calendar])
         XCTAssertEqual(String(decoding: try JSONEncoder().encode(AnthropicPeriod.calendar), as: UTF8.self), #""calendar""#)
@@ -320,8 +322,10 @@ final class KeyTotalsTests: XCTestCase {
 
     // MARK: Store
 
-    @MainActor func testStoreSetters() {
-        let store = AppStore()
+    @MainActor func testStoreSetters() throws {
+        let root = try CommandChannelTests.temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = AppStore(place: try CommandPlace.resolve(environment: ["AGENTSMONITOR_HOME": root.path]))
         store.openRouterKeys = [OpenRouterKeyConfig(id: "h1", source: .managed)]
         store.setCounted(false, forKey: "h1")
         XCTAssertFalse(store.openRouterKeys[0].counted)
@@ -336,8 +340,10 @@ final class KeyTotalsTests: XCTestCase {
         XCTAssertEqual(store.openRouterKeys[0].placement, .more)
     }
 
-    @MainActor func testStoreGroups() {
-        let store = AppStore()
+    @MainActor func testStoreGroups() throws {
+        let root = try CommandChannelTests.temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = AppStore(place: try CommandPlace.resolve(environment: ["AGENTSMONITOR_HOME": root.path]))
         let id = store.addSpendGroup()
         XCTAssertEqual(store.spendGroups.map(\.name), ["New Total"])
         store.renameSpendGroup(id, to: "  Devs ")
@@ -353,7 +359,7 @@ final class KeyTotalsTests: XCTestCase {
     }
 
     @MainActor func testStoreTotals() {
-        let store = AppStore()
+        let store = madeUpStore()
         store.openRouterKeys = [OpenRouterKeyConfig(id: "h1", source: .managed), OpenRouterKeyConfig(id: "h2", source: .managed, counted: false)]
         store.setOpenRouterStateForTesting(.ok(OpenRouterSnapshot(keys: [
             OpenRouterKeyUsage(id: "h1", label: "l", usageDaily: 1, usageWeekly: 2, usageMonthly: 3),
@@ -424,7 +430,7 @@ final class NewKeyTests: XCTestCase {
     }
 
     @MainActor func testTheStoreSaysWhichKeysStartedHidden() throws {
-        let store = AppStore()
+        let store = madeUpStore()
         store.keyMemory = KeyMemory()
         store.openRouterKeys = []
         store.anthropicSpend = .off
@@ -441,7 +447,7 @@ final class NewKeyTests: XCTestCase {
         poll(["a", "b", "c"])
         XCTAssertEqual(store.newHiddenKeys().map(\.name), ["b", "c"])
         XCTAssertEqual(store.mainSpendTotal.keys, 1)
-        XCTAssertEqual(AppStore.loadKeyMemory(managed: false), store.keyMemory)
+        XCTAssertEqual(AppStore.loadKeyMemory(managed: false, store.defaults), store.keyMemory)
         store.setPlacement(.popover, forKey: "b")
         XCTAssertEqual(store.newHiddenKeys().map(\.name), ["c"])
         store.showNewKeys()

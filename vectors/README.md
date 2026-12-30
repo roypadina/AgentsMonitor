@@ -43,3 +43,11 @@ File inputs and outputs are UTF-8 text, including the final newline and the chec
 Compare export text byte for byte. `roundTrip` reads, plans, applies to the fixture
 state and exports the result. A read input can also give raw `bytes` or
 `repeatByte` and `count` for the size boundary.
+
+In `commands.json`, each case supplies the versioned command state, history samples,
+a fixture clock and home, and the request arguments and input. The clock and dates in
+the saved state are Unix epoch seconds. `running` selects a fixture host. Its folder
+lookup, stored-login check and switch failure have fields in `in`. It allocates the
+IDs from `generatedIds` and completes any refresh it starts at the fixture clock.
+Compare `out.out` and `out.err` as exact UTF-8 strings, including the final LF.
+Compare `out.exit` and the structured `out.stateAfter` separately.

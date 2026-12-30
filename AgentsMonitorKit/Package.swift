@@ -9,9 +9,11 @@ let package = Package(
             name: "AgentsMonitorKit",
             targets: ["AgentsMonitorKit"]
         ),
+        .executable(name: "agents-monitor", targets: ["agents-monitor"]),
     ],
     targets: [
         .target(name: "AgentsMonitorKit"),
+        .executableTarget(name: "agents-monitor", dependencies: ["AgentsMonitorKit"]),
         .testTarget(
             name: "AgentsMonitorKitTests",
             dependencies: ["AgentsMonitorKit"],

@@ -445,7 +445,7 @@ final class SettingsCodableTests: XCTestCase {
 final class MenuBarTextTests: XCTestCase {
     /// percents: [session, weekly_all, weekly_scoped] per account; nil account = no snapshot.
     private func store(names: [String], limits: [[Int]?], spendMinor: [Int?]? = nil) -> AppStore {
-        let store = AppStore()
+        let store = madeUpStore()
         store.accounts = names.map { Account(name: $0, kind: .local(configDirPath: "/tmp/\($0)")) }
         for (index, pair) in zip(store.accounts, limits).enumerated() {
             let (account, percents) = pair
@@ -774,7 +774,7 @@ final class CodexParsingTests: XCTestCase {
     /// "Session" chosen for the menu bar: a weekly-only Codex account shows its week instead of vanishing.
     @MainActor
     func testMenuBarSessionFallsBackToTheOnlyWindow() {
-        let store = AppStore()
+        let store = madeUpStore()
         let codex = Account(name: "x", kind: .local(configDirPath: "/tmp/x"), provider: .codex)
         store.accounts = [codex]
         store.settings.look.numberSource = .session

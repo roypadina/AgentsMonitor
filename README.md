@@ -94,6 +94,24 @@ Claude Code and the status line in Codex:
   colours (alerts keep their own), and what an open card shows. Restore Defaults brings the
   tuned look back
 
+## Command line
+
+`agents-monitor` comes with the app, for you, your scripts and your coding agents:
+
+```sh
+agents-monitor room                 # which account has room, and how much
+agents-monitor status --json        # every account, its limits and reset times
+agents-monitor history work --since 7d --every day
+agents-monitor settings set app.pollSeconds 180
+agents-monitor --help
+```
+
+Settings → General → **Command line** says whether your shell finds it, and copies the line that links it if not. The app does the
+work: commands talk to the running app, and with the app closed they show its last numbers and change nothing. Turning alerts off,
+raising alert limits, changing where alerts are sent and removing things need **Let commands change protected settings** in the same
+place. Signing in, keys and ntfy topics stay in the app, and commands show at most whether they are set. The
+[User Guide](docs/USER-GUIDE.md#command-line) has every command.
+
 ## Accounts
 
 Drag rows in Settings → Accounts (or right-click → **Move Up** / **Move Down**) to set the order the

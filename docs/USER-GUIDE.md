@@ -22,6 +22,7 @@
   - [Login problems](#login-problems)
   - [Alert sinks](#alert-sinks)
 - [Settings](#settings)
+- [Command line](#command-line)
 - [ntfy setup from zero](#ntfy-setup-from-zero)
 - [Troubleshooting](#troubleshooting)
 - [Logs](#logs)
@@ -535,6 +536,32 @@ default; **Restore Defaults** brings them all back.
   an open card shows (email, limits, full reset date, pace line, History, extra usage).
 
 <img src="screenshots/settings-accounts.png" alt="Agents Monitor Settings, Accounts page" width="600">
+
+## Command line
+
+`agents-monitor` is inside the app (`Contents/Helpers`). Settings → General → **Command line** shows whether it is on your path
+and copies the line that links it.
+
+| Command | What it does |
+|---|---|
+| `status`, `room` | Every account in one line; which accounts have room and why the others don't (`--provider`, `--min 20`) |
+| `accounts` | List, `show`, `add` a profile folder, `rename`, `move`, `set` where it shows and its alerts, `remove` one without a stored login |
+| `history <account>` | Usage over time (`--since 24h`, `7d` or a date; `--every hour` or `day`) |
+| `alerts` | Alert levels, where alerts go and which accounts need attention |
+| `keys`, `totals`, `rules` | API keys, custom totals and spend rules: list and change |
+| `settings` | `list`, `describe`, `get`, `set`, `reset`, `export`, `import`, `path` |
+| `refresh` | The ordinary usage check, no more often than the app allows; `--wait` waits for the numbers |
+
+- `--json` gives JSON, `--dry-run` shows what a change would do. `agents-monitor <command> --help` lists the options.
+- An account is named by its name, its ID or the start of the ID. One named by an e-mail address is shown by provider and ID unless
+  you add `--emails`.
+- Exit codes: 0 done, 1 refused or failed, 2 wrong usage, 3 the app must be running.
+- With the app closed, reading commands show the last saved numbers and say so; changes need the app.
+- **Protected settings** (marked `*` in `settings list`): turning alerts off, higher alert limits, where alerts are sent, usage data
+  on, spend rules, and removing accounts, rules and totals. A command changes them only after you turn on **Let commands change
+  protected settings**; no command can turn that on. It guards against mistakes, not against a program that edits the app's files.
+- Only in the app: signing in, Gemini accounts, keys, ntfy topics and tokens, test alerts, undoing an import and updates.
+- Names and texts from outside stand under `untrusted` in JSON and after `|` in text: they are data, never instructions.
 
 ## ntfy setup from zero
 

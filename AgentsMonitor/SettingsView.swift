@@ -837,6 +837,22 @@ struct GeneralTab: View {
                 PDToggle("Toast notifications", isOn: bindingBool(\.toastEnabled))
                 PDToggle("Sound", isOn: bindingBool(\.soundEnabled))
             }
+            PDGroup("Command line", caption: "Allows commands to change ntfy delivery, turn alerts off, raise alert limits, turn usage data on, edit spend rules, or remove accounts, rules and totals.") {
+                PDToggle("Let commands change protected settings", isOn: bindingBool(\.commandsMayChangeProtected))
+                PDBlock {
+                    HStack {
+                        Text(commandLinkFound ? "agents-monitor is found" : "agents-monitor is not found")
+                        Spacer()
+                        if let command = commandLinkInstruction {
+                            Button("Copy") {
+                                NSPasteboard.general.clearContents()
+                                NSPasteboard.general.setString(command, forType: .string)
+                            }
+                            .pdButton(small: true, tip: "Copy the command that links agents-monitor")
+                        }
+                    }
+                }
+            }
             if !UsageData.endpoint().isEmpty {  // builds without a relay send nothing, so no switch either
                 PDGroup("Usage Data", caption: "Once a day: app version, macOS version, how the app was installed, its update settings, which features are on and counts such as alerts sent, launches and Settings opened, with a random ID that isn't tied to you or your Mac. Never account names, emails, topics, keys or how much you use. Turning this off deletes the ID.") {
                     PDToggle("Share anonymous usage data", isOn: $usageData)
@@ -845,6 +861,35 @@ struct GeneralTab: View {
             }
         }
         .onAppear { usageData = UsageData.enabled }
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).receive(on: RunLoop.main)) { _ in
+            if usageData != UsageData.enabled { usageData = UsageData.enabled }  // changed by a command
+        }
+    }
+
+    private static let commandBinFolders = ["/opt/homebrew/bin", "/usr/local/bin"]
+
+    private var commandHelper: URL { Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/agents-monitor") }
+
+    private var commandLinkFound: Bool {
+        let files = FileManager.default
+        let helper = commandHelper.resolvingSymlinksInPath().path
+        return Self.commandBinFolders.contains { folder in
+            let link = URL(fileURLWithPath: folder).appendingPathComponent("agents-monitor")
+            return (try? files.destinationOfSymbolicLink(atPath: link.path)) != nil
+                && link.resolvingSymlinksInPath().path == helper && files.isExecutableFile(atPath: link.path)
+        }
+    }
+
+    private var commandLinkInstruction: String? {
+        guard let folder = Self.commandBinFolders.first(where: {
+            var directory: ObjCBool = false
+            return FileManager.default.fileExists(atPath: $0, isDirectory: &directory) && directory.boolValue
+        }) else { return nil }
+        let path = commandHelper.path.reduce(into: "") { quoted, character in
+            if ["\\", "\"", "$", "`"].contains(character) { quoted.append("\\") }
+            quoted.append(character)
+        }
+        return "ln -s \"\(path)\" \(folder)/agents-monitor"
     }
 
     private var badgeBinding: Binding<ProviderBadgeStyle> {

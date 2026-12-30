@@ -72,10 +72,6 @@ enum GuideApp {
 
     /// What's New pages, one per feature worth showing after an update.
     static let news: [GuidePage] = [
-        GuidePage(news: "guide", introduced: "1.16.0",
-                  title: "New: the Agents Monitor Guide",
-                  text: "A short guide walks through the menu bar, the popover, alerts and accounts. Open it any time from the menu-bar icon's right-click menu, Settings › General or About.",
-                  picture: "The first page of the Agents Monitor Guide.", art: .menuBar, guide: "menu-bar"),
         GuidePage(news: "alert-styles", introduced: "1.17.0",
                   title: "New alert styles",
                   text: "A toast is now a Meter: the % used on a bar with the alert mark, the limit and when it resets. Settings has three more: Hairline is a plain card, Island the same card in colour, and Capsule a short card that opens when you point at it.",
@@ -119,6 +115,10 @@ enum GuideApp {
                   title: "Export and import your accounts",
                   text: "Settings › Accounts can export a list for another computer. Import from File… shows what will change. Take over the settings too is optional. Sign-ins stay on each computer, and Undo Import can reverse the last import.",
                   picture: "An import preview showing a new Claude account and an account that stays.", art: .accountFile, guide: "account-file"),
+        GuidePage(news: "command-line", introduced: "NEXT",
+                  title: "A command for you and your agents",
+                  text: "agents-monitor room says where there is room left; other commands show history and alerts and change accounts and settings, with JSON for scripts. Settings › General › Command line shows how to put it on your path.",
+                  picture: "Three account cards with bars and reset times.", art: .rows),
         GuidePage(news: "fixes", introduced: "1.23.2", updated: "1.25.2", changed: "Lists the fixes in this update",
                   title: "Fixes in this update",
                   text: "Long alert titles can be read: two lines in a closed row, all of it in an open one. Quitting waits until a login being renewed or added is saved, and cleans up a browser sign-in. All Release Notes has the rest.",

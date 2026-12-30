@@ -386,6 +386,8 @@ public struct UsageSnapshot: Sendable, Hashable {
     public var creditsLeft: String?
     /// For a plan with no limit at all: whether credits are left to work with; nil when the answer says nothing about it.
     public var roomOutsideLimits: Bool?
+    /// The workspace's spending limit is reached: no work, whatever the windows say. Used-up extra credits are no such block, the plan goes on.
+    var workspaceBlocked = false
     /// Plain lines under the limits for what has no window (a workspace's spending limit).
     public var notes: [String] = []
 

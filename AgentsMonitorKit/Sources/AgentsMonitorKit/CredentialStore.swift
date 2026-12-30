@@ -27,6 +27,10 @@ public struct LoginItems: Sendable {
     var delete: @Sendable (String) -> Bool
     var exists: @Sendable (String) -> Bool? = { _ in nil }
 
+    static let empty = LoginItems(read: { _ in throw CredentialError.notFound },
+                                  write: { _, _ in throw CredentialError.denied },
+                                  delete: { _ in false }, exists: { _ in false })
+
     public static let keychain = LoginItems(read: { try KeychainService.readPayload(service: $0) },
                                             write: { try KeychainService.writeOwnedPayload($0, service: $1) },
                                             delete: { KeychainService.deleteOwnedPayload(service: $0) },
@@ -41,6 +45,7 @@ public struct LoginItems: Sendable {
 /// doesn't take is kept in memory and saved later. All use of one account's login goes through one store.
 public actor CredentialStore {
     private let session: URLSession
+    private let home: String
     private var negativeCacheUntil: [UUID: Date] = [:]
     /// A renewed login the Keychain did not take yet: the only copy, the saved one is used up.
     private var unsaved: [UUID: Data] = [:]
@@ -75,8 +80,10 @@ public actor CredentialStore {
     public static let finishLimit = renewalLimit + saveLimit + 10
 
     /// Not public: the app has one, `AppStore.credentialStore`. A second one would not know of a renewal under way and could lose the login.
-    init(session: URLSession = .shared, items: LoginItems = .keychain, patience: TimeInterval = 10) {
+    init(session: URLSession = .shared, items: LoginItems = .keychain, patience: TimeInterval = 10,
+         home: String = NSHomeDirectory()) {
         self.session = session
+        self.home = home
         self.items = items
         self.patience = patience
     }
@@ -98,7 +105,7 @@ public actor CredentialStore {
             }
             do {
                 var payloads: [Data] = []
-                for service in KeychainService.serviceNames(forConfigDir: configDirPath) {
+                for service in KeychainService.serviceNames(forConfigDir: configDirPath, home: home) {
                     do { payloads.append(try items.read(service)) }
                     catch CredentialError.notFound { continue }
                 }
@@ -227,13 +234,23 @@ public actor CredentialStore {
         (unsaved[accountId], given[accountId], renewedEarly[accountId]) = (nil, nil, nil)
     }
 
+    func hasCommandFolderLogin(_ services: [String]) -> Bool {
+        let payloads = services.compactMap { try? items.read($0) }
+        return Self.loginStatus(payloads: payloads) != .none
+    }
+
+    /// Metadata only, including a login whose latest contents are still being saved.
+    func commandOwnLoginKept(_ id: UUID) -> Bool? {
+        if accountUndoReserved.contains(id) || remoteSaves[id] != nil || renewals[id] != nil || unsaved[id] != nil { return true }
+        let current = items.exists(KeychainService.ownedServiceName(accountId: id))
+        let legacy = items.exists(KeychainService.legacyOwnedServiceName(accountId: id))
+        if current == true || legacy == true { return true }
+        return current == false && legacy == false ? false : nil
+    }
+
     /// Unknown presence counts as a sign-in. No payload is read or changed.
     func reserveUnsignedForAccountUndo(_ ids: [UUID]) -> Set<UUID> {
-        let unsigned = Set(ids.filter { id in
-            !accountUndoReserved.contains(id) && remoteSaves[id] == nil && renewals[id] == nil && unsaved[id] == nil
-                && items.exists(KeychainService.ownedServiceName(accountId: id)) == false
-                && items.exists(KeychainService.legacyOwnedServiceName(accountId: id)) == false
-        })
+        let unsigned = Set(ids.filter { commandOwnLoginKept($0) == false })
         accountUndoReserved.formUnion(unsigned)
         return unsigned
     }
@@ -261,7 +278,7 @@ public actor CredentialStore {
     public func folder(with login: Data, among folders: [String]) -> String? {
         let mine = Set([Self.accessToken(from: login), Self.refreshToken(from: login)].compactMap { $0 }.filter { !$0.isEmpty })
         return folders.first { folder in
-            KeychainService.serviceNames(forConfigDir: folder).contains { service in
+            KeychainService.serviceNames(forConfigDir: folder, home: home).contains { service in
                 guard let data = try? items.read(service) else { return false }  // can't be read: nothing to compare with
                 return [Self.accessToken(from: data), Self.refreshToken(from: data)].contains { $0.map(mine.contains) ?? false }
             }

@@ -11,6 +11,7 @@ final class VectorPersistenceTests: XCTestCase {
             }
         }
         stored(Settings.self, "default settings", "{}")
+        stored(Settings.self, "protected commands enabled", #"{"commandsMayChangeProtected":true}"#)
         stored(Settings.self, "old session metric and hidden number and marks",
                #"{"pollSeconds":60,"thresholds":{"warning":65,"critical":99},"ntfyServer":"https://example.com","ntfyDefaultTopic":"work","menuBarMetric":"session","showPercentInMenuBar":false,"menuBarBlockedDot":false}"#)
         stored(Settings.self, "old weekly metric", #"{"look":null,"menuBarMetric":"weekly"}"#)

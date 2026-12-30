@@ -119,6 +119,7 @@
             "unknown" : "fixture-unknown",
             "warning" : "island"
           },
+          "commandsMayChangeProtected" : false,
           "criticalAlerts" : true,
           "extraUsageAlerts" : true,
           "groupAlwaysExpanded" : false,
@@ -305,6 +306,7 @@
             "unknown" : "fixture-unknown",
             "warning" : "island"
           },
+          "commandsMayChangeProtected" : false,
           "criticalAlerts" : true,
           "extraUsageAlerts" : true,
           "groupAlwaysExpanded" : false,
@@ -935,6 +937,7 @@
             "unknown" : "fixture-local-style",
             "warning" : "meter"
           },
+          "commandsMayChangeProtected" : false,
           "criticalAlerts" : true,
           "extraUsageAlerts" : true,
           "groupAlwaysExpanded" : false,
@@ -1130,6 +1133,7 @@
             "unknown" : "fixture-local-style",
             "warning" : "meter"
           },
+          "commandsMayChangeProtected" : false,
           "criticalAlerts" : true,
           "extraUsageAlerts" : true,
           "groupAlwaysExpanded" : false,
@@ -1291,6 +1295,7 @@
             "unknown" : "fixture-local-style",
             "warning" : "meter"
           },
+          "commandsMayChangeProtected" : false,
           "criticalAlerts" : true,
           "extraUsageAlerts" : true,
           "groupAlwaysExpanded" : false,
@@ -1497,6 +1502,7 @@
             "unknown" : "fixture-local-style",
             "warning" : "island"
           },
+          "commandsMayChangeProtected" : false,
           "criticalAlerts" : true,
           "extraUsageAlerts" : true,
           "groupAlwaysExpanded" : false,
@@ -1687,6 +1693,7 @@
             "unknown" : "fixture-local-style",
             "warning" : "meter"
           },
+          "commandsMayChangeProtected" : false,
           "criticalAlerts" : true,
           "extraUsageAlerts" : true,
           "groupAlwaysExpanded" : false,
@@ -1940,6 +1947,7 @@
             "unknown" : "fixture-local-style",
             "warning" : "meter"
           },
+          "commandsMayChangeProtected" : false,
           "criticalAlerts" : true,
           "extraUsageAlerts" : true,
           "groupAlwaysExpanded" : false,
@@ -2056,6 +2064,7 @@
           "alertStyles" : {
 
           },
+          "commandsMayChangeProtected" : false,
           "criticalAlerts" : true,
           "extraUsageAlerts" : true,
           "groupAlwaysExpanded" : false,
@@ -2243,6 +2252,7 @@
             "critical" : "hairline",
             "warning" : "island"
           },
+          "commandsMayChangeProtected" : false,
           "criticalAlerts" : true,
           "extraUsageAlerts" : true,
           "groupAlwaysExpanded" : false,
@@ -2349,6 +2359,7 @@
           "alertStyles" : {
 
           },
+          "commandsMayChangeProtected" : false,
           "criticalAlerts" : true,
           "extraUsageAlerts" : true,
           "groupAlwaysExpanded" : false,
@@ -2538,6 +2549,7 @@
             "critical" : "hairline",
             "warning" : "island"
           },
+          "commandsMayChangeProtected" : false,
           "criticalAlerts" : true,
           "extraUsageAlerts" : true,
           "groupAlwaysExpanded" : false,
@@ -2643,6 +2655,7 @@
           "alertStyles" : {
 
           },
+          "commandsMayChangeProtected" : false,
           "criticalAlerts" : true,
           "extraUsageAlerts" : true,
           "groupAlwaysExpanded" : false,
@@ -2780,6 +2793,7 @@
           "alertStyles" : {
 
           },
+          "commandsMayChangeProtected" : false,
           "criticalAlerts" : true,
           "extraUsageAlerts" : true,
           "groupAlwaysExpanded" : false,
@@ -2878,6 +2892,7 @@
           "alertStyles" : {
 
           },
+          "commandsMayChangeProtected" : false,
           "criticalAlerts" : true,
           "extraUsageAlerts" : true,
           "groupAlwaysExpanded" : false,

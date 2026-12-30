@@ -377,7 +377,7 @@ extension AppStore {
 
     /// Saved prefs; without any (first launch of this version), the old pins once. `save()` always writes the
     /// key, so the migration never runs again.
-    static func loadAnthropicKeyPrefs(_ defaults: UserDefaults = .standard) -> [String: KeyPrefs] {
+    static func loadAnthropicKeyPrefs(_ defaults: UserDefaults) -> [String: KeyPrefs] {
         guard let data = defaults.data(forKey: anthropicKeyPrefsKey) else {
             return KeyPrefsMigration.fromPins(defaults.string(forKey: legacyAnthropicPinsKey) ?? "")
         }
@@ -385,22 +385,22 @@ extension AppStore {
     }
 
     /// `managed`: keys listed by a version that kept no memory.
-    static func loadKeyMemory(managed: Bool, _ defaults: UserDefaults = .standard) -> KeyMemory {
+    static func loadKeyMemory(managed: Bool, _ defaults: UserDefaults) -> KeyMemory {
         if let memory = defaults.data(forKey: keyMemoryKey).flatMap({ try? JSONDecoder().decode(KeyMemory.self, from: $0) }) { return memory }
         var memory = KeyMemory()
         memory.openRouterListed = managed
         return memory
     }
 
-    static func loadSpendGroups(_ defaults: UserDefaults = .standard) -> [SpendGroup] {
+    static func loadSpendGroups(_ defaults: UserDefaults) -> [SpendGroup] {
         defaults.data(forKey: spendGroupsKey).flatMap { try? JSONDecoder().decode([SpendGroup].self, from: $0) } ?? []
     }
 
-    static func loadAnthropicPeriod(_ defaults: UserDefaults = .standard) -> AnthropicPeriod {
+    static func loadAnthropicPeriod(_ defaults: UserDefaults) -> AnthropicPeriod {
         defaults.string(forKey: anthropicPeriodKey).flatMap(AnthropicPeriod.init(rawValue:)) ?? .last30Days
     }
 
-    func saveKeyTotals(_ defaults: UserDefaults = .standard) {
+    func saveKeyTotals() {
         if let data = try? JSONEncoder().encode(anthropicKeyPrefs) { defaults.set(data, forKey: Self.anthropicKeyPrefsKey) }
         if let data = try? JSONEncoder().encode(spendGroups) { defaults.set(data, forKey: Self.spendGroupsKey) }
         if let data = try? JSONEncoder().encode(keyMemory) { defaults.set(data, forKey: Self.keyMemoryKey) }

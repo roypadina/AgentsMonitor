@@ -292,30 +292,15 @@ struct AccountImportBackup: Codable, Sendable {
     }
 
     static func write(_ data: Data, to url: URL) throws {
-        let fm = FileManager.default
-        let folder = url.deletingLastPathComponent()
-        do {
-            try fm.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-            var info = stat()
-            guard lstat(folder.path, &info) == 0, info.st_mode & S_IFMT == S_IFDIR,
-                  info.st_uid == geteuid(), info.st_mode & 0o077 == 0 else { throw AccountFileError.backup }
-            // The temporary file has private permissions from the moment it's created.
-            let temp = folder.appendingPathComponent(UUID().uuidString)
-            let fd = open(temp.path, O_WRONLY | O_CREAT | O_EXCL, 0o600)
-            guard fd >= 0 else { throw AccountFileError.backup }
-            defer { try? fm.removeItem(at: temp) }
-            let file = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
-            try file.write(contentsOf: data)
-            try file.synchronize()
-            try file.close()
-            guard rename(temp.path, url.path) == 0 else { throw AccountFileError.backup }
-        } catch { throw AccountFileError.backup }
+        do { try CommandPrivateFile.write(data, to: url) }
+        catch { throw AccountFileError.backup }
     }
 }
 
 extension AppStore {
     public func planAccountImport(_ file: AccountFile, choices: AccountImportChoices = .init(),
-                                  home: String = NSHomeDirectory()) -> AccountImportPlan {
+                                  home: String? = nil) -> AccountImportPlan {
+        let home = home ?? place.userHome.path
         let folders = AccountFile.inspectFolders(file.accounts.compactMap(\.folder), home: home)
         return AccountImportPlan(file: file, accounts: accounts, settings: settings, home: home,
                                  folderFacts: folders.facts, folderSpellings: folders.spellings, choices: choices)
@@ -336,26 +321,11 @@ extension AppStore {
 
     func applyAccountImport(_ plan: AccountImportPlan, geminiWait: Duration) async throws -> AccountImportResult {
         guard !accountImportInProgress else { throw AccountFileError.busy }
-        let folders = AccountFile.inspectFolders(Array(plan.folderFacts.keys), home: plan.home)
-        // Swift Strings compare canonically equivalent spellings as equal; the saved bytes have to match.
-        guard try Self.encodeAccountImportState(accounts, settings) == Self.encodeAccountImportState(plan.originalAccounts, plan.originalSettings),
-              folders.facts == plan.folderFacts, folders.spellings == plan.folderSpellings else {
-            throw AccountFileError.stale
-        }
-        guard plan.hasChanges else {
-            return AccountImportResult(added: [], needsSignIn: [], sentences: [], canUndo: canUndoAccountImport)
-        }
         accountImportInProgress = true
         defer { accountImportInProgress = false }
-        let (list, next, added) = plan.materialize()
-        let stored = try Self.encodeAccountImportState(list, next)
-        let backup = AccountImportBackup(version: 1, added: added.map(AccountImportBackup.Added.init),
-                                         accounts: plan.accountChanges, settings: plan.settingChanges)
-        guard let data = try? JSONEncoder().encode(backup) else { throw AccountFileError.backup }
-        try AccountImportBackup.write(data, to: accountImportBackupURL)
-        let pollChanged = next.pollSeconds != settings.pollSeconds
-        saveAccountImport(list, next, encoded: stored, added: added.map(\.id))
-        accountImportBackupRevision += 1
+        guard let (added, pollChanged) = try savePlannedAccountImport(plan, makeID: UUID.init) else {
+            return AccountImportResult(added: [], needsSignIn: [], sentences: [], canUndo: canUndoAccountImport)
+        }
         let geminiDeadline = ContinuousClock.now + geminiWait
         await refreshAfterAccountImport(pollChanged: pollChanged)
 
@@ -383,6 +353,32 @@ extension AppStore {
         }
         if let uncheckedGemini { notes.append("“\(uncheckedGemini.name)” was not checked.") }
         return AccountImportResult(added: added.map(\.name), needsSignIn: signedOut.map(\.name), sentences: notes, canUndo: canUndoAccountImport)
+    }
+
+    /// Command imports use the same validation, backup and save as the sheet.
+    func applyCommandAccountImport(_ plan: AccountImportPlan, makeID: () -> UUID) throws {
+        guard !accountImportInProgress else { throw AccountFileError.busy }
+        _ = try savePlannedAccountImport(plan, makeID: makeID)
+    }
+
+    private func savePlannedAccountImport(_ plan: AccountImportPlan, makeID: () -> UUID) throws -> ([Account], Bool)? {
+        let folders = AccountFile.inspectFolders(Array(plan.folderFacts.keys), home: plan.home)
+        // Swift Strings compare canonically equivalent spellings as equal; the saved bytes have to match.
+        guard try Self.encodeAccountImportState(accounts, settings) == Self.encodeAccountImportState(plan.originalAccounts, plan.originalSettings),
+              folders.facts == plan.folderFacts, folders.spellings == plan.folderSpellings else {
+            throw AccountFileError.stale
+        }
+        guard plan.hasChanges else { return nil }
+        let (list, next, added) = plan.materialize(id: makeID)
+        let stored = try Self.encodeAccountImportState(list, next)
+        let backup = AccountImportBackup(version: 1, added: added.map(AccountImportBackup.Added.init),
+                                         accounts: plan.accountChanges, settings: plan.settingChanges)
+        guard let data = try? JSONEncoder().encode(backup) else { throw AccountFileError.backup }
+        try AccountImportBackup.write(data, to: accountImportBackupURL)
+        let pollChanged = next.pollSeconds != settings.pollSeconds
+        saveAccountImport(list, next, encoded: stored, added: added.map(\.id))
+        accountImportBackupRevision += 1
+        return (added, pollChanged)
     }
 
     public func undoAccountImport() async throws -> AccountImportUndoResult {

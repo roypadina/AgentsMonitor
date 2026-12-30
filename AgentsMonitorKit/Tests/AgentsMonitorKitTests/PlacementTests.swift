@@ -124,7 +124,7 @@ final class PlacementTests: XCTestCase {
     }
 
     @MainActor func testMoveAccounts() {
-        let store = AppStore()
+        let store = madeUpStore()
         store.accounts = ["a", "b", "c"].map { Account(name: $0, kind: .remote) }
         store.moveAccounts(fromOffsets: IndexSet(integer: 0), toOffset: 3)
         XCTAssertEqual(store.accounts.map(\.name), ["b", "c", "a"])
@@ -137,7 +137,7 @@ final class PlacementTests: XCTestCase {
     }
 
     @MainActor func testRenameAccount() {
-        let store = AppStore()
+        let store = madeUpStore()
         store.accounts = [Account(name: "old", kind: .remote)]
         let id = store.accounts[0].id
         store.renameAccount(id, to: "  Work \n")

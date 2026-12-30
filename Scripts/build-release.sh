@@ -14,6 +14,15 @@ xcodebuild -workspace AgentsMonitor.xcworkspace -scheme AgentsMonitor -configura
   ENABLE_CODE_COVERAGE=NO CLANG_COVERAGE_MAPPING=NO build  # coverage data would put this Mac's source paths in the app
 APP=build/Build/Products/Release/AgentsMonitor.app
 strip -S -x "$APP/Contents/MacOS/AgentsMonitor"  # debug symbols hold source paths too; before signing
+# Build the helper as a universal SwiftPM product and stage it before signing the bundle.
+build_command() {
+  swift build --package-path AgentsMonitorKit --scratch-path build/command -c release --arch arm64 --arch x86_64 "$@"
+}
+build_command --product agents-monitor
+HELPER="$APP/Contents/Helpers/agents-monitor"
+mkdir -p "$(dirname "$HELPER")"
+cp "$(build_command --show-bin-path)/agents-monitor" "$HELPER"
+strip -S -x "$HELPER"
 ID="${AGENTSMONITOR_SIGN_IDENTITY:-}"
 if [ -z "$ID" ] && security find-identity -v -p codesigning | grep -q "KeyLayoutSwitcher Dev"; then
   ID="KeyLayoutSwitcher Dev"
@@ -27,11 +36,15 @@ if [ -n "$ID" ]; then
     -not -path "$APP" | while read -r f; do
     codesign --force --options runtime --preserve-metadata=identifier,entitlements,flags -s "$ID" "$f"
   done
+  codesign --force --options runtime -s "$ID" "$HELPER"
   codesign --force --options runtime --entitlements "$ENT" -s "$ID" "$APP"
   rm -f "$ENT"
   codesign --verify --deep --strict "$APP"
   echo "Signed with: $ID"
 else
+  codesign --force -s - "$HELPER"
+  codesign --force --preserve-metadata=identifier,entitlements,flags -s - "$APP"
+  codesign --verify --deep --strict "$APP"
   echo "Stable signing identity not found: leaving the build ad-hoc signed"
 fi
 rm -f build/AgentsMonitor.zip

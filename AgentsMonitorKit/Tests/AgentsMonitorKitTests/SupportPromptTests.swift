@@ -88,7 +88,7 @@ final class SupportPromptTests: XCTestCase {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "UTC")!
         let now = install.addingTimeInterval(12 * 3600)  // noon
-        let store = AppStore()
+        let store = madeUpStore()
         let account = Account(name: "a", kind: .remote)
         store.accounts = [account]
         func sample(_ hoursAgo: Double, _ spend: Int) -> UsageSample {
@@ -106,7 +106,7 @@ final class SupportPromptTests: XCTestCase {
 
     @MainActor
     func testCalmOnlyWithFreshNumbersUnderTheWarningThreshold() {
-        let store = AppStore()
+        let store = madeUpStore()
         XCTAssertFalse(store.isCalm, "no accounts: nothing was looked at")
         let account = Account(name: "a", kind: .remote)
         store.accounts = [account]
@@ -126,7 +126,7 @@ final class SupportPromptTests: XCTestCase {
 
     @MainActor
     func testAnthropicSpendErrorIsNotCalm() {
-        let store = AppStore()
+        let store = madeUpStore()
         let account = Account(name: "a", kind: .remote)
         store.accounts = [account]
         store.states[account.id] = .ok(UsageSnapshot(limits: [], spend: nil))
@@ -137,7 +137,7 @@ final class SupportPromptTests: XCTestCase {
 
     @MainActor
     func testOpenRouterErrorsAreNotCalm() {
-        let store = AppStore()
+        let store = madeUpStore()
         let account = Account(name: "a", kind: .remote)
         store.accounts = [account]
         store.states[account.id] = .ok(UsageSnapshot(limits: [], spend: nil))

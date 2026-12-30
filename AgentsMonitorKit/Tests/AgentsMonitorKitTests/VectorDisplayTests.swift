@@ -148,7 +148,7 @@ final class VectorDisplayTests: XCTestCase {
             gemini.id: .ok(snapshot([("monthly", 90)], used: 625)),
             hidden.id: .ok(snapshot([("session", 1)], used: 999))
         ]
-        let store = AppStore()
+        let store = madeUpStore()
         func record(_ name: String, accounts: [Account], states: [UUID: AccountState], look: Look,
                     showSpend: Bool = false, ages: [String: Double] = [:], note: String? = nil) throws {
             store.accounts = accounts

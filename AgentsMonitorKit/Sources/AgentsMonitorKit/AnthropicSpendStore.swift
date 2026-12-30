@@ -14,7 +14,7 @@ extension AppStore {
         // Connected = an Admin key is in the Keychain (Settings › Anthropic API, or `security add-generic-password -s AgentsMonitor-anthropic-admin`).
         let key: String
         do {
-            key = String(decoding: try KeychainService.readPayload(service: AnthropicSpend.adminService), as: UTF8.self)
+            key = String(decoding: try loginItems.read(AnthropicSpend.adminService), as: UTF8.self)
                 .trimmingCharacters(in: .whitespacesAndNewlines)
         } catch CredentialError.notFound {
             anthropicSpend = .off
@@ -76,7 +76,7 @@ extension AppStore {
             throw AnthropicSetupError(Self.anthropicMessage(error) + ".")
         }
         do {
-            try KeychainService.writeOwnedPayload(Data(key.utf8), service: AnthropicSpend.adminService)
+            try loginItems.write(Data(key.utf8), AnthropicSpend.adminService)
         } catch {
             throw AnthropicSetupError("Couldn't save the key in the Keychain.")
         }
@@ -86,7 +86,7 @@ extension AppStore {
     }
 
     public func disconnectAnthropicAdminKey() {
-        KeychainService.deleteOwnedPayload(service: AnthropicSpend.adminService)
+        _ = loginItems.delete(AnthropicSpend.adminService)
         anthropicSpend = .off
         anthropicSpendFetchedAt = nil
     }

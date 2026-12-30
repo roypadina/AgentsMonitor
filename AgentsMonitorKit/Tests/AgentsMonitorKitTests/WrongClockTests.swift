@@ -22,7 +22,7 @@ final class WrongClockTests: XCTestCase {
     /// One Codex account with a made-up login and a stub server; no Keychain, no real file.
     private func store() throws -> (AppStore, Account) {
         try Data(#"{"tokens":{"access_token":"qa-fake-access","account_id":"qa"}}"#.utf8).write(to: dir.appendingPathComponent("auth.json"))
-        let store = AppStore()
+        let store = madeUpStore()
         store.defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         store.usageHistory = UsageHistory(url: dir.appendingPathComponent("history.jsonl"))
         store.anthropicSpendFetchedAt = Date()  // its key is in the Keychain: not asked for here
@@ -74,7 +74,7 @@ final class WrongClockTests: XCTestCase {
     }
 
     func testSpendIsSampledAgain() {
-        let store = AppStore()
+        let store = madeUpStore()
         store.openRouterHistory = OpenRouterHistory(url: dir.appendingPathComponent("or.jsonl"))
         store.openRouterKeys = [OpenRouterKeyConfig(id: "k", source: .pasted, nickname: nil, lastName: nil, lastLabel: "K")]
         let now = Date()
