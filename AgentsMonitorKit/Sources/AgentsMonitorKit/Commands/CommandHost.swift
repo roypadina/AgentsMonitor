@@ -217,6 +217,10 @@ public final class StoreCommandHost: CommandHost {
                 anthropicPrefs[key.ref.id] = prefs == KeyPrefs() ? nil : prefs
             }
         }
+        // A key that commands don't show stays where it was.
+        for (index, key) in store.openRouterKeys.enumerated() where !CommandState.shows(key.id) {
+            routerKeys.insert(key, at: min(index, routerKeys.count))
+        }
         // Validate the save data before touching any settings or external switch.
         _ = try AppStore.encodeAccountImportState(accounts, settings)
         let encoder = JSONEncoder()

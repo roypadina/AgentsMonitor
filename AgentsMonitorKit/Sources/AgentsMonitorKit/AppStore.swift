@@ -506,6 +506,7 @@ public final class AppStore {
         }
         countedCheck = false
 
+        let place = self.place
         noteEmails(Self.accountEmails(for: accounts, readFolderEmail: { KeychainService.claudeEmail(configDir: $0, home: place.userHome.path) }))
 
         let now = Date()
@@ -531,7 +532,6 @@ public final class AppStore {
         let managementKeyConfigured = settings.openRouter.managementKeyConfigured
         let openRouterClient = self.openRouterClient
         let loginItems = self.loginItems
-        let place = self.place
         async let openRouter = Self.fetchOpenRouter(configs: openRouterConfigs,
                                                     managementKeyConfigured: managementKeyConfigured,
                                                     client: openRouterClient, items: loginItems)

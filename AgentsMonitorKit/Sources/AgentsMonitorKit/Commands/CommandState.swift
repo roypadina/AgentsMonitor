@@ -352,8 +352,12 @@ public struct CommandState: Codable, Equatable, Sendable {
             return key
         }
         // An ID stands in lines of the app's own: one that could break a line is no ID of these services.
-        keys.removeAll { !$0.ref.id.utf8.allSatisfy { (0x21...0x7e).contains($0) } }
+        keys.removeAll { !Self.shows($0.ref.id) }
         totals = store.spendGroups
         rules = store.spendRules
     }
+}
+
+extension CommandState {
+    static func shows(_ keyID: String) -> Bool { keyID.utf8.allSatisfy { (0x21...0x7e).contains($0) } }
 }

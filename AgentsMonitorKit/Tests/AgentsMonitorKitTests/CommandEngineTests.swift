@@ -220,7 +220,7 @@ extension CommandEngineTests {
                 UsageSample(account: work.id, snapshot: UsageSnapshot(limits: [session(percent)], spend: nil), at: now.addingTimeInterval(Double(index - 2) * 1200))
             }
             store.settings.thresholds = .init(warning: 90, critical: 95)
-            store.openRouterKeys = ["good-1", "bad\nline"].map { OpenRouterKeyConfig(id: $0, source: .managed) }
+            store.openRouterKeys = ["bad\nline", "good-1"].map { OpenRouterKeyConfig(id: $0, source: .managed) }
             let host = StoreCommandHost(store: store, version: "1", home: root.path)
             func ask(_ args: String...) async throws -> Any {
                 let answer = await CommandEngine.answer(CommandCall(args: args + ["--json"], input: nil, folder: root.path),
@@ -236,6 +236,8 @@ extension CommandEngineTests {
             XCTAssertEqual((alerts?["limits"] as? [Any])?.count, 0, "85% is under the user's 90%")
             let keys = (try await ask("keys") as? [String: Any])?["keys"] as? [[String: Any]]
             XCTAssertEqual(keys?.compactMap { $0["ref"] as? String }, ["or:good-1"])
+            _ = try await ask("settings", "set", "app.pollSeconds", "180")
+            XCTAssertEqual(store.openRouterKeys.map(\.id), ["bad\nline", "good-1"], "a change keeps the key no command shows")
         }
     }
 
