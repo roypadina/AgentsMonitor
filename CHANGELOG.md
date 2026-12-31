@@ -215,8 +215,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Point at a toast to keep it on screen; click it to close it. VoiceOver reads each toast, its reset time included.
 - Guide and What's New pages for the new styles.
 
-### Fixed
-
 ## [1.16.0] - 2026-12-07
 
 ### Added
