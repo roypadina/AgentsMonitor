@@ -33,7 +33,7 @@ final class UsageKitTests: XCTestCase {
         d.set(true, forKey: "SUAutomaticallyUpdate")
         d.set("1.2.3", forKey: "SUSkippedVersion")
         XCTAssertEqual(UsageData.updateSettings(info: ["SUEnableAutomaticChecks": true], defaults: d, sparkle: true),
-                       ["updateChecks": "never", "autoInstall": "true", "skippedVersion": "true"])
+                       ["updateChecks": "off", "autoInstall": "true", "skippedVersion": "true"])
     }
 
     func testLaunchCounts() {

@@ -16,8 +16,8 @@ import SwiftUI
 #if !DEMO
 extension UpdateSettingsRows {
     static var example: some View {
-        UpdateSettingsRows(choice: .constant(.quiet), quietPopUp: .constant(false), automaticInstall: false,
-                           version: "2.0", canCheck: true, showWhatsNew: {}, check: {})
+        UpdateSettingsRows(checks: .constant(true), choice: .constant(.weekly), automaticInstall: false,
+                           version: "2.0", canCheck: true, showWhatsNew: {}, openReleaseNotes: {}, check: {})
     }
 }
 #endif

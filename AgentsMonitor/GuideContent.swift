@@ -118,7 +118,7 @@ enum GuideApp {
         GuidePage(news: "update-choice", introduced: "NEXT",
                   title: "Updates and alerts on your terms",
                   text: "Choose when to hear about new versions in Settings › About. Drag alerts to move them or choose Snooze to see them later if they still apply.",
-                  picture: "The Updates settings with Quietly selected and an update ready.", art: .updates, guide: "alert-style"),
+                  picture: "The Updates settings with Once a week selected and an update ready.", art: .updates, guide: "alert-style"),
         GuidePage(news: "fixes", introduced: "1.23.2", updated: "1.26.0", changed: "Lists the fixes in this update",
                   title: "Fixes in this update",
                   text: "A report or a request you typed but did not send is back after a quit, an update or a crash. Long account names use the free room in the popover. An OpenRouter key that comes back keeps its name and switches.",

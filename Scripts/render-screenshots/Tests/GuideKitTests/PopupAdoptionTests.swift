@@ -68,8 +68,8 @@ final class PopupAdoptionTests: XCTestCase {
     func testUpdatePopupMovesWithoutRunningItsActions() throws {
         let screen = try XCTUnwrap(NSScreen.main)
         var acted = false
-        let content = makeUpdateCard(name: GuideApp.name, icon: nil, version: "2.0", count: 2,
-                                     showWhatsNew: { acted = true }, snooze: { _ in acted = true })
+        let content = makeUpdateCard(name: GuideApp.name, icon: nil, version: "2.0", count: 2, automaticInstall: false,
+                                     showWhatsNew: { acted = true }, openReleaseNotes: {}, snooze: { _ in acted = true })
         let panel = UpdateNoticePanel(content: content, theme: GuideApp.theme, visibleFrame: screen.visibleFrame,
                                       dismiss: { acted = true })
         defer { panel.hide() }

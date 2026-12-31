@@ -259,7 +259,7 @@ Download the latest `AgentsMonitor.zip` from
 
 ### Updating
 
-In Settings → About → Updates, choose Right away, Once a week, Quietly, or Never check. Check for Updates… is also available in the About window. When an update is ready, choose Install Update from the menu to read what changed and install it. An in-app update needs no `xattr` step. Homebrew users can also run
+In Settings → About → Updates, choose when a pop-up tells you about a new version: **When it is out**, **Once a week** or **Never**. A new version always shows in Settings and the menu. Turn off **Check for new versions every day** to stop the checks. Check for Updates… is also available in the About window. When an update is ready, choose Install Update from the menu to read what changed and install it. An in-app update needs no `xattr` step. Homebrew users can also run
 `brew upgrade --cask agents-monitor`.
 
 ### Build from source
@@ -365,7 +365,7 @@ every request (±1–2s observed) — exact comparison caused an alert on every 
   `chatgpt.com` (Codex), each carrying that account's own access token, and `openrouter.ai` for the OpenRouter keys you add. With a Gemini account added, Google's `agy` tool asks Google itself, with its own sign-in. With an Anthropic Admin API key connected, also `api.anthropic.com`'s Admin API (cost report, token counts and API key names). If you turn on **ntfy**,
   alert text (account name, limit, percentage) goes to the ntfy server and topic you configure.
   If update checks are enabled, the app downloads `appcast.xml` from github.com (the latest release), which sends nothing about you or your accounts.
-  To turn scheduled checks off, choose Never check in Settings → About → Updates.
+  To stop the checks, turn off Check for new versions every day in Settings → About → Updates.
   In release builds also one anonymous usage report a day and any bug report or feature request you send from the app, through a small relay (see **Usage data** and **Bug reports and feature requests** below). Nothing else, and no third parties besides Cloudflare (the relay), [TelemetryDeck](https://telemetrydeck.com) (usage reports) and GitHub (reports you send).
 - **Usage data (on by default).** Once a day Agents Monitor sends one anonymous report, so I can see which versions and features are used and what to fix next. The report never holds your account names or emails, tokens, ntfy server or topic, OpenRouter key names, config folders, or how much of your limits or spend you use. It holds:
   - a random ID made on your Mac (not tied to you, your Mac or your Apple ID), the day, the app version and build, the macOS major version (for example 27), Apple Silicon or Intel, and your language;

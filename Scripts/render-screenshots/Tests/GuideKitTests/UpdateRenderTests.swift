@@ -25,8 +25,8 @@ final class UpdateRenderTests: XCTestCase {
                             appearance: appearance, scheme: scheme,
                             to: directory.appendingPathComponent("alert-\(look).png"))
             for count in [1, 7] {
-                let card = makeUpdateCard(name: "Agents Monitor", icon: nil, version: "2.7.0", count: count,
-                                          showWhatsNew: {}, snooze: { _ in })
+                let card = makeUpdateCard(name: "Agents Monitor", icon: nil, version: "2.7.0", count: count, automaticInstall: false,
+                                          showWhatsNew: {}, openReleaseNotes: {}, snooze: { _ in })
                 let view = PDNoticeView(card, style: .island, onDismiss: {})
                 try capture(view, width: PDNoticeStyle.island.windowSize.width, height: 156,
                             appearance: appearance, scheme: scheme,
@@ -35,13 +35,13 @@ final class UpdateRenderTests: XCTestCase {
 
             let choices: [(String, UpdateChoice, Bool, String?)] = [
                 ("right-away", .rightAway, false, nil), ("weekly", .weekly, true, nil),
-                ("quiet", .quiet, false, nil), ("never", .never, false, nil),
-                ("version-ready", .quiet, false, "2.7.0")
+                ("never", .never, false, nil),
+                ("version-ready", .weekly, false, "2.7.0")
             ]
             for (label, choice, automatic, version) in choices {
-                let view = UpdateSettingsRows(choice: .constant(choice), quietPopUp: .constant(false),
+                let view = UpdateSettingsRows(checks: .constant(true), choice: .constant(choice),
                                               automaticInstall: automatic, version: version, canCheck: true,
-                                              showWhatsNew: {}, check: {}).padding(20)
+                                              showWhatsNew: {}, openReleaseNotes: {}, check: {}).padding(20)
                 try capture(view, width: 520, height: nil, appearance: appearance, scheme: scheme,
                             to: directory.appendingPathComponent("settings-\(label)-\(look).png"))
             }

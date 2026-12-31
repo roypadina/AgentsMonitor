@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Choose when to hear about updates in Settings › About.
+- Choose when a pop-up tells you about a new version: when it is out, once a week or never. The menu and Settings always show it, with the changes of every version you missed.
 - Drag alert pop-ups to move them, or snooze an alert for 15 minutes, an hour, or four hours.
 - See a summary in What’s New after catching up on two or more releases.
 
