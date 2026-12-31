@@ -34,6 +34,33 @@ final class SpendRuleTests: XCTestCase {
         XCTAssertEqual(eval(&engine, [rule], snap, at: now.addingTimeInterval(86400)).count, 1)
     }
 
+    @MainActor
+    func testSnoozedSpendRulesUseTheirOwnResetWindows() throws {
+        let store = madeUpStore()
+        let balance = SpendRule(kind: .balance, threshold: 10)
+        let cap = SpendRule(kind: .capRemaining, scope: .eachKey, window: .utcMonth, threshold: 10)
+        let spend = SpendRule(kind: .spend, window: .utcDay, threshold: 3)
+        let snapshot = OpenRouterSnapshot(
+            keys: [.init(id: "sample", label: "Sample", limit: 20, limitRemaining: 5, limitReset: "weekly", usageDaily: 4)],
+            balance: .init(totalCredits: 15, totalUsage: 10), fetchedAt: now)
+        store.spendRules = [balance, cap, spend]
+        store.openRouterState = .ok(snapshot)
+
+        let sunday = utc("2026-11-08T23:55:00Z")
+        let monday = utc("2026-11-09T00:10:00Z")
+        let tuesday = utc("2026-11-10T00:10:00Z")
+        var engine = AlertEngine()
+        let alerts = eval(&engine, store.spendRules, snapshot, at: sunday)
+        func alert(_ rule: SpendRule) throws -> Alert {
+            try XCTUnwrap(alerts.first { $0.key.contains(rule.id.uuidString) })
+        }
+
+        XCTAssertNotNil(store.currentAlert(for: try alert(balance), since: sunday, now: monday))
+        XCTAssertNil(store.currentAlert(for: try alert(cap), since: sunday, now: monday))
+        XCTAssertNotNil(store.currentAlert(for: try alert(cap), since: monday, now: tuesday))
+        XCTAssertNil(store.currentAlert(for: try alert(spend), since: sunday, now: monday))
+    }
+
     func testEachKey() throws {
         var engine = AlertEngine()
         let out = eval(&engine, [SpendRule(kind: .spend, scope: .eachKey, window: .utcDay, threshold: 3)], try snapshot())

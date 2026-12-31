@@ -1,9 +1,10 @@
 // Changelog 1.0.0 — shared by GuideKit and UpdateKit. Vendor one copy.
+// nonisolated: it also builds in an app target whose default isolation is the main actor.
 import Foundation
 
 /// A marketing version as numbers: "v1.2" == "1.2.0" == "1.2.0-beta.1" (a pre-release counts as its release).
 /// "NEXT", "" or anything without a leading number does not parse: that page is unreleased.
-struct GuideVersion: Comparable, Sendable {
+nonisolated struct GuideVersion: Comparable, Sendable {
     let parts: [Int]
 
     init?(_ text: String) {
@@ -26,7 +27,7 @@ struct GuideVersion: Comparable, Sendable {
     }
 }
 
-struct ChangelogSection: Equatable, Sendable {
+nonisolated struct ChangelogSection: Equatable, Sendable {
     let version: String
     let date: String?
     let body: String
@@ -34,7 +35,7 @@ struct ChangelogSection: Equatable, Sendable {
     var heading: String { [version, date].compactMap { $0 }.joined(separator: " — ") }
 }
 
-struct Changelog: Sendable {
+nonisolated struct Changelog: Sendable {
     let releases: [ChangelogSection]
     let isVersioned: Bool
     private let legacyBody: String?

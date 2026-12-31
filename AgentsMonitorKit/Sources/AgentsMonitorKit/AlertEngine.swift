@@ -24,6 +24,7 @@ public struct Alert: Equatable, Sendable {
     public let title: String
     public let body: String
     public let level: AlertLevel
+    fileprivate var burstStartedAt: Date? = nil
     public let gauge: AlertGauge? // limit alerts only: the numbers behind `body`, for the Meter toast
 
     // Explicit public init: a `public struct` only gets an `internal` synthesized memberwise
@@ -96,6 +97,7 @@ public struct AlertEngine {
         }
     }
     var memory: [String: MemoryEntry] = [:]
+    private var spendBurstStarts: [UUID: Date] = [:]
     /// The lines each limit was judged with last, in this run.
     private var judgedWith: [String: AlertThresholds] = [:]
 
@@ -114,6 +116,7 @@ public struct AlertEngine {
     public mutating func restoreMemory(from data: Data) {
         if let restored = try? JSONDecoder().decode([String: MemoryEntry].self, from: data) {
             memory = restored
+            spendBurstStarts.removeAll()
         }
     }
 
@@ -141,6 +144,7 @@ public struct AlertEngine {
 
     public mutating func reset() {
         memory.removeAll()
+        spendBurstStarts.removeAll()
     }
 
     private mutating func evaluateLimit(account: Account, limit: LimitInfo) -> Alert? {
@@ -184,8 +188,12 @@ public struct AlertEngine {
     /// it stays quiet, and it re-arms after `spendBurstIdle` of no movement. The first
     /// observation only records a baseline, so adding an account never alerts on past spend.
     private mutating func evaluateSpendBurst(account: Account, spend: SpendInfo?, now: Date) -> Alert? {
-        guard let spend, spend.enabled else { return nil }
+        guard let spend else { return nil }
         let key = "\(account.id)|spendWatch"
+        guard spend.enabled else {
+            spendBurstStarts[account.id] = nil
+            return nil
+        }
 
         guard let stored = memory[key], let lastUsed = stored.usedMinor else {
             memory[key] = MemoryEntry(level: .none, window: nil, usedMinor: spend.usedMinor)
@@ -194,6 +202,7 @@ public struct AlertEngine {
         guard spend.usedMinor != lastUsed else { return nil }
         guard spend.usedMinor > lastUsed else {
             // Monthly reset (or a plan change) — re-baseline, don't alert.
+            spendBurstStarts[account.id] = nil
             memory[key] = MemoryEntry(level: .none, window: nil, usedMinor: spend.usedMinor)
             return nil
         }
@@ -208,18 +217,25 @@ public struct AlertEngine {
         let isNewBurst = stored.lastIncreaseAt.map { !isWithin(Self.spendBurstIdle, of: $0, now: now) } ?? true
         memory[key] = MemoryEntry(level: .none, window: nil, usedMinor: spend.usedMinor, lastIncreaseAt: now)
         guard isNewBurst else { return nil }
+        spendBurstStarts[account.id] = now
 
         Self.log.info("extra usage started for \(account.name, privacy: .public): +\(delta) minor units")
+        return Self.spendBurstAlert(account: account, spend: spend, startedAt: now, delta: delta)
+    }
+
+    private static func spendBurstAlert(account: Account, spend: SpendInfo, startedAt: Date, delta: Int? = nil) -> Alert {
         let monthly = spend.limitFormatted.map { "\(spend.usedFormatted) of \($0) this month" }
             ?? "\(spend.usedFormatted) this month"
-        return Alert(accountId: account.id, accountName: account.name, key: "spendBurst",
-                     title: "\(account.name) — extra usage started",
-                     body: "\(spend.format(minor: delta)) just used · \(monthly)",
-                     level: .warning,
-                     gauge: spend.limitFormatted.map {  // no cap, no bar
-                         AlertGauge(percent: spend.percent, threshold: nil, resetsAt: nil,
-                                    value: spend.usedFormatted, limit: $0, note: "\(spend.format(minor: delta)) just used")
-                     })
+        let increase = delta.map { "\(spend.format(minor: $0)) just used" }
+        var alert = Alert(accountId: account.id, accountName: account.name, key: "spendBurst",
+                          title: "\(account.name) — \(delta == nil ? "extra usage" : "extra usage started")",
+                          body: increase.map { "\($0) · \(monthly)" } ?? monthly, level: .warning,
+                          gauge: spend.limitFormatted.map {  // no cap, no bar
+                              AlertGauge(percent: spend.percent, threshold: nil, resetsAt: nil,
+                                         value: spend.usedFormatted, limit: $0, note: increase)
+                          })
+        alert.burstStartedAt = startedAt
+        return alert
     }
 
     func currentLimitAlert(_ original: Alert, account: Account, snapshot: UsageSnapshot, now: Date) -> Alert? {
@@ -237,8 +253,11 @@ public struct AlertEngine {
                                        resetsAt: limit.resetsAt))
     }
 
-    func spendBurstIsActive(_ account: UUID, at now: Date) -> Bool {
-        memory["\(account)|spendWatch"]?.lastIncreaseAt.map { isWithin(Self.spendBurstIdle, of: $0, now: now) } ?? false
+    func currentSpendBurst(_ original: Alert, account: Account, spend: SpendInfo?, now: Date) -> Alert? {
+        guard let spend, spend.enabled, let startedAt = original.burstStartedAt,
+              spendBurstStarts[account.id] == startedAt, let lastIncrease = memory["\(account.id)|spendWatch"]?.lastIncreaseAt,
+              isWithin(Self.spendBurstIdle, of: lastIncrease, now: now) else { return nil }
+        return Self.spendBurstAlert(account: account, spend: spend, startedAt: startedAt)
     }
 
     /// Same logical window iff both absent, or both present within `windowTolerance`.
@@ -279,8 +298,9 @@ extension AppStore {
         if alert.accountId == OpenRouter.alertAccountId {
             let parts = alert.key.split(separator: "|")
             guard settings.openRouter.desktopAlerts, case let .ok(snapshot) = openRouterState,
-                  parts.count == 3, let rule = spendRules.first(where: { $0.id.uuidString == parts[1] }),
-                  rule.window.isRolling || rule.window.start(now: snoozedAt) == rule.window.start(now: now) else { return nil }
+                  parts.count == 3, let rule = spendRules.first(where: { $0.id.uuidString == parts[1] }) else { return nil }
+            let key = snapshot.keys.first { $0.id == parts[2] }
+            guard rule.windowStart(for: key, now: snoozedAt) == rule.windowStart(for: key, now: now) else { return nil }
             return current.evaluateSpendRules([rule], snapshot: snapshot,
                                               displayName: { id in openRouterKeys.first { $0.id == id }?.displayName ?? "OpenRouter key" },
                                               spent: { self.rollingSpent($0, $1, now: now) }, now: now)
@@ -289,7 +309,8 @@ extension AppStore {
         guard let account = accounts.first(where: { $0.id == alert.accountId }), account.desktopAlerts,
               case let .ok(snapshot) = states[account.id] else { return nil }
         if alert.key == "spendBurst" {
-            return settings.extraUsageAlerts && snapshot.spend != nil && alertEngine.spendBurstIsActive(account.id, at: now) ? alert : nil
+            guard settings.extraUsageAlerts else { return nil }
+            return alertEngine.currentSpendBurst(alert, account: account, spend: snapshot.spend, now: now)
         }
         return current.currentLimitAlert(alert, account: account, snapshot: snapshot, now: now)
     }

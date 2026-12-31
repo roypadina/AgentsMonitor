@@ -231,10 +231,10 @@ final class AlertEngineTests: XCTestCase {
         }
     }
 
-    private func spendState(usedMinor: Int, limitMinor: Int? = 80_000) -> AccountState {
+    private func spendState(usedMinor: Int, limitMinor: Int? = 80_000, enabled: Bool = true) -> AccountState {
         let spend = SpendInfo(usedMinor: usedMinor, limitMinor: limitMinor, exponent: 2, currency: "USD",
                               percent: limitMinor.map { min(100, usedMinor * 100 / max($0, 1)) } ?? 0,
-                              severity: .normal, enabled: true)
+                              severity: .normal, enabled: enabled)
         return .ok(UsageSnapshot(limits: [], spend: spend))
     }
 
@@ -265,6 +265,35 @@ final class AlertEngineTests: XCTestCase {
 
         // After the idle window, the next increase is a new burst.
         XCTAssertEqual(burstAlerts(engine.evaluate(account: acct, state: spendState(usedMinor: 9_100), now: t0.addingTimeInterval(900 + AlertEngine.spendBurstIdle + 1))).count, 1)
+    }
+
+    @MainActor
+    func testSnoozedSpendBurstRequiresTheOriginalActiveBurstAndUsesCurrentSpend() throws {
+        let store = madeUpStore()
+        let account = account()
+        store.accounts = [account]
+        let started = Date(timeIntervalSince1970: 1_000_000)
+        let snoozed = started.addingTimeInterval(5)
+
+        func poll(_ amount: Int, at date: Date, enabled: Bool = true) -> [Alert] {
+            let state = spendState(usedMinor: amount, enabled: enabled)
+            store.states[account.id] = state
+            return burstAlerts(store.alertEngine.evaluate(account: account, state: state, now: date))
+        }
+
+        _ = poll(5_000, at: started.addingTimeInterval(-60))
+        let alert = try XCTUnwrap(poll(5_250, at: started).first)
+        let wake = snoozed.addingTimeInterval(900)
+        XCTAssertTrue(poll(6_000, at: wake).isEmpty)
+        let reminder = try XCTUnwrap(store.currentAlert(for: alert, since: snoozed, now: wake))
+        XCTAssertEqual(reminder.gauge?.value, "$60.00")
+        XCTAssertEqual(reminder.body, "$60.00 of $800.00 this month")
+
+        let nextBurst = wake.addingTimeInterval(AlertEngine.spendBurstIdle + 1)
+        let newAlert = try XCTUnwrap(poll(7_000, at: nextBurst).first)
+        XCTAssertNil(store.currentAlert(for: alert, since: snoozed, now: nextBurst))
+        _ = poll(7_000, at: nextBurst, enabled: false)
+        XCTAssertNil(store.currentAlert(for: newAlert, since: nextBurst, now: nextBurst))
     }
 
     func testExtraUsageBurstIgnoresMonthlyResetAndRespectsToggle() {

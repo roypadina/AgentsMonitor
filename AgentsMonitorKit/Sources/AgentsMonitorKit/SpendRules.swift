@@ -190,6 +190,17 @@ public struct SpendRule: Codable, Identifiable, Hashable, Sendable {
         level = try c.decodeIfPresent(AlertLevel.self, forKey: .level) ?? .warning
     }
 
+    func windowStart(for key: OpenRouterKeyUsage? = nil, now: Date) -> Date? {
+        switch kind {
+        case .spend:
+            return window.isRolling ? nil : window.start(now: now)
+        case .capRemaining:
+            return (key?.limitReset ?? key?.budget?.resetInterval).flatMap { OpenRouter.utcWindowStart($0, now: now) }
+        case .balance:
+            return nil
+        }
+    }
+
     private var thresholdText: String {
         unit == .percent && kind == .capRemaining ? "\(String(format: "%g", threshold))%" : OpenRouter.formatUSD(threshold)
     }
@@ -248,7 +259,7 @@ extension AlertEngine {
         for rule in rules where rule.enabled {
             switch rule.kind {
             case .spend:
-                let windowId: Date? = rule.window.isRolling ? nil : rule.window.start(now: now)
+                let windowId = rule.windowStart(now: now)
                 func test(_ target: String, _ total: Double, _ name: String) {
                     check(rule, target: target, breached: total >= rule.threshold, windowId: windowId,
                           title: "OpenRouter — \(name)",
@@ -271,14 +282,12 @@ extension AlertEngine {
                 // shortcut: "all keys" behaves as "each key"; the editor only offers those two + single keys.
                 for key in scoped(rule.scope) {
                     guard let total = key.capTotal, let remaining = key.capRemaining, total > 0 else { continue }
-                    let interval = key.limitReset ?? key.budget?.resetInterval
-                    let windowId = interval.flatMap { OpenRouter.utcWindowStart($0, now: now) }
                     let percent = remaining / total * 100
                     let (value, left, below) = rule.unit == .percent
                         ? (percent, "\(Int(percent.rounded()))% left", "\(String(format: "%g", rule.threshold))%")
                         : (remaining, "\(OpenRouter.formatUSD(remaining)) of \(OpenRouter.formatUSD(total)) left",
                            OpenRouter.formatUSD(rule.threshold))
-                    check(rule, target: key.id, breached: value <= rule.threshold, windowId: windowId,
+                    check(rule, target: key.id, breached: value <= rule.threshold, windowId: rule.windowStart(for: key, now: now),
                           title: "OpenRouter — \(displayName(key.id)) cap", body: "\(left) · below \(below)")
                 }
 
