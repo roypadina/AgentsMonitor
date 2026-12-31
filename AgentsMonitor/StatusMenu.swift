@@ -50,6 +50,7 @@ import AgentsMonitorKit
     /// Built fresh on every click so the update item is current.
     func menu() -> NSMenu {
         let m = NSMenu()
+        m.autoenablesItems = false
         @discardableResult func item(_ title: String, _ action: Selector, key: String = "") -> NSMenuItem {
             let i = NSMenuItem(title: title, action: action, keyEquivalent: key)
             i.target = self
@@ -70,7 +71,7 @@ import AgentsMonitorKit
             }
             m.addItem(.separator())
         }
-        item(Updates.menuTitle, #selector(update))
+        item(Updates.menuTitle, #selector(update)).isEnabled = Updates.notice.canCheck
         m.addItem(.separator())
         item("Settings…", #selector(settings), key: ",")
         item("About Agents Monitor", #selector(about))
@@ -96,7 +97,7 @@ import AgentsMonitorKit
         return m
     }
 
-    @objc private func update() { Updates.check() }
+    @objc private func update() { Updates.installOrCheck() }
     @objc private func settings() { SettingsWindow.shared.show() }
     @objc private func about() { AboutInfo.showWindow() }
     @objc private func kofi() { SupportPrompt.shared.openKofi() }

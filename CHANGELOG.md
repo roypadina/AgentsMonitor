@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Choose when to hear about updates in Settings › About.
+- Drag alert pop-ups to move them, or snooze an alert for 15 minutes, an hour, or four hours.
+- See a summary in What’s New after catching up on two or more releases.
+
 ## [1.26.0] - 2026-12-30
 
 ### Added

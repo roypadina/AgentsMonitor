@@ -114,13 +114,13 @@ struct AboutView: View {
 struct AboutTab: View {
     var body: some View {
         PDPane {
+            Updates.settings.environment(\.pdTheme, AppLook.theme)
             PDGroup {
                 VStack(spacing: 10) {
                     Image(nsImage: NSApp.applicationIconImage)
                         .resizable().frame(width: 64, height: 64).accessibilityHidden(true)
                     Text("Agents Monitor").font(PDType.sentence)
                     Text("Version \(AboutInfo.version)").font(PDType.meta).foregroundStyle(AppLook.theme.secondaryInk)
-                    Button("Check for Updates…") { Updates.check() }.pdButton(tip: "Look for a newer version")
                     HStack {
                         Button("About Agents Monitor…") { AboutInfo.showWindow() }.pdButton(tip: "Who made it, and where to report an issue")
                         Button("Welcome Guide…") { WelcomeWindow.show() }.pdButton(tip: "The window from the first launch")

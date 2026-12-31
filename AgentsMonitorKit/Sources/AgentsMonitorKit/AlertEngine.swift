@@ -222,6 +222,25 @@ public struct AlertEngine {
                      })
     }
 
+    func currentLimitAlert(_ original: Alert, account: Account, snapshot: UsageSnapshot, now: Date) -> Alert? {
+        let limits = snapshot.limits + [snapshot.spend?.asLimitInfo].compactMap { $0 }
+        guard let limit = limits.first(where: { $0.id == original.key }),
+              original.gauge?.resetsAt.map({ $0 > now }) ?? true,
+              limit.resetsAt.map({ $0 > now }) ?? true,
+              Self.isSameWindow(original.gauge?.resetsAt, limit.resetsAt) else { return nil }
+        let graded = account.provider == .claude ? Self.severityLevel(limit.severity) : .none
+        let level = max(graded, Self.thresholdLevel(percent: limit.percent, thresholds: thresholds))
+        guard level >= original.level else { return nil }
+        return Alert(accountId: account.id, accountName: account.name, key: limit.id,
+                     title: "\(account.name) — \(limit.label)", body: "\(limit.percent)% used", level: original.level,
+                     gauge: AlertGauge(percent: limit.percent, threshold: original.level == .critical ? thresholds.critical : thresholds.warning,
+                                       resetsAt: limit.resetsAt))
+    }
+
+    func spendBurstIsActive(_ account: UUID, at now: Date) -> Bool {
+        memory["\(account)|spendWatch"]?.lastIncreaseAt.map { isWithin(Self.spendBurstIdle, of: $0, now: now) } ?? false
+    }
+
     /// Same logical window iff both absent, or both present within `windowTolerance`.
     static func isSameWindow(_ a: Date?, _ b: Date?) -> Bool {
         switch (a, b) {
@@ -250,5 +269,28 @@ public struct AlertEngine {
         if percent >= thresholds.critical { return .critical }
         if percent >= thresholds.warning { return .warning }
         return .none
+    }
+}
+
+extension AppStore {
+    public func currentAlert(for alert: Alert, since snoozedAt: Date, now: Date = Date()) -> Alert? {
+        guard settings.toastEnabled, settings.allows(alert) else { return nil }
+        var current = AlertEngine(thresholds: settings.thresholds)
+        if alert.accountId == OpenRouter.alertAccountId {
+            let parts = alert.key.split(separator: "|")
+            guard settings.openRouter.desktopAlerts, case let .ok(snapshot) = openRouterState,
+                  parts.count == 3, let rule = spendRules.first(where: { $0.id.uuidString == parts[1] }),
+                  rule.window.isRolling || rule.window.start(now: snoozedAt) == rule.window.start(now: now) else { return nil }
+            return current.evaluateSpendRules([rule], snapshot: snapshot,
+                                              displayName: { id in openRouterKeys.first { $0.id == id }?.displayName ?? "OpenRouter key" },
+                                              spent: { self.rollingSpent($0, $1, now: now) }, now: now)
+                .first { $0.key == alert.key && $0.level == alert.level }
+        }
+        guard let account = accounts.first(where: { $0.id == alert.accountId }), account.desktopAlerts,
+              case let .ok(snapshot) = states[account.id] else { return nil }
+        if alert.key == "spendBurst" {
+            return settings.extraUsageAlerts && snapshot.spend != nil && alertEngine.spendBurstIsActive(account.id, at: now) ? alert : nil
+        }
+        return current.currentLimitAlert(alert, account: account, snapshot: snapshot, now: now)
     }
 }

@@ -1,6 +1,21 @@
 import PadinaDesignSystem
 import SwiftUI
 
+private let snoozeChoices: [(String, TimeInterval)] = [("15 minutes", 900), ("1 hour", 3_600), ("4 hours", 14_400)]
+
+struct AlertSnoozeMenu: View {
+    let run: (TimeInterval) -> Void
+
+    var body: some View {
+        Menu("Snooze") {
+            ForEach(snoozeChoices, id: \.1) { label, duration in Button(label) { run(duration) } }
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .accessibilityLabel("Snooze")
+    }
+}
+
 /// A toast's shape. Meter is this app's own: the numbers behind the alert on a bar. The others are the design system's notifications.
 enum PopupStyle: String, CaseIterable, Sendable {
     case meter, hairline, capsule, island
@@ -36,6 +51,15 @@ struct PopupContent {
 
     var accessibilityLabel: String {
         [word + ": " + title, meta, gauge?.note].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    func noticeWithSnooze(_ run: ((TimeInterval) -> Void)?) -> PDNotice {
+        var result = notice
+        if let run {
+            result.actions.append(PDNoticeAction("Snooze", symbol: "clock", display: .title, tip: "Show this alert later",
+                                                 menu: snoozeChoices.map { label, duration in PDMenuItem(label) { run(duration) } }))
+        }
+        return result
     }
 
     /// The same alert as one of the design system's notifications.
@@ -85,6 +109,7 @@ struct MeterCard: View {
     let gauge: PopupGauge
     var onHover: (Bool) -> Void = { _ in }
     var onClick: () -> Void = {}
+    var onSnooze: ((TimeInterval) -> Void)?
     @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
@@ -94,6 +119,7 @@ struct MeterCard: View {
                 PopupSourceTag()
                 Spacer(minLength: 0)
                 StatePill(content: content)
+                if let onSnooze { AlertSnoozeMenu(run: onSnooze) }
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(content.title).font(PDType.headline).fixedSize(horizontal: false, vertical: true).layoutPriority(1)
@@ -115,7 +141,7 @@ struct MeterCard: View {
         .popupSurface(PDRadius.island, contrast: contrast)
         .onTapGesture(perform: onClick)
         .onHover(perform: onHover)
-        .accessibilityElement(children: .ignore)
+        .accessibilityElement(children: onSnooze == nil ? .ignore : .contain)
         .accessibilityLabel("\(PopupSourceTag.name), \(content.accessibilityLabel)")
         .accessibilityAddTraits(.isButton)
         .accessibilityHint("Closes the alert")
@@ -170,6 +196,7 @@ struct PopupGroupRow: Identifiable {
     var close: () -> Void
     /// Starts open, outside the accordion (e.g. a critical alert); a click closes it.
     var urgent = false
+    var snooze: ((TimeInterval) -> Void)?
 }
 
 /// A group block's rows: one opened by a click at a time (an accordion), or all open (`always`). Urgent rows start open
@@ -306,6 +333,7 @@ private struct PopupGroupRowView: View {
                     Image(systemName: open ? "chevron.up" : "chevron.down")
                         .font(.system(size: 10, weight: .bold)).foregroundStyle(theme.secondaryInk).frame(height: PopupGroupLayout.row)
                 }
+                if let snooze = row.snooze { AlertSnoozeMenu(run: snooze).frame(height: PopupGroupLayout.row) }
                 Color.clear.frame(width: 20, height: 20)  // the ✕'s slot, drawn by the overlay below
             }
             if open, let gauge = c.gauge {
@@ -323,7 +351,7 @@ private struct PopupGroupRowView: View {
         .pdCard()
         .contentShape(Rectangle())
         .onTapGesture { toggle?() }
-        .accessibilityElement(children: .ignore)
+        .accessibilityElement(children: row.snooze == nil ? .ignore : .contain)
         .accessibilityLabel(c.accessibilityLabel)
         .accessibilityValue(toggle == nil ? "" : open ? "Expanded" : "Collapsed")
         .accessibilityAddTraits(toggle == nil ? [] : .isButton)

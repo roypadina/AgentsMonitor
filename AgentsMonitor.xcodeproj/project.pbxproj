@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		237046F12C844594861B0DC8 /* CHANGELOG.md in Resources */ = {isa = PBXBuildFile; fileRef = 4D306E7B564048A7ABBDC647 /* CHANGELOG.md */; };
 		8B90D1482DEDD44A00FBD189 /* AgentsMonitorKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8B90D1472DEDD44A00FBD189 /* AgentsMonitorKit */; };
 		5D51A0E1C4B7F3D29A6E0B12 /* PadinaDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = 7E2B94D6A1F03C58E4D7B9A3 /* PadinaDesignSystem */; };
 		359FE202F8962965AF1D2D18 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 9EE64ADD7330F847D98C4DC4 /* Sparkle */; };
@@ -23,6 +24,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		4D306E7B564048A7ABBDC647 /* CHANGELOG.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CHANGELOG.md; sourceTree = "<group>"; };
 		8BC2655C2DEDD3F400F279A4 /* AgentsMonitor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AgentsMonitor.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BC265742DEDD3F500F279A4 /* AgentsMonitor.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AgentsMonitor.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -93,6 +95,7 @@
 		8BC265532DEDD3F400F279A4 = {
 			isa = PBXGroup;
 			children = (
+				4D306E7B564048A7ABBDC647 /* CHANGELOG.md */,
 				8B90D1BC2DEE373300FBD189 /* Config */,
 				8BC2655E2DEDD3F400F279A4 /* AgentsMonitor */,
 				8BC265772DEDD3F500F279A4 /* AgentsMonitorUITests */,
@@ -211,6 +214,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				237046F12C844594861B0DC8 /* CHANGELOG.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

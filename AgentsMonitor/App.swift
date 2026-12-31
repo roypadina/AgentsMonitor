@@ -55,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         startCommands(store)
         ClaudeSignInFlow().sweepLeftovers()
         LoginItem.ensureRegistered()
-        _ = Updates.controller  // starts the daily update check
+        _ = Updates.controller
         StatusMenu.shared.install()
         SupportPrompt.shared.start()
         startFeedback()

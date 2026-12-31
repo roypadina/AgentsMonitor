@@ -15,7 +15,7 @@ enum GuideApp {
     static var version: String { AboutInfo.version }
     /// Other windows the guide waits for: Welcome, the Ko-fi card, the popover, a sheet in Settings.
     static var isBusy: Bool {
-        WelcomeWindow.isShowing || SupportPrompt.shared.showing || SupportPrompt.shared.feedbackShowing
+        Updates.isPresenting || WelcomeWindow.isShowing || SupportPrompt.shared.showing || SupportPrompt.shared.feedbackShowing
             || SupportPrompt.shared.popover?.isVisible == true
             || NSApp.windows.contains { $0.attachedSheet != nil }
     }
@@ -46,9 +46,10 @@ enum GuideApp {
                   title: "Warned before a limit runs out",
                   text: "At 80% and again at 95%, you get a notification and a toast with sound, or an ntfy push to your phone. Change both in Settings › Alerts, and pick Mac alerts or ntfy alerts per account. Several at once arrive as one group.",
                   picture: "A group of two alerts: a critical one open, a warning below it.", art: .alerts),
-        GuidePage(tour: "alert-style", introduced: "1.17.0",
+        GuidePage(tour: "alert-style", introduced: "1.17.0", updated: "NEXT",
+                  changed: "Drag alerts to move them, or choose Snooze.",
                   title: "Choose how alerts look",
-                  text: "A limit alert is a Meter: the % used on a bar, the limit and when it resets. Settings › Alert Style picks the style of warnings and of critical alerts, with Preview and Restore Defaults. Point at a toast to keep it; click it to close it.",
+                  text: "Settings › Alert Style picks how warnings and critical alerts look. Point at an alert to keep it open, drag it to move it, or choose Snooze to see it later if the limit still applies.",
                   picture: "A warning Meter and a critical Meter, next to Settings › Alert Style.", art: .ladderSettings),
         GuidePage(tour: "accounts", introduced: "1.16.0", updated: "1.24.0",
                   changed: "+ › Claude Account… lists your Claude Code profiles, with Add or Sign In for each.",
@@ -66,7 +67,7 @@ enum GuideApp {
                   picture: "OpenRouter balance and key spend, and the Anthropic API section collapsed to its total.", art: .apiSpend),
         GuidePage(tour: "menu", introduced: "1.16.0",
                   title: "Right-click for the rest",
-                  text: "Right-click the menu-bar icon for Check for Updates, Settings, About, Report a Bug, Request a Feature and this guide. The Agents Monitor Guide is also in Settings › General and in About.",
+                  text: "Right-click the menu-bar icon to check for or install updates, open Settings, or find this guide. Choose when to hear about updates in Settings › About.",
                   picture: "The menu-bar icon's right-click menu.", art: .menu)
     ]
 
@@ -76,11 +77,6 @@ enum GuideApp {
                   title: "New alert styles",
                   text: "A toast is now a Meter: the % used on a bar with the alert mark, the limit and when it resets. Settings has three more: Hairline is a plain card, Island the same card in colour, and Capsule a short card that opens when you point at it.",
                   picture: "A warning Meter, with a Hairline, a Capsule and an Island beside it.", art: .styles, guide: "alert-style"),
-        GuidePage(news: "alert-style-per-case", introduced: "1.17.0",
-                  title: "A style for each case",
-                  text: "By default a limit alert is a Meter. Settings › Alert Style picks a style for warnings and one for critical alerts, Preview shows it, and Restore Defaults brings the Meter back.",
-                  picture: "A warning Meter and a critical Meter next to Settings › Alert Style, with a style and a Preview button for each case.",
-                  art: .ladderSettings, guide: "alert-style"),
         GuidePage(news: "alert-group", introduced: "1.19.0",
                   title: "Several alerts at once, as one group",
                   text: "Two or more alerts now share one card, newest first, a limit with its bar inline. Click a row to open it; critical rows start open. Settings › Alert Style › Alerts in a group can keep every row open.",
@@ -119,6 +115,10 @@ enum GuideApp {
                   title: "A command for you and your agents",
                   text: "agents-monitor room says where there is room left; other commands show history and alerts and change accounts and settings, with JSON for scripts. Settings › General › Command line shows how to put it on your path.",
                   picture: "Three account cards with bars and reset times.", art: .rows),
+        GuidePage(news: "update-choice", introduced: "NEXT",
+                  title: "Updates and alerts on your terms",
+                  text: "Choose when to hear about new versions in Settings › About. Drag alerts to move them or choose Snooze to see them later if they still apply.",
+                  picture: "The Updates settings with Quietly selected and an update ready.", art: .updates, guide: "alert-style"),
         GuidePage(news: "fixes", introduced: "1.23.2", updated: "1.26.0", changed: "Lists the fixes in this update",
                   title: "Fixes in this update",
                   text: "A report or a request you typed but did not send is back after a quit, an update or a crash. Long account names use the free room in the popover. An OpenRouter key that comes back keeps its name and switches.",
@@ -127,7 +127,7 @@ enum GuideApp {
 }
 
 /// One picture per page; a What's New page adds its case here and its view in `GuidePicture`.
-enum GuideArt: CaseIterable { case menuBar, rows, graphs, alerts, accounts, apiSpend, menu, styles, ladderSettings, group, addAccount, providers, accountFile }
+enum GuideArt: CaseIterable { case menuBar, rows, graphs, alerts, accounts, apiSpend, menu, styles, ladderSettings, group, addAccount, providers, accountFile, updates }
 
 /// One page's picture: the app's own rows, chips, graphs and toasts fed made-up accounts and numbers (the live store's
 /// accounts never show), plus drawn mocks where the real view reads the store. Dates are offsets from now, built on
@@ -138,6 +138,7 @@ struct GuidePicture: View {
 
     var body: some View {
         switch art {
+        case .updates: Updates.example.frame(width: 474).environment(\.pdTheme, GuideApp.theme)
         case .menuBar: menuBar
         case .rows: card(width: 460) { rows(Sample.all).padding(.vertical, 8) }
         case .graphs: graphs

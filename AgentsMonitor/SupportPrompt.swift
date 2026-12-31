@@ -1,4 +1,5 @@
 import AppKit
+import PadinaDesignSystem
 import CoreAudio
 import SwiftUI
 import AgentsMonitorKit
@@ -245,7 +246,7 @@ struct PopoverWindowReader: NSViewRepresentable {
 /// VoiceOver users get the same three actions in the status menu instead.
 @MainActor
 enum SupportPanel {
-    private static var panel: NSPanel?
+    private static var panel: MovablePromptPanel?
     private static var onAnswer: ((SupportPromptState.Answer) -> Void)?
     private static var onClosed: (@MainActor () -> Void)?  // @MainActor = Sendable: close()'s completion captures it
     /// Transparent room around the card: shadow on top/right, coffee burst on left/bottom.
@@ -259,7 +260,7 @@ enum SupportPanel {
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(location) }) ?? NSScreen.main else {
             return onClosed()
         }
-        let p = NSPanel(contentRect: .zero, styleMask: [.nonactivatingPanel, .borderless], backing: .buffered, defer: false)
+        let p = MovablePromptPanel(contentRect: .zero, styleMask: [.nonactivatingPanel, .borderless], backing: .buffered, defer: false)
         p.isReleasedWhenClosed = false  // Swift owns it via `panel`
         p.isFloatingPanel = true
         p.level = .floating
@@ -268,12 +269,10 @@ enum SupportPanel {
         p.isOpaque = false
         p.hidesOnDeactivate = false
         p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
-        let host = NSHostingView(rootView: SupportPromptView(usageChecks: usageChecks, since: since, alertsSent: alertsSent, accounts: accounts))
+        let host = PDFirstMouseHostingView(rootView: SupportPromptView(usageChecks: usageChecks, since: since, alertsSent: alertsSent, accounts: accounts))
         p.contentView = host
         let size = host.fittingSize
-        let visible = screen.visibleFrame  // card lands 12pt in from the top-right corner (= the insets)
-        p.setFrame(NSRect(x: visible.maxX - size.width, y: visible.maxY - size.height,
-                          width: size.width, height: size.height), display: false)
+        p.place(size: size, insets: Self.insets, screen: screen)
         p.orderFrontRegardless()
         panel = p
         self.onAnswer = onAnswer
@@ -282,9 +281,12 @@ enum SupportPanel {
             "Agents Monitor: \(SupportPromptView.headline(usageChecks: usageChecks, alertsSent: alertsSent, since: since)), every limit watched for you. Tip a coffee on Ko-fi? Options are in the Agents Monitor menu: right-click its icon."
         ).post()
         Task {  // unanswered 5 min, 2 min without input (walked off), or a call started: fade away as "Ask me in 2 weeks"
-            for _ in 0..<20 {
+            var remaining = 20
+            while remaining > 0 {
                 try? await Task.sleep(for: .seconds(15))
                 guard panel === p else { return }
+                if p.popupMove?.isDragging == true { continue }
+                remaining -= 1
                 if SupportPrompt.idleSeconds() > 120 || SupportPrompt.micInUse() { break }
             }
             respond(.snooze)
@@ -301,6 +303,7 @@ enum SupportPanel {
     static func close() {
         guard let p = panel else { return }
         panel = nil
+        p.stopMoving()
         onAnswer = nil
         let closed = onClosed
         onClosed = nil
@@ -678,5 +681,38 @@ private struct Barcode: Shape {
             i += 1
         }
         return p
+    }
+}
+
+@MainActor
+final class MovablePromptPanel: PopupMovePanel {
+    private var screens: NSObjectProtocol?
+
+    func place(size: NSSize, insets: EdgeInsets, screen: NSScreen) {
+        let move = PopupMove()
+        let width = size.width - insets.leading - insets.trailing
+        let left = insets.leading, top = insets.top
+        setFrame(Self.defaultFrame(size, screen: screen), display: false)
+        popupMove = move
+        move.attach(to: self, card: { _ in PopupMove.Card(width: width, leftInset: left, topInset: top) })
+        screens = NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
+                                                         object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, let screen = NSScreen.main, let move = self.popupMove else { return }
+                let card = PopupMove.Card(width: width, leftInset: left, topInset: top)
+                move.setFrame(move.placed(Self.defaultFrame(size, screen: screen), card: card), on: self)
+            }
+        }
+    }
+
+    private static func defaultFrame(_ size: NSSize, screen: NSScreen) -> NSRect {
+        let visible = screen.visibleFrame
+        return NSRect(x: visible.maxX - size.width, y: visible.maxY - size.height, width: size.width, height: size.height)
+    }
+
+    func stopMoving() {
+        if let screens { NotificationCenter.default.removeObserver(screens) }
+        screens = nil
+        popupMove?.detach()
     }
 }

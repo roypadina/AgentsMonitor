@@ -58,8 +58,8 @@ if [ "$("$SPARKLE/generate_keys" -p 2>/dev/null)" = "$(/usr/libexec/PlistBuddy -
   VER=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")
   D=$(mktemp -d)
   cp build/AgentsMonitor.zip "$D/"
-  # This version's CHANGELOG section becomes the update prompt's release notes.
-  awk -v v="## [$VER]" 'index($0, v) == 1 {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > "$D/AgentsMonitor.md"
+  # Include this version and older sections so each app can show the changes it missed.
+  awk -v v="## [$VER]" '($0 == v || index($0, v " - ") == 1) {f=1} f' CHANGELOG.md > "$D/AgentsMonitor.md"
   rm -f build/appcast.xml  # generate_appcast merges into an existing file
   "$SPARKLE/generate_appcast" --embed-release-notes \
     --download-url-prefix "https://github.com/roypadina/AgentsMonitor/releases/download/v$VER/" \

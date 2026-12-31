@@ -1,28 +1,59 @@
 import AgentsMonitorKit
 import AppKit
 import Sparkle
+import SwiftUI
 
 /// Sparkle updater: feed URL + public key come from Info.plist.
 @MainActor enum Updates {
-    static let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: presenter, userDriverDelegate: presenter)
-    static func check() { controller.checkForUpdates(nil) }
-    /// Version of an update Sparkle found that is not installed yet; nil when none is known.
-    private(set) static var availableVersion: String?
-    /// Title for the status-item menu: offers a found update, else a manual check.
-    static var menuTitle: String { availableVersion.map { "Install Update \($0)…" } ?? "Check for Updates…" }
+    static let notice = UpdateNotice(name: "Agents Monitor", theme: AppLook.theme,
+                                     isBusy: { WelcomeWindow.isShowing || GuideWindow.isShowing || NSApp.windows.contains { $0.attachedSheet != nil } },
+                                     makeWay: makeWay)
+    static let controller: SPUStandardUpdaterController = {
+        let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: presenter, userDriverDelegate: presenter)
+        notice.bind(controller.updater)
+        return controller
+    }()
     private static let presenter = Presenter()
+    static var isPresenting: Bool { presenter.showedUpdate }
 
-    /// Remembers a found update for the menu, and gives the menu-bar-only app a Dock icon + front
-    /// window while an update alert is up (it would open behind other windows otherwise).
-    private final class Presenter: NSObject, SPUUpdaterDelegate, @preconcurrency SPUStandardUserDriverDelegate {
-        // Sparkle calls these on the main thread; its header just doesn't say so to Swift.
-        func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) {
-            let version = item.displayVersionString
-            MainActor.assumeIsolated { Updates.availableVersion = version }
+    static var settings: some View { UpdateSettingsGroup(notice: notice) }
+    static var example: some View { UpdateSettingsRows.example }
+
+    static func check() { notice.checkForUpdates() }
+    static func installOrCheck() {
+        if notice.offeredVersion != nil { notice.showWhatsNew() } else { check() }
+    }
+    static var menuTitle: String { notice.offeredVersion.map { "Install Update \($0)…" } ?? "Check for Updates…" }
+
+    private static func makeWay() {
+        StatusMenu.closePopover()
+        SupportPrompt.shared.makeWay()
+    }
+
+    @MainActor
+    private final class Presenter: NSObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate {
+        private(set) var showedUpdate = false
+
+        func updater(_ updater: SPUUpdater, shouldProceedWithUpdate item: SUAppcastItem, updateCheck: SPUUpdateCheck) throws {
+            try notice.updater(updater, shouldProceedWithUpdate: item, updateCheck: updateCheck)
         }
 
-        func updaterDidNotFindUpdate(_ updater: SPUUpdater, error: any Error) {
-            MainActor.assumeIsolated { Updates.availableVersion = nil }
+        func updaterDidNotFindUpdate(_ updater: SPUUpdater, error: Error) {
+            notice.updaterDidNotFindUpdate(updater, error: error)
+        }
+
+        func updater(_ updater: SPUUpdater, didFinishUpdateCycleFor updateCheck: SPUUpdateCheck, error: Error?) {
+            notice.updater(updater, didFinishUpdateCycleFor: updateCheck, error: error)
+        }
+
+        func updater(_ updater: SPUUpdater, userDidMake choice: SPUUserUpdateChoice, forUpdate item: SUAppcastItem, state: SPUUserUpdateState) {
+            notice.updater(updater, userDidMake: choice, forUpdate: item, state: state)
+        }
+
+        nonisolated func standardUserDriverWillShowReleaseNotesText(_ original: NSAttributedString, forUpdate item: SUAppcastItem,
+                                                                  withBundleDisplayVersion installed: String, bundleVersion: String) -> NSAttributedString? {
+            guard let notes = item.itemDescription else { return nil }
+            return UpdateNotice.releaseNotes(notes, newerThan: installed, upTo: item.displayVersionString)
         }
 
         /// The app goes on until every renewed login is in the Keychain; only then does the update quit it.
@@ -34,23 +65,37 @@ import Sparkle
             return true
         }
 
-        var supportsGentleScheduledUpdateReminders: Bool { true }
+        nonisolated var supportsGentleScheduledUpdateReminders: Bool { true }
 
-        func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState) {
+        nonisolated func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState) {
+            guard handleShowingUpdate else { return }
             let userInitiated = state.userInitiated
             MainActor.assumeIsolated {
+                notice.standardUserDriverWillHandleShowingUpdate(true, forUpdate: update, state: state)
+                makeWay()
+                showedUpdate = true
                 NSApp.setActivationPolicy(.regular)
                 // A "Check for Updates…" click forces it and guards the hand-back after the .regular switch (macOS 14+); scheduled reminders never steal focus.
-                if userInitiated { StatusMenu.closePopover(); NSApp.activate(ignoringOtherApps: true); AccessoryWindows.shared.keepFront(nil) } else { NSApp.activate() }
+                if userInitiated { NSApp.activate(ignoringOtherApps: true); AccessoryWindows.shared.keepFront(nil) } else { NSApp.activate() }
             }
         }
 
-        func standardUserDriverWillFinishUpdateSession() {
-            DispatchQueue.main.async {  // after Sparkle's window has closed
+        nonisolated func standardUserDriverWillFinishUpdateSession() {
+            DispatchQueue.main.async { [weak self] in  // after Sparkle's window has closed
+                guard let self, self.showedUpdate else { return }
+                self.showedUpdate = false
                 if !NSApp.windows.contains(where: { $0.isVisible && $0.canBecomeMain }) {
                     NSApp.setActivationPolicy(.accessory)
                 }
             }
         }
+    }
+}
+
+
+extension UpdateSettingsRows {
+    static var example: some View {
+        UpdateSettingsRows(choice: .constant(.quiet), quietPopUp: .constant(false), automaticInstall: false,
+                           version: "2.0", canCheck: true, showWhatsNew: {}, check: {})
     }
 }

@@ -199,12 +199,12 @@ enum UsageData {
         return folder == "/Applications" || folder == NSHomeDirectory() + "/Applications" ? "direct" : "other"
     }
 
-    /// Sparkle's own stored choices: automatic checks ("unset" = not asked yet), automatic install, a skipped version.
+    /// The update choice ("unset" = not asked yet), automatic install, a skipped version.
     nonisolated static func updateSettings(info: [String: Any], defaults: UserDefaults, sparkle: Bool) -> [String: String] {
         guard sparkle else { return ["updateChecks": "none"] }
         func flag(_ key: String) -> Bool? { defaults.object(forKey: key) != nil ? defaults.bool(forKey: key) : info[key] as? Bool }
         return [
-            "updateChecks": flag("SUEnableAutomaticChecks").map { String($0) } ?? "unset",
+            "updateChecks": UpdatePreferences.usageValue(info: info, defaults: defaults),
             "autoInstall": String(flag("SUAutomaticallyUpdate") ?? false),
             "skippedVersion": String(["SUSkippedVersion", "SUSkippedMajorVersion"].contains { defaults.object(forKey: $0) != nil }),
         ]

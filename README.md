@@ -200,7 +200,7 @@ so each account can have both, one, or none. Settings → Alerts adds an **Alert
 - **ntfy** — a JSON POST to your server/topic, priority 3 (warning) / 4 (critical); each account
   can override the default topic. Optional access token (for a self-hosted server that needs a
   login) and fallback topic URL, both kept in the macOS Keychain
-- **Toast** — a floating panel top-right with a slide-and-fade animation and a sound. By default
+- **Toast** — a floating panel that opens at the top right with a sound. Drag it to move it, or choose Snooze for 15 minutes, 1 hour, or 4 hours. By default
   a limit alert is a **Meter**: the % used on a bar with the alert threshold marked, the limit and
   when it resets; extra usage with a monthly cap shows the amount against the cap. Settings → Alert
   Style picks Meter, Hairline (a plain card), Island (the same card in colour) or Capsule
@@ -259,8 +259,7 @@ Download the latest `AgentsMonitor.zip` from
 
 ### Updating
 
-Agents Monitor checks for a new version once a day and asks before installing it (**Check for Updates…** in the
-About window or Settings → About checks now). An in-app update needs no `xattr` step. Homebrew users can also run
+In Settings → About → Updates, choose Right away, Once a week, Quietly, or Never check. Check for Updates… is also available in the About window. When an update is ready, choose Install Update from the menu to read what changed and install it. An in-app update needs no `xattr` step. Homebrew users can also run
 `brew upgrade --cask agents-monitor`.
 
 ### Build from source
@@ -365,15 +364,15 @@ every request (±1–2s observed) — exact comparison caused an alert on every 
 - **What leaves your Mac.** Only those usage requests: `api.anthropic.com` (Claude) and
   `chatgpt.com` (Codex), each carrying that account's own access token, and `openrouter.ai` for the OpenRouter keys you add. With a Gemini account added, Google's `agy` tool asks Google itself, with its own sign-in. With an Anthropic Admin API key connected, also `api.anthropic.com`'s Admin API (cost report, token counts and API key names). If you turn on **ntfy**,
   alert text (account name, limit, percentage) goes to the ntfy server and topic you configure.
-  Plus an update check: once a day the app downloads `appcast.xml` from github.com (the latest release), which sends nothing about you or your accounts.
-  To turn the check off: `defaults write com.roy.agentsmonitor SUEnableAutomaticChecks -bool NO`.
+  If update checks are enabled, the app downloads `appcast.xml` from github.com (the latest release), which sends nothing about you or your accounts.
+  To turn scheduled checks off, choose Never check in Settings → About → Updates.
   In release builds also one anonymous usage report a day and any bug report or feature request you send from the app, through a small relay (see **Usage data** and **Bug reports and feature requests** below). Nothing else, and no third parties besides Cloudflare (the relay), [TelemetryDeck](https://telemetrydeck.com) (usage reports) and GitHub (reports you send).
 - **Usage data (on by default).** Once a day Agents Monitor sends one anonymous report, so I can see which versions and features are used and what to fix next. The report never holds your account names or emails, tokens, ntfy server or topic, OpenRouter key names, config folders, or how much of your limits or spend you use. It holds:
   - a random ID made on your Mac (not tied to you, your Mac or your Apple ID), the day, the app version and build, the macOS major version (for example 27), Apple Silicon or Intel, and your language;
   - how long ago Agents Monitor was installed, in ranges (0, 1, 2–7, 8–30, 31–90, 91+ days);
   - which of my other apps are installed on this Mac: only their names, checked against a fixed list of my apps (for example MeetAlert or PullPing);
   - which features are on: booleans, choices and count ranges (0, 1–2, 3–5, 6–10, 11+), such as how many Claude, OpenAI, Gemini and own-login accounts you have, the poll interval, which alert switches are on, whether Mac alerts and phone alerts are on (and whether phone alerts use your own ntfy server, not which one), the alert style per level, whether toasts and sound are on, whether the alert thresholds are the defaults, whether grouped alerts always show expanded, the provider badge style and whether it is coloured, the menu-bar options, how many OpenRouter keys, whether an Anthropic Admin key is connected, and Open at Login; also every Look choice (card order, bar, reset, caption, chevron and mark styles, the on/off detail switches) and whether each Look size is the default or changed, how many accounts sit in each place (menu bar, popover, More, hidden) or have Mac alerts off or phone alerts on, the OpenRouter balance place and alert switches, how many keys are shown where, hidden or left out of the Total, how many spend rules (and how many are on), how many Anthropic keys are pinned, how many custom totals (shown when collapsed, mixing both providers), the Anthropic period setting, which key sections start collapsed, where new keys show and whether they count in the Total, and whether commands may change protected settings ([the full list](AgentsMonitor/UsageSettings.swift), `usageSettings()`);
-  - how Agents Monitor was installed (Homebrew, downloaded into Applications, or elsewhere; found from Homebrew's folder names and links, no file is read) and its update settings (automatic checks on, off or not asked yet, automatic install on/off, whether you skipped a version);
+  - how Agents Monitor was installed (Homebrew, downloaded into Applications, or elsewhere; found from Homebrew's folder names and links, no file is read) and its update settings (when to tell you about versions, automatic checks on or off, automatic install on or off, and whether you skipped a version);
   - counts since the last report: launches, launches after a run that did not quit normally (a crash, force quit or power loss), alerts sent, Mac and phone alerts, popover opens, manual refreshes, Settings opens, the Guide and What's New opened by you, and how each feedback and Ko-fi card was answered (a button) or dismissed.
 
   The complete list of fields is one function: `UsageData.report` in [UsageData.swift](AgentsMonitor/UsageData.swift). The report goes through a small relay I run on Cloudflare, which keeps a copy of each report (random ID included, no IP address) and forwards it to [TelemetryDeck](https://telemetrydeck.com) (EU-hosted, built for privacy). Neither stores your IP address. The first report waits at least 24 hours after you install or update to a version that has the switch. **Turn it off:** The Welcome window, Settings › General › Usage Data, or `defaults write com.roy.agentsmonitor usageDataEnabled -bool false`. Off deletes the random ID and any counts not yet sent, and nothing more is sent.

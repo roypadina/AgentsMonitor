@@ -73,16 +73,18 @@ struct ToastContent: View {
     var onHover: (Bool) -> Void = { _ in }
     var onClick: () -> Void = {}
     var onPin: () -> Void = {}
+    var onSnooze: ((TimeInterval) -> Void)?
 
     var resolved: PopupStyle { alert.style(style ?? AlertCase(alert.level).defaultStyle) }
 
     var body: some View {
         let content = alert.popup
         if let notice = resolved.notice {
-            PDNoticeView(content.notice, style: notice, pinned: pinned, forceExpanded: forceExpanded, onTap: onClick, onDismiss: onClick,
+            let noticeContent = content.noticeWithSnooze(onSnooze)
+            PDNoticeView(noticeContent, style: notice, pinned: pinned, forceExpanded: forceExpanded, onTap: onClick, onDismiss: onClick,
                          onPin: onPin, onHover: onHover)
         } else if let gauge = content.gauge {  // `Alert.style` never answers Meter without one
-            MeterCard(content: content, gauge: gauge, onHover: onHover, onClick: onClick)
+            MeterCard(content: content, gauge: gauge, onHover: onHover, onClick: onClick, onSnooze: onSnooze)
         }
     }
 
@@ -107,10 +109,12 @@ struct ToastGroup: View {
     var shown = PopupGroupLayout.maxRows
     var onDismiss: (String) -> Void = { _ in }
     var onHover: (Bool) -> Void = { _ in }
+    var onSnooze: ((String, TimeInterval) -> Void)?
 
     var rows: [PopupGroupRow] {
         alerts.reversed().map { entry in
-            PopupGroupRow(id: entry.id, content: entry.alert.popup, close: { onDismiss(entry.id) }, urgent: entry.alert.level == .critical)
+            PopupGroupRow(id: entry.id, content: entry.alert.popup, close: { onDismiss(entry.id) }, urgent: entry.alert.level == .critical,
+                          snooze: onSnooze.map { action in { action(entry.id, $0) } })
         }
     }
     var level: AlertLevel { alerts.contains { $0.alert.level == .critical } ? .critical : .warning }

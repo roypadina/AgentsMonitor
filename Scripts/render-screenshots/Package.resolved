@@ -8,6 +8,15 @@
         "revision" : "ac5954e73cabc1fa3e4af26329b8dbf9c22079c1",
         "version" : "0.2.0"
       }
+    },
+    {
+      "identity" : "sparkle",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/sparkle-project/Sparkle",
+      "state" : {
+        "revision" : "ab7d71291238df6e0492143b120c9b696a35f603",
+        "version" : "2.10.1"
+      }
     }
   ],
   "version" : 2
