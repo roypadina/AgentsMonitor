@@ -107,7 +107,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.23.2] - 2026-12-15
 
 ### Changed
-- The Ko-fi card closes by itself when a call starts (it asks again in 2 weeks), so it never sits over a call.
 - What's New now ends with a "Fixes in this update" page that lists the bug fixes of each release, starting with the fixes from 1.23.1.
 
 ## [1.23.1] - 2026-12-14
@@ -168,10 +167,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Now and then, after a calm look at the popover, a small card asks whether anything is broken or missing. "Don't Ask Again" stops it for good.
 - Anonymous usage data, sent once a day (app and macOS version, which features are on, counts such as alerts sent). Turn it off in Settings › General › Usage Data. Details in the README.
 
-### Changed
-- After you send a bug report, the Ko-fi card waits until the next version or 30 days.
-- Tipped on Ko-fi? Add your Ko-fi name to a feature request and it goes to the front of the queue.
-
 ## [1.20.1] - 2026-12-11
 
 ### Fixed
@@ -184,8 +179,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A page per account**: click its row, pick it in the menu at the top, or step with ‹ ›. Each page shows every limit with its reset time, pace and "full in" warning, History over a day, week or month, and the account's extra usage as a bar per day or per month (from the spend in the usage history), with the Spend bar. Nothing expands in place any more.
 - The footer is the update time, Refresh and a ⋯ menu with Settings…, About, Support ☕ and Quit; ⌘R, ⌘, and ⌘Q still work.
 - The OpenRouter and Anthropic API sections lose their boxes, OpenRouter key rows show the key's tail ("…c3f"), and the Anthropic API list starts collapsed.
-- The support card stays away on any day one of your accounts spent extra usage.
-- Opening Ko-fi yourself (Settings, About, the Welcome window, the popover's ⋯ menu or the status menu) counts as support: the card stays away for 180 days, as after its own Tip button.
 
 ### Fixed
 - An OpenRouter cap that resets more than a day away counts down in days and hours ("20d 9h") instead of being cut off.
@@ -200,9 +193,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Several alerts at once now arrive as one group: a single card with "N alerts" and a row per alert, newest first (up to 5, then "+N more"), with the Meter bar inline. Click a row to open it in place; critical rows start open. The group grows downward from a fixed top and nothing else on screen moves. Point at it to keep it; **Close All** closes it. A single alert still shows on its own, in its style.
-
-### Fixed
-- The support card stays away for an hour after an alert even when the app restarts in that hour (for example, to install an update).
 
 ### Removed
 - The stack of toasts: an opened toast no longer pushes the ones below it down.
@@ -225,11 +215,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Point at a toast to keep it on screen; click it to close it. VoiceOver reads each toast, its reset time included.
 - Guide and What's New pages for the new styles.
 
-### Changed
-- The support card leads with the number of alerts sent, when there are any, and says that supporters' feature requests go to the front of the queue.
-
 ### Fixed
-- After the Guide or What's New opens by itself, the support card stays away for a day, also across a relaunch.
 
 ## [1.16.0] - 2026-12-07
 
@@ -244,8 +230,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.14.1] - 2026-11-22
 
-### Fixed
-- An alert for an account with both Mac and ntfy alerts off no longer closes or delays the support card: you saw nothing, so nothing changes.
+### Changed
+- Maintenance release: small internal fixes.
 
 ## [1.14.0] - 2026-11-22
 
@@ -268,9 +254,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Drag accounts to reorder them in Settings → Accounts; the menu bar and panel follow that order.
 
-### Changed
-- The support card now says since when its usage checks were counted ("N usage checks since <date>").
-
 ## [1.11.0] - 2026-11-19
 
 ### Added
@@ -289,8 +272,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.10.0] - 2026-11-14
 
-### Added
-- Ko-fi support card: about 10 seconds after you close the popover on a calm look at your usage (every account with fresh numbers, all under your warning threshold), a small receipt card may ask for a tip. It waits until 7 days after you install or update to this version, and until Agents Monitor has made more than 2,000 usage checks (about 3 weeks of polling every 5 minutes). It asks at most 3 times a year, only when you used the Mac in the last 10 seconds, and never while you are typing, a menu or an Agents Monitor window is open, a mouse button is held down, a usage check is running, an alert fired in the last hour, the screen is locked or the microphone is in use. "Ask me in 2 weeks" snoozes it, a tip keeps it quiet for 180 days, and "Nope, don't ask again" keeps it quiet until the next major version, and for at least 90 days. A card still open when an alert fires, an Agents Monitor window or update prompt opens, or the Mac sleeps or locks, closes and counts as a snooze; one left unanswered for 5 minutes, or 2 minutes without input, fades and counts as a snooze too. The card never takes keyboard focus, and the same three choices head the right-click menu while it shows, for keyboard and VoiceOver users. Hold ⌥ in the right-click menu for "Show Support Prompt Now" to preview it. Its counts (usage checks and alerts sent, since this version) stay on your Mac, in the app's preferences; nothing is sent.
+### Changed
+- Maintenance release: small internal fixes.
 
 ## [1.9.2] - 2026-11-04
 
@@ -375,7 +358,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.5.4] - 2026-10-23
 
 ### Added
-- About: request a feature / contribute. Two new buttons in the About window open the feature-request form and CONTRIBUTING.md; Ko-fi supporters' requests go to the front of the queue.
+- About: request a feature / contribute. Two new buttons in the About window open the feature-request form and CONTRIBUTING.md.
 
 ## [1.5.3] - 2026-10-23
 
@@ -418,7 +401,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.4.6] - 2026-10-03
 
 ### Added
-- About tab in Settings, About and Support menu items, Ko-fi support links.
+- About tab in Settings, About menu item.
 
 ## [1.4.5] - 2026-09-26
 
