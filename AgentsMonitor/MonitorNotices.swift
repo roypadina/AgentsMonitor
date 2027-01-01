@@ -9,13 +9,13 @@ import SwiftUI
 final class AlertNotice {
     private let history: NoticeHistory
     private weak var owner: MonitorNotices?
-    private let entry: NoticeEntry
+    private var entry: NoticeEntry
     private var began = false
     private var shown = false
     private var snoozed = false
     private var finished = false
     private var waitingForToast: Bool
-    private var bannerAccepted = false
+    private var bannerAccepted: Date?
     private(set) var isShowing = false
     @ObservationIgnored private(set) var lastEventAt = Date()
 
@@ -26,11 +26,11 @@ final class AlertNotice {
         self.owner = owner
         waitingForToast = toast
         // Use only the lines already displayed. No alert key, account metadata or transport details.
-        entry = NoticeEntry(id: id, kind: kind, title: title, place: alert.body)
+        entry = NoticeEntry(id: id, kind: kind, title: AgentPromptText.withoutSecrets(title), place: AgentPromptText.withoutSecrets(alert.body))
     }
 
     func banner(accepted: Bool) {
-        bannerAccepted = accepted
+        bannerAccepted = accepted ? Date() : nil
         recordBannerIfAlone()
     }
 
@@ -41,7 +41,10 @@ final class AlertNotice {
         if !isShowing { isShowing = true }
         waitingForToast = false
         guard !shown || snoozed else { return }
-        if shown { history.present(entry) }  // "again" when its entry is still there; it may have been cleared meanwhile
+        if shown {  // "again" when its entry is still there; it may have been cleared meanwhile
+            entry.place = AgentPromptText.withoutSecrets(alert.body)
+            history.present(entry)
+        }
         else { record(NoticeStep(what: .shown, who: .app)) }
         lastEventAt = Date()
         shown = true
@@ -66,18 +69,20 @@ final class AlertNotice {
         guard !finished else { return }
         finished = true
         waitingForToast = false
+        if what == .resolved { owner?.forget(self) }
         if shown {
+            // Back from a snooze, and no display to show it on until its time was over.
+            record(NoticeStep(what: what, who: who, code: snoozed && what == .timedOut ? "noScreen" : code))
             snoozed = false
-            record(NoticeStep(what: what, who: who, code: code))
         } else {
             recordBannerIfAlone()
         }
     }
 
     private func recordBannerIfAlone() {
-        guard bannerAccepted, !waitingForToast, !shown else { return }
-        bannerAccepted = false
-        record(NoticeStep(what: .shown, who: .app, code: "banner"))
+        guard let at = bannerAccepted, !waitingForToast, !shown else { return }
+        bannerAccepted = nil
+        record(NoticeStep(at: at, what: .shown, who: .app, code: "banner"))
     }
 
     private func record(_ step: NoticeStep) {
@@ -145,6 +150,9 @@ final class MonitorNotices {
     func remember(_ notice: AlertNotice, alert: AgentsMonitorKit.Alert, at: Date, copy: AlertCopyAction?) {
         known[notice.id] = KnownAlert(notice: notice, alert: alert, at: at, copy: copy)
     }
+
+    /// Over: the same limit reached again later is another alert.
+    func forget(_ notice: AlertNotice) { known[notice.id] = nil }
 
     func live(_ entry: NoticeEntry, store: AppStore) -> NoticeLive {
         guard let item = known[entry.id] else { return NoticeLive() }
@@ -239,7 +247,8 @@ final class MonitorNotices {
     static func words(_ step: NoticeStep) -> String? {
         switch step.code {
         case "banner": return "Shown as a macOS notification"
-        case "over": return "It was over before it came back"
+        case "over": return "It did not come back: it was over, or its alerts are off"
+        case "noScreen": return "No display was on when it came back"
         case "updateShown": return "Shown: the update was ready"
         case "updateOpened": return "You opened What’s New"
         case "updateClosed": return "You closed the update notice"

@@ -59,6 +59,11 @@ final class NoticeHistoryTests: XCTestCase {
             ("snooze", { notice, sample in
                 notice.show(alert: sample, at: at, copy: nil); notice.snooze(at: at, for: 900)
             }, [.shown, .snoozed], .you, nil),
+            ("back from a snooze without a display", { notice, sample in
+                notice.show(alert: sample, at: at, copy: nil)
+                notice.snooze(at: at, for: 900)
+                notice.finish(.timedOut)
+            }, [.shown, .snoozed, .timedOut], .app, "noScreen"),
             ("over", { notice, sample in
                 notice.show(alert: sample, at: at, copy: nil)
                 notice.snooze(at: at, for: 900)
@@ -98,7 +103,7 @@ final class NoticeHistoryTests: XCTestCase {
         XCTAssertEqual(missed.outcomeStep.map { NoticeWords.pill(.missed, step: $0) }, "Missed: closed by itself")
         XCTAssertTrue(loaded.filter { $0.steps.last?.code == "banner" }.allSatisfy { $0.outcome(showing: false) == .quiet })
         XCTAssertEqual(MonitorNotices.words(NoticeStep(what: .shown, who: .app, code: "banner")), "Shown as a macOS notification")
-        XCTAssertEqual(MonitorNotices.words(NoticeStep(what: .resolved, who: .app, code: "over")), "It was over before it came back")
+        XCTAssertEqual(MonitorNotices.words(NoticeStep(what: .resolved, who: .app, code: "over")), "It did not come back: it was over, or its alerts are off")
     }
 
     func testWarningSnoozesBesideNewCriticalAndResolvesOnNextWake() async throws {
@@ -411,19 +416,15 @@ final class NoticeHistoryTests: XCTestCase {
         let usage = fixture.folder.appendingPathComponent("history.jsonl")
         let usageBytes = Data("{\"sample\":7}\n".utf8)
         try usageBytes.write(to: usage)
-        func report() throws -> Data {
-            let body = UsageData.report(installDate: now, settings: UsageData.usageSettings(store),
-                                        counts: ["macAlerts": 2, "phoneAlerts": 1], now: now)
-            return try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
-        }
-        let before = try report()
+        let before = UsageData.usageSettings(store)
         notices.history.present(NoticeEntry(kind: "limit", title: "safe title"), at: now.addingTimeInterval(-3 * 86_400))
         XCTAssertEqual(notices.history.count(olderThanDays: 2, now: now), 1)
         XCTAssertNil(notices.setDays(2, at: now))
         XCTAssertEqual(fixture.defaults.integer(forKey: "historyDays"), 2)
         XCTAssertTrue(notices.history.loadNow().entries.isEmpty)
         XCTAssertEqual(try Data(contentsOf: usage), usageBytes)
-        XCTAssertEqual(try report(), before)
+        XCTAssertEqual(UsageData.usageSettings(store), before)
+        XCTAssertNil(before["historyDays"])
     }
 
     private func wait(seconds: TimeInterval = 2, until predicate: () -> Bool) async throws {
