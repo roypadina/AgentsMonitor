@@ -107,6 +107,17 @@ extension AppStore {
             key = openRouterKeys.first { $0.id == parts[2] }
             kind = spendRules.first { $0.id.uuidString == parts[1] }?.kind
         }
+        return CopyForAgent.prompt(alert, account: account, key: key, ruleKind: kind,
+                                   at: date, now: now, binary: binary, redacting: textSecrets)
+    }
+
+    /// An alert's own line for a file: without tokens, ntfy topics and key labels.
+    public func withoutSecrets(_ text: String) -> String {
+        AgentPromptText.withoutSecrets(textSecrets.sorted { $0.count > $1.count }
+            .reduce(text) { $0.replacingOccurrences(of: $1, with: "[removed]") })
+    }
+
+    private var textSecrets: [String] {
         let router: OpenRouterSnapshot?
         switch openRouterState {
         case .ok(let snapshot), .stale(let snapshot, _): router = snapshot
@@ -114,7 +125,6 @@ extension AppStore {
         }
         // A short topic name is a plain word ("work"): taking it out would only spoil the text.
         let words = ([settings.ntfyDefaultTopic, settings.openRouter.ntfyTopicOverride] + accounts.map(\.ntfyTopicOverride)).compactMap { $0 }.filter { $0.count < 8 }
-        return CopyForAgent.prompt(alert, account: account, key: key, ruleKind: kind,
-                                   at: date, now: now, binary: binary, redacting: commandTextSecrets(router: router).filter { !words.contains($0) })
+        return commandTextSecrets(router: router).filter { !words.contains($0) }
     }
 }

@@ -21,12 +21,12 @@ final class AlertNotice {
 
     var id: UUID { entry.id }
 
-    init(id: UUID, alert: AgentsMonitorKit.Alert, kind: String, title: String, toast: Bool, owner: MonitorNotices) {
+    /// The lines already displayed, without secrets. No alert key, account metadata or transport details.
+    init(id: UUID, kind: String, lines: (title: String, place: String), toast: Bool, owner: MonitorNotices) {
         history = owner.history
         self.owner = owner
         waitingForToast = toast
-        // Use only the lines already displayed. No alert key, account metadata or transport details.
-        entry = NoticeEntry(id: id, kind: kind, title: AgentPromptText.withoutSecrets(title), place: AgentPromptText.withoutSecrets(alert.body))
+        entry = NoticeEntry(id: id, kind: kind, title: lines.title, place: lines.place)
     }
 
     func banner(accepted: Bool) {
@@ -34,7 +34,11 @@ final class AlertNotice {
         recordBannerIfAlone()
     }
 
-    func phone(sent: Bool) { record(NoticeStep(what: sent ? .phoneSent : .phoneFailed, who: .app)) }
+    func phone(sent: Bool) {
+        // The phone answered while the toast still waits for a display: the banner came first.
+        if let at = bannerAccepted, !shown { recordBanner(at) }
+        record(NoticeStep(what: sent ? .phoneSent : .phoneFailed, who: .app))
+    }
 
     func show(alert: AgentsMonitorKit.Alert, at: Date, copy: AlertCopyAction?) {
         guard !finished else { return }
@@ -42,7 +46,7 @@ final class AlertNotice {
         waitingForToast = false
         guard !shown || snoozed else { return }
         if shown {  // "again" when its entry is still there; it may have been cleared meanwhile
-            entry.place = AgentPromptText.withoutSecrets(alert.body)
+            (entry.title, entry.place) = MonitorNotices.lines(alert, store: .shared)
             history.present(entry)
         }
         else { record(NoticeStep(what: .shown, who: .app)) }
@@ -80,7 +84,10 @@ final class AlertNotice {
     }
 
     private func recordBannerIfAlone() {
-        guard let at = bannerAccepted, !waitingForToast, !shown else { return }
+        if let at = bannerAccepted, !waitingForToast, !shown { recordBanner(at) }
+    }
+
+    private func recordBanner(_ at: Date) {
         bannerAccepted = nil
         record(NoticeStep(at: at, what: .shown, who: .app, code: "banner"))
     }
@@ -128,11 +135,20 @@ final class MonitorNotices {
 
     func alert(_ alert: AgentsMonitorKit.Alert, id: UUID, toast: Bool, store: AppStore) -> AlertNotice {
         let kind: String
-        var title = alert.title
         if alert.accountId == OpenRouter.alertAccountId {
             let parts = alert.key.split(separator: "|", maxSplits: 2).map(String.init)
             let rule = parts.count == 3 ? store.spendRules.first { $0.id.uuidString == parts[1] } : nil
             kind = rule?.kind == .balance ? "balance" : "spend"
+        } else {
+            kind = alert.key == "spendBurst" || alert.key == "spend|" ? "spend" : "limit"
+        }
+        return AlertNotice(id: id, kind: kind, lines: Self.lines(alert, store: store), toast: toast, owner: self)
+    }
+
+    fileprivate static func lines(_ alert: AgentsMonitorKit.Alert, store: AppStore) -> (title: String, place: String) {
+        var title = alert.title
+        if alert.accountId == OpenRouter.alertAccountId {
+            let parts = alert.key.split(separator: "|", maxSplits: 2).map(String.init)
             // The alert falls back to the provider's masked key when there is no display name.
             if parts.count == 3, let key = store.openRouterKeys.first(where: { $0.id == parts[2] }) {
                 let name = key.displayName
@@ -141,10 +157,8 @@ final class MonitorNotices {
                     title = title.replacingOccurrences(of: "OpenRouter — \(name)", with: "OpenRouter — key")
                 }
             }
-        } else {
-            kind = alert.key == "spendBurst" || alert.key == "spend|" ? "spend" : "limit"
         }
-        return AlertNotice(id: id, alert: alert, kind: kind, title: title, toast: toast, owner: self)
+        return (store.withoutSecrets(title), store.withoutSecrets(alert.body))
     }
 
     func remember(_ notice: AlertNotice, alert: AgentsMonitorKit.Alert, at: Date, copy: AlertCopyAction?) {
@@ -247,7 +261,7 @@ final class MonitorNotices {
     static func words(_ step: NoticeStep) -> String? {
         switch step.code {
         case "banner": return "Shown as a macOS notification"
-        case "over": return "It did not come back: it was over, or its alerts are off"
+        case "over": return "It did not come back after the snooze"
         case "noScreen": return "No display was on when it came back"
         case "updateShown": return "Shown: the update was ready"
         case "updateOpened": return "You opened What’s New"

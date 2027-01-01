@@ -103,7 +103,42 @@ final class NoticeHistoryTests: XCTestCase {
         XCTAssertEqual(missed.outcomeStep.map { NoticeWords.pill(.missed, step: $0) }, "Missed: closed by itself")
         XCTAssertTrue(loaded.filter { $0.steps.last?.code == "banner" }.allSatisfy { $0.outcome(showing: false) == .quiet })
         XCTAssertEqual(MonitorNotices.words(NoticeStep(what: .shown, who: .app, code: "banner")), "Shown as a macOS notification")
-        XCTAssertEqual(MonitorNotices.words(NoticeStep(what: .resolved, who: .app, code: "over")), "It did not come back: it was over, or its alerts are off")
+        XCTAssertEqual(MonitorNotices.words(NoticeStep(what: .resolved, who: .app, code: "over")), "It did not come back after the snooze")
+    }
+
+    func testBannerComesBeforeThePhoneWhileTheToastWaitsForADisplay() {
+        let fixture = Fixture(), notices = fixture.notices
+        let waiting = notices.alert(alert(), id: UUID(), toast: true, store: .shared)
+        waiting.banner(accepted: true)
+        waiting.phone(sent: true)
+        waiting.finish(.timedOut)
+        XCTAssertEqual(steps(notices.history, waiting.id).map(\.what), [.shown, .phoneSent])
+        XCTAssertEqual(steps(notices.history, waiting.id).first?.code, "banner")
+        let usual = notices.alert(alert(), id: UUID(), toast: true, store: .shared)
+        usual.banner(accepted: true)
+        usual.show(alert: alert(), at: Date(), copy: nil)
+        usual.phone(sent: true)
+        XCTAssertEqual(steps(notices.history, usual.id).map(\.code), [nil, nil])
+    }
+
+    func testAPrivateTopicInANameStaysOutAndAReturnCarriesTheNewName() throws {
+        let fixture = Fixture(), notices = fixture.notices, store = AppStore.shared
+        let saved = (store.accounts, store.settings)
+        defer { (store.accounts, store.settings) = saved }
+        store.settings = AgentsMonitorKit.Settings()
+        let old = Account(name: "Studio made-up-topic-4711", kind: .remote, ntfyEnabled: true, ntfyTopicOverride: "made-up-topic-4711")
+        store.accounts = [old]
+        let notice = notices.alert(alert(old), id: UUID(), toast: true, store: store)
+        notice.show(alert: alert(old), at: Date(), copy: nil)
+        XCTAssertEqual(notices.history.loadNow().entries.first?.title, "Studio [removed] — Session")
+        notice.snooze(at: Date(), for: 900)
+        try notices.history.clear()
+        var renamed = old
+        renamed.name = "Workshop"
+        notice.show(alert: alert(renamed, percent: 91), at: Date(), copy: nil)
+        let back = try XCTUnwrap(notices.history.loadNow().entries.first)
+        XCTAssertEqual([back.title, back.place], ["Workshop — Session", "91% used"])
+        XCTAssertFalse(try String(contentsOf: fixture.url, encoding: .utf8).contains("made-up-topic-4711"))
     }
 
     func testWarningSnoozesBesideNewCriticalAndResolvesOnNextWake() async throws {
