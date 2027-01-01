@@ -17,6 +17,7 @@ import PadinaDesignSystem
 // `render scenes <folder>`: the Windows twin's reference pictures from vectors/scenes.json (Scenes.swift, vectors/scenes.md).
 // `render live`: real toasts on screen from a fixed script (Live.swift); runs until killed.
 if CommandLine.arguments.dropFirst().first == "live" { MainActor.assumeIsolated { runLive() } }
+let copyOnly = CommandLine.arguments.dropFirst().first == "copy-for-agent"
 let guideOnly = CommandLine.arguments.dropFirst().first == "guide"
 let stylesOnly = CommandLine.arguments.dropFirst().first == "styles"
 let feedbackOnly = CommandLine.arguments.dropFirst().first == "feedback"
@@ -30,7 +31,7 @@ let settingsOnly = CommandLine.arguments.dropFirst().first == "settings"
 let accountsOnly = CommandLine.arguments.dropFirst().first == "accounts"
 let scenesOnly = CommandLine.arguments.dropFirst().first == "scenes"
 let accountFilesOnly = CommandLine.arguments.dropFirst().first == "account-files"
-let outDir = URL(fileURLWithPath: scenesOnly || accountFilesOnly ? CommandLine.arguments[2] : guideOnly
+let outDir = URL(fileURLWithPath: scenesOnly || accountFilesOnly || copyOnly ? CommandLine.arguments[2] : guideOnly
     ? ProcessInfo.processInfo.environment["RENDER_GUIDE"] ?? NSTemporaryDirectory() + "guide-renders/AgentsMonitor"
     : stylesOnly ? "build/popup-styles" : feedbackOnly ? "build/feedback" : resetsOnly ? "build/reset-times" : redesignOnly ? "build/redesign" : keysOnly ? "build/keys" : emptyOnly ? "build/empty-popover" : accountsOnly ? "build/accounts" : providersOnly ? "build/providers" : settingsOnly ? ProcessInfo.processInfo.environment["RENDER_SETTINGS"] ?? "build/settings" : CommandLine.arguments.dropFirst().first ?? "docs/screenshots")
 try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
@@ -106,6 +107,11 @@ if guideOnly {
         guidePages(GuideApp.tour, "tour")
         guidePages(GuideApp.news, "news", labels: GuideApp.news.map { GuidePageLabel(badge: GuideSchedule.badge($0, seen: "0").text) })
     }
+    exit(0)
+}
+
+if copyOnly {
+    MainActor.assumeIsolated { renderAlertCopies() }
     exit(0)
 }
 

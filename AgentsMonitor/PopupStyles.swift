@@ -1,3 +1,4 @@
+import AppKit
 import PadinaDesignSystem
 import SwiftUI
 
@@ -13,6 +14,59 @@ struct AlertSnoozeMenu: View {
         .menuStyle(.borderlessButton)
         .fixedSize()
         .accessibilityLabel("Snooze")
+    }
+}
+
+/// One action per toast, so its feedback follows the alert if it moves into a group.
+@MainActor @Observable
+final class AlertCopyAction {
+    static let tip = "Copy a prompt for an agent session that is already running"
+    private let prompt: () -> String?
+    private let write: (String) -> Bool
+    private let announce: (String) -> Void
+    private(set) var copied: Bool
+    @ObservationIgnored private var reset: Task<Void, Never>?
+
+    init(prompt: @escaping @autoclosure () -> String?, copied: Bool = false,
+         write: @escaping (String) -> Bool = { text in
+             NSPasteboard.general.clearContents()
+             return NSPasteboard.general.setString(text, forType: .string)
+         },
+         announce: @escaping (String) -> Void = { AccessibilityNotification.Announcement($0).post() }) {
+        self.prompt = prompt
+        self.copied = copied
+        self.write = write
+        self.announce = announce
+    }
+
+    var label: String { copied ? "Copied" : "Copy for Agent" }
+    var symbol: String { copied ? "checkmark" : "doc.on.doc" }
+
+    func copy() {
+        guard let text = prompt(), write(text) else { return }
+        copied = true
+        announce(label)
+        reset?.cancel()
+        reset = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(2)) } catch { return }
+            self?.copied = false
+        }
+    }
+}
+
+private struct AlertCopyButton: View {
+    static let size: CGFloat = 24
+    let action: AlertCopyAction
+
+    var body: some View {
+        Button(action: action.copy) {
+            Image(systemName: action.symbol).font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(AppLook.theme.secondaryInk)
+                .frame(width: Self.size, height: Self.size).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .pdTip(AlertCopyAction.tip)
+        .accessibilityLabel(action.label)
     }
 }
 
@@ -53,11 +107,15 @@ struct PopupContent {
         [word + ": " + title, meta, gauge?.note].compactMap { $0 }.joined(separator: ", ")
     }
 
-    func noticeWithSnooze(_ run: ((TimeInterval) -> Void)?) -> PDNotice {
+    @MainActor func noticeWithActions(_ run: ((TimeInterval) -> Void)?, copy: AlertCopyAction?) -> PDNotice {
         var result = notice
         if let run {
             result.actions.append(PDNoticeAction("Snooze", symbol: "clock", display: .title, tip: "Show this alert later",
                                                  menu: snoozeChoices.map { label, duration in PDMenuItem(label) { run(duration) } }))
+        }
+        if let copy {
+            result.actions.append(PDNoticeAction(copy.label, symbol: copy.symbol, display: .icon,
+                                                 tip: AlertCopyAction.tip, run: copy.copy))
         }
         return result
     }
@@ -110,6 +168,7 @@ struct MeterCard: View {
     var onHover: (Bool) -> Void = { _ in }
     var onClick: () -> Void = {}
     var onSnooze: ((TimeInterval) -> Void)?
+    var copy: AlertCopyAction?
     @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
@@ -120,6 +179,7 @@ struct MeterCard: View {
                 Spacer(minLength: 0)
                 StatePill(content: content)
                 if let onSnooze { AlertSnoozeMenu(run: onSnooze) }
+                if copy != nil { Color.clear.frame(width: AlertCopyButton.size, height: AlertCopyButton.size) }
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(content.title).font(PDType.headline).fixedSize(horizontal: false, vertical: true).layoutPriority(1)
@@ -140,12 +200,16 @@ struct MeterCard: View {
         .fixedSize(horizontal: false, vertical: true)
         .popupSurface(PDRadius.island, contrast: contrast)
         .onTapGesture(perform: onClick)
-        .onHover(perform: onHover)
         .accessibilityElement(children: onSnooze == nil ? .ignore : .contain)
         .accessibilityLabel("\(PopupSourceTag.name), \(content.accessibilityLabel)")
         .accessibilityAddTraits(.isButton)
         .accessibilityHint("Closes the alert")
         .accessibilityAction { onClick() }
+        // Keep the button outside the card's dismiss gesture and accessibility element.
+        .overlay(alignment: .topTrailing) {
+            if let copy { AlertCopyButton(action: copy).padding(.top, 12).padding(.trailing, 16) }
+        }
+        .onHover(perform: onHover)
     }
 }
 
@@ -197,6 +261,7 @@ struct PopupGroupRow: Identifiable {
     /// Starts open, outside the accordion (e.g. a critical alert); a click closes it.
     var urgent = false
     var snooze: ((TimeInterval) -> Void)?
+    var copy: AlertCopyAction?
 }
 
 /// A group block's rows: one opened by a click at a time (an accordion), or all open (`always`). Urgent rows start open
@@ -239,10 +304,10 @@ enum PopupGroupLayout {
     }
 
     /// Opening the row shows something a closed one doesn't: the bar's scale and note, or words the closed one cuts.
-    @MainActor static func hasMore(_ content: PopupContent) -> Bool {
-        guard content.gauge == nil else { return true }
+    @MainActor static func hasMore(_ row: PopupGroupRow) -> Bool {
+        guard row.content.gauge == nil else { return true }
         func height(open: Bool) -> CGFloat {
-            NSHostingView(rootView: PopupGroupRowView(row: .init(id: "", content: content, close: {}), open: open, toggle: nil)
+            NSHostingView(rootView: PopupGroupRowView(row: row, open: open, toggle: nil)
                 .frame(width: width - 2 * inset).fontDesign(.rounded)).fittingSize.height
         }
         return height(open: true) > height(open: false)
@@ -283,7 +348,7 @@ struct PopupGroupView: View {
             .accessibilityAddTraits(.isHeader)
             VStack(spacing: PopupGroupLayout.gap) {
                 ForEach(rows.prefix(count)) { row in
-                    PopupGroupRowView(row: row, open: state.isOpen(row), toggle: state.always || !PopupGroupLayout.hasMore(row.content) ? nil : { state.toggle(row) })
+                    PopupGroupRowView(row: row, open: state.isOpen(row), toggle: state.always || !PopupGroupLayout.hasMore(row) ? nil : { state.toggle(row) })
                 }
             }
             if count < rows.count {
@@ -318,6 +383,8 @@ private struct PopupGroupRowView: View {
 
     var body: some View {
         let c = row.content, theme = AppLook.theme
+        // Beside Snooze it takes room from the words: a row with a bar has it below the bar, when open.
+        let copy = c.gauge == nil && (open || toggle == nil) ? row.copy : nil
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 8) {  // under a second line the rest stays beside the first one
                 StatePill(content: c).frame(height: PopupGroupLayout.row)
@@ -334,14 +401,21 @@ private struct PopupGroupRowView: View {
                         .font(.system(size: 10, weight: .bold)).foregroundStyle(theme.secondaryInk).frame(height: PopupGroupLayout.row)
                 }
                 if let snooze = row.snooze { AlertSnoozeMenu(run: snooze).frame(height: PopupGroupLayout.row) }
-                Color.clear.frame(width: 20, height: 20)  // the ✕'s slot, drawn by the overlay below
+                if copy != nil { Color.clear.frame(width: AlertCopyButton.size, height: AlertCopyButton.size) }
+                Color.clear.frame(width: 20, height: 20)  // action slots are drawn by the overlay below
             }
             if open, let gauge = c.gauge {
                 VStack(alignment: .leading, spacing: 8) {
                     PopupBar(gauge: gauge, role: c.role, width: PopupGroupLayout.width - 2 * (PopupGroupLayout.inset + Self.inner))
-                    if let note = gauge.note {
-                        Label(note, systemImage: gauge.noteSymbol).labelStyle(.titleAndIcon)
-                            .font(PDType.meta).foregroundStyle(theme.secondaryInk).fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 8) {
+                        if let note = gauge.note {
+                            Label(note, systemImage: gauge.noteSymbol).labelStyle(.titleAndIcon)
+                                .font(PDType.meta).foregroundStyle(theme.secondaryInk).fixedSize(horizontal: false, vertical: true)
+                        }
+                        if let copy = row.copy {
+                            Spacer(minLength: 0)
+                            AlertCopyButton(action: copy).padding(.vertical, -4)
+                        }
                     }
                 }
                 .padding(.bottom, 11)
@@ -356,15 +430,18 @@ private struct PopupGroupRowView: View {
         .accessibilityValue(toggle == nil ? "" : open ? "Expanded" : "Collapsed")
         .accessibilityAddTraits(toggle == nil ? [] : .isButton)
         .accessibilityAction { toggle?() }
-        // After the one-element modifiers above, so the ✕ stays its own VoiceOver button.
+        // Controls sit outside the row's expand gesture and stay separate VoiceOver buttons.
         .overlay(alignment: .topTrailing) {
-            Button(action: row.close) {
-                Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(theme.secondaryInk)
-                    .frame(width: 24, height: 24).contentShape(Rectangle())
+            HStack(spacing: 6) {
+                if let copy { AlertCopyButton(action: copy) }
+                Button(action: row.close) {
+                    Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(theme.secondaryInk)
+                        .frame(width: 24, height: 24).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .pdTip("Dismiss")
+                .accessibilityLabel("Dismiss \(c.title)")
             }
-            .buttonStyle(.plain)
-            .pdTip("Dismiss")
-            .accessibilityLabel("Dismiss \(c.title)")
             .padding(.trailing, Self.inner - 2)
             .frame(height: PopupGroupLayout.row)
         }

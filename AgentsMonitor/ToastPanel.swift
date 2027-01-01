@@ -14,12 +14,14 @@ enum ToastPanel {
         let id = UUID()
         let alert: AgentsMonitorKit.Alert
         let style: PopupStyle
+        let copy: AlertCopyAction?
         var generation = 0  // bumped by every schedule; a timer only fires if still current
         var deadline = Date()
 
-        init(alert: AgentsMonitorKit.Alert, style: PopupStyle) {
+        init(alert: AgentsMonitorKit.Alert, style: PopupStyle, copy: AlertCopyAction? = nil) {
             self.alert = alert
             self.style = style
+            self.copy = copy
         }
     }
 
@@ -58,8 +60,12 @@ enum ToastPanel {
 
     @discardableResult
     static func show(_ alert: AgentsMonitorKit.Alert, style: PopupStyle? = nil, sound: Bool? = nil) -> UUID {
-        let settings = AppStore.shared.settings
-        let item = Item(alert: alert, style: alert.style(style ?? settings.alertStyle(for: AlertCase(alert.level))))
+        let store = AppStore.shared, settings = store.settings
+        let binary = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/agents-monitor").path
+        let at = Date()
+        let item = Item(alert: alert, style: alert.style(style ?? settings.alertStyle(for: AlertCase(alert.level))),
+                        copy: store.copyAlertPrompt(alert, at: at, binary: binary) == nil ? nil
+                            : AlertCopyAction(prompt: store.copyAlertPrompt(alert, at: at, binary: binary)))
         batch.append((item, sound ?? settings.soundEnabled))
         // Alerts from one refresh arrive in one turn of the run loop: they appear together, as one block.
         if batch.count == 1 { Task { @MainActor in flush() } }
@@ -197,19 +203,20 @@ enum ToastPanel {
             let item = shown.first { $0.id == id }!
             let toast = ToastContent(alert: item.alert, style: item.style, pinned: pinned == id, onHover: { hover($0) },
                                      onClick: { dismiss(item) }, onPin: { togglePin(item) },
-                                     onSnooze: preview == nil ? { snooze(item.id, for: $0) } : nil)
+                                     onSnooze: preview == nil ? { snooze(item.id, for: $0) } : nil, copy: item.copy)
             host.rootView = root(toast.inPanel())
             panel.hasShadow = item.style.inset == 0  // the package's cards draw their own shadow inside the transparent inset
             card = PopupMove.Card(width: PDNoticeStyle.width, leftInset: item.style.inset)
             fallback = singleFrame(item.style, size: toast.panelSize, visible: screen.visibleFrame)
         case .block:
             let alerts = shown.map { (id: $0.id.uuidString, alert: $0.alert) }
+            let copies = Dictionary(uniqueKeysWithValues: shown.compactMap { item in item.copy.map { (item.id.uuidString, $0) } })
             func view(_ n: Int) -> ToastGroup {
                 ToastGroup(alerts: alerts, state: group, shown: n, onDismiss: { id in
                     if let item = items.first(where: { $0.id.uuidString == id }) { dismiss(item) }
                 }, onHover: { hover($0) }, onSnooze: { id, duration in
                     if let item = items.first(where: { $0.id.uuidString == id }) { snooze(item.id, for: duration) }
-                })
+                }, copies: copies)
             }
             let heights = (1...max(1, min(alerts.count, PopupGroupLayout.maxRows))).map {
                 NSHostingView(rootView: view($0).fontDesign(.rounded)).fittingSize.height

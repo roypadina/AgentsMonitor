@@ -74,17 +74,18 @@ struct ToastContent: View {
     var onClick: () -> Void = {}
     var onPin: () -> Void = {}
     var onSnooze: ((TimeInterval) -> Void)?
+    var copy: AlertCopyAction?
 
     var resolved: PopupStyle { alert.style(style ?? AlertCase(alert.level).defaultStyle) }
 
     var body: some View {
         let content = alert.popup
         if let notice = resolved.notice {
-            let noticeContent = content.noticeWithSnooze(onSnooze)
+            let noticeContent = content.noticeWithActions(onSnooze, copy: copy)
             PDNoticeView(noticeContent, style: notice, pinned: pinned, forceExpanded: forceExpanded, onTap: onClick, onDismiss: onClick,
                          onPin: onPin, onHover: onHover)
         } else if let gauge = content.gauge {  // `Alert.style` never answers Meter without one
-            MeterCard(content: content, gauge: gauge, onHover: onHover, onClick: onClick, onSnooze: onSnooze)
+            MeterCard(content: content, gauge: gauge, onHover: onHover, onClick: onClick, onSnooze: onSnooze, copy: copy)
         }
     }
 
@@ -110,11 +111,12 @@ struct ToastGroup: View {
     var onDismiss: (String) -> Void = { _ in }
     var onHover: (Bool) -> Void = { _ in }
     var onSnooze: ((String, TimeInterval) -> Void)?
+    var copies: [String: AlertCopyAction] = [:]
 
     var rows: [PopupGroupRow] {
         alerts.reversed().map { entry in
             PopupGroupRow(id: entry.id, content: entry.alert.popup, close: { onDismiss(entry.id) }, urgent: entry.alert.level == .critical,
-                          snooze: onSnooze.map { action in { action(entry.id, $0) } })
+                          snooze: onSnooze.map { action in { action(entry.id, $0) } }, copy: copies[entry.id])
         }
     }
     var level: AlertLevel { alerts.contains { $0.alert.level == .critical } ? .critical : .warning }

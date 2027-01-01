@@ -85,7 +85,10 @@ public struct CommandState: Codable, Equatable, Sendable {
         var own: Bool { folder == nil }
         var login: String { own ? "own" : "folder" }
         var nameHidden: Bool { name.contains("@") }
-        var privateName: String { nameHidden ? "\(provider.displayName) \(id.uuidString.prefix(8))" : name }
+        var privateName: String { Self.privateName(for: name, provider: provider, id: id) }
+        static func privateName(for name: String, provider: Provider?, id: UUID) -> String {
+            name.contains("@") ? "\(provider?.displayName ?? "Account") \(id.uuidString.prefix(8))" : name
+        }
         func shownName(emails: Bool) -> String { emails ? name : privateName }
 
     }
@@ -280,10 +283,7 @@ public struct CommandState: Codable, Equatable, Sendable {
         case .stale(let snapshot, let error): (router, rawRouterError) = (snapshot, error)
         case .failed(let error): (router, rawRouterError) = (nil, error)
         }
-        let secrets = ([store.settings.ntfyDefaultTopic, store.settings.openRouter.ntfyTopicOverride]
-            + store.accounts.map(\.ntfyTopicOverride) + store.openRouterKeys.map(\.lastLabel)
-            + (router?.keys ?? []).map { Optional($0.label) } + (store.lastAnthropicSnapshot?.keys ?? []).map(\.hint))
-            .compactMap { $0 }.filter { !$0.isEmpty }
+        let secrets = store.commandTextSecrets(router: router)
         let folders = store.accounts.compactMap { account -> (String, String)? in
             guard case .local(let path) = account.kind, !path.isEmpty else { return nil }
             return (path, Self.displayPath(path, home: home))
@@ -360,4 +360,14 @@ public struct CommandState: Codable, Equatable, Sendable {
 
 extension CommandState {
     static func shows(_ keyID: String) -> Bool { keyID.utf8.allSatisfy { (0x21...0x7e).contains($0) } }
+}
+
+extension AppStore {
+    /// Values which must never be repeated in free text shown by the command or copied for an agent.
+    func commandTextSecrets(router: OpenRouterSnapshot?) -> [String] {
+        ([settings.ntfyDefaultTopic, settings.openRouter.ntfyTopicOverride]
+            + accounts.map(\.ntfyTopicOverride) + openRouterKeys.map(\.lastLabel)
+            + (router?.keys ?? []).map { Optional($0.label) } + (lastAnthropicSnapshot?.keys ?? []).map(\.hint))
+            .compactMap { $0 }.filter { !$0.isEmpty }
+    }
 }

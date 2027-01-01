@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Copy for Agent** copies an alert and read-only commands to paste into an agent session you already have open.
+
 ## [1.27.0] - 2026-12-31
 
 ### Added

@@ -211,6 +211,7 @@ so each account can have both, one, or none. Settings → Alerts adds an **Alert
   inline. Click a row to open it; critical rows start open, and **Alerts in a group** in
   Settings → Alert Style can keep every row open. Point at the group to keep it; **Dismiss All**
   closes it, and each row has its own ✕. Nothing else on screen moves
+- **Copy for Agent** beside Snooze copies the alert and read-only commands for an agent session you already have open.
 
 <div align="center">
 <img src="docs/screenshots/settings-accounts.png" alt="Settings, the pages in a sidebar, on Accounts: a list of accounts (Work, Personal, Side project, OpenAI) with + and − below, and the selected account's options: Name with Rename…, Show in set to Menu Bar and Popover, Mac alerts and ntfy alerts switches and the ntfy topic." width="600">

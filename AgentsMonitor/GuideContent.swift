@@ -49,7 +49,7 @@ enum GuideApp {
         GuidePage(tour: "alert-style", introduced: "1.17.0", updated: "1.27.0",
                   changed: "Drag alerts to move them, or choose Snooze.",
                   title: "Choose how alerts look",
-                  text: "Settings › Alert Style picks how warnings and critical alerts look. Point at an alert to keep it open, drag it to move it, or choose Snooze to see it later if the limit still applies.",
+                  text: "Settings › Alert Style picks how warnings and critical alerts look. Point at an alert to keep it open, drag it to move it, or choose Snooze to see it later if the limit still applies. Copy for Agent is beside Snooze.",
                   picture: "A warning Meter and a critical Meter, next to Settings › Alert Style.", art: .ladderSettings),
         GuidePage(tour: "accounts", introduced: "1.16.0", updated: "1.24.0",
                   changed: "+ › Claude Account… lists your Claude Code profiles, with Add or Sign In for each.",
@@ -73,10 +73,6 @@ enum GuideApp {
 
     /// What's New pages, one per feature worth showing after an update.
     static let news: [GuidePage] = [
-        GuidePage(news: "alert-styles", introduced: "1.17.0",
-                  title: "New alert styles",
-                  text: "A toast is now a Meter: the % used on a bar with the alert mark, the limit and when it resets. Settings has three more: Hairline is a plain card, Island the same card in colour, and Capsule a short card that opens when you point at it.",
-                  picture: "A warning Meter, with a Hairline, a Capsule and an Island beside it.", art: .styles, guide: "alert-style"),
         GuidePage(news: "alert-group", introduced: "1.19.0",
                   title: "Several alerts at once, as one group",
                   text: "Two or more alerts now share one card, newest first, a limit with its bar inline. Click a row to open it; critical rows start open. Settings › Alert Style › Alerts in a group can keep every row open.",
@@ -119,6 +115,10 @@ enum GuideApp {
                   title: "Updates and alerts on your terms",
                   text: "Choose when to hear about new versions in Settings › About. Drag alerts to move them or choose Snooze to see them later if they still apply.",
                   picture: "The Updates settings with Once a week selected and an update ready.", art: .updates, guide: "alert-style"),
+        GuidePage(news: "copy-for-agent", introduced: "NEXT",
+                  title: "Copy for Agent",
+                  text: "Click Copy for Agent beside Snooze, then paste into an agent session you already have open. It holds the alert and how the agent can read more. Copying changes nothing. In a group, open the row first.",
+                  picture: "A warning Meter with the Copy for Agent button beside Snooze.", art: .copyForAgent, guide: "alert-style"),
         GuidePage(news: "fixes", introduced: "1.23.2", updated: "1.26.0", changed: "Lists the fixes in this update",
                   title: "Fixes in this update",
                   text: "A report or a request you typed but did not send is back after a quit, an update or a crash. Long account names use the free room in the popover. An OpenRouter key that comes back keeps its name and switches.",
@@ -127,7 +127,7 @@ enum GuideApp {
 }
 
 /// One picture per page; a What's New page adds its case here and its view in `GuidePicture`.
-enum GuideArt: CaseIterable { case menuBar, rows, graphs, alerts, accounts, apiSpend, menu, styles, ladderSettings, group, addAccount, providers, accountFile, updates }
+enum GuideArt: CaseIterable { case menuBar, rows, graphs, alerts, accounts, apiSpend, menu, ladderSettings, group, addAccount, providers, accountFile, updates, copyForAgent }
 
 /// One page's picture: the app's own rows, chips, graphs and toasts fed made-up accounts and numbers (the live store's
 /// accounts never show), plus drawn mocks where the real view reads the store. Dates are offsets from now, built on
@@ -143,10 +143,10 @@ struct GuidePicture: View {
         case .rows: card(width: 460) { rows(Sample.all).padding(.vertical, 8) }
         case .graphs: graphs
         case .alerts: alerts
+        case .copyForAgent: Self.meter(.warning, scale: 0.94, copyForAgent: true)
         case .accounts: accounts
         case .apiSpend: apiSpend
         case .menu: menu
-        case .styles: styles
         case .ladderSettings: ladderSettings
         case .group: group
         case .addAccount: addAccount
@@ -332,38 +332,15 @@ struct GuidePicture: View {
         AlertGauge(percent: percent, threshold: threshold, resetsAt: Date(timeIntervalSinceNow: seconds))
     }
 
-    /// A real toast, open or as it first appears, scaled down and inert. nil style = the case's default.
-    private static func toast(_ level: AlertLevel, style: PopupStyle? = nil, open: Bool, scale: CGFloat) -> some View {
-        let view = ToastContent(alert: alert(level), style: style, forceExpanded: open)
-        // The card's own height, cut to it: under a notification's card its window is empty.
-        let height: CGFloat = switch view.resolved {
-        case .meter: PopupStyle.meterSize.height
-        case .capsule: open ? 118 : PDNoticeStyle.capsule.collapsedHeight ?? 82
-        case .hairline, .island: 104
-        }
-        return view.inStack()
+    /// A real Meter with made-up numbers, scaled down and inert.
+    private static func meter(_ level: AlertLevel, scale: CGFloat, copyForAgent: Bool = false) -> some View {
+        let view = ToastContent(alert: alert(level), onSnooze: copyForAgent ? { _ in } : nil,
+                                copy: copyForAgent ? AlertCopyAction(prompt: "") : nil)
+        let size = view.panelSize
+        return view.inPanel()
             .allowsHitTesting(false)
-            .frame(width: PDNoticeStyle.width, height: height, alignment: .top)
             .scaleEffect(scale, anchor: .topLeading)
-            .frame(width: PDNoticeStyle.width * scale, height: height * scale, alignment: .topLeading)
-    }
-
-    /// What's New hero: the default Meter, with the other styles beside it (open, the same alert).
-    private var styles: some View {
-        HStack(alignment: .center, spacing: 20) {
-            VStack(spacing: 6) {
-                Self.toast(.warning, style: .meter, open: true, scale: 0.62)
-                Text("Meter · the default").font(.callout.weight(.semibold))
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach([PopupStyle.hairline, .capsule, .island], id: \.self) { style in
-                    VStack(alignment: .leading, spacing: 3) {
-                        Self.toast(.warning, style: style, open: true, scale: 0.42)
-                        Text(style.name).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    }
-                }
-            }
-        }
+            .frame(width: size.width * scale, height: size.height * scale, alignment: .topLeading)
     }
 
     /// The default ladder, as each toast first appears, beside the real Alert Style form with default settings.
@@ -374,7 +351,7 @@ struct GuidePicture: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(AlertStyleForm.label(alertCase)) · \(alertCase.defaultStyle.name)")
                             .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        Self.toast(alertCase == .critical ? .critical : .warning, open: false, scale: 0.48)
+                        Self.meter(alertCase == .critical ? .critical : .warning, scale: 0.48)
                     }
                 }
             }

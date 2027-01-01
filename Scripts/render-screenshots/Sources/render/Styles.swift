@@ -137,6 +137,32 @@ private func figure(_ name: String, dark: Bool, width: CGFloat, caption: String?
     // Guide + What's New (every page is written; the index shows the alert-style ones).
     guidePages(GuideApp.tour, "tour")
     guidePages(GuideApp.news, "news", labels: GuideApp.news.map { GuidePageLabel(badge: GuideSchedule.badge($0, seen: "0").text) })
-    let pages = ["news-alert-group", "news-alert-styles", "news-alert-style-per-case", "tour-alerts", "tour-alert-style"]
+    let pages = ["news-alert-group", "news-copy-for-agent", "tour-alerts", "tour-alert-style"]
     section("Guide + What's New", pages.flatMap { [figure($0, dark: false, width: 560), figure("\($0)-dark", dark: true, width: 560)] })
+}
+
+/// `render copy-for-agent <folder>`: the same toast views with their real action slots and made-up data.
+@MainActor func renderAlertCopies() {
+    let alerts = [("warning", sample(.warning)), ("critical", sample(.critical)),
+                  ("spend", spendSample), ("long", sample(.critical, worst: true))]
+    for (dark, mode) in modes {
+        for copied in [false, true] {
+            let stateName = copied ? "copied" : "ready"
+            for style in PopupStyle.allCases {
+                for (id, alert) in [alerts[0], alerts[2]] {
+                    let view = ToastContent(alert: alert, style: style, forceExpanded: true,
+                                            onSnooze: { _ in }, copy: AlertCopyAction(prompt: "", copied: copied))
+                    let height = style == .meter ? view.panelSize.height : 184
+                    let card = view.inStack().frame(width: PDNoticeStyle.width, height: height, alignment: .top)
+                    render(card.padding(18), size: CGSize(width: 456, height: height + 36),
+                           name: "copy-\(style.rawValue)-\(id)-\(stateName)-\(mode)", dark: dark)
+                }
+            }
+            let state = PopupGroupState()
+            state.expanded = "spend"
+            let copies = Dictionary(uniqueKeysWithValues: alerts.map { ($0.0, AlertCopyAction(prompt: "", copied: copied && $0.0 == "spend")) })
+            let group = ToastGroup(alerts: alerts, state: state, onSnooze: { _, _ in }, copies: copies)
+            render(group.padding(18), size: CGSize(width: 456, height: 0), name: "copy-group-\(stateName)-\(mode)", dark: dark)
+        }
+    }
 }

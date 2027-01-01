@@ -77,13 +77,48 @@ final class ToastStyleTests: XCTestCase {
     /// The arrow is there only when opening shows more: always with a bar (its scale and note), else for words that are cut.
     func test_arrowOnlyWhenThereIsMore() {
         func more(_ title: String, _ body: String, gauge: Bool = false) -> Bool {
-            PopupGroupLayout.hasMore(alert(.warning, 0, title: title, body: body, gauge: gauge).alert.popup)
+            let view = ToastGroup(alerts: [alert(.warning, 0, title: title, body: body, gauge: gauge)], state: PopupGroupState())
+            return PopupGroupLayout.hasMore(view.rows[0])
         }
         XCTAssertTrue(more("Claude — Week", "85% used", gauge: true))
         XCTAssertFalse(more("Claude — extra", "$4.10 used"), "on one line")
         XCTAssertFalse(more("a.long.name@example.com — extra usage started", "$4.10 just used · $212.40 this month"), "two lines hold it")
         XCTAssertTrue(more(Self.long + Self.long + "extra usage started", "$4.10 just used"))
         XCTAssertTrue(more("OpenRouter", String(repeating: "Far too many words for two lines. ", count: 8)))
+    }
+
+    func test_copyActionIsQuietAndOnlyAppearsWhenSupplied() async throws {
+        let sample = alert(.warning, 0)
+        var copied: [String] = [], announced: [String] = []
+        let action = AlertCopyAction(prompt: "a made-up prompt", write: { copied.append($0); return true },
+                                     announce: { announced.append($0) })
+        var closed = false, snoozed = false
+        let state = PopupGroupState()
+        let group = ToastGroup(alerts: [sample, alert(.warning, 1)], state: state,
+                               onDismiss: { _ in closed = true }, onSnooze: { _, _ in snoozed = true }, copies: [sample.id: action])
+        XCTAssertNil(group.rows.first?.copy)
+        let row = try XCTUnwrap(group.rows.last)
+        XCTAssertFalse(state.isOpen(row))
+        let plain = row.content.noticeWithActions(row.snooze, copy: nil)
+        XCTAssertEqual(plain.actions.map(\.title), ["Snooze"])
+        XCTAssertTrue(row.content.noticeWithActions(nil, copy: nil).actions.isEmpty)
+        let notice = row.content.noticeWithActions(row.snooze, copy: row.copy)
+        XCTAssertNil(notice.primary)
+        XCTAssertEqual(notice.actions.map(\.title), ["Snooze", "Copy for Agent"])
+        let copy = try XCTUnwrap(notice.actions.last)
+        XCTAssertEqual(copy.symbol, "doc.on.doc")
+        XCTAssertEqual(copy.display, .icon)
+        XCTAssertFalse(copy.prominent)
+        copy.run?()
+        XCTAssertEqual(copied, ["a made-up prompt"])
+        XCTAssertEqual(announced, ["Copied"])
+        XCTAssertEqual(action.label, "Copied")
+        XCTAssertEqual(action.symbol, "checkmark")
+        XCTAssertFalse(state.isOpen(row))
+        XCTAssertFalse(closed)
+        XCTAssertFalse(snoozed)
+        try await Task.sleep(for: .milliseconds(2100))
+        XCTAssertEqual(action.label, "Copy for Agent")
     }
 
     /// A Meter alone never opens, so it says its whole title: the card and its window grow, and the top edge stays.
