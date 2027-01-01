@@ -484,8 +484,12 @@ private struct NoticeHistoryDay: Identifiable {
     private func details(live: NoticeLive, outcome: NoticeOutcome) -> some View {
         VStack(alignment: .leading, spacing: 11) {
             if let text = entry.text {
-                Text(verbatim: text).font(PDType.font(13)).foregroundStyle(theme.ink)
+                let right = NoticeWords.isRightToLeft(text), mark = "\u{200F}"   // for a line that starts with a Latin word
+                Text(verbatim: right ? mark + text.replacingOccurrences(of: "\n", with: "\n" + mark) : text)
+                    .font(PDType.font(13)).foregroundStyle(theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .environment(\.layoutDirection, right ? .rightToLeft : .leftToRight)
             }
             if !live.buttons.isEmpty || live.why != nil {
                 buttons(live, outcome: outcome)
