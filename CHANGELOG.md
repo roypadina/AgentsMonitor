@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Notification History** (⌘Y) shows which alerts appeared, were snoozed or closed, or were sent to your phone. It stays on this Mac for 7 days by default.
 - **Copy for Agent** copies an alert and read-only commands to paste into an agent session you already have open.
 
 ## [1.27.0] - 2026-12-31

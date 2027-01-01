@@ -68,6 +68,13 @@ struct UpdateNoticeState: Codable {
 
 @MainActor
 final class UpdateNotice: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate {
+    enum Event {
+        case shown, later(until: Date), closed, openedWhatsNew
+    }
+
+    var observer: ((String, Event) -> Void)?
+    var isShowing: Bool { panel != nil }
+
     private static let stateKey = "updates.notice"
     private static let offerRecorded = NSError(
         domain: "UpdateKit.OfferRecorded", code: 1,
@@ -161,22 +168,27 @@ final class UpdateNotice: NSObject, ObservableObject, SPUUpdaterDelegate, SPUSta
 
     func showWhatsNew() {
         guard sparkle?.canCheckForUpdates == true else { return }
+        let version = state.offer?.version
         state.closeForVersion()
         save()
         checkForUpdates()
+        if let version { observer?(version, .openedWhatsNew) }
     }
 
     func dismiss() {
         state.closeForVersion()
         save()
         hidePanel()
+        if let version = state.offer?.version { observer?(version, .closed) }
         refresh()
     }
 
     func snooze(for duration: TimeInterval) {
-        state.snooze(until: Date().addingTimeInterval(duration))
+        let until = Date().addingTimeInterval(duration)
+        state.snooze(until: until)
         save()
         hidePanel()
+        if let version = state.offer?.version { observer?(version, .later(until: until)) }
         refresh()
     }
 
@@ -207,14 +219,18 @@ final class UpdateNotice: NSObject, ObservableObject, SPUUpdaterDelegate, SPUSta
 
     func updater(_ updater: SPUUpdater, userDidMake choice: SPUUserUpdateChoice,
                  forUpdate item: SUAppcastItem, state: SPUUserUpdateState) {
+        var later: Date?
         switch choice {
         case .skip: self.state.clear(through: item.displayVersionString)
         case .dismiss:  // Remind Me Later: the menu keeps the version, and the pop-up comes back
             self.state.offer = UpdateOffer(version: item.displayVersionString, notes: item.itemDescription ?? "")
-            self.state.snooze(until: Date().addingTimeInterval(self.choice == .weekly ? UpdateChoice.week : UpdateChoice.day))
+            let until = Date().addingTimeInterval(self.choice == .weekly ? UpdateChoice.week : UpdateChoice.day)
+            self.state.snooze(until: until)
+            later = until
         default: return
         }
         save()
+        if let later { observer?(item.displayVersionString, .later(until: later)) }
         refresh()
     }
 
@@ -292,6 +308,7 @@ final class UpdateNotice: NSObject, ObservableObject, SPUUpdaterDelegate, SPUSta
             present(panel)
             state.presented(at: now)
             save()
+            observer?(offer.version, .shown)
             AccessibilityNotification.Announcement(content.spoken).post()
         }
     }

@@ -95,6 +95,7 @@ struct PopoverView: View {
 
     private var menu: some View {
         Menu {
+            Button("Notification History") { MonitorNotices.shared.show() }.keyboardShortcut("y")
             Button("Settings…") { SettingsWindow.shared.show() }.keyboardShortcut(",")
             Button("About") { AboutInfo.showWindow() }
             Button("Support ☕") { SupportPrompt.shared.openKofi() }
@@ -109,14 +110,15 @@ struct PopoverView: View {
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()
-        .pdTip("Settings, About, Support, Feedback, Quit")
-        .accessibilityLabel("More: Settings, About, Support, Report a Bug, Request a Feature, Quit")
+        .pdTip("Notification History, Settings, About, Support, Feedback, Quit")
+        .accessibilityLabel("More: Notification History, Settings, About, Support, Report a Bug, Request a Feature, Quit")
     }
 
-    /// ⌘R, ⌘, and ⌘Q work with the menu closed too: a menu item's shortcut only fires once its menu is built.
+    /// ⌘R, ⌘Y, ⌘, and ⌘Q work with the menu closed too: a menu item's shortcut only fires once its menu is built.
     private var shortcuts: some View {
         Group {
             Button("Refresh") { refresh() }.keyboardShortcut("r")
+            Button("Notification History") { MonitorNotices.shared.show() }.keyboardShortcut("y")
             Button("Settings") { SettingsWindow.shared.show() }.keyboardShortcut(",")
             Button("Quit") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
         }

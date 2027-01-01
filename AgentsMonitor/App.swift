@@ -35,6 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     @MainActor func applicationDidFinishLaunching(_ notification: Notification) {
         let store = AppStore.shared
         commandLock = try? CommandLock(place: store.place)  // before bootstrap: a command sees "busy", not "closed"
+        MonitorNotices.shared.start()
         if store.place.isMadeUp {
             store.bootstrap()
             startCommands(store)

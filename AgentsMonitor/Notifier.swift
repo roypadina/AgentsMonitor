@@ -9,32 +9,41 @@ import AgentsMonitorKit
 /// `AppStore.onAlerts`, which fires from inside `AppStore.refresh()` — already on MainActor.
 @MainActor
 enum Notifier {
+    typealias Result = @Sendable (Bool) -> Void
+
+    struct Channels {
+        let banner: (Alert, Result?) -> Void
+        let phone: (Alert, String, String, Result?) -> Void
+        let toast: (Alert, AlertNotice?) -> Void
+    }
+
+    private static let live = Channels(banner: postDesktopNotification, phone: postNtfy,
+                                       toast: { ToastPanel.show($0, notice: $1) })
+
     /// Returns how many alerts went out on at least one channel.
     @discardableResult
-    static func deliver(_ alerts: [Alert], account: Account, counted: Bool = true) -> Int {
+    static func deliver(_ alerts: [Alert], account: Account, counted: Bool = true,
+                        channels: Channels? = nil, notices: MonitorNotices? = nil) -> Int {
         guard !alerts.isEmpty else { return 0 }
-        let settings = AppStore.shared.settings
+        let store = AppStore.shared, settings = store.settings
+        let channels = channels ?? live
         var sent = 0
 
         for alert in alerts {
             // "Mac alerts" for an account = desktop notification + toast; off silences both.
             let toast = account.desktopAlerts && settings.toastEnabled
-            var out = account.desktopAlerts
+            let topic = account.ntfyEnabled ? (account.ntfyTopicOverride.flatMap { $0.isEmpty ? nil : $0 } ?? settings.ntfyDefaultTopic) : ""
+            let out = account.desktopAlerts || !topic.isEmpty
+            let notice = counted && out ? (notices ?? .shared).alert(alert, id: UUID(), toast: toast, store: store) : nil
             if account.desktopAlerts {
-                postDesktopNotification(alert)
+                channels.banner(alert, result(for: notice) { $0.banner(accepted: $1) })
             }
-            if account.ntfyEnabled {
-                let topic = (account.ntfyTopicOverride?.isEmpty == false)
-                    ? account.ntfyTopicOverride!
-                    : settings.ntfyDefaultTopic
-                if !topic.isEmpty {
-                    postNtfy(alert, server: settings.ntfyServer, topic: topic)
-                    if counted { UsageData.count("phoneAlerts") }
-                    out = true
-                }
+            if !topic.isEmpty {
+                channels.phone(alert, settings.ntfyServer, topic, result(for: notice) { $0.phone(sent: $1) })
+                if counted { UsageData.count("phoneAlerts") }
             }
             if toast {
-                ToastPanel.show(alert)
+                channels.toast(alert, notice)
             }
             if counted, account.desktopAlerts { UsageData.count("macAlerts") }
             if out { sent += 1 }
@@ -42,7 +51,12 @@ enum Notifier {
         return sent
     }
 
-    private static func postDesktopNotification(_ alert: Alert) {
+    private static func result(for notice: AlertNotice?, _ apply: @escaping @MainActor @Sendable (AlertNotice, Bool) -> Void) -> Result? {
+        guard let notice else { return nil }
+        return { succeeded in Task { @MainActor in apply(notice, succeeded) } }
+    }
+
+    private static func postDesktopNotification(_ alert: Alert, result: Result?) {
         let content = UNMutableNotificationContent()
         content.title = alert.title
         content.body = alert.body
@@ -50,6 +64,7 @@ enum Notifier {
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
         UNUserNotificationCenter.current().add(request) { error in
             if let error { NSLog("AgentsMonitor: notification post error: \(error)") }
+            result?(error == nil)
         }
     }
 
@@ -57,8 +72,8 @@ enum Notifier {
     /// so the network round-trip doesn't hold up the main actor's queue.
     nonisolated private static let ntfyLog = Logger(subsystem: "com.roy.agentsmonitor", category: "notify")
 
-    nonisolated private static func postNtfy(_ alert: Alert, server: String, topic: String) {
-        guard let serverURL = URL(string: server) else { return }
+    nonisolated private static func postNtfy(_ alert: Alert, server: String, topic: String, result: Result?) {
+        guard let serverURL = URL(string: server) else { result?(false); return }
         let flow = Ntfy.flow(forAlertKey: alert.key)
         let event = Ntfy.eventId()
         let payload: [String: Any] = [
@@ -72,11 +87,19 @@ enum Notifier {
             // Keychain reads block: off the main actor (this Task inherits none).
             let token = Ntfy.secret(.token)
             let fallback = Ntfy.secret(.fallbackURL).flatMap(Ntfy.splitTopicURL)
-            let status = await send(payload, to: serverURL, topic: topic, token: token, server: serverURL, event: event)
-            if let fallback, Ntfy.shouldFallback(status: status, hasFallback: true) {
-                _ = await send(payload, to: fallback.server, topic: fallback.topic, token: token, server: serverURL, event: event)
-            }
+            let sent = await phoneSucceeded(primary: {
+                await send(payload, to: serverURL, topic: topic, token: token, server: serverURL, event: event)
+            }, fallback: fallback.map { fallback in
+                { await send(payload, to: fallback.server, topic: fallback.topic, token: token, server: serverURL, event: event) }
+            })
+            result?(sent)
         }
+    }
+
+    nonisolated static func phoneSucceeded(primary: () async -> Int?, fallback: (() async -> Int?)?) async -> Bool {
+        var status = await primary()
+        if let fallback, Ntfy.shouldFallback(status: status, hasFallback: true) { status = await fallback() }
+        return status.map { (200..<300).contains($0) } ?? false
     }
 
     /// One POST; logs one line (never the token). Returns the HTTP status, nil on transport error.

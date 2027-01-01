@@ -51,6 +51,10 @@ enum GuideApp {
                   title: "Choose how alerts look",
                   text: "Settings › Alert Style picks how warnings and critical alerts look. Point at an alert to keep it open, drag it to move it, or choose Snooze to see it later if the limit still applies. Copy for Agent is beside Snooze.",
                   picture: "A warning Meter and a critical Meter, next to Settings › Alert Style.", art: .ladderSettings),
+        GuidePage(tour: "notification-history", introduced: "NEXT",
+                  title: "See what happened to an alert",
+                  text: "Open Notification History (⌘Y) from the popover’s More menu or by right-clicking the menu-bar icon. Expand a row for its timeline. Settings › About lets you choose how long to keep it.",
+                  picture: "Notification History with missed, snoozed, closed and phone alerts.", art: .notificationHistory),
         GuidePage(tour: "accounts", introduced: "1.16.0", updated: "1.24.0",
                   changed: "+ › Claude Account… lists your Claude Code profiles, with Add or Sign In for each.",
                   title: "Your accounts are found for you",
@@ -67,17 +71,12 @@ enum GuideApp {
                   picture: "OpenRouter balance and key spend, and the Anthropic API section collapsed to its total.", art: .apiSpend),
         GuidePage(tour: "menu", introduced: "1.16.0",
                   title: "Right-click for the rest",
-                  text: "Right-click the menu-bar icon to check for or install updates, open Settings, or find this guide. Choose when to hear about updates in Settings › About.",
+                  text: "Right-click the menu-bar icon for Notification History, updates, Settings and this guide. Choose when to hear about updates in Settings › About.",
                   picture: "The menu-bar icon's right-click menu.", art: .menu)
     ]
 
     /// What's New pages, one per feature worth showing after an update.
     static let news: [GuidePage] = [
-        GuidePage(news: "alert-group", introduced: "1.19.0",
-                  title: "Several alerts at once, as one group",
-                  text: "Two or more alerts now share one card, newest first, a limit with its bar inline. Click a row to open it; critical rows start open. Settings › Alert Style › Alerts in a group can keep every row open.",
-                  picture: "A group of four alerts: a critical row and a clicked warning row open, two rows closed.",
-                  art: .group, guide: "alerts"),
         GuidePage(news: "cards", introduced: "1.23.0",
                   title: "Cards, and a look of your own",
                   text: "Each account is a card again, with 5h, 7d and per-model bars and when each resets; click one to open it. The menu bar shows a mark per account and one number. Settings › Appearance lets you set how both look.",
@@ -119,6 +118,11 @@ enum GuideApp {
                   title: "Copy for Agent",
                   text: "Click Copy for Agent beside Snooze, then paste into an agent session you already have open. It holds the alert and how the agent can read more. Copying changes nothing. In a group, open the row first.",
                   picture: "A warning Meter with the Copy for Agent button beside Snooze.", art: .copyForAgent, guide: "alert-style"),
+        GuidePage(news: "notification-history", introduced: "NEXT",
+                  title: "Notification History",
+                  text: "See what you missed, what you snoozed and which alerts were sent to your phone. Open Notification History with ⌘Y. It starts with this update and stays on this Mac.",
+                  picture: "Notification History with missed, snoozed, closed and phone alerts.",
+                  art: .notificationHistory, guide: "notification-history"),
         GuidePage(news: "fixes", introduced: "1.23.2", updated: "1.26.0", changed: "Lists the fixes in this update",
                   title: "Fixes in this update",
                   text: "A report or a request you typed but did not send is back after a quit, an update or a crash. Long account names use the free room in the popover. An OpenRouter key that comes back keeps its name and switches.",
@@ -127,7 +131,7 @@ enum GuideApp {
 }
 
 /// One picture per page; a What's New page adds its case here and its view in `GuidePicture`.
-enum GuideArt: CaseIterable { case menuBar, rows, graphs, alerts, accounts, apiSpend, menu, ladderSettings, group, addAccount, providers, accountFile, updates, copyForAgent }
+enum GuideArt: CaseIterable { case menuBar, rows, graphs, alerts, accounts, apiSpend, menu, ladderSettings, group, addAccount, providers, accountFile, updates, copyForAgent, notificationHistory }
 
 /// One page's picture: the app's own rows, chips, graphs and toasts fed made-up accounts and numbers (the live store's
 /// accounts never show), plus drawn mocks where the real view reads the store. Dates are offsets from now, built on
@@ -138,6 +142,7 @@ struct GuidePicture: View {
 
     var body: some View {
         switch art {
+        case .notificationHistory: NoticeHistoryPicture()
         case .updates: Updates.example.frame(width: 474).environment(\.pdTheme, GuideApp.theme)
         case .menuBar: menuBar
         case .rows: card(width: 460) { rows(Sample.all).padding(.vertical, 8) }
@@ -501,6 +506,7 @@ struct GuidePicture: View {
                 VStack(alignment: .leading, spacing: 1) {
                     menuRow("Check for Updates…")
                     Divider().padding(.vertical, 2)
+                    menuRow("Notification History", key: "⌘Y")
                     menuRow("Settings…", key: "⌘,")
                     menuRow("About Agents Monitor")
                     menuRow("Report a Bug…")
@@ -514,5 +520,43 @@ struct GuidePicture: View {
                 .padding(6)
             }
         }
+    }
+}
+
+/// The actual history page, fed only made-up entries. Its store is entirely in memory.
+@MainActor
+struct NoticeHistoryPicture: View {
+    @State private var feed = NoticeFeed(history: Self.sample().history)
+
+    var body: some View {
+        Self.page(feed)
+            .frame(width: 510, height: 470, alignment: .top)
+            .scaleEffect(0.52, anchor: .top)
+            .frame(width: 265, height: 245, alignment: .top)
+            .clipShape(RoundedRectangle(cornerRadius: PDRadius.card))
+    }
+
+    static func page(_ feed: NoticeFeed) -> some View {
+        NoticeHistoryPage(feed: feed, app: NoticeHistoryApp(words: MonitorNotices.words, icon: MonitorNotices.icon))
+            .environment(\.pdTheme, AppLook.theme)
+            .windowLook()
+    }
+
+    static func sample(now: Date = Date(), defaults: UserDefaults = .standard) -> MonitorNotices {
+        let sample = MonitorNotices(folder: nil, defaults: defaults)
+        func record(_ kind: String, _ title: String, _ place: String, minutesAgo: Double, last: NoticeStep.What,
+                    who: NoticeStep.Who = .app, until: Date? = nil, code: String? = nil) {
+            let at = now.addingTimeInterval(-60 * minutesAgo)
+            sample.history.beginNow(NoticeEntry(kind: kind, title: title, place: place, steps: [
+                NoticeStep(at: at, what: .shown, who: .app, code: code),
+                NoticeStep(at: at.addingTimeInterval(4), what: last, who: who, until: until)
+            ]))
+        }
+        record("limit", "Studio — Session", "82% used", minutesAgo: 2, last: .timedOut)
+        record("limit", "Research — Week", "95% used", minutesAgo: 6, last: .snoozed,
+               who: .you, until: now.addingTimeInterval(540))
+        record("spend", "Studio — extra usage started", "$1.20 just used · $7.40 this month", minutesAgo: 12, last: .closed, who: .you)
+        record("balance", "OpenRouter — balance", "$8.70 left · below $10.00", minutesAgo: 27, last: .phoneSent, code: "banner")
+        return sample
     }
 }

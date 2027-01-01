@@ -3,6 +3,8 @@ import SwiftUI
 @MainActor enum Updates {
     static func check() {}
     static let isPresenting = false
+    static let notice = UpdateNotice(name: "Agents Monitor", theme: AppLook.theme,
+                                     releaseNotes: URL(string: "https://example.com/releases")!)
 
     #if DEMO
     static var settings: some View { EmptyView() }

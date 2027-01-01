@@ -73,6 +73,7 @@ import AgentsMonitorKit
         }
         item(Updates.menuTitle, #selector(update)).isEnabled = Updates.notice.canCheck
         m.addItem(.separator())
+        item("Notification History", #selector(notificationHistory), key: "y")
         item("Settings…", #selector(settings), key: ",")
         item("About Agents Monitor", #selector(about))
         item(FeedbackKind.bug.menuTitle, #selector(reportBug)).keyEquivalentModifierMask = []  // no modifier, so ⌥ swaps in the alternate below
@@ -98,6 +99,7 @@ import AgentsMonitorKit
     }
 
     @objc private func update() { Updates.installOrCheck() }
+    @objc private func notificationHistory() { MonitorNotices.shared.show() }
     @objc private func settings() { SettingsWindow.shared.show() }
     @objc private func about() { AboutInfo.showWindow() }
     @objc private func kofi() { SupportPrompt.shared.openKofi() }

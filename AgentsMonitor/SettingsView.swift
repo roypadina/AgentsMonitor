@@ -115,6 +115,7 @@ struct AboutTab: View {
     var body: some View {
         PDPane {
             Updates.settings.environment(\.pdTheme, AppLook.theme)
+            HistorySettingsGroup()
             PDGroup {
                 VStack(spacing: 10) {
                     Image(nsImage: NSApp.applicationIconImage)

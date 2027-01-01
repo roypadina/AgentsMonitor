@@ -11,6 +11,7 @@ import SwiftUI
                                      makeWay: makeWay)
     static let controller: SPUStandardUpdaterController = {
         let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: presenter, userDriverDelegate: presenter)
+        notice.observer = { MonitorNotices.shared.recordUpdate($0, $1) }
         notice.bind(controller.updater)
         return controller
     }()

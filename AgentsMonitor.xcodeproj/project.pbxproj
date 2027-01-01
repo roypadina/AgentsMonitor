@@ -11,6 +11,9 @@
 		8B90D1482DEDD44A00FBD189 /* AgentsMonitorKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8B90D1472DEDD44A00FBD189 /* AgentsMonitorKit */; };
 		5D51A0E1C4B7F3D29A6E0B12 /* PadinaDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = 7E2B94D6A1F03C58E4D7B9A3 /* PadinaDesignSystem */; };
 		359FE202F8962965AF1D2D18 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 9EE64ADD7330F847D98C4DC4 /* Sparkle */; };
+		84D0AC043417453F8E096211 /* MonitorNotices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84D0AC043417453F8E09620E /* MonitorNotices.swift */; };
+		84D0AC043417453F8E096212 /* NoticeHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84D0AC043417453F8E09620F /* NoticeHistoryView.swift */; };
+		84D0AC043417453F8E096213 /* NoticeTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84D0AC043417453F8E096210 /* NoticeTimeline.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -27,6 +30,9 @@
 		4D306E7B564048A7ABBDC647 /* CHANGELOG.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CHANGELOG.md; sourceTree = "<group>"; };
 		8BC2655C2DEDD3F400F279A4 /* AgentsMonitor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AgentsMonitor.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BC265742DEDD3F500F279A4 /* AgentsMonitor.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AgentsMonitor.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		84D0AC043417453F8E09620E /* MonitorNotices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentsMonitor/MonitorNotices.swift; sourceTree = "<group>"; };
+		84D0AC043417453F8E09620F /* NoticeHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentsMonitor/NoticeHistoryView.swift; sourceTree = "<group>"; };
+		84D0AC043417453F8E096210 /* NoticeTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentsMonitor/NoticeTimeline.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -38,6 +44,15 @@
 				Release.xcconfig,
 				Shared.xcconfig,
 				Tests.xcconfig,
+			);
+			target = 8BC2655B2DEDD3F400F279A4 /* AgentsMonitor */;
+		};
+		84D0AC043417453F8E096214 /* Exceptions for "AgentsMonitor" folder in "AgentsMonitor" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				MonitorNotices.swift,
+				NoticeHistoryView.swift,
+				NoticeTimeline.swift,
 			);
 			target = 8BC2655B2DEDD3F400F279A4 /* AgentsMonitor */;
 		};
@@ -54,6 +69,9 @@
 		};
 		8BC2655E2DEDD3F400F279A4 /* AgentsMonitor */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				84D0AC043417453F8E096214 /* Exceptions for "AgentsMonitor" folder in "AgentsMonitor" target */,
+			);
 			path = AgentsMonitor;
 			sourceTree = "<group>";
 		};
@@ -98,6 +116,9 @@
 				4D306E7B564048A7ABBDC647 /* CHANGELOG.md */,
 				8B90D1BC2DEE373300FBD189 /* Config */,
 				8BC2655E2DEDD3F400F279A4 /* AgentsMonitor */,
+				84D0AC043417453F8E09620E /* MonitorNotices.swift */,
+				84D0AC043417453F8E09620F /* NoticeHistoryView.swift */,
+				84D0AC043417453F8E096210 /* NoticeTimeline.swift */,
 				8BC265772DEDD3F500F279A4 /* AgentsMonitorUITests */,
 				8B90D1462DEDD44A00FBD189 /* Frameworks */,
 				8BC2655D2DEDD3F400F279A4 /* Products */,
@@ -232,6 +253,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				84D0AC043417453F8E096211 /* MonitorNotices.swift in Sources */,
+				84D0AC043417453F8E096212 /* NoticeHistoryView.swift in Sources */,
+				84D0AC043417453F8E096213 /* NoticeTimeline.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

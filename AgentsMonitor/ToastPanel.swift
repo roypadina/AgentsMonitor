@@ -15,13 +15,18 @@ enum ToastPanel {
         let alert: AgentsMonitorKit.Alert
         let style: PopupStyle
         let copy: AlertCopyAction?
+        let notice: AlertNotice?
+        let at: Date
         var generation = 0  // bumped by every schedule; a timer only fires if still current
         var deadline = Date()
 
-        init(alert: AgentsMonitorKit.Alert, style: PopupStyle, copy: AlertCopyAction? = nil) {
+        init(alert: AgentsMonitorKit.Alert, style: PopupStyle, copy: AlertCopyAction? = nil,
+             notice: AlertNotice? = nil, at: Date = Date()) {
             self.alert = alert
             self.style = style
             self.copy = copy
+            self.notice = notice
+            self.at = at
         }
     }
 
@@ -36,6 +41,8 @@ enum ToastPanel {
     private static var batch: [(item: Item, sound: Bool)] = []
     private(set) static var panel: PopupMovePanel?
     static var present: (NSPanel) -> Void = { $0.orderFrontRegardless() }
+    static var visibleFrame: () -> NSRect? = { NSScreen.main?.visibleFrame }
+    private static var historyRows: [AlertNotice] = []
     private static var move = PopupMove()
     private static var card = PopupMove.Card(width: PDNoticeStyle.width)
     private static var menuHovered = false
@@ -59,13 +66,16 @@ enum ToastPanel {
     private static let margin: CGFloat = 12
 
     @discardableResult
-    static func show(_ alert: AgentsMonitorKit.Alert, style: PopupStyle? = nil, sound: Bool? = nil) -> UUID {
+    static func show(_ alert: AgentsMonitorKit.Alert, style: PopupStyle? = nil, sound: Bool? = nil,
+                     notice: AlertNotice? = nil) -> UUID {
         let store = AppStore.shared, settings = store.settings
         let binary = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/agents-monitor").path
         let at = Date()
         let item = Item(alert: alert, style: alert.style(style ?? settings.alertStyle(for: AlertCase(alert.level))),
                         copy: store.copyAlertPrompt(alert, at: at, binary: binary) == nil ? nil
-                            : AlertCopyAction(prompt: store.copyAlertPrompt(alert, at: at, binary: binary)))
+                            : AlertCopyAction(prompt: store.copyAlertPrompt(alert, at: at, binary: binary),
+                                              didCopy: { notice?.copied() }),
+                        notice: notice, at: at)
         batch.append((item, sound ?? settings.soundEnabled))
         // Alerts from one refresh arrive in one turn of the run loop: they appear together, as one block.
         if batch.count == 1 { Task { @MainActor in flush() } }
@@ -118,10 +128,16 @@ enum ToastPanel {
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(seconds))
             guard item.generation == mine, !held, pinned == nil else { return }  // pointed at or pinned: letting go reschedules it
-            guard showing == .block else { return dismiss(item) }
+            guard showing == .block else {
+                item.notice?.finish(.timedOut)
+                return dismiss(item)
+            }
             // The block leaves as one, at its latest deadline: rows never drop out (and shift) on their own.
             guard !items.contains(where: { $0.deadline.timeIntervalSinceNow > 0.05 }) else { return }
-            items.forEach { $0.generation += 1 }
+            items.forEach {
+                $0.generation += 1
+                $0.notice?.finish(.timedOut)
+            }
             items = []
             apply()
         }
@@ -171,17 +187,30 @@ enum ToastPanel {
         apply()
     }
 
+    private static func userClosed(_ item: Item) {
+        item.notice?.finish(.closed, who: .you)
+        dismiss(item)
+    }
+
+    static func dismissRow(_ id: String) {
+        if let item = items.first(where: { $0.id.uuidString == id }) { userClosed(item) }
+    }
+
     // shortcut: reminders are in memory; an alert's normal dismissal never schedules one.
     static var currentAlertIDs: [UUID] { items.map(\.id) }
 
     static func snooze(_ id: UUID, for duration: TimeInterval) {
         guard let item = items.first(where: { $0.id == id }) else { return }
         let snoozedAt = Date()
+        item.notice?.snooze(at: snoozedAt, for: duration)
         snoozed[item.id] = Task { @MainActor in
             do { try await Task.sleep(for: .seconds(duration)) } catch { return }
             snoozed[item.id] = nil
-            guard let alert = AppStore.shared.currentAlert(for: item.alert, since: snoozedAt) else { return }
-            show(alert, sound: false)
+            guard let alert = AppStore.shared.currentAlert(for: item.alert, since: snoozedAt) else {
+                item.notice?.finish(.resolved, code: "over")
+                return
+            }
+            show(alert, sound: false, notice: item.notice)
         }
         dismiss(item)
     }
@@ -189,7 +218,7 @@ enum ToastPanel {
     private static func apply() {
         _ = screens
         let shown = shownItems
-        guard let screen = NSScreen.main, let target = target(shown.map(\.id), current: showing, held: held) else { return close() }
+        guard let visible = visibleFrame(), let target = target(shown.map(\.id), current: showing, held: held) else { return close() }
         if let open = group.expanded, !shown.contains(where: { $0.id.uuidString == open }) { group.expanded = nil }
         group.collapsed.formIntersection(shown.map(\.id.uuidString))
         if let id = pinned, target != .single(id) { pinned = nil; rearm() }
@@ -198,23 +227,24 @@ enum ToastPanel {
         let panel = self.panel ?? makePanel()
         let host = self.host!
         let fallback: NSRect
+        let visibleItems: [Item]
         switch target {
         case .single(let id):
             let item = shown.first { $0.id == id }!
+            visibleItems = [item]
             let toast = ToastContent(alert: item.alert, style: item.style, pinned: pinned == id, onHover: { hover($0) },
-                                     onClick: { dismiss(item) }, onPin: { togglePin(item) },
+                                     onClick: { userClosed(item) }, onPin: { togglePin(item) },
                                      onSnooze: preview == nil ? { snooze(item.id, for: $0) } : nil, copy: item.copy)
             host.rootView = root(toast.inPanel())
             panel.hasShadow = item.style.inset == 0  // the package's cards draw their own shadow inside the transparent inset
             card = PopupMove.Card(width: PDNoticeStyle.width, leftInset: item.style.inset)
-            fallback = singleFrame(item.style, size: toast.panelSize, visible: screen.visibleFrame)
+            fallback = singleFrame(item.style, size: toast.panelSize, visible: visible)
         case .block:
             let alerts = shown.map { (id: $0.id.uuidString, alert: $0.alert) }
             let copies = Dictionary(uniqueKeysWithValues: shown.compactMap { item in item.copy.map { (item.id.uuidString, $0) } })
             func view(_ n: Int) -> ToastGroup {
-                ToastGroup(alerts: alerts, state: group, shown: n, onDismiss: { id in
-                    if let item = items.first(where: { $0.id.uuidString == id }) { dismiss(item) }
-                }, onHover: { hover($0) }, onSnooze: { id, duration in
+                ToastGroup(alerts: alerts, state: group, shown: n, onDismiss: dismissRow,
+                           onHover: { hover($0) }, onSnooze: { id, duration in
                     if let item = items.first(where: { $0.id.uuidString == id }) { snooze(item.id, for: duration) }
                 }, copies: copies)
             }
@@ -222,12 +252,13 @@ enum ToastPanel {
                 NSHostingView(rootView: view($0).fontDesign(.rounded)).fittingSize.height
             }
             card = PopupMove.Card(width: PopupGroupLayout.width)
-            let room = move.roomBelow(screen.visibleFrame.height - 2 * margin, card: card, bottomMargin: margin)
+            let room = move.roomBelow(visible.height - 2 * margin, card: card, bottomMargin: margin)
             let n = PopupGroupLayout.shown(alerts.count, room: room) { heights[$0 - 1] }
+            visibleItems = shown  // also the rows behind "+N more": the group announces them, and Dismiss All closes them
             // Top-aligned: while the panel animates to a new height the card stays put under the menu bar.
             host.rootView = root(view(n).frame(maxHeight: .infinity, alignment: .top))
             panel.hasShadow = true
-            fallback = PopupGroupLayout.frame(height: heights[n - 1], in: screen.visibleFrame, margin: margin)
+            fallback = PopupGroupLayout.frame(height: heights[n - 1], in: visible, margin: margin)
         }
         let frame = move.placed(fallback, card: card)
         let swapped = showing != nil && showing != target
@@ -243,6 +274,7 @@ enum ToastPanel {
             panel.setFrame(reduceMotion ? frame : frame.offsetBy(dx: frame.width + margin, dy: 0), display: false)
             present(panel)
         }
+        recordVisible(visibleItems)
         guard isNew || panel.frame != frame else { return }
         if swapped, !isNew {  // new content at its own size: animating the frame would recentre it on the way
             move.setFrame(frame, on: panel)
@@ -253,6 +285,16 @@ enum ToastPanel {
             move.setFrame(frame, on: panel, animated: true)
             panel.animator().alphaValue = 1
         }, completionHandler: { panel.invalidateShadow() })
+    }
+
+    private static func recordVisible(_ visible: [Item]) {
+        let rows = visible.compactMap(\.notice)
+        if !historyRows.isEmpty {
+            let ids = Set(rows.map(\.id))
+            for row in historyRows where !ids.contains(row.id) { row.hide() }
+        }
+        historyRows = rows
+        for item in visible { item.notice?.show(alert: item.alert, at: item.at, copy: item.copy) }
     }
 
     private static func root(_ view: some View) -> AnyView { AnyView(view.fontDesign(.rounded).environment(\.pdFloats, floats.floats)) }
@@ -290,6 +332,7 @@ enum ToastPanel {
     }
 
     private static func close() {
+        recordVisible([])
         showing = nil
         hovered = false
         pinned = nil

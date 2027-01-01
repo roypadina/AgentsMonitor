@@ -24,6 +24,7 @@ final class AlertCopyAction {
     private let prompt: () -> String?
     private let write: (String) -> Bool
     private let announce: (String) -> Void
+    private let didCopy: () -> Void
     private(set) var copied: Bool
     @ObservationIgnored private var reset: Task<Void, Never>?
 
@@ -32,11 +33,13 @@ final class AlertCopyAction {
              NSPasteboard.general.clearContents()
              return NSPasteboard.general.setString(text, forType: .string)
          },
-         announce: @escaping (String) -> Void = { AccessibilityNotification.Announcement($0).post() }) {
+         announce: @escaping (String) -> Void = { AccessibilityNotification.Announcement($0).post() },
+         didCopy: @escaping () -> Void = {}) {
         self.prompt = prompt
         self.copied = copied
         self.write = write
         self.announce = announce
+        self.didCopy = didCopy
     }
 
     var label: String { copied ? "Copied" : "Copy for Agent" }
@@ -46,6 +49,7 @@ final class AlertCopyAction {
         guard let text = prompt(), write(text) else { return }
         copied = true
         announce(label)
+        didCopy()
         reset?.cancel()
         reset = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(2)) } catch { return }

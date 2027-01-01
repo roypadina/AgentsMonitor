@@ -61,6 +61,7 @@ Claude Code and the status line in Codex:
   month, and any claude.ai limit resets left. Every open card closes when the popover closes.
   Every poll is kept in `~/Library/Application Support/AgentsMonitor/history.jsonl` for 90 days
   <br><img src="docs/screenshots/graphs.png" alt="An open card: Session, Week and Week · Fable with bars, pace ticks and reset dates, History graphs with Day, Week and Month, and extra usage as a bar per day with the Spend bar." width="500">
+- **Notification History** (⌘Y) in the popover’s More menu and the menu-bar icon’s right-click menu. Open an entry to see when it appeared, whether you snoozed or closed it, and whether the phone send succeeded.
 - A **"full in ~7h at this pace"** warning under any limit that will run out before it resets at
   the current burn rate
 - A **provider badge** on every account — the agent's mark plus its name, in its own color (in
@@ -396,6 +397,10 @@ every request (±1–2s observed) — exact comparison caused an alert on every 
   placement) in its preferences, and a 3-day spend history in
   `~/Library/Application Support/AgentsMonitor/openrouter-history.jsonl` for the last-hour and
   last-24-hours alerts. Keys are never shown in full or logged.
+- **Notification history stays on this Mac.** The alert title, usage or spend line, and what happened to it live in
+  `~/Library/Application Support/AgentsMonitor/notices.jsonl`. It excludes keys, tokens, ntfy topics, error text,
+  and email addresses that don't appear in the alert. Choose 1–365 days in Settings › About, or clear the list in
+  Notification History. Neither the history nor its retention setting is included in usage reports.
 - **What it keeps on disk.** Your account list and settings in the app's preferences, a usage
   history in `~/Library/Application Support/AgentsMonitor/history.jsonl` (percentages, reset times and spend
   per account, 90 days), and a short-lived response cache in `~/Library/Caches/`.
